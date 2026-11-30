@@ -10,6 +10,10 @@ Written by `python scripts/export_examples.py` from `aas_model.resource_instance
 `aas_model.product_instances` and `aas_model.batch_instances`; do not edit them by hand.
 `tests/test_example_line.py` fails when they are not what the script writes.
 
+Since draft 6 a term's display name is generated from it (`Position(Needle axis) ≥ FillPosition`, `Stoppered(The unit)`) and what the
+builders wrote as display names is the term's description; the one-line views below keep reading as they did (a condition that
+read `S0.Stoppered = true` is the bare Fluent `Stoppered(S0)`).
+
 ## The "open time" example (execution model, draft 2)
 
 `Vial2mLOpenTimeAAS`, `StopperingPressAAS` and `OpenTimeBatch0001AAS`: a vial that spoils if it stays open too long, a press
@@ -25,7 +29,7 @@ Vial2mLOpenTimeAAS · ProductType · Knowledge of each unit         (item 0 of a
   Requires   Filling.FillVolume = 2 mL · Stoppering.MaxOpenTime = 600 s · Stoppering.OpenRate = 1 s/s
   State      ContentVolume (0) · HeldBy · FillResult · Stoppered (false) · OpenTime (0) · Spoiled (false)
   Process    OpenClock   [S0 Unit]                                             feature processes, continuous
-               while  S0.Stoppered = false
+               while  S0.Stoppered = false                                     (eq false: known false; the state starts false)
                rate   S0.OpenTime increase at Stoppering.OpenRate             (1 s per s; the Rate is the amount, no operand)
   Event      Spoil       [S0 Unit]                                             feature events
                when   S0.OpenTime > Stoppering.MaxOpenTime  and  S0.Stoppered = false     (fires once, as it becomes true)
@@ -44,7 +48,7 @@ StopperingPressAAS
 
 OpenTimeBatch0001AAS · ProductType Vial2mLOpenTime · Quantity 3
   Goal       [S0 The unit → …/Product]
-    Condition    S0.ContentVolume = Vial2mLOpenTime/RequiredCapabilities/Filling/PropertySet/FillVolume · S0.Stoppered = true   (hard, at the end)
+    Condition    S0.ContentVolume = Vial2mLOpenTime/RequiredCapabilities/Filling/PropertySet/FillVolume · S0.Stoppered   (hard, at the end; a bare Fluent)
     Constraints  Always  S0.Spoiled = false                                    "Never spoiled": the whole plan, so the unit is stoppered within 600 s
                                                                                (feature trajectory-constraints)
     Preferences  InTolerance  weight 100:  S0.FillResult = lab:InTolerance     soft goal; 100 per unit that is out of tolerance (feature preferences)

@@ -3,7 +3,7 @@
     {
       "code": "reference.subject",
       "severity": "error",
-      "path": "CapabilityDescription/AuxiliaryCapabilities/Dosing/CapabilityRelations/ConditionSet/Pre/Term_00/Subject"
+      "path": "CapabilityDescription/AuxiliaryCapabilities/Dosing/CapabilityRelations/ConditionSet/Pre/Term_00/Term_00/Subject"
     }
   ]
 }

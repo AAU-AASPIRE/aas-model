@@ -57,29 +57,37 @@ beside it says what the action costs, in the unit of the goal's metric (the same
 
 **Terms.** A term is an SMC whose semantic id says what it is:
 
-- ``Condition`` / ``Effect``: one property of one subject. The property rides as a supplemental semantic id
-  (the lab vocabulary); ``Subject`` references an item of Subjects, or the Variable of an enclosing quantifier; ``Operator`` is the IRI of an operator symbol (``CONDITION_OPERATORS``, ``EFFECT_OPERATORS``; OpenMath's relation1 and set1, the lab's exec-conditions and exec-effects: docs/cd/); the operand is exactly one of ``Value`` (a literal), ``ValueReference`` (a parameter, a property of
-  the capability, a subject) or ``Formula`` with its ``Arguments`` (below). An End effect may carry a ``Rate``: the change
-  runs continuously at that rate until the end.
+- ``Fluent``: one property of one subject and nothing else: the property rides as a supplemental semantic id (the lab
+  vocabulary), ``Subject`` references an item of Subjects, or the Variable of an enclosing quantifier. A Fluent on its own
+  as a condition term is a boolean state variable that holds where its value is known to be true.
+- ``StateRelation`` (a condition) and ``StateEffect`` (an effect) are nodes whose kind is their operator: the operator
+  is the IRI of a symbol as the node's supplemental semantic id (``CONDITION_OPERATORS``, ``EFFECT_OPERATORS``; OpenMath's
+  relation1 and set1, the lab's exec-conditions and exec-effects: docs/cd/). Children are positional: ``Term_00`` the Fluent,
+  ``Term_01`` the operand (none for ``unchanged``, ``measured``, ``clear``): a ``Value`` (a literal), a ``ValueReference`` (a
+  parameter, a property of the capability, a subject), a ``Formula`` (with its sibling ``Arguments``, below) or another
+  Fluent. An End effect may carry a ``Rate``: the change runs continuously at that rate until the end.
 - ``And``, ``Or``, ``Not``, ``Exists``, ``ForAll`` combine conditions (each carries its symbol, logic1 or quant1, as a supplemental
   semantic id; ``When`` and ``OneOf`` the lab's exec-effects); ``And``, ``ForAll``, ``When`` and
   ``OneOf`` combine effects; they nest freely. Several terms directly under Pre, End, ... all hold (an implicit
   And). A quantifier declares its own ``Variable``: a ReferenceElement inside it whose value is the semantic id of
-  what it ranges over, with a display name; atoms in its ``Body`` name it as their ``Subject`` (or in an Argument) by a
+  what it ranges over, with a display name; the Fluents in its ``Body`` name it as their ``Subject`` (or in an Argument) by a
   model reference to that element, and nowhere outside the quantifier.
 
-The classes are named apart from other templates' (``StateCondition``, ``PreTerms``): aas_pydantic reads an
+The classes are named apart from other templates' (``StateRelation``, ``PreTerms``): aas_pydantic reads an
 element back as the class its dump names. The idShorts of terms (``Term_00``) carry no meaning and keep them in
-order; a term's display name says in words what it states ("Needle at fill depth"). Only the idShorts in ``Arguments``
-carry meaning: they are the names the formula uses, and bind to nothing else. The formula is the only text: infix
-arithmetic over those names, numbers, ``pi`` and ``min``/``max`` (the names of OpenMath's nums1 and minmax1 symbols). Everything else is a
+order; a term's display name is generated from it (``generate_display_names``: "Position(Needle axis) ≥ FillPosition"), never authored; what an author says in words is its description ("Needle at fill depth"). Only the idShorts in ``Arguments``
+carry meaning. A formula's ``Arguments`` is a list, as Subjects is: the formula's text refers to its items by
+position (``$0``, ``$1``, ...), and each item says in its display name what it is. The formula is the only text: infix
+arithmetic over ``$i``, numbers, ``pi`` and ``min``/``max`` (the names of OpenMath's nums1 and minmax1 symbols). The display name of the
+``Formula`` is a generated readable view with the arguments' names put in (``2 · Position / Speed``), read by no consumer. Everything else is a
 reference or a vocabulary id, so nothing is matched by name. What a consumer can evaluate is checked by the validator of the
 shared execution package, not here.
 """
 
 from __future__ import annotations
 
-from typing import ClassVar, Dict, List, Optional, TypeAlias, Union
+import re
+from typing import ClassVar, Dict, Iterator, List, NamedTuple, Optional, Tuple, TypeAlias, Union
 
 from aas_pydantic import (
     Blob, ExternalReference, Key, ModelReference, Property, ReferenceElement, SubmodelElementCollection,
@@ -87,9 +95,8 @@ from aas_pydantic import (
 )
 
 from aas_model.constants import (
-    EXECUTION_AND, EXECUTION_BODY, EXECUTION_CONDITION, EXECUTION_CONDITION_OPERATOR, EXECUTION_CONDITION_SET,
-    EXECUTION_DURING, EXECUTION_EFFECT, EXECUTION_EFFECT_OPERATOR, EXECUTION_EFFECT_SET, EXECUTION_END,
-    EXECUTION_EXISTS, EXECUTION_FOR_ALL, EXECUTION_FORMULA_ARGUMENT, EXECUTION_FORMULA_ARGUMENTS, EXECUTION_INVARIANT,
+    EXECUTION_AND, EXECUTION_BODY, EXECUTION_CONDITION_SET, EXECUTION_DURING, EXECUTION_EFFECT, EXECUTION_EFFECT_SET,
+    EXECUTION_END, EXECUTION_EXISTS, EXECUTION_FLUENT, EXECUTION_FOR_ALL, EXECUTION_RELATION, EXECUTION_FORMULA_ARGUMENT, EXECUTION_FORMULA_ARGUMENTS, EXECUTION_INVARIANT,
     EXECUTION_NOT, EXECUTION_ONE_OF, EXECUTION_OR, EXECUTION_OUTCOME, EXECUTION_POST, EXECUTION_PRE,
     EXECUTION_QUANTIFIED_VARIABLE, EXECUTION_RATE, EXECUTION_START, EXECUTION_SUBJECT, EXECUTION_SUBJECTS,
     EXECUTION_TERM_FORMULA, EXECUTION_TERM_SUBJECT, EXECUTION_TERM_VALUE,
@@ -165,57 +172,26 @@ class Subjects(SubmodelElementList):
 Subjects_t: TypeAlias = Subjects  # a field may share the class's id_short
 
 
-# ── Atoms ────────────────────────────────────────────────────────────────────
+# ── Terms: Fluent, relation, effect ──────────────────────────────────────────
 
 class TermSubject(ReferenceElement):
     id_short: str = "Subject"
     semantic_id: str = EXECUTION_TERM_SUBJECT
-    description: str = "The subject whose property the term is about: an item of Subjects."
+    description: str = "The subject whose property the Fluent is about: an item of Subjects."
 
 TermSubject_t: TypeAlias = TermSubject  # a field may share the class's id_short
 
 
-# The operators of atoms, by the name the symbol has in its content dictionary (the reading's "op", section 15). The
-# Operator's value is the symbol's IRI; `of` takes the name.
+# The operators of relations and effects, by the name the symbol has in its content dictionary (the reading's "op",
+# section 15). A relation or effect carries the symbol's IRI as its supplemental semantic id; `of` takes the name.
 CONDITION_OPERATORS = {"eq": OM_EQ, "neq": OM_NEQ, "lt": OM_LT, "leq": OM_LEQ, "gt": OM_GT, "geq": OM_GEQ,
                        "in": OM_IN, "notin": OM_NOTIN, "unchanged": EXEC_UNCHANGED}
 EFFECT_OPERATORS = {"assign": EXEC_ASSIGN, "increase": EXEC_INCREASE, "decrease": EXEC_DECREASE,
                     "measured": EXEC_MEASURED, "clear": EXEC_CLEAR, "add": EXEC_ADD, "remove": EXEC_REMOVE}
 # the name each operator symbol has in its dictionary: the reading's "op" (section 15 of docs/execution-model.md)
 SYMBOL_NAMES = {iri: name for names in (CONDITION_OPERATORS, EFFECT_OPERATORS) for name, iri in names.items()}
-
-
-class ConditionOperator(Property):
-    """How the property compares with the operand: a symbol IRI of OpenMath's relation1 (eq, neq, lt, leq, gt, geq) or
-    set1 (in, notin), or the lab's `unchanged` (Invariant only: a lock, nothing else may change the value while the
-    action runs). For `in` and `notin` the property is the set and the operand the element: `operand in property`."""
-    id_short: str = "Operator"
-    semantic_id: str = EXECUTION_CONDITION_OPERATOR
-    value_type: str = "xs:anyURI"
-    FORM_CHOICES = tuple(CONDITION_OPERATORS.values())
-
-    @classmethod
-    def of(cls, name: str, **kwargs) -> "ConditionOperator":
-        """The operator by the name its symbol has in its dictionary (``geq``)."""
-        return cls(value=CONDITION_OPERATORS[name], **kwargs)
-
-ConditionOperator_t: TypeAlias = ConditionOperator  # a field may share the class's id_short
-
-
-class EffectOperator(Property):
-    """What the effect does to the property: a symbol IRI of the lab's exec-effects dictionary. ``measured``: the value
-    becomes known (no operand); ``clear``: the property has no value afterwards (no operand: a station no longer
-    occupied); add and remove are for set-valued properties."""
-    id_short: str = "Operator"
-    semantic_id: str = EXECUTION_EFFECT_OPERATOR
-    value_type: str = "xs:anyURI"
-    FORM_CHOICES = tuple(EFFECT_OPERATORS.values())
-
-    @classmethod
-    def of(cls, name: str, **kwargs) -> "EffectOperator":
-        return cls(value=EFFECT_OPERATORS[name], **kwargs)
-
-EffectOperator_t: TypeAlias = EffectOperator  # a field may share the class's id_short
+# operators with no operand: the node has only its Fluent
+UNARY_OPERATORS = frozenset({"unchanged", "measured", "clear"})
 
 
 class TermValue(Property):
@@ -236,7 +212,8 @@ TermValueReference_t: TypeAlias = TermValueReference  # a field may share the cl
 
 
 class TermFormula(Property):
-    """An arithmetic operand: infix text over numbers, ``pi``, + - * /, brackets, ``min(...)``, ``max(...)`` and the names declared in Arguments."""
+    """An arithmetic operand: infix text over numbers, ``pi``, + - * /, brackets, ``min(...)``, ``max(...)`` and ``$i``, the
+    i-th (from 0) item of the sibling Arguments. Its display name is a generated readable view (the arguments' names put in)."""
     id_short: str = "Formula"
     semantic_id: str = EXECUTION_TERM_FORMULA
     value_type: str = "xs:string"
@@ -245,17 +222,22 @@ TermFormula_t: TypeAlias = TermFormula  # a field may share the class's id_short
 
 
 class FormulaArgument(ReferenceElement):
-    """One name of the formula (its idShort) and what it stands for: an element (a property of the capability, an
+    """One argument of the formula, by position (``$i``), and what it stands for: an element (a property of the capability, an
     Operation variable; in a Metric also a metric or a Preference), or a property of a subject, referenced as the item of Subjects with the property's
-    meaning as supplemental semantic id (the unit's ``lab:InnerBottomHeight``)."""
+    meaning as supplemental semantic id (the unit's ``lab:InnerBottomHeight``). Its display name says what it is
+    ("Inner bottom height")."""
     semantic_id: str = EXECUTION_FORMULA_ARGUMENT
 
 
-class FormulaArguments(SubmodelElementCollection):
+class FormulaArguments(SubmodelElementList):
+    """The arguments of the formula in order, as Subjects lists the subjects: the formula's ``$0`` is the first item."""
     id_short: str = "Arguments"
     semantic_id: str = EXECUTION_FORMULA_ARGUMENTS
-    description: str = "The names the formula uses, each the element it stands for."
-    argument: Dict[str, FormulaArgument] = {}
+    description: str = "What the formula's $0, $1, ... stand for, in order."
+    type_value_list_element: str = "ReferenceElement"
+    semantic_id_list_element: str = EXECUTION_FORMULA_ARGUMENT
+    item_type: ClassVar = FormulaArgument
+    value: List[FormulaArgument] = []
 
 FormulaArguments_t: TypeAlias = FormulaArguments  # a field may share the class's id_short
 
@@ -269,27 +251,144 @@ class Rate(ReferenceElement):
 Rate_t: TypeAlias = Rate  # a field may share the class's id_short
 
 
-class StateCondition(SubmodelElementCollection):
-    """One property of one subject compared with an operand. The property rides as a supplemental semantic id."""
-    semantic_id: str = EXECUTION_CONDITION
+class Fluent(SubmodelElementCollection):
+    """A state variable as a term: one property of one subject, the property's meaning its supplemental semantic id
+    and the Subject an item of Subjects (or an enclosing quantifier's Variable). It says nothing else. As a condition
+    term on its own (``Stoppered(Unit)``) it holds where its boolean value is known to be true; as the first child of
+    a relation or an effect it is what the operator applies to; as the operand of a relation it is the other side of
+    the comparison. The display name is generated (``generate_display_names``), never authored."""
+    semantic_id: str = EXECUTION_FLUENT
     Subject: TermSubject_t = TermSubject()
-    Operator: ConditionOperator_t = ConditionOperator()
-    Value: Optional[TermValue_t] = None
-    ValueReference: Optional[TermValueReference_t] = None
-    Formula: Optional[TermFormula_t] = None
+
+
+# What a relation or effect applies its operator to besides the Fluent: one operand, in the child ``Term_01``.
+Operand = Union[TermValue, TermValueReference, TermFormula, Fluent]
+
+
+class StateRelation(SubmodelElementCollection):
+    """A condition on a Fluent: its operator is the supplemental semantic id (a symbol of OpenMath's relation1 or set1,
+    or the lab's ``unchanged``), its children are positional: ``Term_00`` the Fluent and, unless the operator is
+    unary (``unchanged``), ``Term_01`` the operand: a ``Value``, a ``ValueReference``, a ``Formula`` (with its
+    sibling ``Arguments``) or another Fluent. For ``in`` and ``notin`` the Fluent is the set and the operand the
+    element."""
+    semantic_id: str = EXECUTION_RELATION
+    Term_00: Fluent = Fluent()
+    Term_01: Optional[Operand] = None
     Arguments: Optional[FormulaArguments_t] = None
+
+    @classmethod
+    def of(cls, op: str, fluent: Fluent, operand=None, **kwargs) -> "StateRelation":
+        """The relation by the name its symbol has in its dictionary (``geq``), with an operand (see ``operand_fields``)."""
+        return cls(supplemental_semantic_ids=[CONDITION_OPERATORS[op]], Term_00=fluent, **operand_fields(operand), **kwargs)
 
 
 class StateEffect(SubmodelElementCollection):
-    """One property of one subject changed. The property rides as a supplemental semantic id."""
+    """A change of a Fluent: its operator is the supplemental semantic id (a symbol of the lab's exec-effects),
+    its children positional as a relation's: ``Term_00`` the Fluent, ``Term_01`` the operand unless the operator is
+    unary (``measured``, ``clear``). An End effect may carry a ``Rate``: the change runs continuously at that rate until the end."""
     semantic_id: str = EXECUTION_EFFECT
-    Subject: TermSubject_t = TermSubject()
-    Operator: EffectOperator_t = EffectOperator()
-    Value: Optional[TermValue_t] = None
-    ValueReference: Optional[TermValueReference_t] = None
-    Formula: Optional[TermFormula_t] = None
+    Term_00: Fluent = Fluent()
+    Term_01: Optional[Operand] = None
     Arguments: Optional[FormulaArguments_t] = None
     Rate: Optional[Rate_t] = None
+
+    @classmethod
+    def of(cls, op: str, fluent: Fluent, operand=None, rate: Optional[ModelReference] = None, **kwargs) -> "StateEffect":
+        return cls(supplemental_semantic_ids=[EFFECT_OPERATORS[op]], Term_00=fluent, **operand_fields(operand),
+                   Rate=Rate(value=rate) if rate else None, **kwargs)
+
+
+_FORMULA_NAME = re.compile(r"(?<![0-9A-Za-z_.$])[A-Za-z_][A-Za-z0-9_]*")
+_FORMULA_INDEX = re.compile(r"\$(\d+)")
+FORMULA_RESERVED = frozenset({"pi", "min", "max"})       # the names of nums1#pi, minmax1#min and minmax1#max
+
+
+class IndexedFormula(NamedTuple):
+    """An arithmetic operand as stored: text over ``$0``, ``$1``, ... and the arguments in order, each a (display name,
+    reference) pair, the reference alone, or a (display name, reference, meaning of the subject's property) triple."""
+    text: str
+    arguments: list
+
+
+class FormulaOperand(NamedTuple):
+    """An arithmetic operand as an author writes it: its text over names, and what each name stands for (a reference,
+    or a reference and the meaning of the subject's property it reads). The i-th name of ``arguments`` becomes
+    ``$i`` and its display name. ``FormulaOperand.of("2 * Position / Speed", Position=ref, Speed=ref)`` is the same."""
+    text: str
+    arguments: dict
+
+    @classmethod
+    def of(cls, text: str, **arguments) -> "FormulaOperand":
+        return cls(text, arguments)
+
+    def indexed(self) -> IndexedFormula:
+        names = list(self.arguments)
+
+        def index(match):
+            name = match.group(0)
+            if name in FORMULA_RESERVED:
+                return name
+            if name not in self.arguments:
+                raise ValueError(f"{name!r} in {self.text!r} is no argument ({names})")
+            return f"${names.index(name)}"
+
+        return IndexedFormula(_FORMULA_NAME.sub(index, self.text), [
+            (name, *(ref if isinstance(ref, tuple) else (ref,))) for name, ref in self.arguments.items()])
+
+
+def formula_view(text: str, names: List[str]) -> str:
+    """The readable view of a formula: ``$i`` replaced by the i-th argument's name, products as a dot. A view for people and logs;
+    no consumer reads it."""
+    view = _FORMULA_INDEX.sub(lambda m: names[int(m.group(1))] if int(m.group(1)) < len(names) else m.group(0), text)
+    return view.replace(" * ", " · ")
+
+
+def formula_arguments(operand: Union[IndexedFormula, FormulaOperand]) -> FormulaArguments:
+    """``Arguments`` of a formula operand: one FormulaArgument for each, with its display name."""
+    if isinstance(operand, FormulaOperand):
+        operand = operand.indexed()
+    items = []
+    for name, ref, *meaning in operand.arguments:
+        items.append(FormulaArgument(display_name={"en": _fit(name)}, value=ref,
+                                     supplemental_semantic_ids=list(meaning)))
+    return FormulaArguments(value=items)
+
+
+def formula_fields(operand: Union[IndexedFormula, FormulaOperand], formula_key: str = "Formula") -> dict:
+    """``{"Formula": TermFormula, "Arguments": FormulaArguments}`` of a formula operand; the Formula's display name is its view."""
+    if isinstance(operand, FormulaOperand):
+        operand = operand.indexed()
+    arguments = formula_arguments(operand)
+    view = formula_view(operand.text, [(a.display_name or {}).get("en", "?") for a in arguments.value])
+    return {formula_key: TermFormula(value=operand.text, display_name={"en": _fit(view)}), "Arguments": arguments}
+
+
+def operand_fields(operand) -> dict:
+    """The children of a relation or effect for an operand: a TermValue, a reference (to an element or a subject), a
+    FormulaOperand or a Fluent become ``Term_01`` (and ``Arguments``); None adds none."""
+    if operand is None:
+        return {}
+    if isinstance(operand, (TermValue, TermFormula, Fluent)):
+        return {"Term_01": operand}
+    if isinstance(operand, ModelReference):
+        return {"Term_01": TermValueReference(value=operand)}
+    fields = formula_fields(operand)
+    return {"Term_01": fields["Formula"], "Arguments": fields["Arguments"]}
+
+
+def fluent(meaning: Optional[str], subject: ModelReference, **kwargs) -> Fluent:
+    """The property ``meaning`` of the subject ``subject`` (a reference to an item of Subjects or a quantifier's Variable)."""
+    return Fluent(supplemental_semantic_ids=[meaning] if meaning else [], Subject=TermSubject(value=subject), **kwargs)
+
+
+def condition(meaning: Optional[str], subject: ModelReference, op: str, operand=None, **kwargs) -> StateRelation:
+    """``op`` (the name of a condition operator) applied to the Fluent of ``meaning`` and ``subject``, and the operand."""
+    return StateRelation.of(op, fluent(meaning, subject), operand, **kwargs)
+
+
+def effect(meaning: Optional[str], subject: ModelReference, op: str, operand=None, rate: Optional[ModelReference] = None,
+           **kwargs) -> StateEffect:
+    return StateEffect.of(op, fluent(meaning, subject), operand, rate=rate, **kwargs)
 
 
 # ── Connectives ──────────────────────────────────────────────────────────────
@@ -356,7 +455,7 @@ class ForAll(SubmodelElementCollection):
     Body: Body_t
 
 
-ConditionTerm = Union[StateCondition, And, Or, Not, Exists, ForAll]
+ConditionTerm = Union[StateRelation, Fluent, And, Or, Not, Exists, ForAll]
 
 
 class EffectAnd(SubmodelElementCollection):
@@ -572,7 +671,171 @@ EffectSet_t: TypeAlias = EffectSet  # a field may share the class's id_short
 
 
 # ── Resolve forward references (the term tree is recursive) ──
-for _model in (Translation, Subjects, StateCondition, StateEffect, And, Or, Not, Body, Exists, ForAll, EffectAnd, EffectBody,
+for _model in (Translation, Subjects, Fluent, StateRelation, StateEffect, And, Or, Not, Body, Exists, ForAll, EffectAnd, EffectBody,
                EffectForAll, WhenCondition, WhenThen, When, Outcome, OneOfEffects, PreTerms, InvariantTerms, PostTerms,
                ConditionSet, StartTerms, DuringTerms, EndTerms, EffectSet):
     _model.model_rebuild()
+
+
+# ── Display names ────────────────────────────────────────────────────────────
+# Every term's display name is generated from the term, never authored and never read by a consumer (the table in
+# section 5.9 of docs/execution-model.md). What an author says about a term in words is its ``description``.
+
+OPERATOR_TEXT = {"eq": "=", "neq": "≠", "lt": "<", "leq": "≤", "gt": ">", "geq": "≥", "in": "∈", "notin": "∉",
+                 "assign": ":=", "increase": "+=", "decrease": "-="}
+
+
+def local_name(iri: str) -> str:
+    """The part of an IRI after its last ``/``, ``#`` or ``:`` (``lab:Stoppered`` is ``Stoppered``)."""
+    return iri.rstrip("/#:").replace("#", "/").replace(":", "/").rsplit("/", 1)[-1]
+
+
+def operator_name(term) -> Optional[str]:
+    """The name of the operator symbol a relation or effect carries as a supplemental semantic id."""
+    return next((SYMBOL_NAMES[i] for i in term.supplemental_semantic_ids if i in SYMBOL_NAMES), None)
+
+
+def _number_text(text: str) -> str:
+    try:
+        return f"{float(text):g}"
+    except ValueError:
+        return text
+
+
+def _fit(name: str) -> str:
+    """A display name is at most 128 characters (an AAS name type): a longer one, a formula's text mostly, ends in an ellipsis."""
+    return name if len(name) <= 128 else name[:127] + "…"
+
+
+class _Namer:
+    """Writes the display names of the terms below one capability, goal, process, event or derivation. ``subjects`` are
+    its Subjects; ``roots`` map the idShort path of each group of terms (``("ConditionSet", "Pre")``) to its terms."""
+
+    def __init__(self, subjects: Optional[Subjects], roots: Dict[tuple, Dict[str, object]]):
+        self.subjects, self.roots = subjects, roots
+        self.variables: Dict[tuple, str] = {}
+
+    # structure ----
+    def children(self, term, path: tuple) -> Iterator[tuple]:
+        if isinstance(term, (And, Or, Not, EffectAnd)):
+            yield from ((t, path + (k,)) for k, t in term.term.items())
+        elif isinstance(term, (Exists, ForAll, EffectForAll)):
+            yield from ((t, path + ("Body", k)) for k, t in term.Body.term.items())
+        elif isinstance(term, When):
+            yield from ((t, path + ("Condition", k)) for k, t in term.Condition.term.items())
+            yield from ((t, path + ("Then", k)) for k, t in term.Then.term.items())
+        elif isinstance(term, OneOfEffects):
+            for outcome_id, outcome in term.outcome.items():
+                yield from ((t, path + (outcome_id, k)) for k, t in outcome.term.items())
+
+    def walk(self) -> Iterator[tuple]:
+        stack = [(t, prefix + (k,)) for prefix, terms in self.roots.items() for k, t in terms.items()]
+        while stack:
+            term, path = stack.pop()
+            yield term, path
+            stack.extend(self.children(term, path))
+
+    # naming ----
+    def subject_name(self, reference: ModelReference) -> str:
+        keys = [k.value for k in reference.key]
+        for path in sorted(self.variables, key=len, reverse=True):
+            if tuple(keys[-len(path):]) == path:
+                return self.variables[path]
+        if len(keys) >= 2 and keys[-2] == "Subjects" and keys[-1].isdigit() and self.subjects is not None:
+            index = int(keys[-1])
+            if index < len(self.subjects.value):
+                item = self.subjects.value[index]
+                return (item.display_name or {}).get("en") or f"subject {index}"
+        return keys[-1] if keys else "?"
+
+    def reference_name(self, reference: ModelReference) -> str:
+        keys = [k.value for k in reference.key]
+        name = self.subject_name(reference)
+        if name != (keys[-1] if keys else "?"):
+            return name
+        return keys[-2] if keys[-1] == "Value" and len(keys) > 1 else keys[-1]
+
+    def fluent_name(self, term: Fluent) -> str:
+        meaning = term.supplemental_semantic_ids[0] if term.supplemental_semantic_ids else None
+        subject = self.subject_name(term.Subject.value) if term.Subject.value is not None else "?"
+        return f"{local_name(meaning) if meaning else '?'}({subject})"
+
+    def operand_name(self, term) -> str:
+        operand = term.Term_01
+        if isinstance(operand, Fluent):
+            return self.fluent_name(operand)
+        if isinstance(operand, TermFormula):
+            return formula_view(operand.value, [(a.display_name or {}).get("en", "?") for a in term.Arguments.value]
+                                if term.Arguments is not None else [])
+        if isinstance(operand, TermValueReference):
+            return self.reference_name(operand.value)
+        if isinstance(operand, TermValue):
+            if operand.value_type == "xs:double" or operand.value_type.startswith("xs:int"):
+                return _number_text(operand.value)
+            return local_name(operand.value) if operand.value_type == "xs:anyURI" else str(operand.value)
+        return "?"
+
+    def name(self, term) -> Optional[str]:
+        if isinstance(term, Fluent):
+            return self.fluent_name(term)
+        if isinstance(term, (StateRelation, StateEffect)):
+            op = operator_name(term) or "?"
+            text, fluent_name = OPERATOR_TEXT.get(op, op), self.fluent_name(term.Term_00)
+            rate = self.reference_name(term.Rate.value) if isinstance(term, StateEffect) and term.Rate else None
+            if op in UNARY_OPERATORS:
+                return f"{fluent_name} {'cleared' if op == 'clear' else op}"
+            if term.Term_01 is None:                                      # a Process's effect: its Rate is the amount
+                return f"{fluent_name} {text} {rate} per second" if rate else f"{fluent_name} {text}"
+            operand = self.operand_name(term)
+            if op in ("in", "notin"):
+                return f"{operand} {text} {fluent_name}"
+            if op in ("add", "remove"):
+                return f"{op} {operand} {'to' if op == 'add' else 'from'} {fluent_name}"
+            return f"{fluent_name} {text} {operand}" + (f" at {rate}" if rate else "")
+        if isinstance(term, (Exists, ForAll, EffectForAll)):
+            word = "exists" if isinstance(term, Exists) else "forall"
+            return f"{word} {(term.Variable.display_name or {}).get('en', '?')}"
+        return {And: "and", EffectAnd: "and", Or: "or", Not: "not", When: "when", OneOfEffects: "one of"}.get(type(term))
+
+    def run(self) -> None:
+        for term, path in self.walk():                                    # the variables first: a Fluent names them
+            if isinstance(term, (Exists, ForAll, EffectForAll)):
+                self.variables[path + ("Variable",)] = (term.Variable.display_name or {}).get("en", "?")
+        for term, path in self.walk():
+            if isinstance(term, OneOfEffects):
+                for outcome in term.outcome.values():
+                    meanings = [i for i in outcome.supplemental_semantic_ids]
+                    if meanings:
+                        outcome.display_name = {"en": local_name(meanings[0])}
+            name = self.name(term)
+            if name:
+                term.display_name = {"en": _fit(name)}
+            if isinstance(term, (StateRelation, StateEffect)):
+                term.Term_00.display_name = {"en": _fit(self.fluent_name(term.Term_00))}
+                if isinstance(term.Term_01, Fluent):
+                    term.Term_01.display_name = {"en": _fit(self.fluent_name(term.Term_01))}
+                elif isinstance(term.Term_01, TermFormula):
+                    term.Term_01.display_name = {"en": _fit(self.operand_name(term))}
+
+
+def generate_display_names(subjects: Optional[Subjects], roots: Dict[tuple, Optional[Dict[str, object]]]) -> None:
+    """Write the display name of every term (and of the Fluents inside relations and effects) below the groups of terms
+    ``roots`` (idShort path of the group -> its ``term`` dict), the subjects' names being ``subjects``'. Idempotent."""
+    _Namer(subjects, {path: terms for path, terms in roots.items() if terms}).run()
+
+
+def capability_term_groups(relations) -> Dict[tuple, Dict[str, object]]:
+    """The groups of terms of a capability's CapabilityRelations by their idShort path."""
+    groups: Dict[tuple, Dict[str, object]] = {}
+    for set_, phases in ((relations.ConditionSet, ("Pre", "Invariant", "Post")),
+                         (relations.EffectSet, ("Start", "During", "End"))):
+        for phase in phases:
+            terms = getattr(set_, phase, None) if set_ is not None else None
+            if terms is not None:
+                groups[(set_.id_short, phase)] = terms.term
+    return groups
+
+
+def name_capability_terms(relations) -> None:
+    """Generate the display names of a capability's terms (called when its CapabilityRelations is built)."""
+    generate_display_names(relations.Subjects, capability_term_groups(relations))

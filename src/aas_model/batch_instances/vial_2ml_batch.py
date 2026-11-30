@@ -14,9 +14,7 @@ from aas_model.product_instances.vial_2ml import AAS_ID as VIAL, REQUIRED_SET
 from aas_model.submodel_templates.batch import (
     BatchInformation, BatchProductType, BatchQuantity, Goal, GoalCondition,
 )
-from aas_model.submodel_templates.execution import (
-    ConditionOperator, StateCondition, Subjects, TermSubject, TermValue, TermValueReference, UnitSubject,
-)
+from aas_model.submodel_templates.execution import Subjects, UnitSubject, condition, fluent
 
 AAS_ID = f"{BASE_URL}/aas/Vial2mLBatch0001AAS"
 QUANTITY = 3
@@ -42,15 +40,9 @@ def vial_2ml_batch() -> Batch:
         goal=Goal(
             Subjects=Subjects(value=[UnitSubject(display_name={"en": "The unit"})]),
             Condition=GoalCondition(term={
-                "Term_00": StateCondition(
-                    display_name={"en": "Filled with the fill volume"},
-                    supplemental_semantic_ids=[f"{LAB}ContentVolume"], Subject=TermSubject(value=THE_UNIT),
-                    Operator=ConditionOperator.of("eq"),
-                    ValueReference=TermValueReference(value=REQUIRED_FILL_VOLUME)),
-                "Term_01": StateCondition(
-                    display_name={"en": "Weighed"}, supplemental_semantic_ids=[f"{LAB}Weighed"],
-                    Subject=TermSubject(value=THE_UNIT), Operator=ConditionOperator.of("eq"),
-                    Value=TermValue(value="true", value_type="xs:boolean")),
+                "Term_00": condition(f"{LAB}ContentVolume", THE_UNIT, "eq", REQUIRED_FILL_VOLUME,
+                                     description="Filled with the fill volume"),
+                "Term_01": fluent(f"{LAB}Weighed", THE_UNIT, description="Weighed"),
             }),
         ),
     )

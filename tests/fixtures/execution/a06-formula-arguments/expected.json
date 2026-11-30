@@ -11,23 +11,19 @@
       "invariant": [
         {
           "condition": {
-            "subject": {"subject": 0},
-            "property": "lab:Position",
             "op": "geq",
-            "operand": {
-              "formula": {
-                "+": [
-                  {"-": [{"alias": "NestPosition"}, {"alias": "RimHeight"}]},
-                  {"*": [{"number": 2.0}, {"pi": true}]}
-                ]
-              },
-              "arguments": {
-                "NestPosition": {
-                  "element": "CapabilityDescription/AuxiliaryCapabilities/Dosing/PropertySet/NestPosition/Value"
+            "args": [
+              {"fluent": {"subject": {"subject": 0}, "property": "lab:Position"}},
+              {
+                "formula": {
+                  "+": [{"-": [{"alias": "NestPosition"}, {"alias": "RimHeight"}]}, {"*": [{"number": 2.0}, {"pi": true}]}]
                 },
-                "RimHeight": {"state": {"subject": 1, "property": "lab:RimHeight"}}
+                "arguments": {
+                  "NestPosition": {"element": "CapabilityDescription/AuxiliaryCapabilities/Dosing/PropertySet/NestPosition/Value"},
+                  "RimHeight": {"state": {"subject": 1, "property": "lab:RimHeight"}}
+                }
               }
-            }
+            ]
           }
         }
       ],

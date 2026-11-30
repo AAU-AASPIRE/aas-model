@@ -16,7 +16,7 @@ from __future__ import annotations
 import json
 import sys
 from pathlib import Path
-from typing import Callable, ClassVar, NamedTuple
+from typing import Callable, ClassVar
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
@@ -54,12 +54,14 @@ from aas_model.submodel_templates.capability_description import (  # noqa: E402
 from aas_model.submodel_templates.control_component_instance import ParameterVariable  # noqa: E402
 from aas_model.submodel_templates.coordinates import CoordinateX, CoordinateY, Coordinates, RelativeCoordinate  # noqa: E402
 from aas_model.submodel_templates.execution import (  # noqa: E402
-    And, Body, CarrierSubject, ConditionOperator, ConditionSet, DuringTerms, EffectBody, EffectForAll, EffectOperator,
-    EffectSet, EndTerms, ExecutionCost, ExecutionDuration, ExecutionSubject, Exists, ForAll, FormulaArgument, FormulaArguments, InvariantTerms,
-    Not, OneOfEffects, Or, Outcome, PlaceSubject, PostTerms, PreTerms, QuantifiedVariable, Rate, RequirementSubject,
-    SelfSubject, StartTerms, StateCondition, StateEffect, Subjects, TermFormula, TermSubject, TermValue,
-    TermValueReference, Translation, UnitSubject, When, WhenCondition, WhenThen,
+    And, Body, CarrierSubject, ConditionSet, DuringTerms, EffectBody, EffectForAll, EffectSet, EndTerms, ExecutionCost,
+    ExecutionDuration, ExecutionSubject, Exists, ForAll, Fluent, FormulaOperand,
+    InvariantTerms, Not, OneOfEffects, Or, Outcome, PlaceSubject, PostTerms, PreTerms, QuantifiedVariable,
+    RequirementSubject, SelfSubject, StartTerms, StateRelation, Subjects, TermFormula, TermValue, TermValueReference,
+    Translation, UnitSubject, When, WhenCondition, WhenThen, formula_arguments,
 )
+from aas_model.submodel_templates.execution import condition as exec_condition  # noqa: E402
+from aas_model.submodel_templates.execution import effect as exec_effect, fluent as exec_fluent  # noqa: E402
 from aas_model.submodel_templates.knowledge import (  # noqa: E402
     Derivation, DerivationHolds, DynamicsCondition, DynamicsEffects, Event, Events, Knowledge, Process, Processes,
     StateVariable, StateVariableCardinality, StateVariableInitial, StateVariableValueType,
@@ -254,17 +256,8 @@ def iri(x: str) -> TermValue:
     return TermValue(value=x, value_type="xs:anyURI")
 
 
-class Formula(NamedTuple):
-    """An arithmetic operand: its text, and what each name stands for (a reference, or a reference and the meaning of
-    the subject's property it reads)."""
-    text: str
-    arguments: dict
-
-
-def arguments(table: dict) -> FormulaArguments:
-    return FormulaArguments(argument={name: (FormulaArgument(value=ref[0], supplemental_semantic_ids=[ref[1]])
-                                             if isinstance(ref, tuple) else FormulaArgument(value=ref))
-                                      for name, ref in table.items()})
+Formula = FormulaOperand                   # an arithmetic operand: its text and what each name stands for
+arguments = formula_arguments
 
 
 def _operand(operand) -> dict:
@@ -277,17 +270,19 @@ def _operand(operand) -> dict:
     return {"Formula": TermFormula(value=operand.text), "Arguments": arguments(operand.arguments)}
 
 
-def condition(name: str, meaning: str | None, subject: ModelReference, operator: str, operand=None) -> StateCondition:
-    return StateCondition(display_name={"en": name}, supplemental_semantic_ids=[meaning] if meaning else [],
-                          Subject=TermSubject(value=subject), Operator=ConditionOperator.of(operator),
-                          **_operand(operand))
+# What the fixtures' authors say in words about a term is its description; its display name is generated.
+def holds(name: str, meaning: str | None, subject: ModelReference) -> Fluent:
+    """A boolean state variable as a condition: it holds where its value is known to be true."""
+    return exec_fluent(meaning, subject, description=name)
+
+
+def condition(name: str, meaning: str | None, subject: ModelReference, operator: str, operand=None) -> StateRelation:
+    return exec_condition(meaning, subject, operator, operand, description=name)
 
 
 def effect(name: str, meaning: str | None, subject: ModelReference, operator: str, operand=None,
-           rate: ModelReference | None = None) -> StateEffect:
-    return StateEffect(display_name={"en": name}, supplemental_semantic_ids=[meaning] if meaning else [],
-                       Subject=TermSubject(value=subject), Operator=EffectOperator.of(operator),
-                       Rate=Rate(value=rate) if rate else None, **_operand(operand))
+           rate: ModelReference | None = None):
+    return exec_effect(meaning, subject, operator, operand, rate=rate, description=name)
 
 
 def terms(items) -> dict:
@@ -295,15 +290,15 @@ def terms(items) -> dict:
 
 
 def conj(name: str, *items) -> And:
-    return And(display_name={"en": name}, term=terms(items))
+    return And(description=name, term=terms(items))
 
 
 def disj(name: str, *items) -> Or:
-    return Or(display_name={"en": name}, term=terms(items))
+    return Or(description=name, term=terms(items))
 
 
 def negation(name: str, *items) -> Not:
-    return Not(display_name={"en": name}, term=terms(items))
+    return Not(description=name, term=terms(items))
 
 
 def variable(text: str, meaning: str = PRODUCT_ASSET_TYPE) -> QuantifiedVariable:
@@ -311,24 +306,24 @@ def variable(text: str, meaning: str = PRODUCT_ASSET_TYPE) -> QuantifiedVariable
 
 
 def exists(name: str, var: QuantifiedVariable, *body) -> Exists:
-    return Exists(display_name={"en": name}, Variable=var, Body=Body(term=terms(body)))
+    return Exists(description=name, Variable=var, Body=Body(term=terms(body)))
 
 
 def for_all(name: str, var: QuantifiedVariable, *body) -> ForAll:
-    return ForAll(display_name={"en": name}, Variable=var, Body=Body(term=terms(body)))
+    return ForAll(description=name, Variable=var, Body=Body(term=terms(body)))
 
 
 def for_all_effects(name: str, var: QuantifiedVariable, *body) -> EffectForAll:
-    return EffectForAll(display_name={"en": name}, Variable=var, Body=EffectBody(term=terms(body)))
+    return EffectForAll(description=name, Variable=var, Body=EffectBody(term=terms(body)))
 
 
 def when(name: str, if_: list, then: list) -> When:
-    return When(display_name={"en": name}, Condition=WhenCondition(term=terms(if_)), Then=WhenThen(term=terms(then)))
+    return When(description=name, Condition=WhenCondition(term=terms(if_)), Then=WhenThen(term=terms(then)))
 
 
 def one_of(name: str, meaning: str, **outcomes) -> OneOfEffects:
     """``outcomes``: idShort -> (meaning, effects)."""
-    return OneOfEffects(display_name={"en": name}, supplemental_semantic_ids=[EXEC_ONE_OF, meaning], outcome={
+    return OneOfEffects(description=name, supplemental_semantic_ids=[EXEC_ONE_OF, meaning], outcome={
         id_short: Outcome(supplemental_semantic_ids=[m], term=terms(effects)) for id_short, (m, effects) in outcomes.items()})
 
 
@@ -624,11 +619,11 @@ def b02(name):
     cap = Cap(aas_id(name), "Inspection", lab("Inspection"), OFFERED)
     vial = cap.subject(0)
     cap.build([unit("Unit inspected")], pre=[
-        disj("Weighed or stoppered", condition("Unit weighed", WEIGHED, vial, "eq", boolean(True)),
-             condition("Unit stoppered", STOPPERED, vial, "eq", boolean(True))),
-        negation("Not inspected", condition("Unit inspected", INSPECTED, vial, "eq", boolean(True))),
-        conj("Stoppered and not capped", condition("Unit stoppered", STOPPERED, vial, "eq", boolean(True)),
-             negation("Not capped", condition("Unit capped", CAPPED, vial, "eq", boolean(True))))])
+        disj("Weighed or stoppered", holds("Unit weighed", WEIGHED, vial),
+             holds("Unit stoppered", STOPPERED, vial)),
+        negation("Not inspected", holds("Unit inspected", INSPECTED, vial)),
+        conj("Stoppered and not capped", holds("Unit stoppered", STOPPERED, vial),
+             negation("Not capped", holds("Unit capped", CAPPED, vial)))])
     return one(name, cap)
 
 
@@ -639,7 +634,7 @@ def b03(name):
     cap.build([this("This tray")], pre=[exists(
         "A weighed unit is on the tray", variable("Any unit on the tray"),
         condition("Unit held here", HELD_BY, any_unit, "eq", tray),
-        condition("Unit weighed", WEIGHED, any_unit, "eq", boolean(True)))])
+        holds("Unit weighed", WEIGHED, any_unit))])
     return one(name, cap)
 
 
@@ -649,7 +644,7 @@ def b04(name):
     every = cap.inside("ConditionSet/Pre/Term_00/Variable")
     cap.build([this("This tray")], pre=[for_all(
         "Every unit is weighed", variable("Every unit"),
-        condition("Unit weighed", WEIGHED, every, "eq", boolean(True)))])
+        holds("Unit weighed", WEIGHED, every))])
     return one(name, cap)
 
 
@@ -720,7 +715,7 @@ def c03(name):
                                    Key(type_="ReferenceElement", value="0")))
     goal = Goal(Subjects=Subjects(value=[unit("The unit")]), Condition=GoalCondition(term=terms([
         condition("Filled with the required volume", CV, the_unit, "eq", filling.prop("FillVolume")),
-        condition("Weighed", WEIGHED, the_unit, "eq", boolean(True))])))
+        holds("Weighed", WEIGHED, the_unit)])))
     return [
         make_aas(product, FixtureProduct, capability_description=describe(filling)),
         make_aas(batch, Batch, batch_information=BatchInformation(
@@ -802,7 +797,8 @@ def preference_ref(batch: str, name: str) -> ModelReference:
 def c05(name):
     def parts(the_unit, batch):
         def is_(meaning, value):
-            return condition(meaning.rsplit("/", 1)[-1], meaning, the_unit, "eq", boolean(value))
+            name = meaning.rsplit("/", 1)[-1]
+            return holds(name, meaning, the_unit) if value else condition(name, meaning, the_unit, "eq", boolean(False))
         return dict(condition=[is_(STOPPERED, True)], Constraints=constraints(
             always("Never spoiled", is_(SPOILED, False)),
             sometime("Weighed at some point", is_(WEIGHED, True)),
@@ -816,9 +812,9 @@ def c05(name):
 @fixture("c06-goal-preferences")
 def c06(name):
     def parts(the_unit, batch):
-        return dict(condition=[condition("Weighed", WEIGHED, the_unit, "eq", boolean(True))], Preferences=preferences(
+        return dict(condition=[holds("Weighed", WEIGHED, the_unit)], Preferences=preferences(
             InTolerance=preference("Fill in tolerance", 5, condition("In tolerance", FILL_RESULT, the_unit, "eq", iri(IN_TOLERANCE))),
-            Capped=preference("Unit capped", 1, condition("Capped", CAPPED, the_unit, "eq", boolean(True)))))
+            Capped=preference("Unit capped", 1, holds("Capped", CAPPED, the_unit))))
     return goal_environment(name, parts)
 
 
@@ -826,7 +822,7 @@ def c06(name):
 def c07(name):
     def parts(the_unit, batch):
         return dict(
-            condition=[condition("Weighed", WEIGHED, the_unit, "eq", boolean(True))],
+            condition=[holds("Weighed", WEIGHED, the_unit)],
             Preferences=preferences(InTolerance=preference(
                 "Fill in tolerance", 5, condition("In tolerance", FILL_RESULT, the_unit, "eq", iri(IN_TOLERANCE)))),
             Metric=metric("minimize", "Time + 2 * Cost + Penalty", {
@@ -838,7 +834,7 @@ def c07(name):
 @fixture("c08-goal-metric-state")
 def c08(name):
     def parts(the_unit, batch):
-        return dict(condition=[condition("Weighed", WEIGHED, the_unit, "eq", boolean(True))],
+        return dict(condition=[holds("Weighed", WEIGHED, the_unit)],
                     Metric=metric("maximize", "Content", {"Content": (the_unit, CV)}))
     return goal_environment(name, parts)
 
@@ -968,8 +964,8 @@ def d04(name):
 def d05(name):
     def build(cap):
         vial = cap.subject(0)
-        cap.build([unit()], pre=[negation("Neither", condition("Unit weighed", WEIGHED, vial, "eq", boolean(True)),
-                                          condition("Unit capped", CAPPED, vial, "eq", boolean(True)))])
+        cap.build([unit()], pre=[negation("Neither", holds("Unit weighed", WEIGHED, vial),
+                                          holds("Unit capped", CAPPED, vial))])
     return dosing(name, build)
 
 
@@ -1011,8 +1007,8 @@ def d10(name):
         outside = cap.inside("ConditionSet/Pre/Term_00/Variable")
         cap.build([unit()], pre=[
             exists("A unit is weighed", variable("Any unit"),
-                   condition("Unit weighed", WEIGHED, outside, "eq", boolean(True))),
-            condition("Unit weighed", WEIGHED, outside, "eq", boolean(True))])
+                   holds("Unit weighed", WEIGHED, outside)),
+            holds("Unit weighed", WEIGHED, outside)])
     return dosing(name, build)
 
 
@@ -1083,13 +1079,33 @@ def d19(name):
 
 @fixture("d42-structure-kind-operator")
 def d42(name):
-    """An Operator whose symbol the model does not know (relation1's approx): the value is not a symbol of the kind's list."""
+    """A relation whose operator symbol the model does not know (relation1's approx): not a symbol of the kind's list."""
     def build(cap):
-        class _AnyOperator(ConditionOperator):                           # the template's own refuses it: FORM_CHOICES
-            FORM_CHOICES = ()
         term = condition("Content about one", CV, cap.subject(0), "eq", number(1.0))
-        term.Operator = _AnyOperator(value="http://www.openmath.org/cd/relation1#approx", value_type="xs:anyURI")
+        term.supplemental_semantic_ids = ["http://www.openmath.org/cd/relation1#approx"]
         cap.build([unit()], pre=[term])
+    return dosing(name, build)
+
+
+@fixture("d43-fluent-not-boolean")
+def d43(name):
+    """A bare Fluent is a condition that holds where its boolean value is known true: this one is a number."""
+    return dosing(name, lambda cap: cap.build([unit()], pre=[holds("Unit holds some content", CV, cap.subject(0))]))
+
+
+@fixture("d44-structure-operand-unary")
+def d44(name):
+    """A unary operator (unchanged) with an operand."""
+    return dosing(name, lambda cap: cap.build([unit()], invariant=[
+        condition("Content kept", CV, cap.subject(0), "unchanged", number(1.0))]))
+
+
+@fixture("d45-operand-type-fluent")
+def d45(name):
+    """A number compared with a boolean Fluent: the operand's value type is not the Fluent's."""
+    def build(cap):
+        vial = cap.subject(0)
+        cap.build([unit()], pre=[condition("Unit holds as much as it is weighed", CV, vial, "eq", exec_fluent(WEIGHED, vial))])
     return dosing(name, build)
 
 
@@ -1191,15 +1207,15 @@ def d35(name):
 @fixture("d36-goal-time")
 def d36(name):
     def parts(the_unit, batch):
-        return dict(condition=[condition("Stoppered", STOPPERED, the_unit, "eq", boolean(True))], Constraints=constraints(
-            within("Stoppered at once", 0, condition("Stoppered", STOPPERED, the_unit, "eq", boolean(True)))))
+        return dict(condition=[holds("Stoppered", STOPPERED, the_unit)], Constraints=constraints(
+            within("Stoppered at once", 0, holds("Stoppered", STOPPERED, the_unit))))
     return goal_environment(name, parts)
 
 
 @fixture("d37-preference-weight")
 def d37(name):
     def parts(the_unit, batch):
-        return dict(condition=[condition("Weighed", WEIGHED, the_unit, "eq", boolean(True))], Preferences=preferences(
+        return dict(condition=[holds("Weighed", WEIGHED, the_unit)], Preferences=preferences(
             InTolerance=preference("Fill in tolerance", None,
                                    condition("In tolerance", FILL_RESULT, the_unit, "eq", iri(IN_TOLERANCE)))))
     return goal_environment(name, parts)
@@ -1208,7 +1224,7 @@ def d37(name):
 @fixture("d38-metric-unknown")
 def d38(name):
     def parts(the_unit, batch):
-        return dict(condition=[condition("Weighed", WEIGHED, the_unit, "eq", boolean(True))], Metric=metric(
+        return dict(condition=[holds("Weighed", WEIGHED, the_unit)], Metric=metric(
             "minimize", "Bogus", {"Bogus": total(f"{BASE_URL}/execution/Metric/Bogus/1/0")}))
     return goal_environment(name, parts)
 

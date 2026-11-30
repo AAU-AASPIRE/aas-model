@@ -3,7 +3,7 @@
     {
       "code": "operator.during",
       "severity": "error",
-      "path": "CapabilityDescription/AuxiliaryCapabilities/Dosing/CapabilityRelations/EffectSet/During/Term_00/Operator"
+      "path": "CapabilityDescription/AuxiliaryCapabilities/Dosing/CapabilityRelations/EffectSet/During/Term_00"
     }
   ]
 }

@@ -15,18 +15,14 @@
       "end": [
         {
           "effect": {
-            "subject": {"subject": 0},
-            "property": "lab:ContentVolume",
             "op": "increase",
-            "operand": {"number": 2.0}
+            "args": [{"fluent": {"subject": {"subject": 0}, "property": "lab:ContentVolume"}}, {"number": 2.0}]
           }
         },
         {
           "effect": {
-            "subject": {"subject": 1},
-            "property": "lab:ContentVolume",
             "op": "decrease",
-            "operand": {"number": 2.0}
+            "args": [{"fluent": {"subject": {"subject": 1}, "property": "lab:ContentVolume"}}, {"number": 2.0}]
           }
         }
       ],

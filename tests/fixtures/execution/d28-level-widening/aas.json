@@ -309,10 +309,16 @@
                           },
                           "value": [
                             {
-                              "displayName": [
+                              "description": [
                                 {
                                   "language": "en",
                                   "text": "Axis lifted"
+                                }
+                              ],
+                              "displayName": [
+                                {
+                                  "language": "en",
+                                  "text": "Position(This axis) ≥ 3"
                                 }
                               ],
                               "idShort": "Term_00",
@@ -321,7 +327,7 @@
                                 "keys": [
                                   {
                                     "type": "GlobalReference",
-                                    "value": "https://smartproductionlab.aau.dk/execution/Condition/1/0"
+                                    "value": "https://smartproductionlab.aau.dk/execution/Relation/1/0"
                                   }
                                 ],
                                 "type": "ExternalReference"
@@ -331,7 +337,7 @@
                                   "keys": [
                                     {
                                       "type": "GlobalReference",
-                                      "value": "https://smartproductionlab.aau.dk/semantics/Position"
+                                      "value": "http://www.openmath.org/cd/relation1#geq"
                                     }
                                   ],
                                   "type": "ExternalReference"
@@ -339,70 +345,87 @@
                               ],
                               "value": [
                                 {
-                                  "description": [
+                                  "displayName": [
                                     {
                                       "language": "en",
-                                      "text": "The subject whose property the term is about: an item of Subjects."
+                                      "text": "Position(This axis)"
                                     }
                                   ],
-                                  "idShort": "Subject",
-                                  "modelType": "ReferenceElement",
+                                  "idShort": "Term_00",
+                                  "modelType": "SubmodelElementCollection",
                                   "semanticId": {
                                     "keys": [
                                       {
                                         "type": "GlobalReference",
-                                        "value": "https://smartproductionlab.aau.dk/execution/Term/Subject/1/0"
+                                        "value": "https://smartproductionlab.aau.dk/execution/Fluent/1/0"
                                       }
                                     ],
                                     "type": "ExternalReference"
                                   },
-                                  "value": {
-                                    "keys": [
-                                      {
-                                        "type": "Submodel",
-                                        "value": "https://smartproductionlab.aau.dk/aas/fixtures/d28-level-widening/component/submodels/CapabilityDescription"
+                                  "supplementalSemanticIds": [
+                                    {
+                                      "keys": [
+                                        {
+                                          "type": "GlobalReference",
+                                          "value": "https://smartproductionlab.aau.dk/semantics/Position"
+                                        }
+                                      ],
+                                      "type": "ExternalReference"
+                                    }
+                                  ],
+                                  "value": [
+                                    {
+                                      "description": [
+                                        {
+                                          "language": "en",
+                                          "text": "The subject whose property the Fluent is about: an item of Subjects."
+                                        }
+                                      ],
+                                      "idShort": "Subject",
+                                      "modelType": "ReferenceElement",
+                                      "semanticId": {
+                                        "keys": [
+                                          {
+                                            "type": "GlobalReference",
+                                            "value": "https://smartproductionlab.aau.dk/execution/Term/Subject/1/0"
+                                          }
+                                        ],
+                                        "type": "ExternalReference"
                                       },
-                                      {
-                                        "type": "SubmodelElementCollection",
-                                        "value": "AuxiliaryCapabilities"
-                                      },
-                                      {
-                                        "type": "SubmodelElementCollection",
-                                        "value": "Positioning"
-                                      },
-                                      {
-                                        "type": "SubmodelElementCollection",
-                                        "value": "CapabilityRelations"
-                                      },
-                                      {
-                                        "type": "SubmodelElementList",
-                                        "value": "Subjects"
-                                      },
-                                      {
-                                        "type": "ReferenceElement",
-                                        "value": "0"
+                                      "value": {
+                                        "keys": [
+                                          {
+                                            "type": "Submodel",
+                                            "value": "https://smartproductionlab.aau.dk/aas/fixtures/d28-level-widening/component/submodels/CapabilityDescription"
+                                          },
+                                          {
+                                            "type": "SubmodelElementCollection",
+                                            "value": "AuxiliaryCapabilities"
+                                          },
+                                          {
+                                            "type": "SubmodelElementCollection",
+                                            "value": "Positioning"
+                                          },
+                                          {
+                                            "type": "SubmodelElementCollection",
+                                            "value": "CapabilityRelations"
+                                          },
+                                          {
+                                            "type": "SubmodelElementList",
+                                            "value": "Subjects"
+                                          },
+                                          {
+                                            "type": "ReferenceElement",
+                                            "value": "0"
+                                          }
+                                        ],
+                                        "type": "ModelReference"
                                       }
-                                    ],
-                                    "type": "ModelReference"
-                                  }
+                                    }
+                                  ]
                                 },
                                 {
-                                  "idShort": "Operator",
-                                  "modelType": "Property",
-                                  "semanticId": {
-                                    "keys": [
-                                      {
-                                        "type": "GlobalReference",
-                                        "value": "https://smartproductionlab.aau.dk/execution/Condition/Operator/1/0"
-                                      }
-                                    ],
-                                    "type": "ExternalReference"
-                                  },
-                                  "value": "http://www.openmath.org/cd/relation1#geq",
-                                  "valueType": "xs:anyURI"
-                                },
-                                {
-                                  "idShort": "Value",
+                                  "idShort": "Term_01",
                                   "modelType": "Property",
                                   "semanticId": {
                                     "keys": [
@@ -461,10 +484,16 @@
                           },
                           "value": [
                             {
-                              "displayName": [
+                              "description": [
                                 {
                                   "language": "en",
                                   "text": "Unit no longer weighed"
+                                }
+                              ],
+                              "displayName": [
+                                {
+                                  "language": "en",
+                                  "text": "Weighed(Unit moved) := false"
                                 }
                               ],
                               "idShort": "Term_00",
@@ -483,7 +512,7 @@
                                   "keys": [
                                     {
                                       "type": "GlobalReference",
-                                      "value": "https://smartproductionlab.aau.dk/semantics/Weighed"
+                                      "value": "https://smartproductionlab.aau.dk/cd/exec-effects#assign"
                                     }
                                   ],
                                   "type": "ExternalReference"
@@ -491,70 +520,87 @@
                               ],
                               "value": [
                                 {
-                                  "description": [
+                                  "displayName": [
                                     {
                                       "language": "en",
-                                      "text": "The subject whose property the term is about: an item of Subjects."
+                                      "text": "Weighed(Unit moved)"
                                     }
                                   ],
-                                  "idShort": "Subject",
-                                  "modelType": "ReferenceElement",
+                                  "idShort": "Term_00",
+                                  "modelType": "SubmodelElementCollection",
                                   "semanticId": {
                                     "keys": [
                                       {
                                         "type": "GlobalReference",
-                                        "value": "https://smartproductionlab.aau.dk/execution/Term/Subject/1/0"
+                                        "value": "https://smartproductionlab.aau.dk/execution/Fluent/1/0"
                                       }
                                     ],
                                     "type": "ExternalReference"
                                   },
-                                  "value": {
-                                    "keys": [
-                                      {
-                                        "type": "Submodel",
-                                        "value": "https://smartproductionlab.aau.dk/aas/fixtures/d28-level-widening/component/submodels/CapabilityDescription"
+                                  "supplementalSemanticIds": [
+                                    {
+                                      "keys": [
+                                        {
+                                          "type": "GlobalReference",
+                                          "value": "https://smartproductionlab.aau.dk/semantics/Weighed"
+                                        }
+                                      ],
+                                      "type": "ExternalReference"
+                                    }
+                                  ],
+                                  "value": [
+                                    {
+                                      "description": [
+                                        {
+                                          "language": "en",
+                                          "text": "The subject whose property the Fluent is about: an item of Subjects."
+                                        }
+                                      ],
+                                      "idShort": "Subject",
+                                      "modelType": "ReferenceElement",
+                                      "semanticId": {
+                                        "keys": [
+                                          {
+                                            "type": "GlobalReference",
+                                            "value": "https://smartproductionlab.aau.dk/execution/Term/Subject/1/0"
+                                          }
+                                        ],
+                                        "type": "ExternalReference"
                                       },
-                                      {
-                                        "type": "SubmodelElementCollection",
-                                        "value": "AuxiliaryCapabilities"
-                                      },
-                                      {
-                                        "type": "SubmodelElementCollection",
-                                        "value": "Positioning"
-                                      },
-                                      {
-                                        "type": "SubmodelElementCollection",
-                                        "value": "CapabilityRelations"
-                                      },
-                                      {
-                                        "type": "SubmodelElementList",
-                                        "value": "Subjects"
-                                      },
-                                      {
-                                        "type": "ReferenceElement",
-                                        "value": "1"
+                                      "value": {
+                                        "keys": [
+                                          {
+                                            "type": "Submodel",
+                                            "value": "https://smartproductionlab.aau.dk/aas/fixtures/d28-level-widening/component/submodels/CapabilityDescription"
+                                          },
+                                          {
+                                            "type": "SubmodelElementCollection",
+                                            "value": "AuxiliaryCapabilities"
+                                          },
+                                          {
+                                            "type": "SubmodelElementCollection",
+                                            "value": "Positioning"
+                                          },
+                                          {
+                                            "type": "SubmodelElementCollection",
+                                            "value": "CapabilityRelations"
+                                          },
+                                          {
+                                            "type": "SubmodelElementList",
+                                            "value": "Subjects"
+                                          },
+                                          {
+                                            "type": "ReferenceElement",
+                                            "value": "1"
+                                          }
+                                        ],
+                                        "type": "ModelReference"
                                       }
-                                    ],
-                                    "type": "ModelReference"
-                                  }
+                                    }
+                                  ]
                                 },
                                 {
-                                  "idShort": "Operator",
-                                  "modelType": "Property",
-                                  "semanticId": {
-                                    "keys": [
-                                      {
-                                        "type": "GlobalReference",
-                                        "value": "https://smartproductionlab.aau.dk/execution/Effect/Operator/1/0"
-                                      }
-                                    ],
-                                    "type": "ExternalReference"
-                                  },
-                                  "value": "https://smartproductionlab.aau.dk/cd/exec-effects#assign",
-                                  "valueType": "xs:anyURI"
-                                },
-                                {
-                                  "idShort": "Value",
+                                  "idShort": "Term_01",
                                   "modelType": "Property",
                                   "semanticId": {
                                     "keys": [
@@ -1107,10 +1153,16 @@
                           },
                           "value": [
                             {
-                              "displayName": [
+                              "description": [
                                 {
                                   "language": "en",
                                   "text": "Needle lifted"
+                                }
+                              ],
+                              "displayName": [
+                                {
+                                  "language": "en",
+                                  "text": "Position(Needle axis) ≥ 1"
                                 }
                               ],
                               "idShort": "Term_00",
@@ -1119,7 +1171,7 @@
                                 "keys": [
                                   {
                                     "type": "GlobalReference",
-                                    "value": "https://smartproductionlab.aau.dk/execution/Condition/1/0"
+                                    "value": "https://smartproductionlab.aau.dk/execution/Relation/1/0"
                                   }
                                 ],
                                 "type": "ExternalReference"
@@ -1129,7 +1181,7 @@
                                   "keys": [
                                     {
                                       "type": "GlobalReference",
-                                      "value": "https://smartproductionlab.aau.dk/semantics/Position"
+                                      "value": "http://www.openmath.org/cd/relation1#geq"
                                     }
                                   ],
                                   "type": "ExternalReference"
@@ -1137,70 +1189,87 @@
                               ],
                               "value": [
                                 {
-                                  "description": [
+                                  "displayName": [
                                     {
                                       "language": "en",
-                                      "text": "The subject whose property the term is about: an item of Subjects."
+                                      "text": "Position(Needle axis)"
                                     }
                                   ],
-                                  "idShort": "Subject",
-                                  "modelType": "ReferenceElement",
+                                  "idShort": "Term_00",
+                                  "modelType": "SubmodelElementCollection",
                                   "semanticId": {
                                     "keys": [
                                       {
                                         "type": "GlobalReference",
-                                        "value": "https://smartproductionlab.aau.dk/execution/Term/Subject/1/0"
+                                        "value": "https://smartproductionlab.aau.dk/execution/Fluent/1/0"
                                       }
                                     ],
                                     "type": "ExternalReference"
                                   },
-                                  "value": {
-                                    "keys": [
-                                      {
-                                        "type": "Submodel",
-                                        "value": "https://smartproductionlab.aau.dk/aas/fixtures/d28-level-widening/module/submodels/CapabilityDescription"
+                                  "supplementalSemanticIds": [
+                                    {
+                                      "keys": [
+                                        {
+                                          "type": "GlobalReference",
+                                          "value": "https://smartproductionlab.aau.dk/semantics/Position"
+                                        }
+                                      ],
+                                      "type": "ExternalReference"
+                                    }
+                                  ],
+                                  "value": [
+                                    {
+                                      "description": [
+                                        {
+                                          "language": "en",
+                                          "text": "The subject whose property the Fluent is about: an item of Subjects."
+                                        }
+                                      ],
+                                      "idShort": "Subject",
+                                      "modelType": "ReferenceElement",
+                                      "semanticId": {
+                                        "keys": [
+                                          {
+                                            "type": "GlobalReference",
+                                            "value": "https://smartproductionlab.aau.dk/execution/Term/Subject/1/0"
+                                          }
+                                        ],
+                                        "type": "ExternalReference"
                                       },
-                                      {
-                                        "type": "SubmodelElementCollection",
-                                        "value": "AuxiliaryCapabilities"
-                                      },
-                                      {
-                                        "type": "SubmodelElementCollection",
-                                        "value": "NeedlePositioning"
-                                      },
-                                      {
-                                        "type": "SubmodelElementCollection",
-                                        "value": "CapabilityRelations"
-                                      },
-                                      {
-                                        "type": "SubmodelElementList",
-                                        "value": "Subjects"
-                                      },
-                                      {
-                                        "type": "ReferenceElement",
-                                        "value": "1"
+                                      "value": {
+                                        "keys": [
+                                          {
+                                            "type": "Submodel",
+                                            "value": "https://smartproductionlab.aau.dk/aas/fixtures/d28-level-widening/module/submodels/CapabilityDescription"
+                                          },
+                                          {
+                                            "type": "SubmodelElementCollection",
+                                            "value": "AuxiliaryCapabilities"
+                                          },
+                                          {
+                                            "type": "SubmodelElementCollection",
+                                            "value": "NeedlePositioning"
+                                          },
+                                          {
+                                            "type": "SubmodelElementCollection",
+                                            "value": "CapabilityRelations"
+                                          },
+                                          {
+                                            "type": "SubmodelElementList",
+                                            "value": "Subjects"
+                                          },
+                                          {
+                                            "type": "ReferenceElement",
+                                            "value": "1"
+                                          }
+                                        ],
+                                        "type": "ModelReference"
                                       }
-                                    ],
-                                    "type": "ModelReference"
-                                  }
+                                    }
+                                  ]
                                 },
                                 {
-                                  "idShort": "Operator",
-                                  "modelType": "Property",
-                                  "semanticId": {
-                                    "keys": [
-                                      {
-                                        "type": "GlobalReference",
-                                        "value": "https://smartproductionlab.aau.dk/execution/Condition/Operator/1/0"
-                                      }
-                                    ],
-                                    "type": "ExternalReference"
-                                  },
-                                  "value": "http://www.openmath.org/cd/relation1#geq",
-                                  "valueType": "xs:anyURI"
-                                },
-                                {
-                                  "idShort": "Value",
+                                  "idShort": "Term_01",
                                   "modelType": "Property",
                                   "semanticId": {
                                     "keys": [
@@ -1217,10 +1286,16 @@
                               ]
                             },
                             {
-                              "displayName": [
+                              "description": [
                                 {
                                   "language": "en",
                                   "text": "Unit empty"
+                                }
+                              ],
+                              "displayName": [
+                                {
+                                  "language": "en",
+                                  "text": "ContentVolume(Unit moved) = 0"
                                 }
                               ],
                               "idShort": "Term_01",
@@ -1229,7 +1304,7 @@
                                 "keys": [
                                   {
                                     "type": "GlobalReference",
-                                    "value": "https://smartproductionlab.aau.dk/execution/Condition/1/0"
+                                    "value": "https://smartproductionlab.aau.dk/execution/Relation/1/0"
                                   }
                                 ],
                                 "type": "ExternalReference"
@@ -1239,7 +1314,7 @@
                                   "keys": [
                                     {
                                       "type": "GlobalReference",
-                                      "value": "https://smartproductionlab.aau.dk/semantics/ContentVolume"
+                                      "value": "http://www.openmath.org/cd/relation1#eq"
                                     }
                                   ],
                                   "type": "ExternalReference"
@@ -1247,70 +1322,87 @@
                               ],
                               "value": [
                                 {
-                                  "description": [
+                                  "displayName": [
                                     {
                                       "language": "en",
-                                      "text": "The subject whose property the term is about: an item of Subjects."
+                                      "text": "ContentVolume(Unit moved)"
                                     }
                                   ],
-                                  "idShort": "Subject",
-                                  "modelType": "ReferenceElement",
+                                  "idShort": "Term_00",
+                                  "modelType": "SubmodelElementCollection",
                                   "semanticId": {
                                     "keys": [
                                       {
                                         "type": "GlobalReference",
-                                        "value": "https://smartproductionlab.aau.dk/execution/Term/Subject/1/0"
+                                        "value": "https://smartproductionlab.aau.dk/execution/Fluent/1/0"
                                       }
                                     ],
                                     "type": "ExternalReference"
                                   },
-                                  "value": {
-                                    "keys": [
-                                      {
-                                        "type": "Submodel",
-                                        "value": "https://smartproductionlab.aau.dk/aas/fixtures/d28-level-widening/module/submodels/CapabilityDescription"
+                                  "supplementalSemanticIds": [
+                                    {
+                                      "keys": [
+                                        {
+                                          "type": "GlobalReference",
+                                          "value": "https://smartproductionlab.aau.dk/semantics/ContentVolume"
+                                        }
+                                      ],
+                                      "type": "ExternalReference"
+                                    }
+                                  ],
+                                  "value": [
+                                    {
+                                      "description": [
+                                        {
+                                          "language": "en",
+                                          "text": "The subject whose property the Fluent is about: an item of Subjects."
+                                        }
+                                      ],
+                                      "idShort": "Subject",
+                                      "modelType": "ReferenceElement",
+                                      "semanticId": {
+                                        "keys": [
+                                          {
+                                            "type": "GlobalReference",
+                                            "value": "https://smartproductionlab.aau.dk/execution/Term/Subject/1/0"
+                                          }
+                                        ],
+                                        "type": "ExternalReference"
                                       },
-                                      {
-                                        "type": "SubmodelElementCollection",
-                                        "value": "AuxiliaryCapabilities"
-                                      },
-                                      {
-                                        "type": "SubmodelElementCollection",
-                                        "value": "NeedlePositioning"
-                                      },
-                                      {
-                                        "type": "SubmodelElementCollection",
-                                        "value": "CapabilityRelations"
-                                      },
-                                      {
-                                        "type": "SubmodelElementList",
-                                        "value": "Subjects"
-                                      },
-                                      {
-                                        "type": "ReferenceElement",
-                                        "value": "2"
+                                      "value": {
+                                        "keys": [
+                                          {
+                                            "type": "Submodel",
+                                            "value": "https://smartproductionlab.aau.dk/aas/fixtures/d28-level-widening/module/submodels/CapabilityDescription"
+                                          },
+                                          {
+                                            "type": "SubmodelElementCollection",
+                                            "value": "AuxiliaryCapabilities"
+                                          },
+                                          {
+                                            "type": "SubmodelElementCollection",
+                                            "value": "NeedlePositioning"
+                                          },
+                                          {
+                                            "type": "SubmodelElementCollection",
+                                            "value": "CapabilityRelations"
+                                          },
+                                          {
+                                            "type": "SubmodelElementList",
+                                            "value": "Subjects"
+                                          },
+                                          {
+                                            "type": "ReferenceElement",
+                                            "value": "2"
+                                          }
+                                        ],
+                                        "type": "ModelReference"
                                       }
-                                    ],
-                                    "type": "ModelReference"
-                                  }
+                                    }
+                                  ]
                                 },
                                 {
-                                  "idShort": "Operator",
-                                  "modelType": "Property",
-                                  "semanticId": {
-                                    "keys": [
-                                      {
-                                        "type": "GlobalReference",
-                                        "value": "https://smartproductionlab.aau.dk/execution/Condition/Operator/1/0"
-                                      }
-                                    ],
-                                    "type": "ExternalReference"
-                                  },
-                                  "value": "http://www.openmath.org/cd/relation1#eq",
-                                  "valueType": "xs:anyURI"
-                                },
-                                {
-                                  "idShort": "Value",
+                                  "idShort": "Term_01",
                                   "modelType": "Property",
                                   "semanticId": {
                                     "keys": [
@@ -1369,10 +1461,16 @@
                           },
                           "value": [
                             {
-                              "displayName": [
+                              "description": [
                                 {
                                   "language": "en",
                                   "text": "Unit no longer weighed"
+                                }
+                              ],
+                              "displayName": [
+                                {
+                                  "language": "en",
+                                  "text": "Weighed(Unit moved) := false"
                                 }
                               ],
                               "idShort": "Term_00",
@@ -1391,7 +1489,7 @@
                                   "keys": [
                                     {
                                       "type": "GlobalReference",
-                                      "value": "https://smartproductionlab.aau.dk/semantics/Weighed"
+                                      "value": "https://smartproductionlab.aau.dk/cd/exec-effects#assign"
                                     }
                                   ],
                                   "type": "ExternalReference"
@@ -1399,70 +1497,87 @@
                               ],
                               "value": [
                                 {
-                                  "description": [
+                                  "displayName": [
                                     {
                                       "language": "en",
-                                      "text": "The subject whose property the term is about: an item of Subjects."
+                                      "text": "Weighed(Unit moved)"
                                     }
                                   ],
-                                  "idShort": "Subject",
-                                  "modelType": "ReferenceElement",
+                                  "idShort": "Term_00",
+                                  "modelType": "SubmodelElementCollection",
                                   "semanticId": {
                                     "keys": [
                                       {
                                         "type": "GlobalReference",
-                                        "value": "https://smartproductionlab.aau.dk/execution/Term/Subject/1/0"
+                                        "value": "https://smartproductionlab.aau.dk/execution/Fluent/1/0"
                                       }
                                     ],
                                     "type": "ExternalReference"
                                   },
-                                  "value": {
-                                    "keys": [
-                                      {
-                                        "type": "Submodel",
-                                        "value": "https://smartproductionlab.aau.dk/aas/fixtures/d28-level-widening/module/submodels/CapabilityDescription"
+                                  "supplementalSemanticIds": [
+                                    {
+                                      "keys": [
+                                        {
+                                          "type": "GlobalReference",
+                                          "value": "https://smartproductionlab.aau.dk/semantics/Weighed"
+                                        }
+                                      ],
+                                      "type": "ExternalReference"
+                                    }
+                                  ],
+                                  "value": [
+                                    {
+                                      "description": [
+                                        {
+                                          "language": "en",
+                                          "text": "The subject whose property the Fluent is about: an item of Subjects."
+                                        }
+                                      ],
+                                      "idShort": "Subject",
+                                      "modelType": "ReferenceElement",
+                                      "semanticId": {
+                                        "keys": [
+                                          {
+                                            "type": "GlobalReference",
+                                            "value": "https://smartproductionlab.aau.dk/execution/Term/Subject/1/0"
+                                          }
+                                        ],
+                                        "type": "ExternalReference"
                                       },
-                                      {
-                                        "type": "SubmodelElementCollection",
-                                        "value": "AuxiliaryCapabilities"
-                                      },
-                                      {
-                                        "type": "SubmodelElementCollection",
-                                        "value": "NeedlePositioning"
-                                      },
-                                      {
-                                        "type": "SubmodelElementCollection",
-                                        "value": "CapabilityRelations"
-                                      },
-                                      {
-                                        "type": "SubmodelElementList",
-                                        "value": "Subjects"
-                                      },
-                                      {
-                                        "type": "ReferenceElement",
-                                        "value": "2"
+                                      "value": {
+                                        "keys": [
+                                          {
+                                            "type": "Submodel",
+                                            "value": "https://smartproductionlab.aau.dk/aas/fixtures/d28-level-widening/module/submodels/CapabilityDescription"
+                                          },
+                                          {
+                                            "type": "SubmodelElementCollection",
+                                            "value": "AuxiliaryCapabilities"
+                                          },
+                                          {
+                                            "type": "SubmodelElementCollection",
+                                            "value": "NeedlePositioning"
+                                          },
+                                          {
+                                            "type": "SubmodelElementCollection",
+                                            "value": "CapabilityRelations"
+                                          },
+                                          {
+                                            "type": "SubmodelElementList",
+                                            "value": "Subjects"
+                                          },
+                                          {
+                                            "type": "ReferenceElement",
+                                            "value": "2"
+                                          }
+                                        ],
+                                        "type": "ModelReference"
                                       }
-                                    ],
-                                    "type": "ModelReference"
-                                  }
+                                    }
+                                  ]
                                 },
                                 {
-                                  "idShort": "Operator",
-                                  "modelType": "Property",
-                                  "semanticId": {
-                                    "keys": [
-                                      {
-                                        "type": "GlobalReference",
-                                        "value": "https://smartproductionlab.aau.dk/execution/Effect/Operator/1/0"
-                                      }
-                                    ],
-                                    "type": "ExternalReference"
-                                  },
-                                  "value": "https://smartproductionlab.aau.dk/cd/exec-effects#assign",
-                                  "valueType": "xs:anyURI"
-                                },
-                                {
-                                  "idShort": "Value",
+                                  "idShort": "Term_01",
                                   "modelType": "Property",
                                   "semanticId": {
                                     "keys": [

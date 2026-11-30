@@ -1,9 +1,3 @@
 {
-  "findings": [
-    {
-      "code": "derivation.missing",
-      "severity": "error",
-      "path": "Variables/Knowledge/Free"
-    }
-  ]
+  "findings": [{"code": "derivation.missing", "severity": "error", "path": "Variables/Knowledge/Free"}]
 }

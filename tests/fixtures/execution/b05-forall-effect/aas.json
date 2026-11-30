@@ -270,10 +270,16 @@
                           },
                           "value": [
                             {
-                              "displayName": [
+                              "description": [
                                 {
                                   "language": "en",
                                   "text": "Every unit goes on the shuttle"
+                                }
+                              ],
+                              "displayName": [
+                                {
+                                  "language": "en",
+                                  "text": "forall Every unit in the module"
                                 }
                               ],
                               "idShort": "Term_00",
@@ -347,10 +353,16 @@
                                   },
                                   "value": [
                                     {
-                                      "displayName": [
+                                      "description": [
                                         {
                                           "language": "en",
                                           "text": "Unit on the shuttle"
+                                        }
+                                      ],
+                                      "displayName": [
+                                        {
+                                          "language": "en",
+                                          "text": "HeldBy(Every unit in the module) := Collecting shuttle"
                                         }
                                       ],
                                       "idShort": "Term_00",
@@ -369,7 +381,7 @@
                                           "keys": [
                                             {
                                               "type": "GlobalReference",
-                                              "value": "https://smartproductionlab.aau.dk/semantics/HeldBy"
+                                              "value": "https://smartproductionlab.aau.dk/cd/exec-effects#assign"
                                             }
                                           ],
                                           "type": "ExternalReference"
@@ -377,78 +389,95 @@
                                       ],
                                       "value": [
                                         {
-                                          "description": [
+                                          "displayName": [
                                             {
                                               "language": "en",
-                                              "text": "The subject whose property the term is about: an item of Subjects."
+                                              "text": "HeldBy(Every unit in the module)"
                                             }
                                           ],
-                                          "idShort": "Subject",
-                                          "modelType": "ReferenceElement",
+                                          "idShort": "Term_00",
+                                          "modelType": "SubmodelElementCollection",
                                           "semanticId": {
                                             "keys": [
                                               {
                                                 "type": "GlobalReference",
-                                                "value": "https://smartproductionlab.aau.dk/execution/Term/Subject/1/0"
+                                                "value": "https://smartproductionlab.aau.dk/execution/Fluent/1/0"
                                               }
                                             ],
                                             "type": "ExternalReference"
                                           },
-                                          "value": {
-                                            "keys": [
-                                              {
-                                                "type": "Submodel",
-                                                "value": "https://smartproductionlab.aau.dk/aas/fixtures/b05-forall-effect/submodels/CapabilityDescription"
+                                          "supplementalSemanticIds": [
+                                            {
+                                              "keys": [
+                                                {
+                                                  "type": "GlobalReference",
+                                                  "value": "https://smartproductionlab.aau.dk/semantics/HeldBy"
+                                                }
+                                              ],
+                                              "type": "ExternalReference"
+                                            }
+                                          ],
+                                          "value": [
+                                            {
+                                              "description": [
+                                                {
+                                                  "language": "en",
+                                                  "text": "The subject whose property the Fluent is about: an item of Subjects."
+                                                }
+                                              ],
+                                              "idShort": "Subject",
+                                              "modelType": "ReferenceElement",
+                                              "semanticId": {
+                                                "keys": [
+                                                  {
+                                                    "type": "GlobalReference",
+                                                    "value": "https://smartproductionlab.aau.dk/execution/Term/Subject/1/0"
+                                                  }
+                                                ],
+                                                "type": "ExternalReference"
                                               },
-                                              {
-                                                "type": "SubmodelElementCollection",
-                                                "value": "ModuleControl"
-                                              },
-                                              {
-                                                "type": "SubmodelElementCollection",
-                                                "value": "Releasing"
-                                              },
-                                              {
-                                                "type": "SubmodelElementCollection",
-                                                "value": "CapabilityRelations"
-                                              },
-                                              {
-                                                "type": "SubmodelElementCollection",
-                                                "value": "EffectSet"
-                                              },
-                                              {
-                                                "type": "SubmodelElementCollection",
-                                                "value": "End"
-                                              },
-                                              {
-                                                "type": "SubmodelElementCollection",
-                                                "value": "Term_00"
-                                              },
-                                              {
-                                                "type": "ReferenceElement",
-                                                "value": "Variable"
+                                              "value": {
+                                                "keys": [
+                                                  {
+                                                    "type": "Submodel",
+                                                    "value": "https://smartproductionlab.aau.dk/aas/fixtures/b05-forall-effect/submodels/CapabilityDescription"
+                                                  },
+                                                  {
+                                                    "type": "SubmodelElementCollection",
+                                                    "value": "ModuleControl"
+                                                  },
+                                                  {
+                                                    "type": "SubmodelElementCollection",
+                                                    "value": "Releasing"
+                                                  },
+                                                  {
+                                                    "type": "SubmodelElementCollection",
+                                                    "value": "CapabilityRelations"
+                                                  },
+                                                  {
+                                                    "type": "SubmodelElementCollection",
+                                                    "value": "EffectSet"
+                                                  },
+                                                  {
+                                                    "type": "SubmodelElementCollection",
+                                                    "value": "End"
+                                                  },
+                                                  {
+                                                    "type": "SubmodelElementCollection",
+                                                    "value": "Term_00"
+                                                  },
+                                                  {
+                                                    "type": "ReferenceElement",
+                                                    "value": "Variable"
+                                                  }
+                                                ],
+                                                "type": "ModelReference"
                                               }
-                                            ],
-                                            "type": "ModelReference"
-                                          }
+                                            }
+                                          ]
                                         },
                                         {
-                                          "idShort": "Operator",
-                                          "modelType": "Property",
-                                          "semanticId": {
-                                            "keys": [
-                                              {
-                                                "type": "GlobalReference",
-                                                "value": "https://smartproductionlab.aau.dk/execution/Effect/Operator/1/0"
-                                              }
-                                            ],
-                                            "type": "ExternalReference"
-                                          },
-                                          "value": "https://smartproductionlab.aau.dk/cd/exec-effects#assign",
-                                          "valueType": "xs:anyURI"
-                                        },
-                                        {
-                                          "idShort": "ValueReference",
+                                          "idShort": "Term_01",
                                           "modelType": "ReferenceElement",
                                           "semanticId": {
                                             "keys": [

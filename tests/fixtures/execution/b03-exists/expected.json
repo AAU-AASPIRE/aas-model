@@ -7,28 +7,15 @@
       "pre": [
         {
           "exists": {
-            "variable": {
-              "id": "v0",
-              "name": "Any unit on the tray",
-              "standsFor": "https://smartproductionlab.aau.dk/Product"
-            },
+            "variable": {"id": "v0", "name": "Any unit on the tray", "standsFor": "https://smartproductionlab.aau.dk/Product"},
             "body": [
               {
                 "condition": {
-                  "subject": {"variable": "v0"},
-                  "property": "lab:HeldBy",
                   "op": "eq",
-                  "operand": {"subject": 0}
+                  "args": [{"fluent": {"subject": {"variable": "v0"}, "property": "lab:HeldBy"}}, {"subject": 0}]
                 }
               },
-              {
-                "condition": {
-                  "subject": {"variable": "v0"},
-                  "property": "lab:Weighed",
-                  "op": "eq",
-                  "operand": {"boolean": true}
-                }
-              }
+              {"fluent": {"subject": {"variable": "v0"}, "property": "lab:Weighed"}}
             ]
           }
         }

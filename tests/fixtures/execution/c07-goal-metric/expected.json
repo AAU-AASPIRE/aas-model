@@ -2,26 +2,8 @@
   "capabilities": {},
   "goal": {
     "aas": "https://smartproductionlab.aau.dk/aas/fixtures/c07-goal-metric/batch",
-    "subjects": [
-      {
-        "name": "The unit",
-        "standsFor": "https://smartproductionlab.aau.dk/Product"
-      }
-    ],
-    "condition": [
-      {
-        "condition": {
-          "subject": {
-            "subject": 0
-          },
-          "property": "lab:Weighed",
-          "op": "eq",
-          "operand": {
-            "boolean": true
-          }
-        }
-      }
-    ],
+    "subjects": [{"name": "The unit", "standsFor": "https://smartproductionlab.aau.dk/Product"}],
+    "condition": [{"fluent": {"subject": {"subject": 0}, "property": "lab:Weighed"}}],
     "preferences": [
       {
         "id": "InTolerance",
@@ -29,14 +11,8 @@
         "condition": [
           {
             "condition": {
-              "subject": {
-                "subject": 0
-              },
-              "property": "lab:FillResult",
               "op": "eq",
-              "operand": {
-                "iri": "lab:InTolerance"
-              }
+              "args": [{"fluent": {"subject": {"subject": 0}, "property": "lab:FillResult"}}, {"iri": "lab:InTolerance"}]
             }
           }
         ]
@@ -45,47 +21,11 @@
     "metric": {
       "direction": "minimize",
       "operand": {
-        "formula": {
-          "+": [
-            {
-              "+": [
-                {
-                  "alias": "Time"
-                },
-                {
-                  "*": [
-                    {
-                      "number": 2.0
-                    },
-                    {
-                      "alias": "Cost"
-                    }
-                  ]
-                }
-              ]
-            },
-            {
-              "alias": "Penalty"
-            }
-          ]
-        },
-        "arguments": {
-          "Time": {
-            "metric": "total-time"
-          },
-          "Cost": {
-            "metric": "total-cost"
-          },
-          "Penalty": {
-            "violations": "InTolerance"
-          }
-        }
+        "formula": {"+": [{"+": [{"alias": "Time"}, {"*": [{"number": 2.0}, {"alias": "Cost"}]}]}, {"alias": "Penalty"}]},
+        "arguments": {"Time": {"metric": "total-time"}, "Cost": {"metric": "total-cost"}, "Penalty": {"violations": "InTolerance"}}
       }
     },
-    "features": [
-      "metric",
-      "preferences"
-    ]
+    "features": ["metric", "preferences"]
   },
   "knowledge": [],
   "findings": []

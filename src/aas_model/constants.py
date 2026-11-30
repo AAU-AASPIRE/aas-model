@@ -114,11 +114,12 @@ EXECUTION_EFFECT_SET = f"{BASE_URL}/execution/EffectSet/1/0"
 EXECUTION_START = f"{BASE_URL}/execution/EffectSet/Start/1/0"
 EXECUTION_DURING = f"{BASE_URL}/execution/EffectSet/During/1/0"
 EXECUTION_END = f"{BASE_URL}/execution/EffectSet/End/1/0"
-EXECUTION_CONDITION = f"{BASE_URL}/execution/Condition/1/0"
+# The kinds of a term (draft 6): a Fluent is one property of one subject, a Relation (conditions) or an Effect applies
+# its operator, the supplemental semantic id, to a Fluent and (unless the operator is unary) one operand.
+EXECUTION_FLUENT = f"{BASE_URL}/execution/Fluent/1/0"
+EXECUTION_RELATION = f"{BASE_URL}/execution/Relation/1/0"
 EXECUTION_EFFECT = f"{BASE_URL}/execution/Effect/1/0"
 EXECUTION_TERM_SUBJECT = f"{BASE_URL}/execution/Term/Subject/1/0"
-EXECUTION_CONDITION_OPERATOR = f"{BASE_URL}/execution/Condition/Operator/1/0"
-EXECUTION_EFFECT_OPERATOR = f"{BASE_URL}/execution/Effect/Operator/1/0"
 EXECUTION_TERM_VALUE = f"{BASE_URL}/execution/Term/Value/1/0"
 EXECUTION_TERM_VALUE_REFERENCE = f"{BASE_URL}/execution/Term/ValueReference/1/0"
 # An arithmetic operand is text: a Formula (infix) beside the Arguments (ReferenceElements) its names stand for.

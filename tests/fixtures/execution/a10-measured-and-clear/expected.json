@@ -4,10 +4,7 @@
       "aas": "https://smartproductionlab.aau.dk/aas/fixtures/a10-measured-and-clear",
       "meaning": "lab:Weighing",
       "subjects": [
-        {
-          "name": "This device",
-          "fixed": "https://smartproductionlab.aau.dk/aas/fixtures/a10-measured-and-clear"
-        },
+        {"name": "This device", "fixed": "https://smartproductionlab.aau.dk/aas/fixtures/a10-measured-and-clear"},
         {"name": "Unit on the scale", "standsFor": "https://smartproductionlab.aau.dk/Product"}
       ],
       "pre": [],
@@ -16,8 +13,8 @@
       "start": [],
       "during": [],
       "end": [
-        {"effect": {"subject": {"subject": 1}, "property": "lab:FillWeight", "op": "measured"}},
-        {"effect": {"subject": {"subject": 0}, "property": "lab:OccupiedBy", "op": "clear"}}
+        {"effect": {"op": "measured", "args": [{"fluent": {"subject": {"subject": 1}, "property": "lab:FillWeight"}}]}},
+        {"effect": {"op": "clear", "args": [{"fluent": {"subject": {"subject": 0}, "property": "lab:OccupiedBy"}}]}}
       ],
       "duration": null,
       "features": ["non-deterministic"]

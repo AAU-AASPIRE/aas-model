@@ -353,10 +353,16 @@
                           },
                           "value": [
                             {
-                              "displayName": [
+                              "description": [
                                 {
                                   "language": "en",
                                   "text": "Outlet immersion"
+                                }
+                              ],
+                              "displayName": [
+                                {
+                                  "language": "en",
+                                  "text": "OutletImmersion(Container in the nest) := Position - NestPosition + InnerBottomHeight"
                                 }
                               ],
                               "idShort": "Term_00",
@@ -375,7 +381,7 @@
                                   "keys": [
                                     {
                                       "type": "GlobalReference",
-                                      "value": "https://smartproductionlab.aau.dk/semantics/OutletImmersion"
+                                      "value": "https://smartproductionlab.aau.dk/cd/exec-effects#assign"
                                     }
                                   ],
                                   "type": "ExternalReference"
@@ -383,70 +389,87 @@
                               ],
                               "value": [
                                 {
-                                  "description": [
+                                  "displayName": [
                                     {
                                       "language": "en",
-                                      "text": "The subject whose property the term is about: an item of Subjects."
+                                      "text": "OutletImmersion(Container in the nest)"
                                     }
                                   ],
-                                  "idShort": "Subject",
-                                  "modelType": "ReferenceElement",
+                                  "idShort": "Term_00",
+                                  "modelType": "SubmodelElementCollection",
                                   "semanticId": {
                                     "keys": [
                                       {
                                         "type": "GlobalReference",
-                                        "value": "https://smartproductionlab.aau.dk/execution/Term/Subject/1/0"
+                                        "value": "https://smartproductionlab.aau.dk/execution/Fluent/1/0"
                                       }
                                     ],
                                     "type": "ExternalReference"
                                   },
-                                  "value": {
-                                    "keys": [
-                                      {
-                                        "type": "Submodel",
-                                        "value": "https://smartproductionlab.aau.dk/aas/fixtures/a12-during/submodels/CapabilityDescription"
+                                  "supplementalSemanticIds": [
+                                    {
+                                      "keys": [
+                                        {
+                                          "type": "GlobalReference",
+                                          "value": "https://smartproductionlab.aau.dk/semantics/OutletImmersion"
+                                        }
+                                      ],
+                                      "type": "ExternalReference"
+                                    }
+                                  ],
+                                  "value": [
+                                    {
+                                      "description": [
+                                        {
+                                          "language": "en",
+                                          "text": "The subject whose property the Fluent is about: an item of Subjects."
+                                        }
+                                      ],
+                                      "idShort": "Subject",
+                                      "modelType": "ReferenceElement",
+                                      "semanticId": {
+                                        "keys": [
+                                          {
+                                            "type": "GlobalReference",
+                                            "value": "https://smartproductionlab.aau.dk/execution/Term/Subject/1/0"
+                                          }
+                                        ],
+                                        "type": "ExternalReference"
                                       },
-                                      {
-                                        "type": "SubmodelElementCollection",
-                                        "value": "AuxiliaryCapabilities"
-                                      },
-                                      {
-                                        "type": "SubmodelElementCollection",
-                                        "value": "Dosing"
-                                      },
-                                      {
-                                        "type": "SubmodelElementCollection",
-                                        "value": "CapabilityRelations"
-                                      },
-                                      {
-                                        "type": "SubmodelElementList",
-                                        "value": "Subjects"
-                                      },
-                                      {
-                                        "type": "ReferenceElement",
-                                        "value": "1"
+                                      "value": {
+                                        "keys": [
+                                          {
+                                            "type": "Submodel",
+                                            "value": "https://smartproductionlab.aau.dk/aas/fixtures/a12-during/submodels/CapabilityDescription"
+                                          },
+                                          {
+                                            "type": "SubmodelElementCollection",
+                                            "value": "AuxiliaryCapabilities"
+                                          },
+                                          {
+                                            "type": "SubmodelElementCollection",
+                                            "value": "Dosing"
+                                          },
+                                          {
+                                            "type": "SubmodelElementCollection",
+                                            "value": "CapabilityRelations"
+                                          },
+                                          {
+                                            "type": "SubmodelElementList",
+                                            "value": "Subjects"
+                                          },
+                                          {
+                                            "type": "ReferenceElement",
+                                            "value": "1"
+                                          }
+                                        ],
+                                        "type": "ModelReference"
                                       }
-                                    ],
-                                    "type": "ModelReference"
-                                  }
+                                    }
+                                  ]
                                 },
                                 {
-                                  "idShort": "Operator",
-                                  "modelType": "Property",
-                                  "semanticId": {
-                                    "keys": [
-                                      {
-                                        "type": "GlobalReference",
-                                        "value": "https://smartproductionlab.aau.dk/execution/Effect/Operator/1/0"
-                                      }
-                                    ],
-                                    "type": "ExternalReference"
-                                  },
-                                  "value": "https://smartproductionlab.aau.dk/cd/exec-effects#assign",
-                                  "valueType": "xs:anyURI"
-                                },
-                                {
-                                  "idShort": "Formula",
+                                  "idShort": "Term_01",
                                   "modelType": "Property",
                                   "semanticId": {
                                     "keys": [

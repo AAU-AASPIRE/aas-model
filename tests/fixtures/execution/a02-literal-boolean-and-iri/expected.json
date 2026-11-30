@@ -11,14 +11,15 @@
       "during": [],
       "end": [
         {
-          "effect": {"subject": {"subject": 0}, "property": "lab:Weighed", "op": "assign", "operand": {"boolean": true}}
+          "effect": {
+            "op": "assign",
+            "args": [{"fluent": {"subject": {"subject": 0}, "property": "lab:Weighed"}}, {"boolean": true}]
+          }
         },
         {
           "effect": {
-            "subject": {"subject": 0},
-            "property": "lab:FillResult",
             "op": "assign",
-            "operand": {"iri": "lab:InTolerance"}
+            "args": [{"fluent": {"subject": {"subject": 0}, "property": "lab:FillResult"}}, {"iri": "lab:InTolerance"}]
           }
         }
       ],

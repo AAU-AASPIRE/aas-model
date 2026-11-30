@@ -323,10 +323,16 @@
                           },
                           "value": [
                             {
-                              "displayName": [
+                              "description": [
                                 {
                                   "language": "en",
                                   "text": "Unit weighed"
+                                }
+                              ],
+                              "displayName": [
+                                {
+                                  "language": "en",
+                                  "text": "Weighed(Unit on the scale) := true"
                                 }
                               ],
                               "idShort": "Term_00",
@@ -345,7 +351,7 @@
                                   "keys": [
                                     {
                                       "type": "GlobalReference",
-                                      "value": "https://smartproductionlab.aau.dk/semantics/Weighed"
+                                      "value": "https://smartproductionlab.aau.dk/cd/exec-effects#assign"
                                     }
                                   ],
                                   "type": "ExternalReference"
@@ -353,70 +359,87 @@
                               ],
                               "value": [
                                 {
-                                  "description": [
+                                  "displayName": [
                                     {
                                       "language": "en",
-                                      "text": "The subject whose property the term is about: an item of Subjects."
+                                      "text": "Weighed(Unit on the scale)"
                                     }
                                   ],
-                                  "idShort": "Subject",
-                                  "modelType": "ReferenceElement",
+                                  "idShort": "Term_00",
+                                  "modelType": "SubmodelElementCollection",
                                   "semanticId": {
                                     "keys": [
                                       {
                                         "type": "GlobalReference",
-                                        "value": "https://smartproductionlab.aau.dk/execution/Term/Subject/1/0"
+                                        "value": "https://smartproductionlab.aau.dk/execution/Fluent/1/0"
                                       }
                                     ],
                                     "type": "ExternalReference"
                                   },
-                                  "value": {
-                                    "keys": [
-                                      {
-                                        "type": "Submodel",
-                                        "value": "https://smartproductionlab.aau.dk/aas/FillingScaleAAS/submodels/CapabilityDescription"
+                                  "supplementalSemanticIds": [
+                                    {
+                                      "keys": [
+                                        {
+                                          "type": "GlobalReference",
+                                          "value": "https://smartproductionlab.aau.dk/semantics/Weighed"
+                                        }
+                                      ],
+                                      "type": "ExternalReference"
+                                    }
+                                  ],
+                                  "value": [
+                                    {
+                                      "description": [
+                                        {
+                                          "language": "en",
+                                          "text": "The subject whose property the Fluent is about: an item of Subjects."
+                                        }
+                                      ],
+                                      "idShort": "Subject",
+                                      "modelType": "ReferenceElement",
+                                      "semanticId": {
+                                        "keys": [
+                                          {
+                                            "type": "GlobalReference",
+                                            "value": "https://smartproductionlab.aau.dk/execution/Term/Subject/1/0"
+                                          }
+                                        ],
+                                        "type": "ExternalReference"
                                       },
-                                      {
-                                        "type": "SubmodelElementCollection",
-                                        "value": "AuxiliaryCapabilities"
-                                      },
-                                      {
-                                        "type": "SubmodelElementCollection",
-                                        "value": "Weighing"
-                                      },
-                                      {
-                                        "type": "SubmodelElementCollection",
-                                        "value": "CapabilityRelations"
-                                      },
-                                      {
-                                        "type": "SubmodelElementList",
-                                        "value": "Subjects"
-                                      },
-                                      {
-                                        "type": "ReferenceElement",
-                                        "value": "1"
+                                      "value": {
+                                        "keys": [
+                                          {
+                                            "type": "Submodel",
+                                            "value": "https://smartproductionlab.aau.dk/aas/FillingScaleAAS/submodels/CapabilityDescription"
+                                          },
+                                          {
+                                            "type": "SubmodelElementCollection",
+                                            "value": "AuxiliaryCapabilities"
+                                          },
+                                          {
+                                            "type": "SubmodelElementCollection",
+                                            "value": "Weighing"
+                                          },
+                                          {
+                                            "type": "SubmodelElementCollection",
+                                            "value": "CapabilityRelations"
+                                          },
+                                          {
+                                            "type": "SubmodelElementList",
+                                            "value": "Subjects"
+                                          },
+                                          {
+                                            "type": "ReferenceElement",
+                                            "value": "1"
+                                          }
+                                        ],
+                                        "type": "ModelReference"
                                       }
-                                    ],
-                                    "type": "ModelReference"
-                                  }
+                                    }
+                                  ]
                                 },
                                 {
-                                  "idShort": "Operator",
-                                  "modelType": "Property",
-                                  "semanticId": {
-                                    "keys": [
-                                      {
-                                        "type": "GlobalReference",
-                                        "value": "https://smartproductionlab.aau.dk/execution/Effect/Operator/1/0"
-                                      }
-                                    ],
-                                    "type": "ExternalReference"
-                                  },
-                                  "value": "https://smartproductionlab.aau.dk/cd/exec-effects#assign",
-                                  "valueType": "xs:anyURI"
-                                },
-                                {
-                                  "idShort": "Value",
+                                  "idShort": "Term_01",
                                   "modelType": "Property",
                                   "semanticId": {
                                     "keys": [
@@ -433,10 +456,16 @@
                               ]
                             },
                             {
-                              "displayName": [
+                              "description": [
                                 {
                                   "language": "en",
                                   "text": "Unit's weight known"
+                                }
+                              ],
+                              "displayName": [
+                                {
+                                  "language": "en",
+                                  "text": "FillWeight(Unit on the scale) measured"
                                 }
                               ],
                               "idShort": "Term_01",
@@ -455,7 +484,7 @@
                                   "keys": [
                                     {
                                       "type": "GlobalReference",
-                                      "value": "https://smartproductionlab.aau.dk/semantics/FillWeight"
+                                      "value": "https://smartproductionlab.aau.dk/cd/exec-effects#measured"
                                     }
                                   ],
                                   "type": "ExternalReference"
@@ -463,67 +492,84 @@
                               ],
                               "value": [
                                 {
-                                  "description": [
+                                  "displayName": [
                                     {
                                       "language": "en",
-                                      "text": "The subject whose property the term is about: an item of Subjects."
+                                      "text": "FillWeight(Unit on the scale)"
                                     }
                                   ],
-                                  "idShort": "Subject",
-                                  "modelType": "ReferenceElement",
+                                  "idShort": "Term_00",
+                                  "modelType": "SubmodelElementCollection",
                                   "semanticId": {
                                     "keys": [
                                       {
                                         "type": "GlobalReference",
-                                        "value": "https://smartproductionlab.aau.dk/execution/Term/Subject/1/0"
+                                        "value": "https://smartproductionlab.aau.dk/execution/Fluent/1/0"
                                       }
                                     ],
                                     "type": "ExternalReference"
                                   },
-                                  "value": {
-                                    "keys": [
-                                      {
-                                        "type": "Submodel",
-                                        "value": "https://smartproductionlab.aau.dk/aas/FillingScaleAAS/submodels/CapabilityDescription"
+                                  "supplementalSemanticIds": [
+                                    {
+                                      "keys": [
+                                        {
+                                          "type": "GlobalReference",
+                                          "value": "https://smartproductionlab.aau.dk/semantics/FillWeight"
+                                        }
+                                      ],
+                                      "type": "ExternalReference"
+                                    }
+                                  ],
+                                  "value": [
+                                    {
+                                      "description": [
+                                        {
+                                          "language": "en",
+                                          "text": "The subject whose property the Fluent is about: an item of Subjects."
+                                        }
+                                      ],
+                                      "idShort": "Subject",
+                                      "modelType": "ReferenceElement",
+                                      "semanticId": {
+                                        "keys": [
+                                          {
+                                            "type": "GlobalReference",
+                                            "value": "https://smartproductionlab.aau.dk/execution/Term/Subject/1/0"
+                                          }
+                                        ],
+                                        "type": "ExternalReference"
                                       },
-                                      {
-                                        "type": "SubmodelElementCollection",
-                                        "value": "AuxiliaryCapabilities"
-                                      },
-                                      {
-                                        "type": "SubmodelElementCollection",
-                                        "value": "Weighing"
-                                      },
-                                      {
-                                        "type": "SubmodelElementCollection",
-                                        "value": "CapabilityRelations"
-                                      },
-                                      {
-                                        "type": "SubmodelElementList",
-                                        "value": "Subjects"
-                                      },
-                                      {
-                                        "type": "ReferenceElement",
-                                        "value": "1"
+                                      "value": {
+                                        "keys": [
+                                          {
+                                            "type": "Submodel",
+                                            "value": "https://smartproductionlab.aau.dk/aas/FillingScaleAAS/submodels/CapabilityDescription"
+                                          },
+                                          {
+                                            "type": "SubmodelElementCollection",
+                                            "value": "AuxiliaryCapabilities"
+                                          },
+                                          {
+                                            "type": "SubmodelElementCollection",
+                                            "value": "Weighing"
+                                          },
+                                          {
+                                            "type": "SubmodelElementCollection",
+                                            "value": "CapabilityRelations"
+                                          },
+                                          {
+                                            "type": "SubmodelElementList",
+                                            "value": "Subjects"
+                                          },
+                                          {
+                                            "type": "ReferenceElement",
+                                            "value": "1"
+                                          }
+                                        ],
+                                        "type": "ModelReference"
                                       }
-                                    ],
-                                    "type": "ModelReference"
-                                  }
-                                },
-                                {
-                                  "idShort": "Operator",
-                                  "modelType": "Property",
-                                  "semanticId": {
-                                    "keys": [
-                                      {
-                                        "type": "GlobalReference",
-                                        "value": "https://smartproductionlab.aau.dk/execution/Effect/Operator/1/0"
-                                      }
-                                    ],
-                                    "type": "ExternalReference"
-                                  },
-                                  "value": "https://smartproductionlab.aau.dk/cd/exec-effects#measured",
-                                  "valueType": "xs:anyURI"
+                                    }
+                                  ]
                                 }
                               ]
                             }

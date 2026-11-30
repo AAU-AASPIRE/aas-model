@@ -11,32 +11,17 @@
       "initial": null,
       "kind": "derived",
       "derivation": {
-        "subjects": [
-          {
-            "name": "This station",
-            "fixed": "https://smartproductionlab.aau.dk/aas/fixtures/c11-derivation"
-          }
-        ],
+        "subjects": [{"name": "This station", "fixed": "https://smartproductionlab.aau.dk/aas/fixtures/c11-derivation"}],
         "holds": [
           {
             "not": {
               "exists": {
-                "variable": {
-                  "id": "v0",
-                  "name": "Any unit",
-                  "standsFor": "https://smartproductionlab.aau.dk/Product"
-                },
+                "variable": {"id": "v0", "name": "Any unit", "standsFor": "https://smartproductionlab.aau.dk/Product"},
                 "body": [
                   {
                     "condition": {
-                      "subject": {
-                        "variable": "v0"
-                      },
-                      "property": "lab:HeldBy",
                       "op": "eq",
-                      "operand": {
-                        "subject": 0
-                      }
+                      "args": [{"fluent": {"subject": {"variable": "v0"}, "property": "lab:HeldBy"}}, {"subject": 0}]
                     }
                   }
                 ]
@@ -44,11 +29,7 @@
             }
           }
         ],
-        "features": [
-          "derived",
-          "existential-conditions",
-          "negative-conditions"
-        ]
+        "features": ["derived", "existential-conditions", "negative-conditions"]
       }
     }
   ],

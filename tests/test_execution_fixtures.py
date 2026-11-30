@@ -95,7 +95,7 @@ def test_the_groups_are_there():
 
 
 def test_the_codes_and_features_are_read_from_the_specification():
-    assert len(_finding_codes()) == 39 and _finding_codes()["level.incomplete"] == "warning"
+    assert len(_finding_codes()) == 40 and _finding_codes()["level.incomplete"] == "warning"
     assert len(_features()) == 19 and {"non-deterministic", "action-costs", "trajectory-constraints", "preferences", "metric",
                                        "processes", "events", "derived"} <= _features()
 
@@ -184,9 +184,10 @@ def _ast(value, aliases: set, where: str):
             _ast(part, aliases, where)
 
 
-def _operand(value, where: str, subjects: int, variables: set, uses: bool = False, metric: bool = False):
+def _operand(value, where: str, subjects: int, variables: set, uses: bool = False, metric: bool = False,
+             fluent: bool = False):
     key, body = _one_key(value, {"number", "boolean", "string", "iri", "subject", "variable", "parameter", "element",
-                                 "state", "formula", "metric", "violations"}, where) if "formula" not in value else ("formula", None)
+                                 "state", "formula", "metric", "violations", "fluent"}, where) if "formula" not in value else ("formula", None)
     if key == "formula":
         _check(set(value) == {"formula", "arguments"}, f"{where}: a formula has its arguments")
         aliases: set = set()
@@ -197,7 +198,9 @@ def _operand(value, where: str, subjects: int, variables: set, uses: bool = Fals
             _check("formula" not in use, f"{where}: an argument is no formula")
             _operand(use, f"{where}/{alias}", subjects, variables, uses=True, metric=metric)
         return
-    {"number": lambda: _check(isinstance(body, float), f"{where}: a number is a float"),
+    {"fluent": lambda: (_check(fluent, f"{where}: a fluent operand is for a relation's or effect's second argument"),
+                        _fluent(value, where, subjects, variables)),
+     "number": lambda: _check(isinstance(body, float), f"{where}: a number is a float"),
      "boolean": lambda: _check(isinstance(body, bool), f"{where}: a boolean"),
      "string": lambda: _check(isinstance(body, str), f"{where}: a string"),
      "iri": lambda: _iri(body, where),
@@ -223,6 +226,14 @@ def _reference(value, where: str, subjects: int, variables: set):
         _check(body in variables, f"{where}: variable {body!r} is not in scope")
 
 
+def _fluent(value, where: str, subjects: int, variables: set):
+    """A Fluent (draft 6): ``{"fluent": {"subject": reference, "property": IRI}}``, nothing else."""
+    body = _one_key(value, {"fluent"}, where)[1]
+    _check(isinstance(body, dict) and set(body) == {"subject", "property"}, f"{where}: a fluent has its subject and its property")
+    _reference(body["subject"], where, subjects, variables)
+    _iri(body["property"], where)
+
+
 class _Terms:
     """Checks the terms of one capability (or goal): subjects in range, variables numbered in document order."""
 
@@ -235,10 +246,12 @@ class _Terms:
             self.term(value, kind, f"{where}[{i}]", variables)
 
     def term(self, value, kind: str, where: str, variables: frozenset):
-        names = {"condition", "and", "or", "not", "exists", "forall"} if kind == "condition" else {
+        names = {"condition", "fluent", "and", "or", "not", "exists", "forall"} if kind == "condition" else {
             "effect", "and", "forall", "when", "oneOf"}
         key, body = _one_key(value, names, where)
-        if key in ("condition", "effect"):
+        if key == "fluent":
+            _fluent(value, where, self.subjects, variables)                     # a bare Fluent: a boolean condition
+        elif key in ("condition", "effect"):
             self.atom(key, body, where, variables)
         elif key in ("and", "or"):
             self.terms(body, kind, where, variables)
@@ -268,21 +281,23 @@ class _Terms:
                 self.terms(outcome["effects"], "effect", f"{where}/{outcome['id']}", variables)
 
     def atom(self, kind: str, body, where: str, variables: frozenset):
-        allowed = {"subject", "property", "op", "operand"} | ({"rate"} if kind == "effect" else set())
-        _check(isinstance(body, dict) and {"subject", "property", "op"} <= set(body) <= allowed, f"{where}: an atom")
-        _reference(body["subject"], where, self.subjects, variables)
-        _iri(body["property"], where)
+        """A relation (a condition) or an effect: its operator by name and its arguments, the Fluent first."""
+        allowed = {"op", "args"} | ({"rate"} if kind == "effect" else set())
+        _check(isinstance(body, dict) and {"op", "args"} <= set(body) <= allowed, f"{where}: a {kind} has op and args")
         operators = CONDITION_OPERATORS if kind == "condition" else EFFECT_OPERATORS
         _check(body["op"] in operators, f"{where}: {body['op']!r} is not an operator of a {kind}")
+        args = body["args"]
+        _check(isinstance(args, list) and args, f"{where}: a list of arguments, the Fluent first")
+        _fluent(args[0], f"{where}/args[0]", self.subjects, variables)
         if self.process and kind == "effect":
-            _check(body["op"] in ("increase", "decrease") and "operand" not in body and "rate" in body,
+            _check(body["op"] in ("increase", "decrease") and len(args) == 1 and "rate" in body,
                    f"{where}: a process's effect increases or decreases at a rate, with no operand")
         else:
-            _check(("operand" in body) == (body["op"] not in NO_OPERAND), f"{where}: an operand exactly where the operator has one")
-        if "operand" in body:
-            _operand(body["operand"], where, self.subjects, variables)
+            _check(len(args) == (1 if body["op"] in NO_OPERAND else 2), f"{where}: an operand exactly where the operator has one")
+        if len(args) == 2:
+            _operand(args[1], f"{where}/args[1]", self.subjects, variables, fluent=True)
         if "rate" in body:
-            _operand(body["rate"], where, self.subjects, variables)
+            _operand(body["rate"], f"{where}/rate", self.subjects, variables)
 
 
 def _subjects(values, where: str):
@@ -420,10 +435,17 @@ def test_the_checker_refuses_what_section_15_does_not_allow():
     check_reading(reading, valid=True)
     for damage in (
         lambda r: r["capabilities"][next(iter(r["capabilities"]))]["pre"][0]["condition"].update(op="assign"),
-        lambda r: r["capabilities"][next(iter(r["capabilities"]))]["pre"][0]["condition"].pop("operand"),
+        lambda r: r["capabilities"][next(iter(r["capabilities"]))]["pre"][0]["condition"]["args"].pop(),      # no operand
         lambda r: r["capabilities"][next(iter(r["capabilities"]))]["pre"][0]["condition"].update(op="equal"),   # draft 3's word
+        lambda r: r["capabilities"][next(iter(r["capabilities"]))]["pre"][0]["condition"]["args"][0].update(
+            fluent={"subject": {"subject": 0}}),                                            # a Fluent has its property
+        lambda r: r["capabilities"][next(iter(r["capabilities"]))]["pre"][0]["condition"].update(
+            op="unchanged"),                                                               # unary, with an operand
+        lambda r: r["capabilities"][next(iter(r["capabilities"]))]["pre"][0]["condition"]["args"].__setitem__(
+            0, {"number": 1.0}),                                                           # the first argument is a Fluent
         lambda r: r["capabilities"][next(iter(r["capabilities"]))].update(features=["numerical"]),
-        lambda r: r["capabilities"][next(iter(r["capabilities"]))]["pre"][0]["condition"].update(subject={"subject": 7}),
+        lambda r: r["capabilities"][next(iter(r["capabilities"]))]["pre"][0]["condition"]["args"][0]["fluent"].update(
+            subject={"subject": 7}),
         lambda r: r.update(findings=[{"code": "made.up", "severity": "error", "path": "x"}]),
         lambda r: r.pop("knowledge"),
         lambda r: r["capabilities"][next(iter(r["capabilities"]))].update(cost={"min": [{"number": 1.0}]}),

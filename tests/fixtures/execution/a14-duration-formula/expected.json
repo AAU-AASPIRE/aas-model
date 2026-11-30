@@ -12,10 +12,11 @@
       "end": [
         {
           "effect": {
-            "subject": {"subject": 0},
-            "property": "lab:ContentVolume",
             "op": "increase",
-            "operand": {"parameter": {"operation": "Skills/Dispense/Start/Start", "variable": "Volume"}}
+            "args": [
+              {"fluent": {"subject": {"subject": 0}, "property": "lab:ContentVolume"}},
+              {"parameter": {"operation": "Skills/Dispense/Start/Start", "variable": "Volume"}}
+            ]
           }
         }
       ],

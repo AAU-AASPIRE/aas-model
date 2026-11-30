@@ -228,10 +228,16 @@
           },
           "value": [
             {
-              "displayName": [
+              "description": [
                 {
                   "language": "en",
                   "text": "Stoppered"
+                }
+              ],
+              "displayName": [
+                {
+                  "language": "en",
+                  "text": "Stoppered(The unit)"
                 }
               ],
               "idShort": "Term_00",
@@ -240,7 +246,7 @@
                 "keys": [
                   {
                     "type": "GlobalReference",
-                    "value": "https://smartproductionlab.aau.dk/execution/Condition/1/0"
+                    "value": "https://smartproductionlab.aau.dk/execution/Fluent/1/0"
                   }
                 ],
                 "type": "ExternalReference"
@@ -261,7 +267,7 @@
                   "description": [
                     {
                       "language": "en",
-                      "text": "The subject whose property the term is about: an item of Subjects."
+                      "text": "The subject whose property the Fluent is about: an item of Subjects."
                     }
                   ],
                   "idShort": "Subject",
@@ -292,36 +298,6 @@
                     ],
                     "type": "ModelReference"
                   }
-                },
-                {
-                  "idShort": "Operator",
-                  "modelType": "Property",
-                  "semanticId": {
-                    "keys": [
-                      {
-                        "type": "GlobalReference",
-                        "value": "https://smartproductionlab.aau.dk/execution/Condition/Operator/1/0"
-                      }
-                    ],
-                    "type": "ExternalReference"
-                  },
-                  "value": "http://www.openmath.org/cd/relation1#eq",
-                  "valueType": "xs:anyURI"
-                },
-                {
-                  "idShort": "Value",
-                  "modelType": "Property",
-                  "semanticId": {
-                    "keys": [
-                      {
-                        "type": "GlobalReference",
-                        "value": "https://smartproductionlab.aau.dk/execution/Term/Value/1/0"
-                      }
-                    ],
-                    "type": "ExternalReference"
-                  },
-                  "value": "true",
-                  "valueType": "xs:boolean"
                 }
               ]
             }
@@ -411,10 +387,16 @@
                   },
                   "value": [
                     {
-                      "displayName": [
+                      "description": [
                         {
                           "language": "en",
                           "text": "Stoppered"
+                        }
+                      ],
+                      "displayName": [
+                        {
+                          "language": "en",
+                          "text": "Stoppered(The unit)"
                         }
                       ],
                       "idShort": "Term_00",
@@ -423,7 +405,7 @@
                         "keys": [
                           {
                             "type": "GlobalReference",
-                            "value": "https://smartproductionlab.aau.dk/execution/Condition/1/0"
+                            "value": "https://smartproductionlab.aau.dk/execution/Fluent/1/0"
                           }
                         ],
                         "type": "ExternalReference"
@@ -444,7 +426,7 @@
                           "description": [
                             {
                               "language": "en",
-                              "text": "The subject whose property the term is about: an item of Subjects."
+                              "text": "The subject whose property the Fluent is about: an item of Subjects."
                             }
                           ],
                           "idShort": "Subject",
@@ -475,36 +457,6 @@
                             ],
                             "type": "ModelReference"
                           }
-                        },
-                        {
-                          "idShort": "Operator",
-                          "modelType": "Property",
-                          "semanticId": {
-                            "keys": [
-                              {
-                                "type": "GlobalReference",
-                                "value": "https://smartproductionlab.aau.dk/execution/Condition/Operator/1/0"
-                              }
-                            ],
-                            "type": "ExternalReference"
-                          },
-                          "value": "http://www.openmath.org/cd/relation1#eq",
-                          "valueType": "xs:anyURI"
-                        },
-                        {
-                          "idShort": "Value",
-                          "modelType": "Property",
-                          "semanticId": {
-                            "keys": [
-                              {
-                                "type": "GlobalReference",
-                                "value": "https://smartproductionlab.aau.dk/execution/Term/Value/1/0"
-                              }
-                            ],
-                            "type": "ExternalReference"
-                          },
-                          "value": "true",
-                          "valueType": "xs:boolean"
                         }
                       ]
                     }

@@ -10,7 +10,7 @@
       "start": [],
       "during": [],
       "end": [
-        {"effect": {"subject": {"subject": 0}, "property": "lab:FillWeight", "op": "measured"}},
+        {"effect": {"op": "measured", "args": [{"fluent": {"subject": {"subject": 0}, "property": "lab:FillWeight"}}]}},
         {
           "oneOf": {
             "meaning": "lab:FillResult",
@@ -21,10 +21,11 @@
                 "effects": [
                   {
                     "effect": {
-                      "subject": {"subject": 0},
-                      "property": "lab:FillResult",
                       "op": "assign",
-                      "operand": {"iri": "lab:InTolerance"}
+                      "args": [
+                        {"fluent": {"subject": {"subject": 0}, "property": "lab:FillResult"}},
+                        {"iri": "lab:InTolerance"}
+                      ]
                     }
                   }
                 ]
@@ -35,10 +36,11 @@
                 "effects": [
                   {
                     "effect": {
-                      "subject": {"subject": 0},
-                      "property": "lab:FillResult",
                       "op": "assign",
-                      "operand": {"iri": "lab:OutOfTolerance"}
+                      "args": [
+                        {"fluent": {"subject": {"subject": 0}, "property": "lab:FillResult"}},
+                        {"iri": "lab:OutOfTolerance"}
+                      ]
                     }
                   }
                 ]

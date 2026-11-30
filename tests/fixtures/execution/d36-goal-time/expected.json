@@ -1,9 +1,3 @@
 {
-  "findings": [
-    {
-      "code": "goal.time",
-      "severity": "error",
-      "path": "Goal/Constraints/Constraint_00/Time"
-    }
-  ]
+  "findings": [{"code": "goal.time", "severity": "error", "path": "Goal/Constraints/Constraint_00/Time"}]
 }

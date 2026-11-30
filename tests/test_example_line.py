@@ -11,7 +11,8 @@ from basyx.aas import model
 from aas_model import build_from_model
 from aas_model.submodel_templates.execution import SYMBOL_NAMES
 from aas_model.constants import (
-    EXECUTION_AND, EXECUTION_CONDITION, EXECUTION_DURING, EXECUTION_EFFECT, EXECUTION_ONE_OF, EXECUTION_SUBJECT, LAB,
+    EXECUTION_AND, EXECUTION_DURING, EXECUTION_EFFECT, EXECUTION_FLUENT, EXECUTION_ONE_OF, EXECUTION_RELATION,
+    EXECUTION_SUBJECT, EXECUTION_TERM_FORMULA, EXECUTION_TERM_VALUE_REFERENCE, LAB,
     PRODUCT_ASSET_TYPE, STATE_VARIABLE,
 )
 from aas_model.batch_instances import BATCH_FACTORIES
@@ -76,8 +77,28 @@ def _terms(container, kind: str):
             yield section.id_short, term
 
 
+def _fluent(term):
+    """The Fluent a term is about: a bare Fluent itself, a relation's or an effect's first child."""
+    return term if _semantic_id(term) == EXECUTION_FLUENT else term.get_referable("Term_00")
+
+
+def _term_meaning(term) -> str | None:
+    """The meaning of the property a relation, effect or Fluent is about."""
+    return _meaning(_fluent(term))
+
+
+def _operator(term) -> str:
+    """The name of the operator symbol a relation or effect carries as its supplemental semantic id."""
+    return next(SYMBOL_NAMES[i.key[0].value] for i in term.supplemental_semantic_id if i.key[0].value in SYMBOL_NAMES)
+
+
+def _operand(term):
+    """A relation's or effect's second child, if it has one."""
+    return next((e for e in term.value if e.id_short == "Term_01"), None)
+
+
 def _subject(store, term):
-    return term.get_referable("Subject").value.resolve(store)
+    return _fluent(term).get_referable("Subject").value.resolve(store)
 
 
 def _is_unit(subject) -> bool:
@@ -136,7 +157,9 @@ def test_conditions_and_effects_are_term_trees_in_the_capability_relations():
     assert {e.id_short for e in relations.value} >= {"Subjects", "ConditionSet", "EffectSet", "RealizedBy"}
     assert not _has(relations, "ConstraintSet")
     rim = relations.get_referable(["ConditionSet", "Invariant", "Term_00"])
-    assert _semantic_id(rim) == EXECUTION_CONDITION and _meaning(rim) == f"{LAB}Position"
+    assert _semantic_id(rim) == EXECUTION_RELATION and _term_meaning(rim) == f"{LAB}Position"
+    assert _operator(rim) == "geq" and rim.display_name["en"] == (
+        "Position(Needle axis) ≥ NestPosition - RimHeight + InsertDepth")
     assert _subject(store, rim).display_name["en"] == "Needle axis"
     rim_height = rim.get_referable(["Arguments", "RimHeight"])
     assert rim_height.value.resolve(store).display_name["en"] == "Container in the nest"
@@ -145,12 +168,12 @@ def test_conditions_and_effects_are_term_trees_in_the_capability_relations():
     during = relations.get_referable(["EffectSet", "During"])
     assert _semantic_id(during) == EXECUTION_DURING
     immersion = during.get_referable("Term_00")
-    assert _semantic_id(immersion) == EXECUTION_EFFECT and _meaning(immersion) == f"{LAB}OutletImmersion"
+    assert _semantic_id(immersion) == EXECUTION_EFFECT and _term_meaning(immersion) == f"{LAB}OutletImmersion"
     assert {use.id_short: _meaning(use) for use in immersion.get_referable("Arguments").value} == {
         "Position": f"{LAB}Position", "NestPosition": None, "InnerBottomHeight": f"{LAB}InnerBottomHeight",
         "ContentVolume": f"{LAB}ContentVolume", "InnerDiameter": f"{LAB}InnerDiameter"}
     weighing = description.get_referable(["AuxiliaryCapabilities", "Weighing"])
-    assert sorted((when, SYMBOL_NAMES[t.get_referable("Operator").value]) for when, t in _terms(weighing, "ConditionSet")) == [
+    assert sorted((when, _operator(t)) for when, t in _terms(weighing, "ConditionSet")) == [
         ("Invariant", "unchanged"), ("Pre", "eq")]
 
 
@@ -270,14 +293,36 @@ def test_places_and_shuttles_project_their_positions_and_location_is_derived():
     assert location.id_short not in sunk and not any(e.id_short == "Initial" for e in location.value)  # derived
 
 
-def test_every_term_says_in_its_display_name_what_it_states():
+def test_every_term_has_a_generated_display_name_and_says_what_it_states_in_its_description():
     store, terms = _store(), 0
     for container in _module_containers(store, every=True):
         for kind in ("ConditionSet", "EffectSet"):
             for _, term in _terms(container, kind):
                 assert term.display_name and term.display_name.get("en"), (container.id_short, term.id_short)
+                if _semantic_id(term) in (EXECUTION_RELATION, EXECUTION_EFFECT):
+                    assert term.description and term.get_referable("Term_00").display_name["en"] in term.display_name["en"]
                 terms += 1
     assert terms == 26
+
+
+def test_display_names_are_generated_from_the_terms():
+    from aas_model.resource_instances.modules.filling_module import MODULE
+
+    store = _store()
+    description = _submodel(store, MODULE, "CapabilityDescription")
+    filling = description.get_referable(["OfferedCapabilities", "Filling", "CapabilityRelations"])
+    end = {t.id_short: t for t in filling.get_referable(["EffectSet", "End"]).value}
+    assert [end[k].display_name["en"] for k in sorted(end)] == [
+        "ContentVolume(Unit being filled) += Volume at Binding_0001", "FillWeight(Unit being filled) measured",
+        "Weighed(Unit being filled) := true", "one of"]
+    assert end["Term_00"].description["en"] == "Unit holds the fill volume"          # what the author says, kept
+    assert end["Term_00"].get_referable("Term_00").display_name["en"] == "ContentVolume(Unit being filled)"
+    dosing = description.get_referable(["AuxiliaryCapabilities", "Dosing", "CapabilityRelations"])
+    assert dosing.get_referable(["ConditionSet", "Pre", "Term_00"]).display_name["en"] == (
+        "Position(Needle axis) ≥ FillPosition")
+    weighing = description.get_referable(["AuxiliaryCapabilities", "Weighing", "CapabilityRelations"])
+    assert weighing.get_referable(["ConditionSet", "Invariant", "Term_00"]).display_name["en"] == (
+        "Position(Needle axis) unchanged")
 
 
 def test_the_offered_filling_is_derived_and_bound_to_its_skill():
@@ -287,7 +332,8 @@ def test_the_offered_filling_is_derived_and_bound_to_its_skill():
     filling = _submodel(store, MODULE, "CapabilityDescription").get_referable(["OfferedCapabilities", "Filling"])
     relations = filling.get_referable("CapabilityRelations")
     assert _is_unit(relations.get_referable("Subjects").value[1])
-    effects = {_meaning(term): (when, term) for when, term in _terms(filling, "EffectSet")}
+    effects = {_term_meaning(term): (when, term) for when, term in _terms(filling, "EffectSet")
+               if _semantic_id(term) == EXECUTION_EFFECT}
     assert {when for when, _ in effects.values()} == {"End"}
     rate = effects[f"{LAB}ContentVolume"][1].get_referable("Rate").value.resolve(store)
     assert rate.value == "1.0"                                        # the step's constant flow rate
@@ -384,7 +430,7 @@ def _top_level(term):
     if _semantic_id(term) == EXECUTION_AND:
         for child in term.value:
             yield from _top_level(child)
-    elif _semantic_id(term) in (EXECUTION_CONDITION, EXECUTION_EFFECT):
+    elif _semantic_id(term) in (EXECUTION_RELATION, EXECUTION_EFFECT, EXECUTION_FLUENT):
         yield term
 
 
@@ -394,15 +440,16 @@ def _said(store, container) -> dict:
     for kind in ("ConditionSet", "EffectSet"):
         for when, root in _terms(container, kind):
             for term in _top_level(root):
-                said[(kind, when, _meaning(term))] = _bound(term)
+                said[(kind, when, _term_meaning(term))] = _bound(term)
     return said
 
 
 def _bound(term) -> tuple:
     """What a term holds: its operator and value, formula or reference."""
-    named = {e.id_short: e for e in term.value}
-    target = named.get("Value") or named.get("Formula") or named.get("ValueReference")
-    return SYMBOL_NAMES[named["Operator"].value], target.value if isinstance(target, model.Property) else str(target.value) \
+    if _semantic_id(term) == EXECUTION_FLUENT:
+        return "holds", None
+    target = _operand(term)
+    return _operator(term), target.value if isinstance(target, model.Property) else str(target.value) \
         if target else None
 
 
@@ -437,16 +484,16 @@ def _component_offers(store, aas) -> dict:
 def _evaluate(store, term, unit: dict) -> float:
     """A condition's bound as a number: its value, the property it references, or its formula over its Arguments (a
     unit's property, a Use naming the unit, at the vial's declared value)."""
-    named = {e.id_short: e for e in term.value}
-    if "Value" in named:
-        return float(named["Value"].value)
-    if "ValueReference" in named:
-        return float(named["ValueReference"].value.resolve(store).value)
+    operand = _operand(term)
+    if _semantic_id(operand) == EXECUTION_TERM_VALUE_REFERENCE:
+        return float(operand.value.resolve(store).value)
+    if _semantic_id(operand) != EXECUTION_TERM_FORMULA:
+        return float(operand.value)
     values = {}
-    for use in named["Arguments"].value:
+    for use in term.get_referable("Arguments").value:
         used = use.value.resolve(store)
         values[use.id_short] = unit[_meaning(use)] if isinstance(used, model.ReferenceElement) else float(used.value)
-    return eval(named["Formula"].value, {"__builtins__": {}}, {"pi": math.pi, **values})
+    return eval(operand.value, {"__builtins__": {}}, {"pi": math.pi, **values})
 
 
 SATISFIABLE = {"eq": lambda low, high, b: low <= b <= high, "lt": lambda low, high, b: low < b,
@@ -467,11 +514,11 @@ def test_the_stations_conditions_on_a_component_leave_it_room_within_what_it_off
         for when, root in _terms(container, "ConditionSet"):
             for term in _top_level(root):
                 component = _asset(store, _subject(store, term))
-                operator = SYMBOL_NAMES[term.get_referable("Operator").value]
+                operator = _operator(term)
                 if not isinstance(component, model.AssetAdministrationShell) or component.id == MODULE \
                         or operator not in SATISFIABLE:
                     continue
-                low, high = _component_offers(store, component)[_meaning(term)]
+                low, high = _component_offers(store, component)[_term_meaning(term)]
                 bound = _evaluate(store, term, unit)
                 assert SATISFIABLE[operator](low, high, bound), (container.id_short, when, operator, bound)
                 checked.append((container.id_short, when))
@@ -516,17 +563,29 @@ class _Ground:
     def holds(self, goal, grounding: list) -> bool:
         """Whether a goal's condition holds for the subjects it is grounded on."""
         subjects = goal.get_referable("Subjects")
-        for term in goal.get_referable("Condition").value:
-            key = (self._identity(subjects, grounding, term.get_referable("Subject").value), _meaning(term))
-            if self.state.get(key) != self._operand(subjects, grounding, term, {}):
-                return False
-        return True
+        return all(self._holds(subjects, grounding, term, {}) for term in goal.get_referable("Condition").value)
+
+    def _key(self, subjects, grounding: list, term) -> tuple:
+        fluent = _fluent(term)
+        return self._identity(subjects, grounding, fluent.get_referable("Subject").value), _meaning(fluent)
+
+    def _holds(self, subjects, grounding: list, term, parameters: dict) -> bool:
+        """A bare Fluent holds where its boolean value is known true; a relation compares the Fluent with its operand."""
+        have = self.state.get(self._key(subjects, grounding, term))
+        if _semantic_id(term) == EXECUTION_FLUENT:
+            return have is True
+        operator = _operator(term)
+        want = self._operand(subjects, grounding, term, parameters) if operator != "unchanged" else have
+        return {"eq": have == want, "lt": have is not None and have < want,
+                "gt": have is not None and have > want, "unchanged": True}[operator]
 
     def _operand(self, subjects, grounding: list, term, parameters: dict):
-        named = {e.id_short: e for e in term.value}
-        if "Value" in named:
-            return self._literal(named["Value"])
-        target = named["ValueReference"].value
+        operand = _operand(term)
+        if _semantic_id(operand) == EXECUTION_FLUENT:
+            return self.state.get(self._key(subjects, grounding, operand))
+        if _semantic_id(operand) != EXECUTION_TERM_VALUE_REFERENCE:
+            return self._literal(operand)
+        target = operand.value
         if target.key[-2].value == "Subjects":
             return self._identity(subjects, grounding, target)
         resolved = target.resolve(self.store)
@@ -545,12 +604,8 @@ class _Ground:
         for when, term in _terms(container, "ConditionSet"):
             if when != "Pre" and when != "Invariant":
                 continue
-            key = (self._identity(subjects, grounding, term.get_referable("Subject").value), _meaning(term))
-            operator, have = SYMBOL_NAMES[term.get_referable("Operator").value], self.state.get(key)
-            want = self._operand(subjects, grounding, term, parameters) if operator != "unchanged" else have
-            holds = {"eq": have == want, "lt": have is not None and have < want,
-                     "gt": have is not None and have > want, "unchanged": True}[operator]
-            assert holds, f"{container.id_short}: {term.display_name['en']} ({key}: {have!r} {operator} {want!r})"
+            assert self._holds(subjects, grounding, term, parameters), (
+                f"{container.id_short}: {term.description['en']} ({term.display_name['en']})")
         for when, term in _terms(container, "EffectSet"):
             if when != "End":
                 continue
@@ -559,8 +614,7 @@ class _Ground:
                 self._effect(subjects, grounding, effect, parameters)
 
     def _effect(self, subjects, grounding: list, term, parameters: dict) -> None:
-        key = (self._identity(subjects, grounding, term.get_referable("Subject").value), _meaning(term))
-        operator = SYMBOL_NAMES[term.get_referable("Operator").value]
+        key, operator = self._key(subjects, grounding, term), _operator(term)
         if operator == "measured":
             self.state[key] = "known"
             return
@@ -635,12 +689,14 @@ def test_the_batch_names_its_product_how_many_and_the_goal_each_unit_is_to_reach
     (each,) = goal.get_referable("Subjects").value
     assert _is_unit(each) and each.display_name["en"] == "The unit"
     terms = list(goal.get_referable("Condition").value)
-    assert {_meaning(t) for t in terms} == {f"{LAB}ContentVolume", f"{LAB}Weighed"}
-    assert all(t.get_referable("Subject").value.resolve(store) is each for t in terms)
-    fill_volume = goal.get_referable(["Condition", "Term_00", "ValueReference"]).value.resolve(store)
+    assert {_term_meaning(t) for t in terms} == {f"{LAB}ContentVolume", f"{LAB}Weighed"}
+    assert all(_subject(store, t) is each for t in terms)
+    assert _semantic_id(terms[1]) == EXECUTION_FLUENT and terms[1].display_name["en"] == "Weighed(The unit)"  # bare
+    assert terms[0].display_name["en"] == "ContentVolume(The unit) = FillVolume"
+    fill_volume = goal.get_referable(["Condition", "Term_00", "Term_01"]).value.resolve(store)
     assert fill_volume.value == 2.0 and _meaning(fill_volume) == f"{LAB}FillVolume"   # the vial's required volume
     declared = {_meaning(v) for v in _knowledge(store, VIAL)}
-    assert {_meaning(t) for t in terms} <= declared
+    assert {_term_meaning(t) for t in terms} <= declared
 
 
 def test_every_capability_of_the_line_says_how_long_it_takes():
@@ -689,11 +745,11 @@ def test_a_fond_planner_finds_the_outcomes_a_filling_can_have():
     assert len(codes) == 4 and len(set(codes.values())) == 4                  # one outcome each, told apart
 
     filling = _submodel(store, MODULE, "CapabilityDescription").get_referable(["OfferedCapabilities", "Filling"])
-    measured = {_meaning(t) for when, t in _terms(filling, "EffectSet") if _semantic_id(t) == EXECUTION_EFFECT
-                and SYMBOL_NAMES[t.get_referable("Operator").value] == "measured" and _is_unit(_subject(store, t))}
+    measured = {_term_meaning(t) for when, t in _terms(filling, "EffectSet") if _semantic_id(t) == EXECUTION_EFFECT
+                and _operator(t) == "measured" and _is_unit(_subject(store, t))}
     assert measured == {f"{LAB}FillWeight"}
     (one_of,) = [t for _, t in _terms(filling, "EffectSet") if _semantic_id(t) == EXECUTION_ONE_OF]
-    results = {o.id_short: o.get_referable("Term_00").get_referable("Value").value for o in one_of.value}
+    results = {o.id_short: o.get_referable("Term_00").get_referable("Term_01").value for o in one_of.value}
     assert results == {"InTolerance": f"{LAB}InTolerance", "OutOfTolerance": f"{LAB}OutOfTolerance"}
     subjects = filling.get_referable(["CapabilityRelations", "Subjects"]).value
     assert {s.value.key[0].value for s in subjects[2:]} == {f"{LAB}FillVolume", f"{LAB}FillWeight"}

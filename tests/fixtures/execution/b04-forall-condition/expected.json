@@ -8,16 +8,7 @@
         {
           "forall": {
             "variable": {"id": "v0", "name": "Every unit", "standsFor": "https://smartproductionlab.aau.dk/Product"},
-            "body": [
-              {
-                "condition": {
-                  "subject": {"variable": "v0"},
-                  "property": "lab:Weighed",
-                  "op": "eq",
-                  "operand": {"boolean": true}
-                }
-              }
-            ]
+            "body": [{"fluent": {"subject": {"variable": "v0"}, "property": "lab:Weighed"}}]
           }
         }
       ],

@@ -29,9 +29,10 @@ from typing import Dict, Optional, TypeAlias
 
 from aas_pydantic import ModelReference
 from aas_pydantic.submodel_templates import capability_description as cd
+from pydantic import model_validator
 
 from aas_model.submodel_templates.execution import (
-    ConditionSet, EffectSet, ExecutionCost, ExecutionDuration, Subjects, Translation,
+    ConditionSet, EffectSet, ExecutionCost, ExecutionDuration, Subjects, Translation, name_capability_terms,
 )
 
 ConditionSet_t: TypeAlias = ConditionSet  # the field shares the class's id_short
@@ -85,6 +86,12 @@ class ModuleCapabilityRelations(cd.CapabilityRelations):
     Duration: Optional[Duration_t] = None
     Cost: Optional[Cost_t] = None
     Translation: Optional[Translation_t] = None
+
+    @model_validator(mode="after")
+    def generate_term_display_names(self):
+        """A term's display name is generated from it, never authored (docs/execution-model.md 5.9)."""
+        name_capability_terms(self)
+        return self
 
 
 # The CapabilitySets every resource groups its capabilities in, as the lab vocabulary splits them (plan D8): a process

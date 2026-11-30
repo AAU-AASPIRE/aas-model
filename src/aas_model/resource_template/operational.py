@@ -64,9 +64,8 @@ from aas_model.submodel_templates.skills import (
 )
 from aas_model.submodel_templates.variables import LogGroup, StateGroup, Variables
 from aas_model.submodel_templates.execution import (
-    CarrierSubject, ConditionOperator, ConditionSet, EffectOperator, EffectSet, EndTerms, ExecutionDuration,
-    PlaceSubject, PreTerms, SelfSubject, StateCondition, StateEffect, Subjects, TermSubject, TermValue,
-    TermValueReference, Translation, UnitSubject,
+    CarrierSubject, condition, ConditionSet, effect, EffectSet, EndTerms, ExecutionDuration, PlaceSubject, PreTerms,
+    SelfSubject, Subjects, TermValue, Translation, UnitSubject,
 )
 from aas_model.resource_template.translations import COMMAND_STATE_REPLY, command_for_unit
 from aas_pydantic.submodel_templates.time_series import Name
@@ -178,33 +177,18 @@ class ModuleControlCapabilities(ModuleCapabilitySet):
                     UnitSubject(display_name={"en": "Unit received"}),
                 ]),
                 ConditionSet=ConditionSet(Pre=PreTerms(term={
-                    "Term_00": StateCondition(
-                        display_name={"en": "Shuttle at the transfer point"},
-                        supplemental_semantic_ids=[f"{LAB}Location"],
-                        Subject=TermSubject(value=subject_ref(MODULE_CONTROL, "Occupying", 2)),
-                        Operator=ConditionOperator.of("eq"),
-                        ValueReference=TermValueReference(value=subject_ref(MODULE_CONTROL, "Occupying", 1)),
-                    ),
-                    "Term_01": StateCondition(
-                        display_name={"en": "Unit on the shuttle"}, supplemental_semantic_ids=[f"{LAB}HeldBy"],
-                        Subject=TermSubject(value=subject_ref(MODULE_CONTROL, "Occupying", 3)),
-                        Operator=ConditionOperator.of("eq"),
-                        ValueReference=TermValueReference(value=subject_ref(MODULE_CONTROL, "Occupying", 2)),
-                    ),
+                    "Term_00": condition(f"{LAB}Location", subject_ref(MODULE_CONTROL, "Occupying", 2), "eq",
+                                         subject_ref(MODULE_CONTROL, "Occupying", 1),
+                                         description="Shuttle at the transfer point"),
+                    "Term_01": condition(f"{LAB}HeldBy", subject_ref(MODULE_CONTROL, "Occupying", 3), "eq",
+                                         subject_ref(MODULE_CONTROL, "Occupying", 2),
+                                         description="Unit on the shuttle"),
                 })),
                 EffectSet=EffectSet(End=EndTerms(term={
-                    "Term_00": StateEffect(
-                        display_name={"en": "Unit held here"}, supplemental_semantic_ids=[f"{LAB}HeldBy"],
-                        Subject=TermSubject(value=subject_ref(MODULE_CONTROL, "Occupying", 3)),
-                        Operator=EffectOperator.of("assign"),
-                        ValueReference=TermValueReference(value=subject_ref(MODULE_CONTROL, "Occupying", 0)),
-                    ),
-                    "Term_01": StateEffect(
-                        display_name={"en": "Serves the unit"}, supplemental_semantic_ids=[f"{LAB}OccupiedBy"],
-                        Subject=TermSubject(value=subject_ref(MODULE_CONTROL, "Occupying", 0)),
-                        Operator=EffectOperator.of("assign"),
-                        ValueReference=TermValueReference(value=subject_ref(MODULE_CONTROL, "Occupying", 3)),
-                    ),
+                    "Term_00": effect(f"{LAB}HeldBy", subject_ref(MODULE_CONTROL, "Occupying", 3), "assign",
+                                      subject_ref(MODULE_CONTROL, "Occupying", 0), description="Unit held here"),
+                    "Term_01": effect(f"{LAB}OccupiedBy", subject_ref(MODULE_CONTROL, "Occupying", 0), "assign",
+                                      subject_ref(MODULE_CONTROL, "Occupying", 3), description="Serves the unit"),
                 })),
                 Duration=ExecutionDuration(Value=TermValue(value="2.0", value_type="xs:double")),   # nominal, s
                 Translation=Translation.lua(command_for_unit(3), COMMAND_STATE_REPLY),
@@ -223,38 +207,19 @@ class ModuleControlCapabilities(ModuleCapabilitySet):
                     UnitSubject(display_name={"en": "Unit released"}),
                 ]),
                 ConditionSet=ConditionSet(Pre=PreTerms(term={
-                    "Term_00": StateCondition(
-                        display_name={"en": "Shuttle at the transfer point"},
-                        supplemental_semantic_ids=[f"{LAB}Location"],
-                        Subject=TermSubject(value=subject_ref(MODULE_CONTROL, "Releasing", 2)),
-                        Operator=ConditionOperator.of("eq"),
-                        ValueReference=TermValueReference(value=subject_ref(MODULE_CONTROL, "Releasing", 1)),
-                    ),
-                    "Term_01": StateCondition(
-                        display_name={"en": "Unit held here"}, supplemental_semantic_ids=[f"{LAB}HeldBy"],
-                        Subject=TermSubject(value=subject_ref(MODULE_CONTROL, "Releasing", 3)),
-                        Operator=ConditionOperator.of("eq"),
-                        ValueReference=TermValueReference(value=subject_ref(MODULE_CONTROL, "Releasing", 0)),
-                    ),
-                    "Term_02": StateCondition(
-                        display_name={"en": "Serves the unit"}, supplemental_semantic_ids=[f"{LAB}OccupiedBy"],
-                        Subject=TermSubject(value=subject_ref(MODULE_CONTROL, "Releasing", 0)),
-                        Operator=ConditionOperator.of("eq"),
-                        ValueReference=TermValueReference(value=subject_ref(MODULE_CONTROL, "Releasing", 3)),
-                    ),
+                    "Term_00": condition(f"{LAB}Location", subject_ref(MODULE_CONTROL, "Releasing", 2), "eq",
+                                         subject_ref(MODULE_CONTROL, "Releasing", 1),
+                                         description="Shuttle at the transfer point"),
+                    "Term_01": condition(f"{LAB}HeldBy", subject_ref(MODULE_CONTROL, "Releasing", 3), "eq",
+                                         subject_ref(MODULE_CONTROL, "Releasing", 0), description="Unit held here"),
+                    "Term_02": condition(f"{LAB}OccupiedBy", subject_ref(MODULE_CONTROL, "Releasing", 0), "eq",
+                                         subject_ref(MODULE_CONTROL, "Releasing", 3), description="Serves the unit"),
                 })),
                 EffectSet=EffectSet(End=EndTerms(term={
-                    "Term_00": StateEffect(
-                        display_name={"en": "Unit on the shuttle"}, supplemental_semantic_ids=[f"{LAB}HeldBy"],
-                        Subject=TermSubject(value=subject_ref(MODULE_CONTROL, "Releasing", 3)),
-                        Operator=EffectOperator.of("assign"),
-                        ValueReference=TermValueReference(value=subject_ref(MODULE_CONTROL, "Releasing", 2)),
-                    ),
-                    "Term_01": StateEffect(
-                        display_name={"en": "Free again"}, supplemental_semantic_ids=[f"{LAB}OccupiedBy"],
-                        Subject=TermSubject(value=subject_ref(MODULE_CONTROL, "Releasing", 0)),
-                        Operator=EffectOperator.of("clear"),
-                    ),
+                    "Term_00": effect(f"{LAB}HeldBy", subject_ref(MODULE_CONTROL, "Releasing", 3), "assign",
+                                      subject_ref(MODULE_CONTROL, "Releasing", 2), description="Unit on the shuttle"),
+                    "Term_01": effect(f"{LAB}OccupiedBy", subject_ref(MODULE_CONTROL, "Releasing", 0), "clear",
+                                      description="Free again"),
                 })),
                 Duration=ExecutionDuration(Value=TermValue(value="2.0", value_type="xs:double")),   # nominal, s
                 Translation=Translation.lua(command_for_unit(3), COMMAND_STATE_REPLY),

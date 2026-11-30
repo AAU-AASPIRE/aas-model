@@ -6,21 +6,23 @@ from __future__ import annotations
 import json
 
 import pytest
+from aas_pydantic import Key, ModelReference
 from basyx.aas import model
 
 from aas_model import build_from_model
 from aas_model.constants import (
-    EXECUTION_AND, EXECUTION_CONDITION, EXECUTION_EFFECT, EXECUTION_FOR_ALL, EXECUTION_ONE_OF, EXECUTION_OR,
-    EXECUTION_SUBJECT_REQUIREMENT, EXECUTION_WHEN, LAB, OPERATION_VARIABLE_ACCEPTS_REFERENCE,
+    EXECUTION_AND, EXECUTION_EFFECT, EXECUTION_FLUENT, EXECUTION_FOR_ALL, EXECUTION_ONE_OF, EXECUTION_OR,
+    EXECUTION_RELATION, EXECUTION_SUBJECT_REQUIREMENT, EXECUTION_WHEN, LAB, OPERATION_VARIABLE_ACCEPTS_REFERENCE,
     OPERATION_VARIABLE_PARAMETER, PRODUCT_ASSET_TYPE,
 )
 from aas_model.resource_instances import RESOURCE_FACTORIES
 from aas_model.resource_template.operational import MODULE_CONTROL, OperationalCapabilityDescription
 from aas_model.submodel_templates.capability_description import ModuleCapabilityDescription
 from aas_model.submodel_templates.execution import (
-    CONDITION_OPERATORS, EFFECT_OPERATORS, SYMBOL_NAMES,
-    And, Body, ConditionOperator, ConditionSet, EffectOperator, EffectSet, EndTerms, ForAll, OneOfEffects, Or,
-    Outcome, PreTerms, QuantifiedVariable, StateCondition, StateEffect, TermValue, When, WhenCondition, WhenThen,
+    CONDITION_OPERATORS, EFFECT_OPERATORS, SYMBOL_NAMES, UNARY_OPERATORS,
+    And, Body, ConditionSet, EffectSet, EndTerms, Fluent, ForAll, FormulaOperand, Not, OneOfEffects, Or, Outcome, PreTerms,
+    QuantifiedVariable, StateEffect, StateRelation, TermValue, When, WhenCondition, WhenThen, condition, effect, fluent,
+    generate_display_names, operator_name,
 )
 
 OPERATIONAL = ("stopperingStation", "cappingStation", "dispensingStation", "loadingStation", "unloadingStation",
@@ -29,6 +31,10 @@ OPERATIONAL = ("stopperingStation", "cappingStation", "dispensingStation", "load
 
 def _capability_description(store):
     return next(s for s in store if isinstance(s, model.Submodel) and s.id_short == "CapabilityDescription")
+
+
+def _operator(term) -> str:
+    return SYMBOL_NAMES[next(i.key[0].value for i in term.supplemental_semantic_id if i.key[0].value in SYMBOL_NAMES)]
 
 
 def _references(element):
@@ -80,19 +86,20 @@ def test_every_reference_of_a_capability_resolves_in_the_built_resource(name):
 def test_module_control_states_what_it_needs_and_changes_in_its_relations():
     store = build_from_model(RESOURCE_FACTORIES["dispensingStation"]())
     relations = _capability_description(store).get_referable([MODULE_CONTROL, "Occupying", "CapabilityRelations"])
-    pre = {t.display_name["en"]: t for t in relations.get_referable(["ConditionSet", "Pre"]).value}
+    pre = {t.description["en"]: t for t in relations.get_referable(["ConditionSet", "Pre"]).value}
     assert set(pre) == {"Shuttle at the transfer point", "Unit on the shuttle"}         # the queue arbitrates
-    end = {t.display_name["en"]: t for t in relations.get_referable(["EffectSet", "End"]).value}
-    assert SYMBOL_NAMES[end["Unit held here"].get_referable("Operator").value] == "assign"
+    assert pre["Unit on the shuttle"].display_name["en"] == "HeldBy(Unit received) = Delivering shuttle"   # generated
+    end = {t.description["en"]: t for t in relations.get_referable(["EffectSet", "End"]).value}
+    assert _operator(end["Unit held here"]) == "assign"
     served = end["Serves the unit"]                                                     # observed: the tree waits
-    assert served.supplemental_semantic_id[0].key[0].value == f"{LAB}OccupiedBy"
-    assert served.get_referable("Subject").value.resolve(store).display_name["en"] == "This device"
-    assert served.get_referable("ValueReference").value.resolve(store).display_name["en"] == "Unit received"
+    assert served.get_referable("Term_00").supplemental_semantic_id[0].key[0].value == f"{LAB}OccupiedBy"
+    assert served.get_referable(["Term_00", "Subject"]).value.resolve(store).display_name["en"] == "This device"
+    assert served.get_referable("Term_01").value.resolve(store).display_name["en"] == "Unit received"
     releasing = _capability_description(store).get_referable([MODULE_CONTROL, "Releasing", "CapabilityRelations"])
-    pre = {t.display_name["en"] for t in releasing.get_referable(["ConditionSet", "Pre"]).value}
+    pre = {t.description["en"] for t in releasing.get_referable(["ConditionSet", "Pre"]).value}
     assert "Serves the unit" in pre
-    end = {t.display_name["en"]: t for t in releasing.get_referable(["EffectSet", "End"]).value}
-    assert SYMBOL_NAMES[end["Free again"].get_referable("Operator").value] == "clear"
+    end = {t.description["en"]: t for t in releasing.get_referable(["EffectSet", "End"]).value}
+    assert _operator(end["Free again"]) == "clear" and len(end["Free again"].value) == 1      # unary: the Fluent only
     # The skill's Operation is the device's command and nothing more; the Translation builds it from the subjects.
     occupy = RESOURCE_FACTORIES["dispensingStation"]().skills.Skill["Occupy"].Start.SkillOperation["Start"]
     assert not occupy.input_variable and [v.id_short for v in occupy.in_output_variable] == ["Uuid"]
@@ -109,11 +116,12 @@ def test_dispensing_binds_the_unit_and_the_volume_of_its_operation():
     unit = relations.Subjects.value[1]
     assert unit.value.type_ == "ExternalReference" and unit.value.key[0].value == PRODUCT_ASSET_TYPE
     (pre,) = relations.ConditionSet.Pre.term.values()
-    assert isinstance(pre, StateCondition) and pre.supplemental_semantic_ids == [f"{LAB}ContentVolume"]
-    assert (SYMBOL_NAMES[pre.Operator.value], pre.Value.value) == ("eq", "0.0")
+    assert isinstance(pre, StateRelation) and pre.Term_00.supplemental_semantic_ids == [f"{LAB}ContentVolume"]
+    assert (operator_name(pre), pre.Term_01.value) == ("eq", "0.0")
+    assert pre.display_name == {"en": "ContentVolume(Unit being filled) = 0"}
     (end,) = relations.EffectSet.End.term.values()
-    assert isinstance(end, StateEffect) and SYMBOL_NAMES[end.Operator.value] == "increase"
-    assert [key.value for key in end.ValueReference.value.key[-2:]] == ["Start", "Volume"]
+    assert isinstance(end, StateEffect) and operator_name(end) == "increase"
+    assert [key.value for key in end.Term_01.value.key[-2:]] == ["Start", "Volume"]
     assert relations.CapabilityRealizedBy                              # the instance added its skill
 
     required = relations.Subjects.value[2]                                # the volume the product requires
@@ -142,9 +150,10 @@ def test_a_shuttle_move_takes_the_shuttle_to_a_place_the_call_names():
     assert [s.display_name["en"] for s in (shuttle, place)] == ["This shuttle", "Target place"]
     assert place.value.type_ == "ExternalReference" and place.value.key[0].value == f"{LAB}TransferPoint"
     (end,) = relations.EffectSet.End.term.values()
-    assert (SYMBOL_NAMES[end.Operator.value], end.supplemental_semantic_ids) == ("assign", [f"{LAB}Location"])
-    assert [k.value for k in end.Subject.value.key[-2:]] == ["Subjects", "0"]
-    assert [k.value for k in end.ValueReference.value.key[-2:]] == ["Subjects", "1"]
+    assert (operator_name(end), end.Term_00.supplemental_semantic_ids) == ("assign", [f"{LAB}Location"])
+    assert [k.value for k in end.Term_00.Subject.value.key[-2:]] == ["Subjects", "0"]
+    assert [k.value for k in end.Term_01.value.key[-2:]] == ["Subjects", "1"]
+    assert end.display_name == {"en": "Location(This shuttle) := Target place"}
 
     operation = resource.skills.Skill["MoveToPosition"].Start.SkillOperation["Start"]
     assert [v.id_short for v in operation.input_variable] == ["X", "Y", "Theta"]
@@ -171,22 +180,29 @@ def test_the_filling_modules_transfer_point_is_a_place_a_shuttle_can_be_sent_to(
 
 
 def test_term_kinds_nest_survive_json_and_are_told_apart_by_semantic_id_in_aas():
-    condition = StateCondition(Operator=ConditionOperator.of("eq"), Value=TermValue(value="0", value_type="xs:int"))
-    effect = StateEffect(Operator=EffectOperator.of("assign"), Value=TermValue(value="1", value_type="xs:int"))
+    subject = ModelReference(key=(Key(type_="Submodel", value="urn:x"), Key(type_="SubmodelElementList", value="Subjects"),
+                                  Key(type_="ReferenceElement", value="0")))
+    check = condition(f"{LAB}ContentVolume", subject, "eq", TermValue(value="0", value_type="xs:int"))
+    bare = fluent(f"{LAB}Stoppered", subject)
+    change = effect(f"{LAB}ContentVolume", subject, "assign", TermValue(value="1", value_type="xs:int"))
     conditions = ConditionSet(Pre=PreTerms(term={
-        "Term_00": And(term={"Term_00": condition, "Term_01": Or(term={"Term_00": condition})}),
+        "Term_00": And(term={"Term_00": check, "Term_01": Or(term={"Term_00": check, "Term_01": bare})}),
         "Term_01": ForAll(Variable=QuantifiedVariable.over(PRODUCT_ASSET_TYPE, display_name={"en": "Any unit"}),
-                          Body=Body(term={"Term_00": condition})),
+                          Body=Body(term={"Term_00": check})),
+        "Term_02": Not(term={"Term_00": bare}),
     }))
     effects = EffectSet(End=EndTerms(term={
-        "Term_00": When(Condition=WhenCondition(term={"Term_00": condition}), Then=WhenThen(term={"Term_00": effect})),
-        "Term_01": OneOfEffects(outcome={"In": Outcome(term={"Term_00": effect}), "Out": Outcome()}),
+        "Term_00": When(Condition=WhenCondition(term={"Term_00": check}), Then=WhenThen(term={"Term_00": change})),
+        "Term_01": OneOfEffects(outcome={"In": Outcome(term={"Term_00": change}), "Out": Outcome()}),
     }))
     for made in (conditions, effects):
         restored = type(made).model_validate_json(made.model_dump_json())
         assert json.loads(restored.model_dump_json()) == json.loads(made.model_dump_json())
     pre = ConditionSet.model_validate_json(conditions.model_dump_json()).Pre.term
     assert (type(pre["Term_00"]), type(pre["Term_00"].term["Term_01"]), type(pre["Term_01"])) == (And, Or, ForAll)
+    assert type(pre["Term_00"].term["Term_00"]) is StateRelation and type(pre["Term_02"].term["Term_00"]) is Fluent
+    assert type(pre["Term_00"].term["Term_00"].Term_00) is Fluent and type(
+        pre["Term_00"].term["Term_00"].Term_01) is TermValue                                     # positional children
     variable = pre["Term_01"].Variable                      # the quantifier declares what it ranges over
     assert variable.value.type_ == "ExternalReference" and variable.value.key[0].value == PRODUCT_ASSET_TYPE
     assert variable.display_name == {"en": "Any unit"}
@@ -201,25 +217,78 @@ def test_term_kinds_nest_survive_json_and_are_told_apart_by_semantic_id_in_aas()
         ["OfferedCapabilities", "Dispensing", "CapabilityRelations"])
     ids = {path: built.get_referable(path.split("/")).semantic_id.key[0].value for path in (
         "ConditionSet/Pre/Term_00", "ConditionSet/Pre/Term_00/Term_01", "ConditionSet/Pre/Term_01",
-        "ConditionSet/Pre/Term_00/Term_00", "EffectSet/End/Term_00", "EffectSet/End/Term_01",
+        "ConditionSet/Pre/Term_00/Term_00", "ConditionSet/Pre/Term_00/Term_00/Term_00", "ConditionSet/Pre/Term_02/Term_00", "EffectSet/End/Term_00", "EffectSet/End/Term_01",
         "EffectSet/End/Term_00/Then/Term_00")}
     assert ids == {
         "ConditionSet/Pre/Term_00": EXECUTION_AND, "ConditionSet/Pre/Term_00/Term_01": EXECUTION_OR,
-        "ConditionSet/Pre/Term_01": EXECUTION_FOR_ALL, "ConditionSet/Pre/Term_00/Term_00": EXECUTION_CONDITION,
+        "ConditionSet/Pre/Term_01": EXECUTION_FOR_ALL, "ConditionSet/Pre/Term_00/Term_00": EXECUTION_RELATION,
+        "ConditionSet/Pre/Term_00/Term_00/Term_00": EXECUTION_FLUENT, "ConditionSet/Pre/Term_02/Term_00": EXECUTION_FLUENT,
         "EffectSet/End/Term_00": EXECUTION_WHEN, "EffectSet/End/Term_01": EXECUTION_ONE_OF,
         "EffectSet/End/Term_00/Then/Term_00": EXECUTION_EFFECT,
     }
 
 
-def test_operators_are_restricted_to_their_kind():
-    with pytest.raises(ValueError):
-        ConditionOperator(value=EFFECT_OPERATORS["assign"])
-    with pytest.raises(ValueError):
-        EffectOperator(value=CONDITION_OPERATORS["eq"])
-    with pytest.raises(ValueError):
-        ConditionOperator(value="equal")                      # draft 3's word: the value is a symbol IRI now
-    assert ConditionOperator.of("geq").value == "http://www.openmath.org/cd/relation1#geq"
-    assert ConditionOperator.of("in").value_type == "xs:anyURI"
+def test_a_relation_and_an_effect_carry_their_operator_as_the_symbol_and_nothing_else_of_it():
+    subject = ModelReference(key=(Key(type_="Submodel", value="urn:x"), Key(type_="SubmodelElementList", value="Subjects"),
+                                  Key(type_="ReferenceElement", value="0")))
+    geq = condition(f"{LAB}Position", subject, "geq", TermValue(value="1", value_type="xs:double"))
+    assert geq.supplemental_semantic_ids == ["http://www.openmath.org/cd/relation1#geq"]       # the symbol, not the property
+    assert geq.Term_00.supplemental_semantic_ids == [f"{LAB}Position"]                      # the property, on the Fluent
+    assert operator_name(geq) == "geq" and geq.semantic_id.endswith("/execution/Relation/1/0")
+    assert operator_name(effect(f"{LAB}Position", subject, "clear")) == "clear"
+    assert {*CONDITION_OPERATORS, *EFFECT_OPERATORS} >= UNARY_OPERATORS == {"unchanged", "measured", "clear"}
+    assert set(SYMBOL_NAMES.values()) == {*CONDITION_OPERATORS, *EFFECT_OPERATORS}
+    with pytest.raises(KeyError):
+        condition(f"{LAB}Position", subject, "assign")                  # an effect's operator is no condition's
+    with pytest.raises(KeyError):
+        effect(f"{LAB}Position", subject, "equal")                      # nor draft 3's word
+
+
+def test_a_relation_may_compare_two_fluents_and_a_formula_names_its_arguments():
+    subject = ModelReference(key=(Key(type_="Submodel", value="urn:x"), Key(type_="SubmodelElementList", value="Subjects"),
+                                  Key(type_="ReferenceElement", value="0")))
+    other = ModelReference(key=(*subject.key[:-1], Key(type_="ReferenceElement", value="1")))
+    pair = condition(f"{LAB}Position", subject, "geq", fluent(f"{LAB}Position", other))
+    assert type(pair.Term_01) is Fluent and pair.Arguments is None
+    restored = StateRelation.model_validate_json(pair.model_dump_json())
+    assert type(restored.Term_01) is Fluent and restored.Term_01.supplemental_semantic_ids == [f"{LAB}Position"]
+    pair = condition(f"{LAB}Position", subject, "geq", FormulaOperand("Limit * 2", {"Limit": other}))
+    assert pair.Term_01.value == "Limit * 2" and set(pair.Arguments.argument) == {"Limit"}
+
+
+def test_display_names_are_generated_and_the_authors_words_are_kept_as_the_description():
+    from aas_model.submodel_templates.execution import Subjects, UnitSubject
+
+    subjects = Subjects(value=[UnitSubject(display_name={"en": "Unit"}), UnitSubject(display_name={"en": "Axis"})])
+    keys = lambda i: ModelReference(key=(Key(type_="Submodel", value="urn:x"), Key(type_="SubmodelElementList", value="Subjects"),
+                                         Key(type_="ReferenceElement", value=str(i))))
+    terms = {
+        "Term_00": condition(f"{LAB}ContentVolume", keys(0), "eq", TermValue(value="0.0", value_type="xs:double"),
+                             description="Unit empty"),
+        "Term_01": fluent(f"{LAB}Stoppered", keys(0)),
+        "Term_02": Not(term={"Term_00": fluent(f"{LAB}Stoppered", keys(0))}),
+        "Term_03": condition(f"{LAB}Stoppered", keys(0), "eq", TermValue(value="false", value_type="xs:boolean")),
+        "Term_04": condition(f"{LAB}Position", keys(1), "geq", fluent(f"{LAB}Position", keys(0))),
+        "Term_05": condition(f"{LAB}Position", keys(1), "unchanged"),
+        "Term_06": And(term={}), "Term_07": Or(term={}),
+    }
+    generate_display_names(subjects, {("ConditionSet", "Pre"): terms})
+    assert [t.display_name["en"] for t in terms.values()] == [
+        "ContentVolume(Unit) = 0", "Stoppered(Unit)", "not", "Stoppered(Unit) = false", "Position(Axis) ≥ Position(Unit)",
+        "Position(Axis) unchanged", "and", "or"]
+    assert terms["Term_00"].description == "Unit empty"
+    assert terms["Term_02"].term["Term_00"].display_name["en"] == "Stoppered(Unit)"
+    effects = {
+        "Term_00": effect(f"{LAB}Stoppered", keys(0), "assign", TermValue(value="true", value_type="xs:boolean")),
+        "Term_01": effect(f"{LAB}ContentVolume", keys(0), "increase", keys(1)),
+        "Term_02": effect(f"{LAB}FillWeight", keys(0), "measured"),
+        "Term_03": effect(f"{LAB}OccupiedBy", keys(1), "clear"),
+        "Term_04": effect(f"{LAB}Carrying", keys(1), "add", keys(0)),
+    }
+    generate_display_names(subjects, {("EffectSet", "End"): effects})
+    assert [t.display_name["en"] for t in effects.values()] == [
+        "Stoppered(Unit) := true", "ContentVolume(Unit) += Axis", "FillWeight(Unit) measured",
+        "OccupiedBy(Axis) cleared", "add Unit to Carrying(Axis)"]
 
 
 def test_a_product_declares_the_state_of_its_units():

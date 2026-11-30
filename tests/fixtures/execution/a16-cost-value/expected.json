@@ -4,14 +4,8 @@
       "aas": "https://smartproductionlab.aau.dk/aas/fixtures/a16-cost-value",
       "meaning": "lab:Transporting",
       "subjects": [
-        {
-          "name": "This shuttle",
-          "fixed": "https://smartproductionlab.aau.dk/aas/fixtures/a16-cost-value"
-        },
-        {
-          "name": "Target place",
-          "standsFor": "lab:TransferPoint"
-        }
+        {"name": "This shuttle", "fixed": "https://smartproductionlab.aau.dk/aas/fixtures/a16-cost-value"},
+        {"name": "Target place", "standsFor": "lab:TransferPoint"}
       ],
       "pre": [],
       "invariant": [],
@@ -21,27 +15,14 @@
       "end": [
         {
           "effect": {
-            "subject": {
-              "subject": 0
-            },
-            "property": "lab:Location",
             "op": "assign",
-            "operand": {
-              "subject": 1
-            }
+            "args": [{"fluent": {"subject": {"subject": 0}, "property": "lab:Location"}}, {"subject": 1}]
           }
         }
       ],
-      "duration": {
-        "number": 3.0
-      },
-      "cost": {
-        "number": 2.5
-      },
-      "features": [
-        "action-costs",
-        "durative"
-      ]
+      "duration": {"number": 3.0},
+      "cost": {"number": 2.5},
+      "features": ["action-costs", "durative"]
     }
   },
   "goal": null,

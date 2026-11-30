@@ -10,7 +10,7 @@ import pytest
 from basyx.aas import model
 
 from aas_model import build_from_model
-from aas_model.constants import EXECUTION_CONDITION, EXECUTION_EFFECT, EXECUTION_FORMULA_ARGUMENT, STATE_VARIABLE
+from aas_model.constants import EXECUTION_FLUENT, EXECUTION_FORMULA_ARGUMENT, STATE_VARIABLE
 
 rdflib = pytest.importorskip("rdflib")
 
@@ -33,7 +33,7 @@ def _state_properties() -> set:
 
     factories = [*MODULE_FACTORIES.values(), *PRODUCT_FACTORIES.values(), *BATCH_FACTORIES.values(),
                  RESOURCE_FACTORIES["planarShuttle1"], RESOURCE_FACTORIES["dispensingStation"]]
-    kinds = {EXECUTION_CONDITION, EXECUTION_EFFECT, EXECUTION_FORMULA_ARGUMENT, STATE_VARIABLE}
+    kinds = {EXECUTION_FLUENT, EXECUTION_FORMULA_ARGUMENT, STATE_VARIABLE}
     found = set()
 
     def walk(element):

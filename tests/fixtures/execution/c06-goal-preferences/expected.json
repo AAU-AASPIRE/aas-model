@@ -2,26 +2,8 @@
   "capabilities": {},
   "goal": {
     "aas": "https://smartproductionlab.aau.dk/aas/fixtures/c06-goal-preferences/batch",
-    "subjects": [
-      {
-        "name": "The unit",
-        "standsFor": "https://smartproductionlab.aau.dk/Product"
-      }
-    ],
-    "condition": [
-      {
-        "condition": {
-          "subject": {
-            "subject": 0
-          },
-          "property": "lab:Weighed",
-          "op": "eq",
-          "operand": {
-            "boolean": true
-          }
-        }
-      }
-    ],
+    "subjects": [{"name": "The unit", "standsFor": "https://smartproductionlab.aau.dk/Product"}],
+    "condition": [{"fluent": {"subject": {"subject": 0}, "property": "lab:Weighed"}}],
     "preferences": [
       {
         "id": "InTolerance",
@@ -29,40 +11,15 @@
         "condition": [
           {
             "condition": {
-              "subject": {
-                "subject": 0
-              },
-              "property": "lab:FillResult",
               "op": "eq",
-              "operand": {
-                "iri": "lab:InTolerance"
-              }
+              "args": [{"fluent": {"subject": {"subject": 0}, "property": "lab:FillResult"}}, {"iri": "lab:InTolerance"}]
             }
           }
         ]
       },
-      {
-        "id": "Capped",
-        "weight": 1.0,
-        "condition": [
-          {
-            "condition": {
-              "subject": {
-                "subject": 0
-              },
-              "property": "lab:Capped",
-              "op": "eq",
-              "operand": {
-                "boolean": true
-              }
-            }
-          }
-        ]
-      }
+      {"id": "Capped", "weight": 1.0, "condition": [{"fluent": {"subject": {"subject": 0}, "property": "lab:Capped"}}]}
     ],
-    "features": [
-      "preferences"
-    ]
+    "features": ["preferences"]
   },
   "knowledge": [],
   "findings": []

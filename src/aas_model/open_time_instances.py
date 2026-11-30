@@ -33,9 +33,10 @@ from aas_model.submodel_templates.capability_description import (
     ModuleCapabilitySet, StatedProperty, StatedPropertySet,
 )
 from aas_model.submodel_templates.execution import (
-    Body, ConditionOperator, ConditionSet, EffectOperator, EffectSet, EndTerms, ExecutionCost, ExecutionDuration,
-    Exists, FormulaArgument, FormulaArguments, Not, PreTerms, QuantifiedVariable, Rate, SelfSubject, StateCondition, StateEffect,
-    Subjects, TermFormula, TermSubject, TermValue, TermValueReference, UnitSubject,
+    Fluent,
+    Body, condition, ConditionSet, effect, EffectSet, EndTerms, ExecutionCost, ExecutionDuration, Exists, fluent,
+    FormulaArgument, FormulaArguments, Not, PreTerms, QuantifiedVariable, SelfSubject, StateRelation, Subjects,
+    TermFormula, TermValue, UnitSubject,
 )
 from aas_model.submodel_templates.knowledge import (
     Derivation, DerivationHolds, DynamicsCondition, DynamicsEffects, Event, Events, Knowledge, Process, Processes,
@@ -72,9 +73,14 @@ def _boolean(x: bool) -> TermValue:
     return TermValue(value="true" if x else "false", value_type="xs:boolean")
 
 
-def _is(name: str, meaning: str, subject: ModelReference, value: bool) -> StateCondition:
-    return StateCondition(display_name={"en": name}, supplemental_semantic_ids=[meaning], Subject=TermSubject(value=subject),
-                          Operator=ConditionOperator.of("eq"), Value=_boolean(value))
+def _holds(name: str, meaning: str, subject: ModelReference) -> Fluent:
+    """The boolean state variable as a condition: it holds where its value is known to be true."""
+    return fluent(meaning, subject, description=name)
+
+
+def _is_false(name: str, meaning: str, subject: ModelReference) -> StateRelation:
+    """The boolean state variable is known to be false (an unknown value does not satisfy it)."""
+    return condition(meaning, subject, "eq", _boolean(False), description=name)
 
 
 def _required(meaning: str, **properties) -> ModuleCapabilityContainer:
@@ -133,25 +139,20 @@ def vial_2ml_open_time() -> Product:
             Processes=Processes(process={"OpenClock": Process(
                 display_name={"en": "Open time runs while the unit is not stoppered"},
                 Subjects=Subjects(value=[UnitSubject(display_name={"en": "Unit"})]),
-                Condition=DynamicsCondition(term={"Term_00": _is("Unit not stoppered", _lab("Stoppered"), clock, False)}),
-                Effects=DynamicsEffects(term={"Term_00": StateEffect(
-                    display_name={"en": "Open time grows"}, supplemental_semantic_ids=[_lab("OpenTime")],
-                    Subject=TermSubject(value=clock), Operator=EffectOperator.of("increase"),
-                    Rate=Rate(value=_constant("Stoppering", "OpenRate")))}))}),
+                Condition=DynamicsCondition(term={"Term_00": _is_false("Unit not stoppered", _lab("Stoppered"), clock)}),
+                Effects=DynamicsEffects(term={"Term_00": effect(_lab("OpenTime"), clock, "increase",
+                                                                description="Open time grows",
+                                                                rate=_constant("Stoppering", "OpenRate"))}))}),
             # Once it is open longer than the product allows (and still is), the unit is spoiled.
             Events=Events(event={"Spoil": Event(
                 display_name={"en": "The unit is spoiled once open too long"},
                 Subjects=Subjects(value=[UnitSubject(display_name={"en": "Unit"})]),
                 Condition=DynamicsCondition(term={
-                    "Term_00": StateCondition(
-                        display_name={"en": "Open longer than allowed"}, supplemental_semantic_ids=[_lab("OpenTime")],
-                        Subject=TermSubject(value=spoil), Operator=ConditionOperator.of("gt"),
-                        ValueReference=TermValueReference(value=_constant("Stoppering", "MaxOpenTime"))),
-                    "Term_01": _is("Unit not stoppered", _lab("Stoppered"), spoil, False)}),
-                Effects=DynamicsEffects(term={"Term_00": StateEffect(
-                    display_name={"en": "Unit spoiled"}, supplemental_semantic_ids=[_lab("Spoiled")],
-                    Subject=TermSubject(value=spoil), Operator=EffectOperator.of("assign"),
-                    Value=_boolean(True))}))}),
+                    "Term_00": condition(_lab("OpenTime"), spoil, "gt", _constant("Stoppering", "MaxOpenTime"),
+                                         description="Open longer than allowed"),
+                    "Term_01": _is_false("Unit not stoppered", _lab("Stoppered"), spoil)}),
+                Effects=DynamicsEffects(term={"Term_00": effect(_lab("Spoiled"), spoil, "assign", _boolean(True),
+                                                                description="Unit spoiled")}))}),
         )),
     )
 
@@ -188,14 +189,10 @@ def stoppering_press() -> ArsoResource:
             Subjects=Subjects(value=[SelfSubject(display_name={"en": "This press"}),
                                      UnitSubject(display_name={"en": "Unit being stoppered"})]),
             ConditionSet=ConditionSet(Pre=PreTerms(term={
-                "Term_00": StateCondition(
-                    display_name={"en": "Unit held here"}, supplemental_semantic_ids=[_lab("HeldBy")],
-                    Subject=TermSubject(value=vial), Operator=ConditionOperator.of("eq"),
-                    ValueReference=TermValueReference(value=press)),
-                "Term_01": _is("Unit still open", _lab("Stoppered"), vial, False)})),
-            EffectSet=EffectSet(End=EndTerms(term={"Term_00": StateEffect(
-                display_name={"en": "Unit stoppered"}, supplemental_semantic_ids=[_lab("Stoppered")],
-                Subject=TermSubject(value=vial), Operator=EffectOperator.of("assign"), Value=_boolean(True))})),
+                "Term_00": condition(_lab("HeldBy"), vial, "eq", press, description="Unit held here"),
+                "Term_01": _is_false("Unit still open", _lab("Stoppered"), vial)})),
+            EffectSet=EffectSet(End=EndTerms(term={"Term_00": effect(_lab("Stoppered"), vial, "assign",
+                                                                     _boolean(True), description="Unit stoppered")})),
             # The stroke takes Stroke / Speed, at least 2 s.
             Duration=ExecutionDuration(Formula=TermFormula(value="max(2, Stroke / Speed)"), Arguments=arguments()),
             # What a stoppering costs: the press time and one for the stopper.
@@ -213,14 +210,12 @@ def stoppering_press() -> ArsoResource:
         variables=Variables(id_short="Variables", Knowledge=Knowledge(variable={"Free": StateVariable.own(
             _lab("Free"), Derivation=Derivation(
                 Subjects=Subjects(value=[SelfSubject(display_name={"en": "This press"})]),
-                Holds=DerivationHolds(term={"Term_00": Not(display_name={"en": "No unit is held here"}, term={
+                Holds=DerivationHolds(term={"Term_00": Not(description="No unit is held here", term={
                     "Term_00": Exists(
-                        display_name={"en": "A unit is held here"},
+                        description="A unit is held here",
                         Variable=QuantifiedVariable.over(PRODUCT_ASSET, display_name={"en": "Any unit"}),
-                        Body=Body(term={"Term_00": StateCondition(
-                            display_name={"en": "Unit held by this press"}, supplemental_semantic_ids=[_lab("HeldBy")],
-                            Subject=TermSubject(value=any_unit), Operator=ConditionOperator.of("eq"),
-                            ValueReference=TermValueReference(value=free))}))})})))})),
+                        Body=Body(term={"Term_00": condition(_lab("HeldBy"), any_unit, "eq", free,
+                                                             description="Unit held by this press")}))})})))})),
     )
 
 
@@ -242,22 +237,19 @@ def open_time_batch() -> Batch:
             Subjects=Subjects(value=[UnitSubject(display_name={"en": "The unit"})]),
             # Hard, at the end: filled, and stoppered.
             Condition=GoalCondition(term={
-                "Term_00": StateCondition(
-                    display_name={"en": "Filled with the fill volume"}, supplemental_semantic_ids=[_lab("ContentVolume")],
-                    Subject=TermSubject(value=the_unit), Operator=ConditionOperator.of("eq"),
-                    ValueReference=TermValueReference(value=_constant("Filling", "FillVolume"))),
-                "Term_01": _is("Stoppered", _lab("Stoppered"), the_unit, True)}),
+                "Term_00": condition(_lab("ContentVolume"), the_unit, "eq", _constant("Filling", "FillVolume"),
+                                     description="Filled with the fill volume"),
+                "Term_01": _holds("Stoppered", _lab("Stoppered"), the_unit)}),
             # Hard, over the whole plan: the unit is never spoiled.
             Constraints=GoalConstraints(constraint={"Constraint_00": AlwaysConstraint(
                 display_name={"en": "Never spoiled"},
-                Condition=ConstraintCondition(term={"Term_00": _is("Not spoiled", _lab("Spoiled"), the_unit, False)}))}),
+                Condition=ConstraintCondition(term={"Term_00": _is_false("Not spoiled", _lab("Spoiled"), the_unit)}))}),
             # Soft: the fill is in tolerance, 100 if it is not.
             Preferences=GoalPreferences(preference={"InTolerance": Preference(
                 display_name={"en": "Fill in tolerance"},
-                Condition=PreferenceCondition(term={"Term_00": StateCondition(
-                    display_name={"en": "Fill in tolerance"}, supplemental_semantic_ids=[_lab("FillResult")],
-                    Subject=TermSubject(value=the_unit), Operator=ConditionOperator.of("eq"),
-                    Value=TermValue(value=_lab("InTolerance"), value_type="xs:anyURI"))}),
+                Condition=PreferenceCondition(term={"Term_00": condition(_lab("FillResult"), the_unit, "eq",
+                                                                         TermValue(value=_lab("InTolerance"), value_type="xs:anyURI"),
+                                                                         description="Fill in tolerance")}),
                 Weight=PreferenceWeight(value="100.0"))}),
             # What the plan is judged by: its time, ten per unit of cost, and the preference's penalty.
             Metric=GoalMetric(Direction=MetricDirection(value="minimize"),

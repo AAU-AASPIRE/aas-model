@@ -5,7 +5,11 @@
       "meaning": "lab:Weighing",
       "subjects": [{"name": "This axis", "fixed": "https://smartproductionlab.aau.dk/aas/fixtures/a08-unchanged"}],
       "pre": [],
-      "invariant": [{"condition": {"subject": {"subject": 0}, "property": "lab:Position", "op": "unchanged"}}],
+      "invariant": [
+        {
+          "condition": {"op": "unchanged", "args": [{"fluent": {"subject": {"subject": 0}, "property": "lab:Position"}}]}
+        }
+      ],
       "post": [],
       "start": [],
       "during": [],

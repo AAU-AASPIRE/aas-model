@@ -7,54 +7,15 @@
       "pre": [
         {
           "or": [
-            {
-              "condition": {
-                "subject": {"subject": 0},
-                "property": "lab:Weighed",
-                "op": "eq",
-                "operand": {"boolean": true}
-              }
-            },
-            {
-              "condition": {
-                "subject": {"subject": 0},
-                "property": "lab:Stoppered",
-                "op": "eq",
-                "operand": {"boolean": true}
-              }
-            }
+            {"fluent": {"subject": {"subject": 0}, "property": "lab:Weighed"}},
+            {"fluent": {"subject": {"subject": 0}, "property": "lab:Stoppered"}}
           ]
         },
-        {
-          "not": {
-            "condition": {
-              "subject": {"subject": 0},
-              "property": "lab:Inspected",
-              "op": "eq",
-              "operand": {"boolean": true}
-            }
-          }
-        },
+        {"not": {"fluent": {"subject": {"subject": 0}, "property": "lab:Inspected"}}},
         {
           "and": [
-            {
-              "condition": {
-                "subject": {"subject": 0},
-                "property": "lab:Stoppered",
-                "op": "eq",
-                "operand": {"boolean": true}
-              }
-            },
-            {
-              "not": {
-                "condition": {
-                  "subject": {"subject": 0},
-                  "property": "lab:Capped",
-                  "op": "eq",
-                  "operand": {"boolean": true}
-                }
-              }
-            }
+            {"fluent": {"subject": {"subject": 0}, "property": "lab:Stoppered"}},
+            {"not": {"fluent": {"subject": {"subject": 0}, "property": "lab:Capped"}}}
           ]
         }
       ],

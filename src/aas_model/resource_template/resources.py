@@ -30,9 +30,8 @@ from aas_model.submodel_templates.capability_description import (
     ModuleCapabilityContainer, ModuleCapabilityDescription, ModuleCapabilityRelations, ModuleCapabilitySet,
 )
 from aas_model.submodel_templates.execution import (
-    ConditionOperator, ConditionSet, EffectOperator, EffectSet, EndTerms, ExecutionDuration, PlaceSubject, PreTerms,
-    RequirementSubject, SelfSubject,
-    StateCondition, StateEffect, Subjects, TermSubject, TermValue, TermValueReference, Translation, UnitSubject,
+    condition, ConditionSet, effect, EffectSet, EndTerms, ExecutionDuration, PlaceSubject, PreTerms,
+    RequirementSubject, SelfSubject, Subjects, TermValue, Translation, UnitSubject,
 )
 from aas_model.submodel_templates.knowledge import Knowledge, StateVariable
 from aas_model.resource_template.translations import COMMAND_STATE_REPLY, LAB_PREFIX, UNIT_UUID
@@ -258,12 +257,9 @@ class DispensingStation(ProcessingStation):
                             UnitSubject(display_name={"en": "Unit being filled"}),
                             RequirementSubject.of(f"{LAB}FillVolume", display_name={"en": "Required fill volume"}),
                         ]),
-                        ConditionSet=ConditionSet(Pre=PreTerms(term={"Term_00": StateCondition(
-                            display_name={"en": "Unit empty"}, supplemental_semantic_ids=[f"{LAB}ContentVolume"],
-                            Subject=TermSubject(value=subject_ref(OFFERED_CAPABILITIES, "Dispensing", 1)),
-                            Operator=ConditionOperator.of("eq"),
-                            Value=TermValue(value="0.0", value_type="xs:double"),
-                        )})),
+                        ConditionSet=ConditionSet(Pre=PreTerms(term={"Term_00": condition(
+                            f"{LAB}ContentVolume", subject_ref(OFFERED_CAPABILITIES, "Dispensing", 1), "eq",
+                            TermValue(value="0.0", value_type="xs:double"), description="Unit empty")})),
                     ),
                 ),
             }),
@@ -382,13 +378,11 @@ class PlanarShuttle(Shuttle):
                     CapabilityRelations=ModuleCapabilityRelations(
                         Subjects=Subjects(value=[SelfSubject(display_name={"en": "This shuttle"}),
                                                 PlaceSubject(display_name={"en": "Target place"})]),
-                        EffectSet=EffectSet(End=EndTerms(term={"Term_00": StateEffect(
-                            display_name={"en": "Shuttle at the target place"},
-                            supplemental_semantic_ids=[f"{LAB}Location"],
-                            Subject=TermSubject(value=subject_ref(AUXILIARY_CAPABILITIES, "MoveToPosition", 0)),
-                            Operator=EffectOperator.of("assign"),
-                            ValueReference=TermValueReference(value=subject_ref(AUXILIARY_CAPABILITIES, "MoveToPosition", 1)),
-                        )})),
+                        EffectSet=EffectSet(End=EndTerms(term={"Term_00": effect(f"{LAB}Location",
+                                                                                 subject_ref(AUXILIARY_CAPABILITIES, "MoveToPosition", 0),
+                                                                                 "assign",
+                                                                                 subject_ref(AUXILIARY_CAPABILITIES, "MoveToPosition", 1),
+                                                                                 description="Shuttle at the target place")})),
                         # Nominal, until the time series says how long moves take (D11).
                         Duration=ExecutionDuration(Value=TermValue(value="3.0", value_type="xs:double")),
                         Translation=Translation.lua(MOVE_TO_PLACE_CALL, COMMAND_STATE_REPLY),

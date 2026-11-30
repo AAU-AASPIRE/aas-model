@@ -260,13 +260,13 @@
                           "description": [
                             {
                               "language": "en",
-                              "text": "Its one term does not hold."
+                              "text": "No unit is held"
                             }
                           ],
                           "displayName": [
                             {
                               "language": "en",
-                              "text": "No unit is held"
+                              "text": "not"
                             }
                           ],
                           "idShort": "Term_00",
@@ -293,10 +293,16 @@
                           ],
                           "value": [
                             {
-                              "displayName": [
+                              "description": [
                                 {
                                   "language": "en",
                                   "text": "A unit is held here"
+                                }
+                              ],
+                              "displayName": [
+                                {
+                                  "language": "en",
+                                  "text": "exists Any unit"
                                 }
                               ],
                               "idShort": "Term_00",
@@ -370,10 +376,16 @@
                                   },
                                   "value": [
                                     {
-                                      "displayName": [
+                                      "description": [
                                         {
                                           "language": "en",
                                           "text": "Unit held here"
+                                        }
+                                      ],
+                                      "displayName": [
+                                        {
+                                          "language": "en",
+                                          "text": "HeldBy(Any unit) = This station"
                                         }
                                       ],
                                       "idShort": "Term_00",
@@ -382,7 +394,7 @@
                                         "keys": [
                                           {
                                             "type": "GlobalReference",
-                                            "value": "https://smartproductionlab.aau.dk/execution/Condition/1/0"
+                                            "value": "https://smartproductionlab.aau.dk/execution/Relation/1/0"
                                           }
                                         ],
                                         "type": "ExternalReference"
@@ -392,7 +404,7 @@
                                           "keys": [
                                             {
                                               "type": "GlobalReference",
-                                              "value": "https://smartproductionlab.aau.dk/semantics/HeldBy"
+                                              "value": "http://www.openmath.org/cd/relation1#eq"
                                             }
                                           ],
                                           "type": "ExternalReference"
@@ -400,78 +412,95 @@
                                       ],
                                       "value": [
                                         {
-                                          "description": [
+                                          "displayName": [
                                             {
                                               "language": "en",
-                                              "text": "The subject whose property the term is about: an item of Subjects."
+                                              "text": "HeldBy(Any unit)"
                                             }
                                           ],
-                                          "idShort": "Subject",
-                                          "modelType": "ReferenceElement",
+                                          "idShort": "Term_00",
+                                          "modelType": "SubmodelElementCollection",
                                           "semanticId": {
                                             "keys": [
                                               {
                                                 "type": "GlobalReference",
-                                                "value": "https://smartproductionlab.aau.dk/execution/Term/Subject/1/0"
+                                                "value": "https://smartproductionlab.aau.dk/execution/Fluent/1/0"
                                               }
                                             ],
                                             "type": "ExternalReference"
                                           },
-                                          "value": {
-                                            "keys": [
-                                              {
-                                                "type": "Submodel",
-                                                "value": "https://smartproductionlab.aau.dk/aas/fixtures/c11-derivation/submodels/Variables"
+                                          "supplementalSemanticIds": [
+                                            {
+                                              "keys": [
+                                                {
+                                                  "type": "GlobalReference",
+                                                  "value": "https://smartproductionlab.aau.dk/semantics/HeldBy"
+                                                }
+                                              ],
+                                              "type": "ExternalReference"
+                                            }
+                                          ],
+                                          "value": [
+                                            {
+                                              "description": [
+                                                {
+                                                  "language": "en",
+                                                  "text": "The subject whose property the Fluent is about: an item of Subjects."
+                                                }
+                                              ],
+                                              "idShort": "Subject",
+                                              "modelType": "ReferenceElement",
+                                              "semanticId": {
+                                                "keys": [
+                                                  {
+                                                    "type": "GlobalReference",
+                                                    "value": "https://smartproductionlab.aau.dk/execution/Term/Subject/1/0"
+                                                  }
+                                                ],
+                                                "type": "ExternalReference"
                                               },
-                                              {
-                                                "type": "SubmodelElementCollection",
-                                                "value": "Knowledge"
-                                              },
-                                              {
-                                                "type": "SubmodelElementCollection",
-                                                "value": "Free"
-                                              },
-                                              {
-                                                "type": "SubmodelElementCollection",
-                                                "value": "Derivation"
-                                              },
-                                              {
-                                                "type": "SubmodelElementCollection",
-                                                "value": "Holds"
-                                              },
-                                              {
-                                                "type": "SubmodelElementCollection",
-                                                "value": "Term_00"
-                                              },
-                                              {
-                                                "type": "SubmodelElementCollection",
-                                                "value": "Term_00"
-                                              },
-                                              {
-                                                "type": "ReferenceElement",
-                                                "value": "Variable"
+                                              "value": {
+                                                "keys": [
+                                                  {
+                                                    "type": "Submodel",
+                                                    "value": "https://smartproductionlab.aau.dk/aas/fixtures/c11-derivation/submodels/Variables"
+                                                  },
+                                                  {
+                                                    "type": "SubmodelElementCollection",
+                                                    "value": "Knowledge"
+                                                  },
+                                                  {
+                                                    "type": "SubmodelElementCollection",
+                                                    "value": "Free"
+                                                  },
+                                                  {
+                                                    "type": "SubmodelElementCollection",
+                                                    "value": "Derivation"
+                                                  },
+                                                  {
+                                                    "type": "SubmodelElementCollection",
+                                                    "value": "Holds"
+                                                  },
+                                                  {
+                                                    "type": "SubmodelElementCollection",
+                                                    "value": "Term_00"
+                                                  },
+                                                  {
+                                                    "type": "SubmodelElementCollection",
+                                                    "value": "Term_00"
+                                                  },
+                                                  {
+                                                    "type": "ReferenceElement",
+                                                    "value": "Variable"
+                                                  }
+                                                ],
+                                                "type": "ModelReference"
                                               }
-                                            ],
-                                            "type": "ModelReference"
-                                          }
+                                            }
+                                          ]
                                         },
                                         {
-                                          "idShort": "Operator",
-                                          "modelType": "Property",
-                                          "semanticId": {
-                                            "keys": [
-                                              {
-                                                "type": "GlobalReference",
-                                                "value": "https://smartproductionlab.aau.dk/execution/Condition/Operator/1/0"
-                                              }
-                                            ],
-                                            "type": "ExternalReference"
-                                          },
-                                          "value": "http://www.openmath.org/cd/relation1#eq",
-                                          "valueType": "xs:anyURI"
-                                        },
-                                        {
-                                          "idShort": "ValueReference",
+                                          "idShort": "Term_01",
                                           "modelType": "ReferenceElement",
                                           "semanticId": {
                                             "keys": [

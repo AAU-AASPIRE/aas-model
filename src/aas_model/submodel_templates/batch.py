@@ -27,6 +27,7 @@ from __future__ import annotations
 from typing import Dict, List, Optional, TypeAlias, Union
 
 from aas_pydantic import Property, ReferenceElement, Submodel, SubmodelElementCollection
+from pydantic import model_validator
 
 from aas_model.constants import (
     BATCH_PRODUCT_TYPE, BATCH_QUANTITY, GOAL_CONDITION, GOAL_CONSTRAINT_ALWAYS, GOAL_CONSTRAINT_AT_MOST_ONCE,
@@ -37,7 +38,7 @@ from aas_model.constants import (
     EXEC_ALWAYS, EXEC_AT_MOST_ONCE, EXEC_SOMETIME, EXEC_SOMETIME_AFTER, EXEC_SOMETIME_BEFORE, EXEC_WITHIN,
 )
 from aas_model.submodel_templates.execution import (
-    ConditionTerm, FormulaArguments_t, Subjects, TermFormula_t,
+    ConditionTerm, FormulaArguments_t, Subjects, TermFormula_t, generate_display_names,
 )
 
 
@@ -252,6 +253,19 @@ class Goal(Submodel):
     Constraints: Optional[GoalConstraints_t] = None
     Preferences: Optional[GoalPreferences_t] = None
     Metric: Optional[GoalMetric_t] = None
+
+    @model_validator(mode="after")
+    def generate_term_display_names(self):
+        """The display name of every term is generated from it, never authored (docs/execution-model.md 5.9)."""
+        groups = {("Condition",): self.Condition.term}
+        for id_short, constraint in (self.Constraints.constraint if self.Constraints else {}).items():
+            for part in ("Condition", "Trigger", "Witness"):
+                if getattr(constraint, part, None) is not None:
+                    groups[("Constraints", id_short, part)] = getattr(constraint, part).term
+        for id_short, preference in (self.Preferences.preference if self.Preferences else {}).items():
+            groups[("Preferences", id_short, "Condition")] = preference.Condition.term
+        generate_display_names(self.Subjects, groups)
+        return self
 
 
 for _model in (GoalCondition, ConstraintCondition, ConstraintTrigger, ConstraintWitness, AlwaysConstraint,

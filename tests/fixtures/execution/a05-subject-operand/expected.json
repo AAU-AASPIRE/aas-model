@@ -14,7 +14,7 @@
       "during": [],
       "end": [
         {
-          "effect": {"subject": {"subject": 1}, "property": "lab:HeldBy", "op": "assign", "operand": {"subject": 0}}
+          "effect": {"op": "assign", "args": [{"fluent": {"subject": {"subject": 1}, "property": "lab:HeldBy"}}, {"subject": 0}]}
         }
       ],
       "duration": null,

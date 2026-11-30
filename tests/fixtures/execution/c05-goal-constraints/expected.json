@@ -2,26 +2,8 @@
   "capabilities": {},
   "goal": {
     "aas": "https://smartproductionlab.aau.dk/aas/fixtures/c05-goal-constraints/batch",
-    "subjects": [
-      {
-        "name": "The unit",
-        "standsFor": "https://smartproductionlab.aau.dk/Product"
-      }
-    ],
-    "condition": [
-      {
-        "condition": {
-          "subject": {
-            "subject": 0
-          },
-          "property": "lab:Stoppered",
-          "op": "eq",
-          "operand": {
-            "boolean": true
-          }
-        }
-      }
-    ],
+    "subjects": [{"name": "The unit", "standsFor": "https://smartproductionlab.aau.dk/Product"}],
+    "condition": [{"fluent": {"subject": {"subject": 0}, "property": "lab:Stoppered"}}],
     "constraints": [
       {
         "id": "Constraint_00",
@@ -29,14 +11,8 @@
         "condition": [
           {
             "condition": {
-              "subject": {
-                "subject": 0
-              },
-              "property": "lab:Spoiled",
               "op": "eq",
-              "operand": {
-                "boolean": false
-              }
+              "args": [{"fluent": {"subject": {"subject": 0}, "property": "lab:Spoiled"}}, {"boolean": false}]
             }
           }
         ]
@@ -44,20 +20,7 @@
       {
         "id": "Constraint_01",
         "kind": "sometime",
-        "condition": [
-          {
-            "condition": {
-              "subject": {
-                "subject": 0
-              },
-              "property": "lab:Weighed",
-              "op": "eq",
-              "operand": {
-                "boolean": true
-              }
-            }
-          }
-        ]
+        "condition": [{"fluent": {"subject": {"subject": 0}, "property": "lab:Weighed"}}]
       },
       {
         "id": "Constraint_02",
@@ -65,14 +28,8 @@
         "condition": [
           {
             "condition": {
-              "subject": {
-                "subject": 0
-              },
-              "property": "lab:Stoppered",
               "op": "eq",
-              "operand": {
-                "boolean": false
-              }
+              "args": [{"fluent": {"subject": {"subject": 0}, "property": "lab:Stoppered"}}, {"boolean": false}]
             }
           }
         ]
@@ -80,90 +37,23 @@
       {
         "id": "Constraint_03",
         "kind": "sometimeBefore",
-        "trigger": [
-          {
-            "condition": {
-              "subject": {
-                "subject": 0
-              },
-              "property": "lab:Stoppered",
-              "op": "eq",
-              "operand": {
-                "boolean": true
-              }
-            }
-          }
-        ],
-        "witness": [
-          {
-            "condition": {
-              "subject": {
-                "subject": 0
-              },
-              "property": "lab:Weighed",
-              "op": "eq",
-              "operand": {
-                "boolean": true
-              }
-            }
-          }
-        ]
+        "trigger": [{"fluent": {"subject": {"subject": 0}, "property": "lab:Stoppered"}}],
+        "witness": [{"fluent": {"subject": {"subject": 0}, "property": "lab:Weighed"}}]
       },
       {
         "id": "Constraint_04",
         "kind": "sometimeAfter",
-        "trigger": [
-          {
-            "condition": {
-              "subject": {
-                "subject": 0
-              },
-              "property": "lab:Weighed",
-              "op": "eq",
-              "operand": {
-                "boolean": true
-              }
-            }
-          }
-        ],
-        "witness": [
-          {
-            "condition": {
-              "subject": {
-                "subject": 0
-              },
-              "property": "lab:Stoppered",
-              "op": "eq",
-              "operand": {
-                "boolean": true
-              }
-            }
-          }
-        ]
+        "trigger": [{"fluent": {"subject": {"subject": 0}, "property": "lab:Weighed"}}],
+        "witness": [{"fluent": {"subject": {"subject": 0}, "property": "lab:Stoppered"}}]
       },
       {
         "id": "Constraint_05",
         "kind": "within",
         "time": 600.0,
-        "condition": [
-          {
-            "condition": {
-              "subject": {
-                "subject": 0
-              },
-              "property": "lab:Stoppered",
-              "op": "eq",
-              "operand": {
-                "boolean": true
-              }
-            }
-          }
-        ]
+        "condition": [{"fluent": {"subject": {"subject": 0}, "property": "lab:Stoppered"}}]
       }
     ],
-    "features": [
-      "trajectory-constraints"
-    ]
+    "features": ["trajectory-constraints"]
   },
   "knowledge": [],
   "findings": []

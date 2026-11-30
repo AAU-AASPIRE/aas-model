@@ -3,19 +3,15 @@
     "CapabilityDescription/AuxiliaryCapabilities/Dosing": {
       "aas": "https://smartproductionlab.aau.dk/aas/fixtures/a04-capability-property-operand",
       "meaning": "lab:Dosing",
-      "subjects": [
-        {
-          "name": "This axis",
-          "fixed": "https://smartproductionlab.aau.dk/aas/fixtures/a04-capability-property-operand"
-        }
-      ],
+      "subjects": [{"name": "This axis", "fixed": "https://smartproductionlab.aau.dk/aas/fixtures/a04-capability-property-operand"}],
       "pre": [
         {
           "condition": {
-            "subject": {"subject": 0},
-            "property": "lab:Position",
             "op": "geq",
-            "operand": {"element": "CapabilityDescription/AuxiliaryCapabilities/Dosing/PropertySet/FillPosition/Value"}
+            "args": [
+              {"fluent": {"subject": {"subject": 0}, "property": "lab:Position"}},
+              {"element": "CapabilityDescription/AuxiliaryCapabilities/Dosing/PropertySet/FillPosition/Value"}
+            ]
           }
         }
       ],

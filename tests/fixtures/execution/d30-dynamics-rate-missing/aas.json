@@ -649,10 +649,16 @@
                       },
                       "value": [
                         {
-                          "displayName": [
+                          "description": [
                             {
                               "language": "en",
                               "text": "Unit open"
+                            }
+                          ],
+                          "displayName": [
+                            {
+                              "language": "en",
+                              "text": "Stoppered(Unit) = false"
                             }
                           ],
                           "idShort": "Term_00",
@@ -661,7 +667,7 @@
                             "keys": [
                               {
                                 "type": "GlobalReference",
-                                "value": "https://smartproductionlab.aau.dk/execution/Condition/1/0"
+                                "value": "https://smartproductionlab.aau.dk/execution/Relation/1/0"
                               }
                             ],
                             "type": "ExternalReference"
@@ -671,7 +677,7 @@
                               "keys": [
                                 {
                                   "type": "GlobalReference",
-                                  "value": "https://smartproductionlab.aau.dk/semantics/Stoppered"
+                                  "value": "http://www.openmath.org/cd/relation1#eq"
                                 }
                               ],
                               "type": "ExternalReference"
@@ -679,70 +685,87 @@
                           ],
                           "value": [
                             {
-                              "description": [
+                              "displayName": [
                                 {
                                   "language": "en",
-                                  "text": "The subject whose property the term is about: an item of Subjects."
+                                  "text": "Stoppered(Unit)"
                                 }
                               ],
-                              "idShort": "Subject",
-                              "modelType": "ReferenceElement",
+                              "idShort": "Term_00",
+                              "modelType": "SubmodelElementCollection",
                               "semanticId": {
                                 "keys": [
                                   {
                                     "type": "GlobalReference",
-                                    "value": "https://smartproductionlab.aau.dk/execution/Term/Subject/1/0"
+                                    "value": "https://smartproductionlab.aau.dk/execution/Fluent/1/0"
                                   }
                                 ],
                                 "type": "ExternalReference"
                               },
-                              "value": {
-                                "keys": [
-                                  {
-                                    "type": "Submodel",
-                                    "value": "https://smartproductionlab.aau.dk/aas/fixtures/d30-dynamics-rate-missing/submodels/Variables"
+                              "supplementalSemanticIds": [
+                                {
+                                  "keys": [
+                                    {
+                                      "type": "GlobalReference",
+                                      "value": "https://smartproductionlab.aau.dk/semantics/Stoppered"
+                                    }
+                                  ],
+                                  "type": "ExternalReference"
+                                }
+                              ],
+                              "value": [
+                                {
+                                  "description": [
+                                    {
+                                      "language": "en",
+                                      "text": "The subject whose property the Fluent is about: an item of Subjects."
+                                    }
+                                  ],
+                                  "idShort": "Subject",
+                                  "modelType": "ReferenceElement",
+                                  "semanticId": {
+                                    "keys": [
+                                      {
+                                        "type": "GlobalReference",
+                                        "value": "https://smartproductionlab.aau.dk/execution/Term/Subject/1/0"
+                                      }
+                                    ],
+                                    "type": "ExternalReference"
                                   },
-                                  {
-                                    "type": "SubmodelElementCollection",
-                                    "value": "Knowledge"
-                                  },
-                                  {
-                                    "type": "SubmodelElementCollection",
-                                    "value": "Processes"
-                                  },
-                                  {
-                                    "type": "SubmodelElementCollection",
-                                    "value": "OpenClock"
-                                  },
-                                  {
-                                    "type": "SubmodelElementList",
-                                    "value": "Subjects"
-                                  },
-                                  {
-                                    "type": "ReferenceElement",
-                                    "value": "0"
+                                  "value": {
+                                    "keys": [
+                                      {
+                                        "type": "Submodel",
+                                        "value": "https://smartproductionlab.aau.dk/aas/fixtures/d30-dynamics-rate-missing/submodels/Variables"
+                                      },
+                                      {
+                                        "type": "SubmodelElementCollection",
+                                        "value": "Knowledge"
+                                      },
+                                      {
+                                        "type": "SubmodelElementCollection",
+                                        "value": "Processes"
+                                      },
+                                      {
+                                        "type": "SubmodelElementCollection",
+                                        "value": "OpenClock"
+                                      },
+                                      {
+                                        "type": "SubmodelElementList",
+                                        "value": "Subjects"
+                                      },
+                                      {
+                                        "type": "ReferenceElement",
+                                        "value": "0"
+                                      }
+                                    ],
+                                    "type": "ModelReference"
                                   }
-                                ],
-                                "type": "ModelReference"
-                              }
+                                }
+                              ]
                             },
                             {
-                              "idShort": "Operator",
-                              "modelType": "Property",
-                              "semanticId": {
-                                "keys": [
-                                  {
-                                    "type": "GlobalReference",
-                                    "value": "https://smartproductionlab.aau.dk/execution/Condition/Operator/1/0"
-                                  }
-                                ],
-                                "type": "ExternalReference"
-                              },
-                              "value": "http://www.openmath.org/cd/relation1#eq",
-                              "valueType": "xs:anyURI"
-                            },
-                            {
-                              "idShort": "Value",
+                              "idShort": "Term_01",
                               "modelType": "Property",
                               "semanticId": {
                                 "keys": [
@@ -780,10 +803,16 @@
                       },
                       "value": [
                         {
-                          "displayName": [
+                          "description": [
                             {
                               "language": "en",
                               "text": "Open time grows"
+                            }
+                          ],
+                          "displayName": [
+                            {
+                              "language": "en",
+                              "text": "OpenTime(Unit) +="
                             }
                           ],
                           "idShort": "Term_00",
@@ -802,7 +831,7 @@
                               "keys": [
                                 {
                                   "type": "GlobalReference",
-                                  "value": "https://smartproductionlab.aau.dk/semantics/OpenTime"
+                                  "value": "https://smartproductionlab.aau.dk/cd/exec-effects#increase"
                                 }
                               ],
                               "type": "ExternalReference"
@@ -810,67 +839,84 @@
                           ],
                           "value": [
                             {
-                              "description": [
+                              "displayName": [
                                 {
                                   "language": "en",
-                                  "text": "The subject whose property the term is about: an item of Subjects."
+                                  "text": "OpenTime(Unit)"
                                 }
                               ],
-                              "idShort": "Subject",
-                              "modelType": "ReferenceElement",
+                              "idShort": "Term_00",
+                              "modelType": "SubmodelElementCollection",
                               "semanticId": {
                                 "keys": [
                                   {
                                     "type": "GlobalReference",
-                                    "value": "https://smartproductionlab.aau.dk/execution/Term/Subject/1/0"
+                                    "value": "https://smartproductionlab.aau.dk/execution/Fluent/1/0"
                                   }
                                 ],
                                 "type": "ExternalReference"
                               },
-                              "value": {
-                                "keys": [
-                                  {
-                                    "type": "Submodel",
-                                    "value": "https://smartproductionlab.aau.dk/aas/fixtures/d30-dynamics-rate-missing/submodels/Variables"
+                              "supplementalSemanticIds": [
+                                {
+                                  "keys": [
+                                    {
+                                      "type": "GlobalReference",
+                                      "value": "https://smartproductionlab.aau.dk/semantics/OpenTime"
+                                    }
+                                  ],
+                                  "type": "ExternalReference"
+                                }
+                              ],
+                              "value": [
+                                {
+                                  "description": [
+                                    {
+                                      "language": "en",
+                                      "text": "The subject whose property the Fluent is about: an item of Subjects."
+                                    }
+                                  ],
+                                  "idShort": "Subject",
+                                  "modelType": "ReferenceElement",
+                                  "semanticId": {
+                                    "keys": [
+                                      {
+                                        "type": "GlobalReference",
+                                        "value": "https://smartproductionlab.aau.dk/execution/Term/Subject/1/0"
+                                      }
+                                    ],
+                                    "type": "ExternalReference"
                                   },
-                                  {
-                                    "type": "SubmodelElementCollection",
-                                    "value": "Knowledge"
-                                  },
-                                  {
-                                    "type": "SubmodelElementCollection",
-                                    "value": "Processes"
-                                  },
-                                  {
-                                    "type": "SubmodelElementCollection",
-                                    "value": "OpenClock"
-                                  },
-                                  {
-                                    "type": "SubmodelElementList",
-                                    "value": "Subjects"
-                                  },
-                                  {
-                                    "type": "ReferenceElement",
-                                    "value": "0"
+                                  "value": {
+                                    "keys": [
+                                      {
+                                        "type": "Submodel",
+                                        "value": "https://smartproductionlab.aau.dk/aas/fixtures/d30-dynamics-rate-missing/submodels/Variables"
+                                      },
+                                      {
+                                        "type": "SubmodelElementCollection",
+                                        "value": "Knowledge"
+                                      },
+                                      {
+                                        "type": "SubmodelElementCollection",
+                                        "value": "Processes"
+                                      },
+                                      {
+                                        "type": "SubmodelElementCollection",
+                                        "value": "OpenClock"
+                                      },
+                                      {
+                                        "type": "SubmodelElementList",
+                                        "value": "Subjects"
+                                      },
+                                      {
+                                        "type": "ReferenceElement",
+                                        "value": "0"
+                                      }
+                                    ],
+                                    "type": "ModelReference"
                                   }
-                                ],
-                                "type": "ModelReference"
-                              }
-                            },
-                            {
-                              "idShort": "Operator",
-                              "modelType": "Property",
-                              "semanticId": {
-                                "keys": [
-                                  {
-                                    "type": "GlobalReference",
-                                    "value": "https://smartproductionlab.aau.dk/execution/Effect/Operator/1/0"
-                                  }
-                                ],
-                                "type": "ExternalReference"
-                              },
-                              "value": "https://smartproductionlab.aau.dk/cd/exec-effects#increase",
-                              "valueType": "xs:anyURI"
+                                }
+                              ]
                             }
                           ]
                         }

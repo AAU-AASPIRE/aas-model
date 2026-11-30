@@ -26,9 +26,7 @@ from aas_model.submodel_templates.control_component_instance import (
     AcceptsReference, OptionalVariable, ParameterVariable, SkillOperation,
 )
 from aas_model.submodel_templates.skills import PRIMITIVE, command_skill
-from aas_model.submodel_templates.execution import (
-    EffectOperator, EffectSet, EndTerms, StateEffect, TermSubject, TermValueReference, Translation,
-)
+from aas_model.submodel_templates.execution import EffectSet, EndTerms, Translation, effect, name_capability_terms
 from aas_model.submodel_templates import AimcMappingConfiguration, DmpResponseSink, DmpResponseSource
 from aas_model.submodel_templates.capability_description import OFFERED_CAPABILITIES, RealizedBySkill
 from aas_model.json_schema_aid import datapoint_from_schema, load_schema
@@ -144,12 +142,10 @@ def dispensing_station() -> DispensingStation:
     # The type says Filling needs the unit empty; this station's call fills the unit with the volume its product
     # requires (the Translation: the unit's uuid is the command's, its claim on the station): the unit ends holding the
     # Volume it was given.
-    relations.EffectSet = EffectSet(End=EndTerms(term={"Term_00": StateEffect(
-        display_name={"en": "Unit holds the volume"}, supplemental_semantic_ids=[f"{LAB}ContentVolume"],
-        Subject=TermSubject(value=subject_ref(OFFERED_CAPABILITIES, name, 1)),
-        Operator=EffectOperator.of("increase"),
-        ValueReference=TermValueReference(value=operation_variable_ref(name, "Volume")),
-    )}))
+    relations.EffectSet = EffectSet(End=EndTerms(term={"Term_00": effect(
+        f"{LAB}ContentVolume", subject_ref(OFFERED_CAPABILITIES, name, 1), "increase",
+        operation_variable_ref(name, "Volume"), description="Unit holds the volume")}))
+    name_capability_terms(relations)                      # the display names are generated from the terms
     relations.Translation = Translation.lua(DISPENSING_CALL, COMMAND_STATE_REPLY)
 
     # Weight: the scale's reading, sampled every 100 ms while it changes.

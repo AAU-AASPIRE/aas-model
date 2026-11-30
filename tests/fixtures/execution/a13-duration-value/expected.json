@@ -14,7 +14,10 @@
       "during": [],
       "end": [
         {
-          "effect": {"subject": {"subject": 0}, "property": "lab:Location", "op": "assign", "operand": {"subject": 1}}
+          "effect": {
+            "op": "assign",
+            "args": [{"fluent": {"subject": {"subject": 0}, "property": "lab:Location"}}, {"subject": 1}]
+          }
         }
       ],
       "duration": {"number": 3.0},

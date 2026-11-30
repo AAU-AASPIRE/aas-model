@@ -10,19 +10,12 @@
       "pre": [
         {
           "condition": {
-            "subject": {"subject": 1},
-            "property": "lab:ContentVolume",
             "op": "eq",
-            "operand": {"number": 0.0}
+            "args": [{"fluent": {"subject": {"subject": 1}, "property": "lab:ContentVolume"}}, {"number": 0.0}]
           }
         },
         {
-          "condition": {
-            "subject": {"subject": 0},
-            "property": "lab:Position",
-            "op": "geq",
-            "operand": {"number": 40.0}
-          }
+          "condition": {"op": "geq", "args": [{"fluent": {"subject": {"subject": 0}, "property": "lab:Position"}}, {"number": 40.0}]}
         }
       ],
       "invariant": [],

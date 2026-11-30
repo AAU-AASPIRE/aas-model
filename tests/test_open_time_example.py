@@ -46,6 +46,10 @@ def _semantic_id(element) -> str:
     return element.semantic_id.key[0].value if element.semantic_id else ""
 
 
+def _operator(term) -> str:
+    return next(SYMBOL_NAMES[i.key[0].value] for i in term.supplemental_semantic_id if i.key[0].value in SYMBOL_NAMES)
+
+
 @pytest.mark.parametrize("name", sorted(OPEN_TIME_FACTORIES))
 def test_each_instance_reads_back_from_its_json(name):
     made = OPEN_TIME_FACTORIES[name]()
@@ -68,11 +72,12 @@ def test_the_product_types_dynamics_are_a_process_with_a_rate_and_an_event():
     kinds = {_semantic_id(e): e for e in _all(store) if _semantic_id(e) in (STATE_PROCESS, STATE_EVENT)}
     process, event = kinds[STATE_PROCESS], kinds[STATE_EVENT]
     (effect,) = list(process.get_referable("Effects").value)
-    assert SYMBOL_NAMES[effect.get_referable("Operator").value] == "increase"
+    assert _operator(effect) == "increase"
     assert float(effect.get_referable("Rate").value.resolve(store).value) == 1.0           # the clock: 1 s per s
-    assert not any(c.id_short in ("Value", "ValueReference", "Formula") for c in effect.value)   # the Rate is the amount
-    assert SYMBOL_NAMES[event.get_referable("Effects").get_referable("Term_00").get_referable("Operator").value] == "assign"
-    limit = event.get_referable("Condition").get_referable("Term_00").get_referable("ValueReference").value.resolve(store)
+    assert [c.id_short for c in effect.value] == ["Term_00", "Rate"]                      # the Rate is the amount: no operand
+    assert effect.display_name["en"] == "OpenTime(Unit) += OpenClock_rate per second".replace("OpenClock_rate", "OpenRate")
+    assert _operator(event.get_referable("Effects").get_referable("Term_00")) == "assign"
+    limit = event.get_referable("Condition").get_referable("Term_00").get_referable("Term_01").value.resolve(store)
     assert float(limit.value) == 600.0
 
 

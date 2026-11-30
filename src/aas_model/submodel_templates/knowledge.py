@@ -76,7 +76,7 @@ from aas_model.constants import (
     STATE_VARIABLE_SUBJECT, STATE_VARIABLE_VALUE_TYPE, VARIABLES_KNOWLEDGE,
 )
 from aas_model.state_vocabulary import STATE_PROPERTIES
-from aas_model.submodel_templates.execution import ConditionTerm, EffectTerm, Subjects
+from aas_model.submodel_templates.execution import ConditionTerm, EffectTerm, Subjects, generate_display_names
 
 Subjects_t: TypeAlias = Subjects  # a field may share the class's id_short
 
@@ -102,6 +102,11 @@ class Derivation(SubmodelElementCollection):
     description: str = "How the derived variable is computed: true exactly when Holds does."
     Subjects: Subjects_t = Subjects()
     Holds: DerivationHolds_t = DerivationHolds()
+
+    @model_validator(mode="after")
+    def generate_term_display_names(self):
+        generate_display_names(self.Subjects, {("Holds",): self.Holds.term})
+        return self
 
 Derivation_t: TypeAlias = Derivation  # a field may share the class's id_short
 
@@ -203,6 +208,11 @@ class Process(SubmodelElementCollection):
     Condition: DynamicsCondition_t = DynamicsCondition()
     Effects: DynamicsEffects_t = DynamicsEffects()
 
+    @model_validator(mode="after")
+    def generate_term_display_names(self):
+        generate_display_names(self.Subjects, {("Condition",): self.Condition.term, ("Effects",): self.Effects.term})
+        return self
+
 
 class Event(SubmodelElementCollection):
     """An instantaneous change that happens without an action (PDDL+ event): once, when ``Condition`` becomes true,
@@ -211,6 +221,11 @@ class Event(SubmodelElementCollection):
     Subjects: Subjects_t = Subjects()
     Condition: DynamicsCondition_t = DynamicsCondition()
     Effects: DynamicsEffects_t = DynamicsEffects()
+
+    @model_validator(mode="after")
+    def generate_term_display_names(self):
+        generate_display_names(self.Subjects, {("Condition",): self.Condition.term, ("Effects",): self.Effects.term})
+        return self
 
 
 class Processes(SubmodelElementCollection):

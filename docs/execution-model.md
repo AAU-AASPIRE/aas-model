@@ -1,5 +1,16 @@
 # The execution model: specification
 
+> **Draft 6, 30 Nov 2026** moves the operator out of the atom and makes the state variable a term of its own. A **Fluent**
+> (`exec:Fluent`) is one property of one subject and nothing else: the `Subject` and, as its supplemental semanticId, the
+> property's meaning. A condition is a **relation** (`exec:Relation`) and an effect an **effect** (`exec:Effect`): nodes whose
+> kind is their operator, the symbol IRI of draft 4 being their supplemental semanticId, as a connective's already is, with
+> positional children `Term_00` (the Fluent) and `Term_01` (the operand: a literal, a reference, a formula with its
+> `Arguments`, or another Fluent, so `Position(S0) ≥ Position(S2)` is expressible); `unchanged`, `measured` and `clear` have only the
+> Fluent. A **boolean condition is a bare Fluent** (`Stoppered(S1)`) and its negation is `Not`; there is no `= true`. Display
+> names are **generated** from the term and never authored (5.9); what an author says in words is the term's description.
+> Sections 5.1 to 5.6, 5.9 (new), 7.1, 7.2, 8, 11, 14, 15 and 16 change; the connectives (5.2), formulas (5.5) and the
+> operator symbols (5.4) do not, but where the symbol sits does.
+>
 > **Draft 5, 30 Nov 2026** takes arithmetic back to text, and keeps the typed, shallow logic of draft 4 as it is. A computed
 > operand is a `Formula` Property (`xs:string`, infix text) beside an `Arguments` SMC of ReferenceElements whose idShorts are
 > the names the formula uses (what draft 2 called `Uses`, renamed); a name binds to nothing else (5.5). The `Expression` tree
@@ -119,36 +130,52 @@ them.
 ## 5. Terms
 
 A term is an SMC whose semanticId is its kind [`structure.kind`]. Terms have ordering idShorts (`Term_00`) that
-carry no meaning, and should have a displayName saying what they state ("Unit held here"). Several terms directly
-under a phase (Pre, End, …) or a container (Body, Then, an Outcome) form an implicit And. Terms nest freely within
-the rules of 5.2.
+carry no meaning. A term's displayName is generated from it (5.9) and its description may say in words what it states
+("Unit held here"). Several terms directly under a phase (Pre, End, …) or a container (Body, Then, an Outcome) form an
+implicit And. Terms nest freely within the rules of 5.2.
 
-### 5.1 Atoms: `exec:Condition` and `exec:Effect`
+### 5.1 Fluents, relations and effects
 
-One property of one subject. Children:
+Three kinds make up what a condition or an effect says about the state:
 
-| Child | semanticId | Content |
-|---|---|---|
-| (the term itself) | `exec:Condition` or `exec:Effect` | its **property**: exactly one supplemental semanticId, a vocabulary property [`structure.meaning`] |
-| `Subject` | `exec:Term/Subject` | ModelReference to an item of the capability's (or goal's) Subjects, or to the `Variable` of an enclosing quantifier [`reference.subject`] |
-| `Operator` | `exec:Condition/Operator` or `exec:Effect/Operator` | Property, `xs:anyURI`: the IRI of one of the operator symbols of 5.4 [`structure.kind`] |
-| operand | | exactly one of `Value`, `ValueReference`, `Formula` + `Arguments`; none for `measured`, `unchanged` and `clear`, and none for a Process's effects, whose Rate is the amount per second [`structure.operand`] |
-| `Rate` | `exec:Effect/Rate` | End effects, optional, and a Process's effects, required (7.1) [`structure.rate`]: a reference to the rate the change runs at |
+| Kind | semanticId | Supplemental semanticId | Children | Where |
+|---|---|---|---|---|
+| **Fluent** | `exec:Fluent` | the property's **meaning**: exactly one, a vocabulary property [`structure.meaning`] | `Subject` (`exec:Term/Subject`): ModelReference to an item of the capability's (or goal's) Subjects, or to the `Variable` of an enclosing quantifier [`reference.subject`]. Nothing else [`structure.kind`] | a condition term of its own (a boolean condition, 5.6); the first child of a relation or effect; the operand of a relation or effect |
+| **Relation** | `exec:Relation` | the **operator symbol** of a condition (5.4) [`structure.kind`] | `Term_00` a Fluent; `Term_01` the operand, except for `unchanged`; with a `Formula` operand, a sibling `Arguments` | conditions |
+| **Effect** | `exec:Effect` | the **operator symbol** of an effect (5.4) [`structure.kind`] | `Term_00` a Fluent; `Term_01` the operand, except for `measured` and `clear` and for a Process's effects; `Arguments` with a `Formula`; `Rate` (`exec:Effect/Rate`) | effects |
 
-**Operands.**
+The semanticId says the structure and the supplemental semanticId the meaning, as everywhere (section 2): a Fluent's is a
+vocabulary property, a relation's or effect's an operator symbol, told apart by the prefix (a symbol begins with one of the two
+CDBases of section 2). A node's children are **positional** (`Term_00`, `Term_01`: the idShorts only order, as ever, and the
+kind of `Term_01` is its semanticId): a relation is the application of its operator to two terms, as OpenMath writes
+`geq(a, b)`; a unary operator has one. A relation or effect with a different number of children than its operator takes is
+`structure.operand`. The `Rate` is a named child beside the positional ones, on an End effect (optional) and on a Process's
+effects (required, 7.1) [`structure.rate`]: a reference to the rate the change runs at.
+
+**Relation or effect, not one generic node.** `exec:Relation` and `exec:Effect` are two kinds, not one `Apply`: the semanticId
+already says which list the operator must come from and where the node may stand (a relation under an EffectSet phase, an
+effect under a ConditionSet phase, is `structure.placement`, 5.2), so that check needs no look at the symbol. One generic
+id would move that rule into the symbol's prefix.
+
+**Operands** (`Term_01`; the kind is its semanticId).
 
 | Operand | Form | Resolves to |
 |---|---|---|
-| `Value` | Property; its valueType matches the property's value type (`xs:double` for number, `xs:boolean`, `xs:string`, `xs:anyURI` for reference) [`operand.type`] | a literal; a reference value is a vocabulary individual or an IRI (`lab:InTolerance`) |
+| `Value` | Property; its valueType matches the Fluent's property's value type (`xs:double` for number, `xs:boolean`, `xs:string`, `xs:anyURI` for reference) [`operand.type`] | a literal; a reference value is a vocabulary individual or an IRI (`lab:InTolerance`) |
 | `ValueReference` to a Subjects item | ModelReference ending in `Subjects/<i>` | the subject's bound identity (`HeldBy := This module`) |
 | `ValueReference` to an Operation variable | ModelReference passing through an Operation (`Skills/Dispensing/Start/Start/Volume`) | the value the call sent (input) or the device answered (output); known when the call is made or answered |
 | `ValueReference` to another element | ModelReference to a Property or Range of an AAS: a PropertySet `Value`, a step binding of a composite skill, another capability's `Duration/Value` | a constant, read with the model |
 | `Formula` + `Arguments` | section 5.5 | a number |
+| **Fluent** | a Fluent (`Position(S0) ≥ Position(S2)`, `HeldBy(S1) := Location(S0)`) | the value of that property of that subject **in the state the term is evaluated in** (before the phase, for an effect). Its value type must be the first Fluent's, and it must be single-valued (the operand of `in`, `notin`, `add` and `remove` is one element) [`operand.type`]. Unknown: a relation does not hold (5.6); an effect is a run-time error of the action, as an `increase` of an unknown value is |
+
+In a relation or effect the `Formula` Property is itself `Term_01` (its `Arguments` beside it); in a Duration, a Cost, a Metric
+and an Initial the operand keeps the names `Value`, `Formula` and `Arguments`, as there is nothing to order.
 
 An `Argument` is a ReferenceElement whose idShort is the name the formula uses; its value is any of the references above, or a **subject's
 property**: a reference to a Subjects item (or quantifier Variable) with the property's meaning as the Argument's
 supplemental semanticId (`RimHeight → Subjects/1`, `lab:RimHeight`). That reads the subject's state variable (or, for
-a unit, a constant of its product type: section 7).
+a unit, a constant of its product type: section 7). It is the pair a Fluent holds, in the one element a ReferenceElement is; an
+Argument stays a ReferenceElement (a name and a reference, no children).
 
 A reference never points at a state variable's declaration; state is read through a subject and a meaning.
 
@@ -161,7 +188,7 @@ the property's unit) from start to end.
 |---|---|---|---|---|---|
 | `exec:And` | `logic1#and` | `and` | terms | yes | yes |
 | `exec:Or` | `logic1#or` | `or` | terms (≥ 2) | yes | no |
-| `exec:Not` | `logic1#not` | `not` | exactly one term [`structure.not-arity`] | yes | no |
+| `exec:Not` | `logic1#not` | `not` | exactly one term (a Fluent, a relation or a connective) [`structure.not-arity`] | yes | no |
 | `exec:Exists` | `quant1#exists` | `exists` | `Variable`, `Body` (terms) | yes | no |
 | `exec:ForAll` | `quant1#forall` | `forall` | `Variable`, `Body` (terms) | yes | yes |
 | `exec:When` | `exec-effects#when` | `when` | `Condition` (condition terms), `Then` (effect terms) | no | yes |
@@ -175,15 +202,16 @@ and its scope). A OneOf has two supplemental semanticIds: its symbol and its own
 connective without its symbol, or with another connective's, is a `structure.kind` finding at the term. A reader that
 needs only the structure may ignore the symbol; that the two agree is the validator's.
 
-A condition kind under an EffectSet phase (outside a When's `Condition`), or an effect kind under a ConditionSet
-phase or a Goal, is an error [`structure.placement`]. A OneOf must not nest in another OneOf, a When or a ForAll
+A condition kind (a Fluent, a relation, a connective that is only a condition) under an EffectSet phase (outside a When's
+`Condition`), or an effect kind under a ConditionSet phase or a Goal, is an error [`structure.placement`]; a bare Fluent is a
+condition term, so it is not an effect. A OneOf must not nest in another OneOf, a When or a ForAll
 [`structure.placement`].
 
 ### 5.3 Quantifiers (Provisional, open question 16)
 
 A quantifier declares its own variable: `Variable` (`exec:Variable`) is a ReferenceElement **inside the
 quantifier** whose value is an ExternalReference to what it ranges over (as a run-time subject's is), with a
-displayName ("Any vial on the tray"). Atoms in its `Body` name it as their `Subject` (or in an Argument) by a
+displayName ("Any vial on the tray"). The Fluents in its `Body` name it as their `Subject` (or an Argument does) by a
 ModelReference to that `Variable` element. Scope is containment: a reference to the Variable of a quantifier that
 does not enclose the term is an error [`reference.scope`].
 
@@ -196,50 +224,51 @@ example uses a quantifier yet.
 
 ### 5.4 Operators
 
-The Operator of an atom is the IRI of a symbol, written as a Property of valueType `xs:anyURI`. Its **name** is the part after the
-`#`; the reading (15) and this document use the name, and no name occurs twice in the list.
+The operator of a relation or effect is the IRI of a symbol, carried as the node's **supplemental semanticId** (a connective's
+symbol is carried the same way, 5.2). Its **name** is the part after the `#`; the reading (15) and this document use the name, and
+no name occurs twice in the list. The first column is a relation's or effect's kind, then its children.
 
-| Symbol (`http://www.openmath.org/cd/…`) | Name | Property | Where | Operand | Meaning |
+| Symbol (`http://www.openmath.org/cd/…`) | Name | Property | Where | Children | Meaning |
 |---|---|---|---|---|---|
-| `relation1#eq`, `relation1#neq` | `eq`, `neq` | single | conditions | any | the value equals / differs from the operand |
-| `relation1#lt`, `#leq`, `#gt`, `#geq` | `lt`, `leq`, `gt`, `geq` | single, number | conditions | number | comparison: `geq` is "the value is at least the operand" |
-| `set1#in`, `set1#notin` | `in`, `notin` | set | conditions | one value | membership: the **operand** is (not) a member of the property's set (OpenMath's `in(element, set)`; the atom reads `operand in property`) |
-| `exec-conditions#unchanged` (lab) | `unchanged` | single | Invariant only [`operator.unchanged`] | none | a lock: nothing else changes the value while the action runs |
-| `exec-effects#assign` (lab) | `assign` | single | effects | any | the value becomes the operand |
-| `exec-effects#increase`, `#decrease` | `increase`, `decrease` | single, number | effects (not During) | number | the value changes by the operand |
-| `exec-effects#measured` | `measured` | single | End effects | none | the value becomes known; which value is not known before |
-| `exec-effects#clear` | `clear` | single | effects (not During) | none | the variable has no value afterwards (a station no longer serves anyone) |
-| `exec-effects#add`, `#remove` | `add`, `remove` | set | effects (not During) | one value | the value joins / leaves the set |
+| `relation1#eq`, `relation1#neq` | `eq`, `neq` | single | conditions | Fluent, any operand | the value equals / differs from the operand |
+| `relation1#lt`, `#leq`, `#gt`, `#geq` | `lt`, `leq`, `gt`, `geq` | single, number | conditions | Fluent, number | comparison: `geq` is "the value is at least the operand" |
+| `set1#in`, `set1#notin` | `in`, `notin` | set | conditions | Fluent, one value | membership: the **operand** is (not) a member of the Fluent's set (OpenMath's `in(element, set)`; the relation reads `operand in Fluent`) |
+| `exec-conditions#unchanged` (lab) | `unchanged` | single | Invariant only [`operator.unchanged`] | Fluent | a lock: nothing else changes the value while the action runs |
+| `exec-effects#assign` (lab) | `assign` | single | effects | Fluent, any operand | the value becomes the operand |
+| `exec-effects#increase`, `#decrease` | `increase`, `decrease` | single, number | effects (not During) | Fluent, number | the value changes by the operand |
+| `exec-effects#measured` | `measured` | single | End effects | Fluent | the value becomes known; which value is not known before |
+| `exec-effects#clear` | `clear` | single | effects (not During) | Fluent | the variable has no value afterwards (a station no longer serves anyone) |
+| `exec-effects#add`, `#remove` | `add`, `remove` | set | effects (not During) | Fluent, one value | the value joins / leaves the set |
 
 (The lab's symbols have the CDBase `https://smartproductionlab.aau.dk/cd`: `https://smartproductionlab.aau.dk/cd/exec-effects#assign`.)
 
-**Why a Property holding the IRI**, not a ReferenceElement to an ExternalReference. The Operator is a closed choice of one
-identifier, which is what a Property with a list of allowed values (`FormChoices`) is; one element with one string is the
-simplest an AAS can say it, and every AAS tool and the web UI show and edit it as a string (a ReferenceElement shows a key
-list, and has no value list to choose from). It still is a standard identifier: the value is the symbol's IRI, to be
-resolved or compared as a string. A `valueId` carrying the IRI beside a readable name was rejected: two places for one fact.
-The cost is a long string in the AAS; the reading's `op` is the short name.
+**Why the symbol is the node's supplemental semanticId**, not an `Operator` child (drafts 4 and 5). The operator is what a relation
+*is*: `geq(Position(S0), FillPosition)` is the OpenMath application of `geq` to two terms, and a node whose kind is its operator needs
+no child to say it. It is the mechanism connectives already use (5.2), so a reader dispatches on the semanticId (the structure: which
+children) and takes the meaning from the symbol everywhere the same way; an AAS tool shows it as the node's semantics. What the
+`Operator` Property bought (a closed choice a form can show with its allowed values) is not lost for the web UI, which can offer the
+symbols of the kind's list when it edits the semanticId. The symbol is still the IRI, and a string comparison resolves it.
 
 **The content dictionaries.** The lab's symbols are defined in OpenMath 2 content dictionaries, `docs/cd/exec-conditions.ocd`
 (`unchanged`), `exec-effects.ocd` (`assign`, `increase`, `decrease`, `measured`, `clear`, `add`, `remove`, and the
 connectives `when`, `oneOf`) and `exec-temporal.ocd` (8.1), each `CDDefinition` with its `Name`, `Role` and `Description`. Every
-role is `application`: an atom is the application of its operator to the subject's property and the operand, a connective
+role is `application`: a relation or effect is the application of its operator to the Fluent and the operand, a connective
 the application of its symbol to its terms (`forall` and `exists` of `quant1` are OpenMath binders: here the Variable and the
 Body are the binding and the scope, not a lambda). aas-model's `constants.py` holds the IRIs; the test
 `tests/test_content_dictionaries.py` keeps the files, the constants and the fixtures in step.
 
-The operator must suit the property's cardinality and value type in the vocabulary [`operator.cardinality`];
+The operator must suit the Fluent's property's cardinality and value type in the vocabulary [`operator.cardinality`];
 During allows only `assign` [`operator.during`]. A condition on a property that some effect makes `measured`
 should not use `eq` [`operator.equal-measured`, warning]: compare with a range, or branch on the classification.
-An Operator whose value is not a symbol of its kind's list (an unknown symbol such as `relation1#approx`, an effect's
-symbol in a condition, a word like `equal` of draft 3) is a **`structure.kind`** finding at the `Operator`; the rules of
-`operator.*` apply to a known symbol only. A reader keys them by the symbol (name `geq`), never by a string compared with a
-word.
+A relation or effect whose operator symbol is not a symbol of its kind's list (an unknown symbol such as `relation1#approx`, an
+effect's symbol on a relation, a word like `equal` of draft 3, none at all) is a **`structure.kind`** finding at the node; the
+rules of `operator.*` apply to a known symbol only. A reader keys them by the symbol (name `geq`), never by a string compared
+with a word.
 
 ### 5.5 Formulas
 
-A computed operand is a **`Formula`** (`exec:Term/Formula`), a Property of `xs:string` holding infix text, beside an
-**`Arguments`** SMC (`exec:Term/Arguments`) of ReferenceElements (`exec:Term/Argument`). The idShort of each Argument is a name the
+A computed operand is a **`Formula`** (`exec:Term/Formula`), a Property of `xs:string` holding infix text (in a relation or
+effect it is `Term_01`), beside an **`Arguments`** SMC (`exec:Term/Arguments`) of ReferenceElements (`exec:Term/Argument`). The idShort of each Argument is a name the
 formula uses, and its value is what the name stands for (the forms of 5.1: a parameter, a property of the capability, an Operation
 variable, a subject's property with its meaning as supplemental semanticId; in a Metric also the references of 8.3). **A name binds
 only to the formula's own Arguments**: never to an idShort elsewhere, never to an enclosing formula's, never by display name. The
@@ -280,9 +309,14 @@ The **state** is a partial function from (subject, property) to a value (single-
 means **unknown**, not false.
 
 - **Conditions.** `Pre` must hold when the action starts, `Invariant` throughout, `Post` when it has ended
-  (checked, not caused: a Post the effects do not establish is a failed action). An atom over an unknown value is
-  **false**, whatever its operator (`neq` included); `Not` is true where its term is false. So
-  `Not(ContentVolume = 0)` holds for a unit whose content is unknown, and `ContentVolume ≠ 0` does not.
+  (checked, not caused: a Post the effects do not establish is a failed action). A relation over an unknown value (of either
+  of its Fluents) is **false**, whatever its operator (`neq` included). A **bare Fluent** (`Stoppered(u)`) holds **iff its value is
+  known to be true**; one on a property that is not boolean is an error [`fluent.not-boolean`]. `Not` holds where its term does
+  not. So `Not(ContentVolume(u) = 0)` holds for a unit whose content is unknown, and `ContentVolume(u) ≠ 0` does not; and
+  likewise `Not(Stoppered(u))` holds also where `Stoppered(u)` is **unknown** ("not known to be stoppered"), while
+  `Stoppered(u) = false` requires the value to be **known false** ("known not to be stoppered"). The author chooses by intent: a
+  unit not yet stoppered, whose state is declared with an initial `false`, is the second; a station that must not be known to hold
+  anything is the first.
 - **Effects.** All effects of one phase are computed from the state before that phase and applied together (as in
   PDDL): Start effects when the action starts, End effects when it ends, each phase as one write (D16). Two effects
   of one phase that assign the same variable different values are an error where the validator can see it
@@ -315,6 +349,32 @@ of the goal's `Metric` (8.3): `Value` or `Formula` + `Arguments`, as a Duration 
 duration). A plan's `total-cost` is the sum of the Costs of its actions; an action without a Cost counts 0. Feature
 `action-costs`. A consumer without a metric ignores it.
 
+### 5.9 Display names
+
+Every term's displayName is **generated from the term**, never authored and never read by a consumer (a reader ignores it; it is
+for people, in the web UI and in logs). aas-model's builders write it (`generate_display_names`, run when a capability's
+CapabilityRelations, a Goal, a Process, an Event or a Derivation is built); a builder that writes its own is wrong. What an author
+says in words about a term is its **description** (`Unit stoppered`, `Needle inside the rim`), kept as it is. The rule:
+
+| Term | Display name | Example |
+|---|---|---|
+| Fluent | `<property>(<subject>)`: the local name of the meaning's IRI (after the last `/`, `#` or `:`) and the English display name of the subject (a quantifier's Variable has its own) | `Stoppered(Unit)` |
+| relation `eq` `neq` `lt` `leq` `gt` `geq` | `<Fluent> <sign> <operand>`, the sign `=` `≠` `<` `≤` `>` `≥` | `Position(Needle axis) ≥ FillPosition`, `ContentVolume(Unit) = 0`, `Stoppered(Unit) = false` |
+| relation `in` `notin` | `<operand> ∈ <Fluent>`, `<operand> ∉ <Fluent>` | `Unit ∈ Carrying(Tray)` |
+| relation `unchanged` | `<Fluent> unchanged` | `Position(Needle axis) unchanged` |
+| effect `assign` `increase` `decrease` | `<Fluent> := <operand>`, `+=`, `-=`; with a Rate, ` at <rate>` | `Stoppered(Unit) := true`, `ContentVolume(Unit) += Volume at FlowRate` |
+| effect `measured`, `clear` | `<Fluent> measured`, `<Fluent> cleared` | `FillWeight(Unit) measured` |
+| effect `add`, `remove` | `add <operand> to <Fluent>`, `remove <operand> from <Fluent>` | `add Unit to Carrying(Tray)` |
+| a Process's effect (no operand) | `<Fluent> += <rate> per second` | `OpenTime(Unit) += OpenRate per second` |
+| connectives | `not`, `and`, `or`, `exists <variable name>`, `forall <variable name>`, `when`, `one of` (the variable's own display name) | `exists Any unit on the tray` |
+| an Outcome | the local name of its meaning | `InTolerance` |
+
+The **operand** reads: a `Value`: a number as its shortest decimal (`0`, `2.5`), a boolean `true` or `false`, a reference as the local
+name of its IRI (`InTolerance`), a string as it is; a `ValueReference`: the display name of the subject it names, else the idShort of
+the element it names (its parent's where that is `Value`: `FillPosition`); a `Formula`: its text; a Fluent: its own name. A name
+longer than 128 characters (an AAS name type) ends in `…`. A Subjects item's or a Variable's display name is authored and required
+(4, 5.3), a constraint's and a preference's too (8.1, 8.2: named collections, not terms).
+
 ## 6. Example (the module's Dosing, as aas-model has it)
 
 ```
@@ -329,7 +389,8 @@ Dosing  (FillingModule, AuxiliaryCapabilities)        RealizedBy Pump/Skills/Dis
                                    + 1000 · ContentVolume / (pi · InnerDiameter² / 4)    "Outlet immersion"
 ```
 
-The slice written out completely is in section 14.
+The quoted texts are the terms' descriptions; their display names are generated (5.9): `Position(Needle axis) ≥ FillPosition`,
+`Position(Needle axis) ≥ NestPosition - RimHeight + InsertDepth`. The slice written out completely is in section 14.
 
 ## 7. State declarations (`Variables/Knowledge`)
 
@@ -347,7 +408,7 @@ and where they are kept:
 - **Kinds** (D36). A variable is **observed** if exactly one AIMC mapping of the same AAS sinks into it, **derived**
   if its meaning is `lab:derived` in the vocabulary (no mapping, no `Initial`), and **asserted** otherwise. Two
   mappings sinking into one variable, or a mapping sinking into a derived one, is an error [`declaration.kind`].
-- **Resolution.** Every (subject, property) an atom or Argument reads or changes must resolve to a declaration
+- **Resolution.** Every (subject, property) a Fluent or Argument names must resolve to a declaration
   [`declaration.missing`]: for a fixed subject, a StateVariable of its AAS's Knowledge whose Subject is that AAS or
   element; for a unit, the product type's Knowledge (checked when the batch is known); for a run-time resource
   subject, the Knowledge of each AAS it may be bound to (checked when the planner grounds it). An Argument may also read a
@@ -371,8 +432,8 @@ The Knowledge says so with two optional collections, `Processes` (`…/state/Pro
 
 - **Process (PDDL+ process).** It runs in every state in which its `Condition` holds, whether or not an action runs,
   and stops when it no longer does. Its effects are **continuous**: `increase` or `decrease` of a number, with a
-  `Rate` (a reference to a constant of the AAS, per second, in the property's unit) and **no operand**
-  [`dynamics.operator`, `dynamics.rate-missing`, `structure.operand`]. The rates of every running process, and of every
+  `Rate` (a reference to a constant of the AAS, per second, in the property's unit) and **no operand** (the effect node holds only its Fluent
+  and the Rate) [`dynamics.operator`, `dynamics.rate-missing`, `structure.operand`]. The rates of every running process, and of every
   End effect with a Rate, add up on one variable. A Process cannot hold a OneOf [`structure.placement`].
 - **Event (PDDL+ event).** It fires **once, when its `Condition` becomes true** (false in the previous state, true now; true
   in the initial state counts as becoming true at time 0), and its `Effects` apply together at that instant, computed
@@ -400,7 +461,7 @@ A variable whose meaning is `lab:derived` is computed, never stored (D36). A boo
 | `Subjects` | an SML as in section 4; **item 0 is the variable's own subject** (the same AAS or element as the StateVariable's `Subject`, a unit in a product type); more items as needed |
 | `Holds` (`…/state/Derivation/Holds/1/0`) | condition terms, an implicit And: the variable is **true exactly when they hold, and false otherwise** (never unknown) |
 
-`Free` of a station (`lab:Free`) holds a derivation: `Not Exists unit: unit.HeldBy = S0`. Only boolean derived variables have
+`Free` of a station (`lab:Free`) holds a derivation: `Not Exists unit: HeldBy(unit) = S0`. Only boolean derived variables have
 a Derivation [`derivation.target`, `derivation.value-type`], and every derived variable other than `lab:Location` has one
 [`derivation.missing`]. **`lab:Location` stays built in**: its rule is the one of section 13 (a position within a
 tolerance of a place), not terms, and it has no Derivation. Derivations do not refer to one another in a cycle.
@@ -419,7 +480,7 @@ them is a condition term over the goal's Subjects (a quantifier's Variable as in
 ### 8.1 Constraints: trajectory constraints (PDDL3; feature `trajectory-constraints`)
 
 `Constraints` (`…/goal/Constraints/1/0`) holds hard constraints on the **whole plan**, each an SMC whose semantic id is its
-kind (`…/goal/Constraint/<Kind>/1/0`) and whose displayName says what it states. The trajectory is the initial state and
+kind (`…/goal/Constraint/<Kind>/1/0`) and whose displayName, authored (a constraint is a named collection, not a term), says what it states. The trajectory is the initial state and
 every state after it (after each action starts or ends, each event fires, and, for a Process's variable, at every
 time point). The set is PDDL3's, without its `always-within`, `hold-during` and `hold-after` (which a `Within`, an `Always`
 over a time-bounded condition or a process can say; add them when a use needs them):
@@ -505,18 +566,19 @@ path of the element. Fixture group D holds one invalid model per code.
 
 | Code | Severity | Rule | Section |
 |---|---|---|---|
-| `structure.kind` | error | a term's semanticId is a known kind; its children are the kind's; a connective or trajectory constraint carries its own symbol; an Operator is a symbol of its kind's list (5.4) | 5, 5.2, 5.4, 8.1 |
-| `structure.meaning` | error | an atom has exactly one supplemental semanticId, a vocabulary property | 5.1 |
-| `structure.operand` | error | exactly one operand, or none for `measured`, `unchanged`, `clear` | 5.1 |
+| `structure.kind` | error | a term's semanticId is a known kind; its children are the kind's (a Fluent has its Subject and nothing else); a connective or trajectory constraint carries its own symbol; a relation or effect carries one symbol of its kind's list (5.4) | 5, 5.1, 5.2, 5.4, 8.1 |
+| `structure.meaning` | error | a Fluent has exactly one supplemental semanticId, a vocabulary property | 5.1 |
+| `structure.operand` | error | a relation or effect has its Fluent (`Term_00`) and exactly one operand (`Term_01`: a Value, a ValueReference, a Formula with its Arguments, or a Fluent), none for `unchanged`, `measured`, `clear` and for a Process's effects | 5.1 |
+| `fluent.not-boolean` | error | a bare Fluent (a condition term that is no relation's child) is on a boolean property | 5.1, 5.6 |
 | `structure.rate` | error | Rate only on End effects and on a Process's effects | 5.1, 7.1 |
 | `structure.not-arity` | error | Not has exactly one term | 5.2 |
-| `structure.placement` | error | condition kinds in conditions, effect kinds in effects; OneOf at End, not nested | 5.2 |
+| `structure.placement` | error | condition kinds (Fluent, relation) in conditions, effect kinds in effects; OneOf at End, not nested | 5.2 |
 | `structure.subject-name` | error | every Subjects item has an English displayName | 4 |
 | `reference.unresolved` | error | every reference resolves | 5.1 |
-| `reference.subject` | error | an atom's Subject is an item of Subjects or an enclosing quantifier's Variable | 5.1 |
+| `reference.subject` | error | a Fluent's Subject is an item of Subjects or an enclosing quantifier's Variable | 5.1 |
 | `reference.scope` | error | a quantifier's Variable is used only inside it | 5.3 |
-| `operand.type` | error | a literal's valueType matches the property's value type | 5.1 |
-| `operator.cardinality` | error | the operator symbol suits the property's cardinality and value type (`set1#in` on a set, `relation1#lt` on a number) | 5.4 |
+| `operand.type` | error | a literal's valueType matches the first Fluent's property's value type; a Fluent operand has that value type and is single-valued | 5.1 |
+| `operator.cardinality` | error | the operator symbol suits the first Fluent's property's cardinality and value type (`set1#in` on a set, `relation1#lt` on a number) | 5.4 |
 | `operator.unchanged` | error | `exec-conditions#unchanged` only in Invariant | 5.4 |
 | `operator.during` | error | During only `exec-effects#assign` | 5.4 |
 | `operator.equal-measured` | warning | no `relation1#eq` on a measured property | 5.4 |
@@ -615,7 +677,7 @@ scale. The slice uses the filling module, the one with components, specializatio
 ```
 Batch Vial2mLBatch0001 · ProductType Vial2mL · Quantity 3
 Goal       [S0 The unit → …/Product]
-           S0.ContentVolume = Vial2mL/RequiredCapabilities/Filling/PropertySet/FillVolume · S0.Weighed = true
+           S0.ContentVolume = Vial2mL/RequiredCapabilities/Filling/PropertySet/FillVolume · S0.Weighed   (a bare Fluent)
 
 Shuttle1.MoveToPosition         [S0 This shuttle (fixed) · S1 Target place → lab:TransferPoint]
   End        S0.Location := S1                          derived: the tree waits until the store shows it
@@ -711,22 +773,27 @@ these paths unique across its AASs (a reader of a whole line keys by AAS id and 
 
 - **IRIs** are written with the prefixes `lab:` (`https://smartproductionlab.aau.dk/semantics/`), `exec:` (the
   execution model's, without the version suffix) and `fixture:` (`urn:fixture:`); any other IRI in full.
-- **Terms** are in idShort order. An atom is `{"condition": {…}}` or `{"effect": {…}}` with `subject` (a
-  reference: `{"subject": i}` or `{"variable": "v0"}`), `property`, `op`, `operand` (absent where there is none) and,
-  for an effect, `rate` (an operand, or absent). `op` is the **name of the Operator's symbol in its content dictionary** (draft 4;
-  the table below), not the IRI and no longer draft 3's word. Connectives: `{"and": [terms]}`, `{"or": […]}`, `{"not": term}`,
+- **Terms** are in idShort order. A **Fluent** is `{"fluent": {"subject": ref, "property": IRI}}` with the subject a reference
+  (`{"subject": i}` or `{"variable": "v0"}`); as a condition term of its own it is a boolean condition (5.6). A **relation** is
+  `{"condition": {"op": name, "args": [FLUENT, OPERAND]}}` and an **effect** `{"effect": {"op": name, "args": [FLUENT, OPERAND],
+  "rate": OPERAND}}`: `args` are the node's positional children `Term_00` and `Term_01` (the second absent for `unchanged`,
+  `measured`, `clear` and for a Process's effect, whose `rate` is then present), `rate` an operand or absent. The first argument is
+  always `{"fluent": …}`, the second an operand of the list below (a literal, an identity, a parameter, an element, a formula, or
+  `{"fluent": …}`). Why `args` and not named keys: the AAS has positions and the OpenMath application has arguments, an arity is
+  the length of the list, and a reader dispatches on `op` alone. `op` is the **name of the operator's symbol in its content dictionary**
+  (draft 4; the table below), not the IRI and no longer draft 3's word. Connectives: `{"and": [terms]}`, `{"or": […]}`, `{"not": term}`,
   `{"exists": {"variable": V, "body": […]}}`, `{"forall": {…}}`, `{"when": {"if": […], "then": […]}}`,
   `{"oneOf": {"meaning": IRI, "outcomes": [{"id": idShort, "meaning": IRI, "effects": […]}]}}`. A quantifier's
   `V` is `{"id": "v0", "name": "…", "standsFor": IRI}`, numbered in the reading's order across the capability
   (phases Pre to End, terms by idShort, depth first).
 - **Names** (draft 4). The reading never writes an IRI of a symbol: it writes its name in the dictionary, as written there, and the
-  names are unique within each use (atoms, connectives, constraints). Why the name and not the old words (`equal`, `greaterOrEqual`) or
+  names are unique within each use (relations, effects, connectives, constraints). Why the name and not the old words (`equal`, `greaterOrEqual`) or
   the IRI: the name is what the dictionary calls the symbol, so the table is mechanical (the part after `#`), a reader needs no
   second vocabulary, and the keys of connectives and of constraints are the same names they had.
 
   | For | Name (symbol after `#`) | Dictionary (CDBase `http://www.openmath.org/cd` or the lab's `https://smartproductionlab.aau.dk/cd`) | Draft 3's word |
   |---|---|---|---|
-  | condition's `op` | `eq`, `neq`, `lt`, `leq`, `gt`, `geq` | `relation1` | `equal`, `notEqual`, `less`, `lessOrEqual`, `greater`, `greaterOrEqual` |
+  | relation's `op` | `eq`, `neq`, `lt`, `leq`, `gt`, `geq` | `relation1` | `equal`, `notEqual`, `less`, `lessOrEqual`, `greater`, `greaterOrEqual` |
   | | `in`, `notin` | `set1` | `contains`, `notContains` |
   | | `unchanged` | lab `exec-conditions` | `unchanged` |
   | effect's `op` | `assign`, `increase`, `decrease`, `measured`, `clear`, `add`, `remove` | lab `exec-effects` | the same |
@@ -737,6 +804,8 @@ these paths unique across its AASs (a reader of a whole line keys by AAS id and 
   | formula's key (the parse of the text, 5.5) | `+` `*` `-` `/` `neg` `min` `max` `pi` | none in the AAS: the signs of the text; `min`, `max` and `pi` are the names of `minmax1#min`, `minmax1#max` and `nums1#pi` | the same |
 
 - **Operands:** `{"number": 2.0}`, `{"boolean": true}`, `{"string": "…"}`, `{"iri": "lab:InTolerance"}` (literals);
+  `{"fluent": {"subject": ref, "property": IRI}}` (draft 6: a Fluent as the second argument of a relation or effect, not in a
+  formula's `arguments` or a Duration);
   `{"subject": i}` or `{"variable": "v0"}` (an identity); `{"parameter": {"operation": "<idShort path>", "variable":
   "<idShort>"}}` (an Operation variable, its path from the Skills submodel's idShort through the Operation:
   `Skills/Dispense/Start/Start`, the command's collection, then its Operation); `{"element": "<idShort path>"}` (a constant of the same AAS, its path from the
@@ -781,12 +850,13 @@ these paths unique across its AASs (a reader of a whole line keys by AAS id and 
 - **Derivations** (draft 2): a Knowledge entry of a derived variable that has one gains `"derivation": {"subjects": […],
   "holds": [terms], "features": […]}` (always with `"derived"`; absent for `lab:Location` and for any other variable). Capabilities are keyed `<AAS id>#<path>` where two AASs share a path.
 - **Findings:** `[{"code": "…", "severity": "error" | "warning", "path": "<idShort path of the element>"}]`, sorted
-  by path, then code. The path is that of the smallest element the rule is about (the `Operator`, the `Subject`,
-  the term); `effect.conflict` names the later term, `level.incomplete` the specialization's phase. `effect.target`
-  is reported for an effect without a declaration, `declaration.missing` for a read. What breaks a kind's shape and has
-  no code of its own (a missing `Operator`, `Variable`, `Body`, `Condition` or `Then`; an operator whose symbol is not in the kind's
-  list (5.4; reported at the `Operator`); a connective or constraint without its own symbol; an `Or` or a `OneOf` with fewer than two members; an unknown term semanticId) is `structure.kind`; a missing
-  `Subject` is `reference.subject`; `formula.alias` is reported once per formula, at its `Formula`, `formula.unused` at the unused `Arguments/<name>`, `formula.syntax` and `formula.linear` at the `Formula`, `metric.unknown` at the Argument.
+  by path, then code. The path is that of the smallest element the rule is about (the relation or effect for its operator, the `Fluent`
+  for its meaning and for the declaration it names, its `Subject`, the operand `Term_01`, the term); `effect.conflict` names the later term, `level.incomplete` the specialization's phase. `effect.target`
+  is reported (at its Fluent) for an effect without a declaration, `declaration.missing` (at the Fluent) for a read; `operand.type` is
+  reported at the operand `Term_01`, `structure.operand` at the relation or effect, `fluent.not-boolean` at the bare Fluent. What breaks a kind's shape and has
+  no code of its own (a missing `Variable`, `Body`, `Condition` or `Then`; a relation or effect whose operator symbol is missing or not in the
+  kind's list (5.4; reported at the node); a Fluent with a child besides its `Subject`; a connective or constraint without its own symbol; an `Or` or a `OneOf` with fewer than two members; an unknown term semanticId) is `structure.kind`; a missing
+  `Subject` is `reference.subject`; `formula.alias` is reported once per formula, at its `Formula` (`Term_01` in a relation or effect), `formula.unused` at the unused `Arguments/<name>`, `formula.syntax` and `formula.linear` at the `Formula`, `metric.unknown` at the Argument.
 - **Whose findings.** The reader reports the `structure.*`, `reference.*` and `formula.syntax`, `formula.alias` and `formula.unused` codes as it reads, and never raises; the other codes are the validator's, over the reading. A valid fixture has none; an invalid fixture (group D) states exactly its one finding and
   may leave the rest of the reading out.
 
@@ -817,6 +887,27 @@ these paths unique across its AASs (a reader of a whole line keys by AAS id and 
   the dictionaries are in `docs/cd/`. The reading's `op` changes to the names of the table in 15 (the keys of connectives and
   constraints, and the formula's keys, do not). A draft 3 AAS (`"equal"`) is not a draft 4 AAS: the check reports it (`structure.kind`).
   Fixture d42 is the unknown operator symbol (`structure.kind`, at the Operator).
+
+- **Draft 6 supersedes draft 4's atoms.** `StateCondition` becomes `StateRelation` (`exec:Relation`), `StateEffect` (`exec:Effect`) keeps its
+  name and id, and the new `Fluent` (`exec:Fluent`) holds the property and the `Subject`; the `ConditionOperator` and `EffectOperator`
+  Properties, their semanticIds (`exec:Condition/Operator`, `exec:Effect/Operator`) and `exec:Condition` are gone, the operator
+  symbol being the supplemental semanticId of the relation or effect. A draft 5 AAS is not a draft 6 AAS: the check reports it
+  (`structure.kind`). The reading changes as 15 says; fixtures d02, d08, d09, d11 to d17, d19, d21, d24, d32, d39 and d42 move their paths, and d43 to d45 are new
+  (`fluent.not-boolean`, `structure.operand` for a unary operator with an operand, `operand.type` for a Fluent operand of another type;
+  a bare Fluent among the effects, `structure.placement`, has no fixture: the templates cannot hold one there).
+  **Why** (with the user, 30 Nov): every node's kind is its operator, as the connectives' already are, so a reader dispatches the same
+  way on all of them; **booleans need no special case**: `Stoppered(S1)` is the condition and `Not` its negation, there is no
+  `= true` to write or to read; the operands are **symmetric**: a Fluent can stand on either side, so `Position(S0) ≥ Position(S2)`,
+  which no operand of draft 5 could say, is one relation; and **one Fluent is reused everywhere**: as a condition, as the first child
+  of a relation or effect, as an operand, in Arguments' pair of subject and meaning. **Cost:** one level of nesting for every
+  comparison (`Term_00/Term_00/Subject` where draft 5 had `Term_00/Subject`), and a Fluent is an SMC where an Argument stays a
+  ReferenceElement with the meaning beside it (two spellings of one pair). A bare Fluent over a non-boolean property is a finding, not
+  a coercion; and the old `= true` and `= false` were not the same kind of thing once unknown is not false: `= true` is the bare Fluent
+  (an unknown value does not hold either way), but `= false` stays a relation (`eq`, known false) wherever a value is declared with an
+  initial `false`, and `Not(Fluent)` is for "not known to be true" (5.6).
+- **Display names** (5.9) are generated from the terms (`generate_display_names`, run by the CapabilityRelations, Goal, Process, Event
+  and Derivation templates), and the free texts that builders wrote as display names ("Unit stoppered", "Needle inside the rim") are
+  the terms' descriptions.
 
 ## 17. Left open (for later phases)
 

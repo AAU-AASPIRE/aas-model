@@ -11,10 +11,8 @@
       "pre": [
         {
           "condition": {
-            "subject": {"subject": 0},
-            "property": "fixture:Carrying",
             "op": "in",
-            "operand": {"subject": 1}
+            "args": [{"fluent": {"subject": {"subject": 0}, "property": "fixture:Carrying"}}, {"subject": 1}]
           }
         }
       ],
@@ -25,14 +23,15 @@
       "end": [
         {
           "effect": {
-            "subject": {"subject": 0},
-            "property": "fixture:Carrying",
             "op": "remove",
-            "operand": {"subject": 1}
+            "args": [{"fluent": {"subject": {"subject": 0}, "property": "fixture:Carrying"}}, {"subject": 1}]
           }
         },
         {
-          "effect": {"subject": {"subject": 0}, "property": "fixture:Carrying", "op": "add", "operand": {"subject": 2}}
+          "effect": {
+            "op": "add",
+            "args": [{"fluent": {"subject": {"subject": 0}, "property": "fixture:Carrying"}}, {"subject": 2}]
+          }
         }
       ],
       "duration": null,
