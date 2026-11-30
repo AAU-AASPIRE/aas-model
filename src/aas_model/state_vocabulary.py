@@ -33,5 +33,7 @@ STATE_PROPERTIES: dict[str, tuple[str, str]] = {
         ("Referenced", "boolean", "single"),
         ("Tared", "boolean", "single"),
         ("Weight", "number", "single"),
+        ("Holding", "boolean", "single"),
+        ("Occupancy", "number", "single"),
     )
 }
