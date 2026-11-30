@@ -22,7 +22,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 sys.path.insert(0, str(ROOT / "src"))
 
-from aas_pydantic import Capability, Key, ModelReference  # noqa: E402
+from aas_pydantic import Capability, ExternalReference, Key, ModelReference  # noqa: E402
 from aas_pydantic.submodel_templates.asset_interfaces_mapping_configuration import SinksItem, SourcesItem  # noqa: E402
 from aas_pydantic.submodel_templates.capability_description import (  # noqa: E402
     BasicConstraint, CapabilityGeneralizedBy, ConstraintHasProperty, ConstraintPropertyRelations, ConstraintType,
@@ -33,13 +33,18 @@ from basyx.aas.adapter.json import json_serialization  # noqa: E402
 
 from aas_model import build_from_model  # noqa: E402
 from aas_model.batch_template import Batch  # noqa: E402
-from aas_model.constants import BASE_URL, LAB, PRODUCT_ASSET_TYPE, RESOURCE_TYPE  # noqa: E402
+from aas_model.constants import (  # noqa: E402
+    BASE_URL, LAB, METRIC_TOTAL_COST, METRIC_TOTAL_TIME, PRODUCT_ASSET_TYPE, RESOURCE_TYPE,
+)
 from aas_model.resource_template.modules import ModuleSkill  # noqa: E402
 from aas_model.resource_template.modules.asset import ArsoResource  # noqa: E402
 from aas_model.submodel_templates import Aimc, AimcMappingConfiguration, AimcMappingConfigurations  # noqa: E402
 from aas_model.submodel_templates.arso import skills as s  # noqa: E402
 from aas_model.submodel_templates.batch import (  # noqa: E402
-    BatchInformation, BatchProductType, BatchQuantity, Goal, GoalCondition,
+    AlwaysConstraint, AtMostOnceConstraint, BatchInformation, BatchProductType, BatchQuantity, ConstraintCondition,
+    ConstraintTime, ConstraintTrigger, ConstraintWitness, Goal, GoalCondition, GoalConstraints, GoalMetric,
+    GoalPreferences, MetricDirection, Preference, PreferenceCondition, PreferenceWeight, SometimeAfterConstraint,
+    SometimeBeforeConstraint, SometimeConstraint, WithinConstraint,
 )
 from aas_model.submodel_templates.capability_description import (  # noqa: E402
     AUXILIARY_CAPABILITIES, MODULE_CONTROL_CAPABILITIES, OFFERED_CAPABILITIES, BasicConstraintContainer,
@@ -50,13 +55,14 @@ from aas_model.submodel_templates.control_component_instance import ParameterVar
 from aas_model.submodel_templates.coordinates import CoordinateX, CoordinateY, Coordinates, RelativeCoordinate  # noqa: E402
 from aas_model.submodel_templates.execution import (  # noqa: E402
     And, Body, CarrierSubject, ConditionOperator, ConditionSet, DuringTerms, EffectBody, EffectForAll, EffectOperator,
-    EffectSet, EndTerms, ExecutionDuration, ExecutionSubject, Exists, ForAll, FormulaUse, FormulaUses, InvariantTerms,
+    EffectSet, EndTerms, ExecutionCost, ExecutionDuration, ExecutionSubject, Exists, ForAll, FormulaUse, FormulaUses, InvariantTerms,
     Not, OneOfEffects, Or, Outcome, PlaceSubject, PostTerms, PreTerms, QuantifiedVariable, Rate, RequirementSubject,
     SelfSubject, StartTerms, StateCondition, StateEffect, Subjects, TermFormula, TermSubject, TermValue,
     TermValueReference, Translation, UnitSubject, When, WhenCondition, WhenThen,
 )
 from aas_model.submodel_templates.knowledge import (  # noqa: E402
-    Knowledge, StateVariable, StateVariableCardinality, StateVariableInitial, StateVariableValueType,
+    Derivation, DerivationHolds, DynamicsCondition, DynamicsEffects, Event, Events, Knowledge, Process, Processes,
+    StateVariable, StateVariableCardinality, StateVariableInitial, StateVariableValueType,
 )
 from aas_model.submodel_templates.skills import ModuleSkills  # noqa: E402
 from aas_model.submodel_templates.variables import MeasurementsGroup, Variables  # noqa: E402
@@ -78,6 +84,7 @@ CV, WEIGHED, HELD_BY, POSITION = lab("ContentVolume"), lab("Weighed"), lab("Held
 FILL_RESULT, FILL_WEIGHT, LOCATION, OCCUPIED_BY = lab("FillResult"), lab("FillWeight"), lab("Location"), lab("OccupiedBy")
 STOPPERED, CAPPED, INSPECTED = lab("Stoppered"), lab("Capped"), lab("Inspected")
 IN_TOLERANCE, OUT_OF_TOLERANCE = lab("InTolerance"), lab("OutOfTolerance")
+SPOILED, OPEN_TIME, FREE = lab("Spoiled"), lab("OpenTime"), lab("Free")
 CARRYING = "urn:fixture:Carrying"
 
 
@@ -161,7 +168,7 @@ class Cap:
 
     def build(self, subjects=(), *, pre=(), invariant=(), post=(), start=(), during=(), end=(), duration=None,
               properties=None, skill=None, general=None, translation=None, constraints=None,
-              relations=True) -> "Cap":
+              relations=True, cost=None) -> "Cap":
         """The container: ``subjects`` and the terms of each phase (lists), ``properties`` (name -> value, meaning),
         the ``skill`` that realizes it, the capability it is ``general``ized by."""
         conditions = ConditionSet(
@@ -180,7 +187,7 @@ class Cap:
                 "GeneralizedBy": CapabilityGeneralizedBy(first=self.capability_key, second=general.capability_key)})}
             if general else {},
             ConstraintSet=constraints or {}, Subjects=Subjects(value=list(subjects)) if subjects else None,
-            ConditionSet=conditions, EffectSet=effects, Duration=duration, Translation=translation)
+            ConditionSet=conditions, EffectSet=effects, Duration=duration, Cost=cost, Translation=translation)
         self.container = ModuleCapabilityContainer(
             Capability=Capability(semantic_id=IDTA_CAPABILITY, supplemental_semantic_ids=[self.meaning]),
             PropertySet={"PropertySet": StatedPropertySet(PropertyContainer={
@@ -329,6 +336,10 @@ def duration(operand) -> ExecutionDuration:
     return ExecutionDuration(**_operand(operand))
 
 
+def cost(operand) -> ExecutionCost:
+    return ExecutionCost(**_operand(operand))
+
+
 # ── Skills, variables, mappings ──────────────────────────────────────────────────────────────────────────────
 
 def skills(*named: tuple, errors: dict | None = None) -> ModuleSkills:
@@ -351,6 +362,32 @@ def knowledge(*declared: str, measurements=None, **named: StateVariable) -> Vari
     the meaning), ``named`` other StateVariables by idShort."""
     own = {m.rsplit("/", 1)[-1].rsplit(":", 1)[-1]: StateVariable.own(m) for m in declared}
     return Variables(id_short="Variables", Measurements=measurements, Knowledge=Knowledge(variable={**own, **named}))
+
+
+def unit_knowledge(processes=None, events=None, **initial) -> Variables:
+    """A product type's Variables: its units' state (no subject), each variable of ``initial`` (a lab name -> its
+    initial value or None), and their ``processes`` and ``events`` (name -> Process or Event)."""
+    def declared(value):
+        if value is None:
+            return {}
+        text = repr(float(value)) if isinstance(value, float) else ("true" if value else "false")
+        return {"Initial": StateVariableInitial(value=text, value_type="xs:double" if isinstance(value, float) else "xs:boolean")}
+    return Variables(id_short="Variables", Knowledge=Knowledge(
+        variable={name: StateVariable(supplemental_semantic_ids=[lab(name)], **declared(value))
+                  for name, value in initial.items()},
+        Processes=Processes(process=processes) if processes else None, Events=Events(event=events) if events else None))
+
+
+def inside_knowledge(aas: str, path: str, leaf: str = "ReferenceElement") -> ModelReference:
+    """An element below the Knowledge of the Variables submodel (``Processes/OpenClock/Subjects/0``)."""
+    parts = path.split("/")
+    keys = [Key(type_=SML if part == "Subjects" else SMC, value=part) for part in parts[:-1]]
+    return ModelReference(key=(sm_key(aas, "Variables"), smc("Knowledge"), *keys, Key(type_=leaf, value=parts[-1])))
+
+
+def dynamics_parts(subjects, if_, then, display: str | None = None) -> dict:
+    return dict(Subjects=Subjects(value=list(subjects)), Condition=DynamicsCondition(term=terms(if_)),
+                Effects=DynamicsEffects(term=terms(then)))
 
 
 def transfer_point(aas: str) -> ModelReference:
@@ -534,6 +571,40 @@ def a14(name):
     return one(name, cap, skills=skills(("Dispense", [("Volume", lab("Volume"))])))
 
 
+@fixture("a15-min-max")
+def a15(name):
+    a = aas_id(name)
+    cap = Cap(a, "Dosing", lab("Dosing"))
+    axis, container = cap.subject(0), cap.subject(1)
+    cap.build([this("This axis"), unit("Container in the nest")], skill="Dispense",
+              properties={"NestPosition": (70.0, lab("NestPosition")), "FlowRate": (1.0, lab("FlowRate"))},
+              pre=[condition("Needle inside the rim", POSITION, axis, "greaterOrEqual", Formula(
+                  "min(NestPosition, 80) - RimHeight",
+                  {"NestPosition": cap.prop("NestPosition"), "RimHeight": (container, lab("RimHeight"))}))],
+              duration=duration(Formula("max(2, Volume / FlowRate, 0.5)", {
+                  "Volume": parameter(a, "Dispense", "Volume"), "FlowRate": cap.prop("FlowRate")})))
+    return one(name, cap, variables=knowledge(POSITION), skills=skills(("Dispense", [("Volume", lab("Volume"))])))
+
+
+@fixture("a16-cost-value")
+def a16(name):
+    cap = Cap(aas_id(name), "MoveToPosition", lab("Transporting"))
+    cap.build([this("This shuttle"), place("Target place")], duration=duration(number(3.0)), cost=cost(number(2.5)), end=[
+        effect("Shuttle at the place", LOCATION, cap.subject(0), "assign", cap.subject(1))])
+    return one(name, cap, variables=knowledge(LOCATION))
+
+
+@fixture("a17-cost-formula")
+def a17(name):
+    a = aas_id(name)
+    cap = Cap(a, "Dosing", lab("Dosing"))
+    cap.build([unit("Unit dosed into")], skill="Dispense", properties={"FlowRate": (1.0, lab("FlowRate"))},
+              cost=cost(Formula("max(1, 2 * Volume)", {"Volume": parameter(a, "Dispense", "Volume")})),
+              end=[effect("Unit holds the dosed volume", CV, cap.subject(0), "increase",
+                          parameter(a, "Dispense", "Volume"))])
+    return one(name, cap, skills=skills(("Dispense", [("Volume", lab("Volume"))])))
+
+
 # Group B: connectives ----------------------------------------------------------------------------------------
 
 @fixture("b01-implicit-and")
@@ -654,6 +725,181 @@ def c03(name):
         make_aas(product, FixtureProduct, capability_description=describe(filling)),
         make_aas(batch, Batch, batch_information=BatchInformation(
             ProductType=BatchProductType(value=aas_ref(product)), Quantity=BatchQuantity(value="3")), goal=goal)]
+
+
+# Goals with constraints, preferences and a metric (c05 to c08) ---------------------------------------------
+
+def goal_environment(name: str, parts) -> list:
+    """A product type and a batch of it; ``parts(the_unit, batch)`` gives the Goal's condition (a list of terms) and
+    the optional Constraints, Preferences and Metric."""
+    product, batch = aas_id(name, "product"), aas_id(name, "batch")
+    the_unit = ModelReference(key=(sm_key(batch, "Goal"), Key(type_=SML, value="Subjects"),
+                                   Key(type_="ReferenceElement", value="0")))
+    given = parts(the_unit, batch)
+    goal = Goal(Subjects=Subjects(value=[unit("The unit")]), Condition=GoalCondition(term=terms(given.pop("condition"))),
+                **given)
+    return [make_aas(product, FixtureProduct), make_aas(batch, Batch, batch_information=BatchInformation(
+        ProductType=BatchProductType(value=aas_ref(product)), Quantity=BatchQuantity(value="3")), goal=goal)]
+
+
+def condition_set(cls, **named):
+    return {key: cls(term=terms(items)) for key, items in named.items()}
+
+
+def always(name, *items):
+    return AlwaysConstraint(display_name={"en": name}, Condition=ConstraintCondition(term=terms(items)))
+
+
+def sometime(name, *items):
+    return SometimeConstraint(display_name={"en": name}, Condition=ConstraintCondition(term=terms(items)))
+
+
+def at_most_once(name, *items):
+    return AtMostOnceConstraint(display_name={"en": name}, Condition=ConstraintCondition(term=terms(items)))
+
+
+def sometime_before(name, trigger, witness):
+    return SometimeBeforeConstraint(display_name={"en": name}, Trigger=ConstraintTrigger(term=terms(trigger)),
+                                    Witness=ConstraintWitness(term=terms(witness)))
+
+
+def sometime_after(name, trigger, witness):
+    return SometimeAfterConstraint(display_name={"en": name}, Trigger=ConstraintTrigger(term=terms(trigger)),
+                                   Witness=ConstraintWitness(term=terms(witness)))
+
+
+def within(name, seconds, *items):
+    return WithinConstraint(display_name={"en": name}, Time=ConstraintTime(value=repr(float(seconds))),
+                            Condition=ConstraintCondition(term=terms(items)))
+
+
+def constraints(*items) -> GoalConstraints:
+    return GoalConstraints(constraint={f"Constraint_{i:02d}": item for i, item in enumerate(items)})
+
+
+def preference(name, weight, *items) -> Preference:
+    return Preference(display_name={"en": name}, Condition=PreferenceCondition(term=terms(items)),
+                      Weight=PreferenceWeight(value=repr(float(weight))) if weight is not None else None)
+
+
+def preferences(**named: Preference) -> GoalPreferences:
+    return GoalPreferences(preference=named)
+
+
+def total(iri_: str) -> ExternalReference:
+    return ExternalReference(key=(Key(type_="GlobalReference", value=iri_),))
+
+
+def metric(direction: str, text: str, table: dict) -> GoalMetric:
+    return GoalMetric(Direction=MetricDirection(value=direction), Formula=TermFormula(value=text), Uses=uses(table))
+
+
+def preference_ref(batch: str, name: str) -> ModelReference:
+    return ModelReference(key=(sm_key(batch, "Goal"), smc("Preferences"), smc(name)))
+
+
+@fixture("c05-goal-constraints")
+def c05(name):
+    def parts(the_unit, batch):
+        def is_(meaning, value):
+            return condition(meaning.rsplit("/", 1)[-1], meaning, the_unit, "equal", boolean(value))
+        return dict(condition=[is_(STOPPERED, True)], Constraints=constraints(
+            always("Never spoiled", is_(SPOILED, False)),
+            sometime("Weighed at some point", is_(WEIGHED, True)),
+            at_most_once("One open stretch", is_(STOPPERED, False)),
+            sometime_before("Weigh before stoppering", [is_(STOPPERED, True)], [is_(WEIGHED, True)]),
+            sometime_after("Stopper after weighing", [is_(WEIGHED, True)], [is_(STOPPERED, True)]),
+            within("Stoppered within ten minutes", 600, is_(STOPPERED, True))))
+    return goal_environment(name, parts)
+
+
+@fixture("c06-goal-preferences")
+def c06(name):
+    def parts(the_unit, batch):
+        return dict(condition=[condition("Weighed", WEIGHED, the_unit, "equal", boolean(True))], Preferences=preferences(
+            InTolerance=preference("Fill in tolerance", 5, condition("In tolerance", FILL_RESULT, the_unit, "equal", iri(IN_TOLERANCE))),
+            Capped=preference("Unit capped", 1, condition("Capped", CAPPED, the_unit, "equal", boolean(True)))))
+    return goal_environment(name, parts)
+
+
+@fixture("c07-goal-metric")
+def c07(name):
+    def parts(the_unit, batch):
+        return dict(
+            condition=[condition("Weighed", WEIGHED, the_unit, "equal", boolean(True))],
+            Preferences=preferences(InTolerance=preference(
+                "Fill in tolerance", 5, condition("In tolerance", FILL_RESULT, the_unit, "equal", iri(IN_TOLERANCE)))),
+            Metric=metric("minimize", "Time + 2 * Cost + Penalty", {
+                "Time": total(METRIC_TOTAL_TIME), "Cost": total(METRIC_TOTAL_COST),
+                "Penalty": preference_ref(batch, "InTolerance")}))
+    return goal_environment(name, parts)
+
+
+@fixture("c08-goal-metric-state")
+def c08(name):
+    def parts(the_unit, batch):
+        return dict(condition=[condition("Weighed", WEIGHED, the_unit, "equal", boolean(True))],
+                    Metric=metric("maximize", "Content", {"Content": (the_unit, CV)}))
+    return goal_environment(name, parts)
+
+
+# Dynamics: processes and events of a product type's Knowledge (c09, c10) ---------------------------------------
+
+def open_product(name: str, dynamics) -> list:
+    """A product type with a required Stoppering (OpenRate, MaxOpenTime) and the unit's state OpenTime, Stoppered and
+    Spoiled; ``dynamics(product, cap)`` gives ``processes`` and ``events``."""
+    product = aas_id(name)
+    cap = Cap(product, "Stoppering", lab("Stoppering"), REQUIRED).build(
+        properties={"OpenRate": (1.0, lab("OpenRate")), "MaxOpenTime": (600.0, lab("MaxOpenTime"))}, relations=False)
+    return [make_aas(product, FixtureProduct, capability_description=describe(cap),
+                     variables=unit_knowledge(**dynamics(product, cap), OpenTime=0.0, Stoppered=False, Spoiled=False))]
+
+
+def the_unit_of(aas: str, path: str) -> ModelReference:
+    return inside_knowledge(aas, f"{path}/Subjects/0")
+
+
+@fixture("c09-process")
+def c09(name):
+    def dynamics(a, cap):
+        unit0 = the_unit_of(a, "Processes/OpenClock")
+        return dict(processes={"OpenClock": Process(display_name={"en": "Open time runs"}, **dynamics_parts(
+            [unit("Unit")], [condition("Unit open", STOPPERED, unit0, "equal", boolean(False))],
+            [effect("Open time grows", OPEN_TIME, unit0, "increase", None, rate=cap.prop("OpenRate"))]))})
+    return open_product(name, dynamics)
+
+
+@fixture("c10-event")
+def c10(name):
+    def dynamics(a, cap):
+        unit0 = the_unit_of(a, "Events/Spoil")
+        return dict(events={"Spoil": Event(display_name={"en": "Spoils when open too long"}, **dynamics_parts(
+            [unit("Unit")],
+            [condition("Open too long", OPEN_TIME, unit0, "greater", cap.prop("MaxOpenTime")),
+             condition("Unit open", STOPPERED, unit0, "equal", boolean(False))],
+            [effect("Unit spoiled", SPOILED, unit0, "assign", boolean(True))]))})
+    return open_product(name, dynamics)
+
+
+# Derivations (c11) ---------------------------------------------------------------------------------------------
+
+def free_station(name: str, derivation: Derivation | None, meaning: str = FREE, **variable_kwargs) -> list:
+    return [make_aas(aas_id(name), variables=Variables(id_short="Variables", Knowledge=Knowledge(variable={
+        "Free": StateVariable.own(meaning, Derivation=derivation, **variable_kwargs)})))]
+
+
+def not_held(a: str) -> Derivation:
+    """Free: no unit is held by this station (Not Exists unit: HeldBy = S0)."""
+    station = inside_knowledge(a, "Free/Derivation/Subjects/0")
+    any_unit = inside_knowledge(a, "Free/Derivation/Holds/Term_00/Term_00/Variable")
+    return Derivation(Subjects=Subjects(value=[this("This station")]), Holds=DerivationHolds(term=terms([negation(
+        "No unit is held", exists("A unit is held here", variable("Any unit"),
+                                  condition("Unit held here", HELD_BY, any_unit, "equal", station)))])))
+
+
+@fixture("c11-derivation")
+def c11(name):
+    return free_station(name, not_held(aas_id(name)))
 
 
 def specialization(name: str, widen: bool = False, drop_effect: bool = False) -> list:
@@ -882,6 +1128,86 @@ def d25(name):
             ConstraintPropertyRelations=ConstraintPropertyRelations(ConstraintHasProperty={
                 "ConstraintHasProperty": ConstraintHasProperty(first=limit, second=cap.prop("ContentVolume"))}))})}
         cap.build([unit()], properties={"ContentVolume": (10.0, CV)}, constraints=constraints)
+    return dosing(name, build)
+
+
+@fixture("d30-dynamics-rate-missing")
+def d30(name):
+    def dynamics(a, cap):
+        unit0 = the_unit_of(a, "Processes/OpenClock")
+        return dict(processes={"OpenClock": Process(display_name={"en": "Open time runs"}, **dynamics_parts(
+            [unit("Unit")], [condition("Unit open", STOPPERED, unit0, "equal", boolean(False))],
+            [effect("Open time grows", OPEN_TIME, unit0, "increase")]))})
+    return open_product(name, dynamics)
+
+
+@fixture("d31-dynamics-event-rate")
+def d31(name):
+    def dynamics(a, cap):
+        unit0 = the_unit_of(a, "Events/Spoil")
+        return dict(events={"Spoil": Event(display_name={"en": "Spoils when open too long"}, **dynamics_parts(
+            [unit("Unit")], [condition("Open too long", OPEN_TIME, unit0, "greater", cap.prop("MaxOpenTime"))],
+            [effect("Open time grows", OPEN_TIME, unit0, "increase", number(1.0), rate=cap.prop("OpenRate"))]))})
+    return open_product(name, dynamics)
+
+
+@fixture("d32-dynamics-operator")
+def d32(name):
+    def dynamics(a, cap):
+        unit0 = the_unit_of(a, "Processes/OpenClock")
+        return dict(processes={"OpenClock": Process(display_name={"en": "Open time runs"}, **dynamics_parts(
+            [unit("Unit")], [condition("Unit open", STOPPERED, unit0, "equal", boolean(False))],
+            [effect("Open time forgotten", OPEN_TIME, unit0, "clear")]))})
+    return open_product(name, dynamics)
+
+
+@fixture("d33-derivation-target")
+def d33(name):
+    return free_station(name, not_held(aas_id(name)), meaning=WEIGHED)
+
+
+@fixture("d34-derivation-value-type")
+def d34(name):
+    return free_station(name, not_held(aas_id(name)), meaning=LOCATION)
+
+
+@fixture("d35-derivation-missing")
+def d35(name):
+    return free_station(name, None)
+
+
+@fixture("d36-goal-time")
+def d36(name):
+    def parts(the_unit, batch):
+        return dict(condition=[condition("Stoppered", STOPPERED, the_unit, "equal", boolean(True))], Constraints=constraints(
+            within("Stoppered at once", 0, condition("Stoppered", STOPPERED, the_unit, "equal", boolean(True)))))
+    return goal_environment(name, parts)
+
+
+@fixture("d37-preference-weight")
+def d37(name):
+    def parts(the_unit, batch):
+        return dict(condition=[condition("Weighed", WEIGHED, the_unit, "equal", boolean(True))], Preferences=preferences(
+            InTolerance=preference("Fill in tolerance", None,
+                                   condition("In tolerance", FILL_RESULT, the_unit, "equal", iri(IN_TOLERANCE)))))
+    return goal_environment(name, parts)
+
+
+@fixture("d38-metric-unknown")
+def d38(name):
+    def parts(the_unit, batch):
+        return dict(condition=[condition("Weighed", WEIGHED, the_unit, "equal", boolean(True))], Metric=metric(
+            "minimize", "Bogus", {"Bogus": total(f"{BASE_URL}/execution/Metric/Bogus/1/0")}))
+    return goal_environment(name, parts)
+
+
+@fixture("d39-formula-linear-min-max")
+def d39(name):
+    def build(cap):
+        vial = cap.subject(0)
+        cap.build([unit()], invariant=[condition("Diameter within the content", lab("InnerDiameter"), vial, "lessOrEqual", Formula(
+            "max(ContentVolume, 1)", {"ContentVolume": (vial, CV)}))],
+                  end=[effect("Unit gains a volume", CV, vial, "increase", number(1.0))])
     return dosing(name, build)
 
 

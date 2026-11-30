@@ -79,15 +79,25 @@ def test_every_fixture_has_its_aas_and_its_expected_reading(name):
     assert re.fullmatch(r"[a-d]\d\d-[a-z0-9-]+", name)
 
 
+def _code_of(name: str) -> str:
+    """The code a group D fixture is named after: ``d<nn>-<code, dots as dashes>[-<variant>]``, found among the codes."""
+    rest = name.split("-", 1)[1]
+    found = [code for code in _finding_codes() if rest == code.replace(".", "-") or rest.startswith(code.replace(".", "-") + "-")]
+    assert found, f"{name} is named after no code of section 11"
+    return max(found, key=len)
+
+
 def test_the_groups_are_there():
     groups = {name[0] for name in NAMES}
     assert groups == {"a", "b", "c", "d"}
-    assert sum(name.startswith("d") for name in NAMES) == len(_finding_codes()) - 1       # all but level.derived
+    covered = {_code_of(name) for name in NAMES if name.startswith("d")}
+    assert covered == set(_finding_codes()) - {"level.derived"}                          # every code but level.derived
 
 
 def test_the_codes_and_features_are_read_from_the_specification():
-    assert len(_finding_codes()) == 30 and _finding_codes()["level.incomplete"] == "warning"
-    assert len(_features()) == 12 and "non-deterministic" in _features()
+    assert len(_finding_codes()) == 39 and _finding_codes()["level.incomplete"] == "warning"
+    assert len(_features()) == 19 and {"non-deterministic", "action-costs", "trajectory-constraints", "preferences", "metric",
+                                       "processes", "events", "derived"} <= _features()
 
 
 @pytest.mark.parametrize("name", [n for n in NAMES if n.startswith("d")])
@@ -95,7 +105,7 @@ def test_an_invalid_fixture_states_exactly_one_finding_named_after_its_code(name
     expected = _load(name, "expected.json")
     assert set(expected) == {"findings"} and len(expected["findings"]) == 1
     (finding,) = expected["findings"]
-    assert name.split("-", 1)[1] == finding["code"].replace(".", "-")
+    assert _code_of(name) == finding["code"]
     assert _finding_codes()[finding["code"]] == finding["severity"]
 
 
@@ -122,8 +132,16 @@ NO_OPERAND = {"unchanged", "measured", "clear"}
 KINDS = {"observed", "asserted", "derived"}
 CAPABILITY_KEYS = {"aas", "meaning", "subjects", "pre", "invariant", "post", "start", "during", "end", "duration",
                    "features"}
+CAPABILITY_OPTIONAL = {"cost"}                                                 # draft 2: absent where none is stated
+GOAL_KEYS, GOAL_OPTIONAL = {"aas", "subjects", "condition"}, {"constraints", "preferences", "metric", "features"}
+CONSTRAINT_KINDS = {"always": {"condition"}, "sometime": {"condition"}, "atMostOnce": {"condition"},
+                    "sometimeBefore": {"trigger", "witness"}, "sometimeAfter": {"trigger", "witness"},
+                    "within": {"time", "condition"}}
+DYNAMICS_KEYS = {"aas", "kind", "subjects", "condition", "effects", "features"}
+METRIC_USES = {"metric": {"total-time", "total-cost"}}
 KNOWLEDGE_KEYS = {"aas", "subject", "property", "valueType", "cardinality", "initial", "kind"}
 OPERATORS_OF_AST = {"+", "-", "*", "/"}
+FUNCTIONS_OF_AST = {"min", "max"}
 
 
 class Malformed(AssertionError):
@@ -147,8 +165,12 @@ def _one_key(value, allowed: set, where: str) -> tuple:
 
 
 def _ast(value, aliases: set, where: str):
-    key, body = _one_key(value, {"number", "pi", "alias", "neg"} | OPERATORS_OF_AST, where)
-    if key == "number":
+    key, body = _one_key(value, {"number", "pi", "alias", "neg"} | OPERATORS_OF_AST | FUNCTIONS_OF_AST, where)
+    if key in FUNCTIONS_OF_AST:
+        _check(isinstance(body, list) and len(body) >= 2, f"{where}: {key} has two arguments or more")
+        for part in body:
+            _ast(part, aliases, where)
+    elif key == "number":
         _check(isinstance(body, float), f"{where}: a number is a float")
     elif key == "pi":
         _check(body is True, f"{where}: pi is true")
@@ -163,9 +185,9 @@ def _ast(value, aliases: set, where: str):
             _ast(part, aliases, where)
 
 
-def _operand(value, where: str, subjects: int, variables: set, uses: bool = False):
+def _operand(value, where: str, subjects: int, variables: set, uses: bool = False, metric: bool = False):
     key, body = _one_key(value, {"number", "boolean", "string", "iri", "subject", "variable", "parameter", "element",
-                                 "state", "formula", "uses"}, where) if "formula" not in value else ("formula", None)
+                                 "state", "formula", "uses", "metric", "violations"}, where) if "formula" not in value else ("formula", None)
     if key == "formula":
         _check(set(value) == {"formula", "uses"}, f"{where}: a formula has its uses")
         aliases: set = set()
@@ -174,7 +196,7 @@ def _operand(value, where: str, subjects: int, variables: set, uses: bool = Fals
                f"{where}: uses {sorted(value['uses'])} are not the aliases {sorted(aliases)}")
         for alias, use in value["uses"].items():
             _check("formula" not in use, f"{where}: a use is no formula")
-            _operand(use, f"{where}/{alias}", subjects, variables, uses=True)
+            _operand(use, f"{where}/{alias}", subjects, variables, uses=True, metric=metric)
         return
     {"number": lambda: _check(isinstance(body, float), f"{where}: a number is a float"),
      "boolean": lambda: _check(isinstance(body, bool), f"{where}: a boolean"),
@@ -190,6 +212,8 @@ def _operand(value, where: str, subjects: int, variables: set, uses: bool = Fals
                        _check(isinstance(body, dict) and set(body) == {"subject", "property"}
                               and isinstance(body["subject"], int) and 0 <= body["subject"] < subjects,
                               f"{where}: a state operand"), _iri(body["property"], where)),
+     "metric": lambda: _check(metric and body in METRIC_USES["metric"], f"{where}: total-time or total-cost, in a metric's uses"),
+     "violations": lambda: _check(metric and isinstance(body, str) and body, f"{where}: a preference's name, in a metric's uses"),
      "uses": lambda: _check(False, f"{where}: uses belong to a formula")}[key]()
 
 
@@ -204,8 +228,8 @@ def _reference(value, where: str, subjects: int, variables: set):
 class _Terms:
     """Checks the terms of one capability (or goal): subjects in range, variables numbered in document order."""
 
-    def __init__(self, subjects: int):
-        self.subjects, self.declared = subjects, 0
+    def __init__(self, subjects: int, process: bool = False):
+        self.subjects, self.declared, self.process = subjects, 0, process
 
     def terms(self, values, kind: str, where: str, variables: frozenset = frozenset()):
         _check(isinstance(values, list), f"{where}: a list of terms")
@@ -252,7 +276,11 @@ class _Terms:
         _iri(body["property"], where)
         operators = CONDITION_OPERATORS if kind == "condition" else EFFECT_OPERATORS
         _check(body["op"] in operators, f"{where}: {body['op']!r} is not an operator of a {kind}")
-        _check(("operand" in body) == (body["op"] not in NO_OPERAND), f"{where}: an operand exactly where the operator has one")
+        if self.process and kind == "effect":
+            _check(body["op"] in ("increase", "decrease") and "operand" not in body and "rate" in body,
+                   f"{where}: a process's effect increases or decreases at a rate, with no operand")
+        else:
+            _check(("operand" in body) == (body["op"] not in NO_OPERAND), f"{where}: an operand exactly where the operator has one")
         if "operand" in body:
             _operand(body["operand"], where, self.subjects, variables)
         if "rate" in body:
@@ -267,6 +295,67 @@ def _subjects(values, where: str):
         _iri(subject.get("fixed") or subject.get("standsFor") or subject.get("requirement"), where)
 
 
+def _sorted_features(values, where: str, features: set):
+    _check(values == sorted(set(values)) and set(values) <= features, f"{where}: features are sorted names of section 12")
+
+
+def _goal(goal: dict, features: set):
+    """A goal (draft 2): its condition, then its constraints, preferences and metric, variables numbered across them."""
+    terms = _Terms(len(goal["subjects"]))
+    terms.terms(goal["condition"], "condition", "goal/condition")
+    constraints = goal.get("constraints", [])
+    _check(isinstance(constraints, list) and ("constraints" not in goal or constraints), "goal/constraints: a list, absent where empty")
+    for constraint in constraints:
+        kind, where = constraint.get("kind"), f"goal/constraints/{constraint.get('id')}"
+        _check(kind in CONSTRAINT_KINDS and set(constraint) == {"id", "kind"} | CONSTRAINT_KINDS[kind], f"{where}: a constraint")
+        for part in ("condition", "trigger", "witness"):
+            if part in constraint:
+                terms.terms(constraint[part], "condition", f"{where}/{part}")
+        _check("time" not in constraint or (isinstance(constraint["time"], float) and constraint["time"] > 0),
+               f"{where}: a time is a positive float")
+    _check([c["id"] for c in constraints] == sorted(c["id"] for c in constraints), "constraints are in idShort order")
+    for preference in goal.get("preferences", []):
+        where = f"goal/preferences/{preference.get('id')}"
+        _check({"id", "condition"} <= set(preference) <= {"id", "condition", "weight"}, f"{where}: a preference")
+        _check("weight" not in preference or (isinstance(preference["weight"], float) and preference["weight"] >= 0),
+               f"{where}: a weight is a float, not negative")
+        terms.terms(preference["condition"], "condition", f"{where}/condition")
+    if "metric" in goal:
+        metric = goal["metric"]
+        _check(set(metric) == {"direction", "operand"} and metric["direction"] in ("minimize", "maximize"), "goal/metric: a metric")
+        _check("formula" in metric["operand"], "goal/metric: a formula over its uses")
+        _operand(metric["operand"], "goal/metric", len(goal["subjects"]), set(), metric=True)
+        names = {p["id"] for p in goal.get("preferences", [])}
+        for use in metric["operand"]["uses"].values():
+            _check("violations" not in use or use["violations"] in names, "goal/metric: a preference of the goal")
+    if "features" in goal:
+        _check(goal["features"], "goal/features: absent where empty")
+        _sorted_features(goal["features"], "goal", features)
+
+
+def _dynamics(path: str, entry: dict, features: set):
+    where = f"dynamics/{path}"
+    _check(re.fullmatch(r"Variables/Knowledge/(Processes|Events)/[A-Za-z0-9_]+", path.split("#")[-1]), f"{where}: an idShort path")
+    _check(set(entry) == DYNAMICS_KEYS and entry["kind"] in ("process", "event"), f"{where}: keys {sorted(entry)}")
+    _subjects(entry["subjects"], where)
+    terms = _Terms(len(entry["subjects"]), process=entry["kind"] == "process")
+    terms.terms(entry["condition"], "condition", f"{where}/condition")
+    terms.terms(entry["effects"], "effect", f"{where}/effects")
+    _check(entry["effects"], f"{where}: a process or event has effects")
+    _sorted_features(entry["features"], where, features)
+    _check(("processes" in entry["features"]) == (entry["kind"] == "process")
+           and ("events" in entry["features"]) == (entry["kind"] == "event"), f"{where}: the feature of its kind")
+
+
+def _derivation(entry: dict, features: set):
+    derivation, where = entry["derivation"], "knowledge/derivation"
+    _check(set(derivation) == {"subjects", "holds", "features"} and entry["kind"] == "derived", f"{where}: keys")
+    _subjects(derivation["subjects"], where)
+    _Terms(len(derivation["subjects"])).terms(derivation["holds"], "condition", f"{where}/holds")
+    _sorted_features(derivation["features"], where, features)
+    _check("derived" in derivation["features"], f"{where}: a derivation has the feature derived")
+
+
 def _finding(finding, where: str, codes: dict):
     _check(set(finding) == {"code", "severity", "path"}, f"{where}: a finding")
     _check(finding["code"] in codes, f"{where}: {finding['code']!r} is no code of section 11")
@@ -277,8 +366,8 @@ def _finding(finding, where: str, codes: dict):
 def check_reading(reading: dict, valid: bool):
     """Raise Malformed unless ``reading`` is a reading as section 15 states it; ``valid``: a fixture of groups A to C,
     which states every part of it (an invalid one may leave the rest out)."""
-    top = {"capabilities", "goal", "knowledge", "findings"}
-    _check(set(reading) <= top and (not valid or set(reading) == top), f"top-level keys {sorted(reading)}")
+    top, optional = {"capabilities", "goal", "knowledge", "findings"}, {"dynamics"}
+    _check(set(reading) <= top | optional and (not valid or top <= set(reading)), f"top-level keys {sorted(reading)}")
     codes, features = _finding_codes(), _features()
     findings = reading.get("findings", [])
     _check(not valid or findings == [], "a valid fixture has no findings")
@@ -288,7 +377,7 @@ def check_reading(reading: dict, valid: bool):
     for path, capability in reading.get("capabilities", {}).items():
         where = f"capabilities/{path}"
         _check(re.fullmatch(r"CapabilityDescription(/[A-Za-z0-9_]+)+", path), f"{where}: an idShort path")
-        _check(set(capability) == CAPABILITY_KEYS, f"{where}: keys {sorted(capability)}")
+        _check(CAPABILITY_KEYS <= set(capability) <= CAPABILITY_KEYS | CAPABILITY_OPTIONAL, f"{where}: keys {sorted(capability)}")
         _iri(capability["meaning"], where)
         _subjects(capability["subjects"], where)
         terms = _Terms(len(capability["subjects"]))
@@ -298,21 +387,27 @@ def check_reading(reading: dict, valid: bool):
             terms.terms(capability[phase], "effect", f"{where}/{phase}")
         if capability["duration"] is not None:
             _operand(capability["duration"], f"{where}/duration", len(capability["subjects"]), set())
+        if "cost" in capability:
+            _operand(capability["cost"], f"{where}/cost", len(capability["subjects"]), set())
         _check(capability["features"] == sorted(set(capability["features"])) and set(capability["features"]) <= features,
                f"{where}: features are sorted names of section 12")
     goal = reading.get("goal")
     if goal is not None:
-        _check(set(goal) == {"aas", "subjects", "condition"}, "goal: keys")
+        _check(GOAL_KEYS <= set(goal) <= GOAL_KEYS | GOAL_OPTIONAL, "goal: keys")
         _subjects(goal["subjects"], "goal")
-        _Terms(len(goal["subjects"])).terms(goal["condition"], "condition", "goal/condition")
+        _goal(goal, features)
+    for path, entry in reading.get("dynamics", {}).items():
+        _dynamics(path, entry, features)
     knowledge = reading.get("knowledge", [])
     for entry in knowledge:
-        _check(set(entry) == KNOWLEDGE_KEYS, f"knowledge: keys {sorted(entry)}")
+        _check(KNOWLEDGE_KEYS <= set(entry) <= KNOWLEDGE_KEYS | {"derivation"}, f"knowledge: keys {sorted(entry)}")
         _check(entry["kind"] in KINDS and entry["valueType"] in {"number", "boolean", "string", "reference"}
                and entry["cardinality"] in {"single", "set"}, f"knowledge: {entry}")
         _iri(entry["property"], "knowledge")
         if entry["initial"] is not None:
             _operand(entry["initial"], "knowledge/initial", 0, set())
+        if "derivation" in entry:
+            _derivation(entry, features)
     _check(knowledge == sorted(knowledge, key=lambda e: (e["aas"], e["subject"] or "", e["property"])),
            "knowledge is sorted by aas, subject, property")
 
@@ -332,6 +427,7 @@ def test_the_checker_refuses_what_section_15_does_not_allow():
         lambda r: r["capabilities"][next(iter(r["capabilities"]))]["pre"][0]["condition"].update(subject={"subject": 7}),
         lambda r: r.update(findings=[{"code": "made.up", "severity": "error", "path": "x"}]),
         lambda r: r.pop("knowledge"),
+        lambda r: r["capabilities"][next(iter(r["capabilities"]))].update(cost={"min": [{"number": 1.0}]}),
     ):
         broken = json.loads(json.dumps(reading))
         damage(broken)

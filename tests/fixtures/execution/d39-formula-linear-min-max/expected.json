@@ -1,0 +1,9 @@
+{
+  "findings": [
+    {
+      "code": "formula.linear",
+      "severity": "error",
+      "path": "CapabilityDescription/AuxiliaryCapabilities/Dosing/CapabilityRelations/ConditionSet/Invariant/Term_00/Formula"
+    }
+  ]
+}

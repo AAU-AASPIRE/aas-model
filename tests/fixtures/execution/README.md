@@ -12,15 +12,20 @@ other readers later are tested against the same files. The contract is section 1
 
 ## Groups
 
-- **A, atoms** (a01 to a14): every operand and operator form of one condition or effect: literals, parameters,
+- **A, atoms** (a01 to a17): every operand and operator form of one condition or effect: literals, parameters,
   capability properties, subjects, formulas and Uses, sets, unchanged, increase and decrease, measured and clear, Rate,
-  During, Duration.
+  During, Duration; since draft 2 `min`/`max` in formulas (a15) and a Cost, as a value and as a formula (a16, a17).
 - **B, connectives** (b01 to b07): implicit and explicit And, Or, Not, Exists, ForAll (condition and effect), When, OneOf.
 - **C**: every kind of subject (c01), Knowledge of the three kinds (c02), a batch's Goal (c03), a specialization that
-  is a complete superset (c04).
-- **D, invalid** (d01 to d29): one model per code of section 11's table, named `d<nn>-<code, dots as dashes>`, each
-  breaking that one rule; `expected.json` is `{"findings": [one finding]}`. `level.derived` has none: it is checked
+  is a complete superset (c04); since draft 2 a Goal's trajectory constraints, preferences and metrics (c05 to c08), a
+  Process (c09) and an Event (c10) of a product type's Knowledge, and a Derivation (c11).
+- **D, invalid** (d01 to d39): one model per code of section 11's table, named `d<nn>-<code, dots as dashes>` (d39 is a
+  second one for `formula.linear`, `min`/`max` over a changing state in an Invariant), each breaking that one rule; `expected.json` is `{"findings": [one finding]}`. `level.derived` has none: it is checked
   from Phase 5 (modplan's compose), and needs a derived capability and its parts.
+
+The reading's keys that draft 2 adds (a capability's `cost`, a goal's `constraints`, `preferences`, `metric` and `features`, a
+Knowledge entry's `derivation`, the top level's `dynamics`) are absent where they do not apply, so the fixtures of draft 1
+are unchanged.
 
 A finding's path is the idShort path from the submodel of the smallest element the rule is about: the term for
 the structure and declaration rules, its `Subject`, `ValueReference`, `Rate`, `Operator`, `Value` or `Formula` element where the rule is about that

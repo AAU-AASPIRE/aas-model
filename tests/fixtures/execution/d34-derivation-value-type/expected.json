@@ -1,0 +1,9 @@
+{
+  "findings": [
+    {
+      "code": "derivation.value-type",
+      "severity": "error",
+      "path": "Variables/Knowledge/Free/Derivation"
+    }
+  ]
+}

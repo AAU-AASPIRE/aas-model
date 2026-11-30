@@ -1,0 +1,92 @@
+{
+  "capabilities": {},
+  "goal": {
+    "aas": "https://smartproductionlab.aau.dk/aas/fixtures/c07-goal-metric/batch",
+    "subjects": [
+      {
+        "name": "The unit",
+        "standsFor": "https://smartproductionlab.aau.dk/Product"
+      }
+    ],
+    "condition": [
+      {
+        "condition": {
+          "subject": {
+            "subject": 0
+          },
+          "property": "lab:Weighed",
+          "op": "equal",
+          "operand": {
+            "boolean": true
+          }
+        }
+      }
+    ],
+    "preferences": [
+      {
+        "id": "InTolerance",
+        "weight": 5.0,
+        "condition": [
+          {
+            "condition": {
+              "subject": {
+                "subject": 0
+              },
+              "property": "lab:FillResult",
+              "op": "equal",
+              "operand": {
+                "iri": "lab:InTolerance"
+              }
+            }
+          }
+        ]
+      }
+    ],
+    "metric": {
+      "direction": "minimize",
+      "operand": {
+        "formula": {
+          "+": [
+            {
+              "+": [
+                {
+                  "alias": "Time"
+                },
+                {
+                  "*": [
+                    {
+                      "number": 2.0
+                    },
+                    {
+                      "alias": "Cost"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "alias": "Penalty"
+            }
+          ]
+        },
+        "uses": {
+          "Time": {
+            "metric": "total-time"
+          },
+          "Cost": {
+            "metric": "total-cost"
+          },
+          "Penalty": {
+            "violations": "InTolerance"
+          }
+        }
+      }
+    },
+    "features": [
+      "metric",
+      "preferences"
+    ]
+  },
+  "knowledge": [],
+  "findings": []
+}

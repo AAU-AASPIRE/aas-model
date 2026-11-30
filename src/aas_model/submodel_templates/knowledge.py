@@ -45,8 +45,17 @@ Structure::
         │   │                    none on a product type, whose variables are about each unit
         │   ├── ValueType        the meaning's lab:valueType (number, boolean, string, reference), from the vocabulary
         │   ├── Cardinality      the meaning's lab:cardinality (single, set), from the vocabulary
-        │   └── Initial          the value a new subject starts with (for a unit, written when its tree admits it, D35)
+        │   ├── Initial          the value a new subject starts with (for a unit, written when its tree admits it, D35)
+        │   └── Derivation       a boolean derived variable only: its Subjects (item 0 the variable's own) and Holds,
+        │                        condition terms; true exactly when they hold
+        ├── Processes            optional: Process SMCs, each Subjects, Condition, Effects (continuous, with a Rate)
+        ├── Events               optional: Event SMCs, the same (instantaneous, once, when the condition becomes true)
         └── Target               SparqlTarget: the state store the values are written to
+
+Processes and events are what the world does without an action (PDDL+); a product type's Knowledge holds those of its
+units (item 0 of their Subjects is the unit), a resource's those of the resource. Derivations and dynamics are read by
+the planners (PDDL ``:derived``, processes and events) and compiled to SPARQL by the behaviour tree; they are never
+written to the store (docs/execution-model.md, sections 7.1 and 7.2).
 
 Two writers, never of the same variable: the DMP's mappings write observed variables, the behaviour tree applies
 effects to asserted ones, in the Target.
@@ -61,11 +70,40 @@ from aas_pydantic.aas_model import AasIdString
 from pydantic import model_validator
 
 from aas_model.constants import (
-    STATE_SPARQL_TARGET, STATE_SPARQL_TARGET_ENDPOINT, STATE_SPARQL_TARGET_GRAPH,
+    STATE_DERIVATION, STATE_DERIVATION_HOLDS, STATE_DYNAMICS_CONDITION, STATE_DYNAMICS_EFFECTS, STATE_EVENT,
+    STATE_EVENTS, STATE_PROCESS, STATE_PROCESSES, STATE_SPARQL_TARGET, STATE_SPARQL_TARGET_ENDPOINT, STATE_SPARQL_TARGET_GRAPH,
     STATE_STORE_GRAPH, STATE_STORE_ORIGIN, STATE_VARIABLE, STATE_VARIABLE_CARDINALITY, STATE_VARIABLE_INITIAL,
     STATE_VARIABLE_SUBJECT, STATE_VARIABLE_VALUE_TYPE, VARIABLES_KNOWLEDGE,
 )
 from aas_model.state_vocabulary import STATE_PROPERTIES
+from aas_model.submodel_templates.execution import ConditionTerm, EffectTerm, Subjects
+
+Subjects_t: TypeAlias = Subjects  # a field may share the class's id_short
+
+
+# ── Derivation: what makes a derived variable true ───────────────────────────
+
+class DerivationHolds(SubmodelElementCollection):
+    id_short: str = "Holds"
+    semantic_id: str = STATE_DERIVATION_HOLDS
+    description: str = "Condition terms (an implicit And): the variable is true exactly when they hold."
+    term: Dict[str, ConditionTerm] = {}
+
+DerivationHolds_t: TypeAlias = DerivationHolds  # a field may share the class's id_short
+
+
+class Derivation(SubmodelElementCollection):
+    """How a boolean derived variable (its meaning is ``lab:derived``) is computed from other state: it is true
+    exactly when ``Holds`` does. ``Subjects`` are as a capability's; item 0 is the variable's own subject, and
+    the terms in ``Holds`` reference it (or a quantifier's Variable) by index. Never stored: a consumer expands
+    it (PDDL ``:derived`` or inline), the behaviour tree's compiler writes it as SPARQL."""
+    id_short: str = "Derivation"
+    semantic_id: str = STATE_DERIVATION
+    description: str = "How the derived variable is computed: true exactly when Holds does."
+    Subjects: Subjects_t = Subjects()
+    Holds: DerivationHolds_t = DerivationHolds()
+
+Derivation_t: TypeAlias = Derivation  # a field may share the class's id_short
 
 
 class StateVariableInitial(Property):
@@ -111,6 +149,7 @@ class StateVariable(SubmodelElementCollection):
     ValueType: Optional[StateVariableValueType_t] = None
     Cardinality: Optional[StateVariableCardinality_t] = None
     Initial: Optional[StateVariableInitial_t] = None
+    Derivation: Optional[Derivation_t] = None
 
     @model_validator(mode="after")
     def _typed_as_its_meaning(self):
@@ -133,6 +172,63 @@ class StateVariable(SubmodelElementCollection):
     def about(cls, meaning: str, element: ModelReference, **kwargs) -> "StateVariable":
         """A variable about an element of the resource's AAS (a place: a coordinate)."""
         return cls(supplemental_semantic_ids=[meaning], Subject=StateVariableSubject(value=element), **kwargs)
+
+
+# ── Dynamics: what the world does without an action ──────────────────────────
+
+class DynamicsCondition(SubmodelElementCollection):
+    id_short: str = "Condition"
+    semantic_id: str = STATE_DYNAMICS_CONDITION
+    description: str = "Condition terms (an implicit And): the process runs while they hold; the event fires when they become true."
+    term: Dict[str, ConditionTerm] = {}
+
+DynamicsCondition_t: TypeAlias = DynamicsCondition  # a field may share the class's id_short
+
+
+class DynamicsEffects(SubmodelElementCollection):
+    id_short: str = "Effects"
+    semantic_id: str = STATE_DYNAMICS_EFFECTS
+    description: str = "Effect terms: a process's are continuous (increase or decrease with a Rate), an event's instantaneous."
+    term: Dict[str, EffectTerm] = {}
+
+DynamicsEffects_t: TypeAlias = DynamicsEffects  # a field may share the class's id_short
+
+
+class Process(SubmodelElementCollection):
+    """A continuous change that happens without an action (PDDL+ process): while ``Condition`` holds, each effect
+    increases or decreases its variable at its Rate, per second. ``Subjects`` are as a capability's; item 0 is the
+    Knowledge's own subject (the resource, or the unit in a product type's Knowledge), the rest run-time subjects."""
+    semantic_id: str = STATE_PROCESS
+    Subjects: Subjects_t = Subjects()
+    Condition: DynamicsCondition_t = DynamicsCondition()
+    Effects: DynamicsEffects_t = DynamicsEffects()
+
+
+class Event(SubmodelElementCollection):
+    """An instantaneous change that happens without an action (PDDL+ event): once, when ``Condition`` becomes true,
+    ``Effects`` are applied together (assign, increase, decrease, clear, add, remove; no Rate)."""
+    semantic_id: str = STATE_EVENT
+    Subjects: Subjects_t = Subjects()
+    Condition: DynamicsCondition_t = DynamicsCondition()
+    Effects: DynamicsEffects_t = DynamicsEffects()
+
+
+class Processes(SubmodelElementCollection):
+    id_short: str = "Processes"
+    semantic_id: str = STATE_PROCESSES
+    description: str = "What changes continuously, without an action."
+    process: Dict[str, Process] = {}
+
+Processes_t: TypeAlias = Processes  # a field may share the class's id_short
+
+
+class Events(SubmodelElementCollection):
+    id_short: str = "Events"
+    semantic_id: str = STATE_EVENTS
+    description: str = "What changes instantaneously, without an action."
+    event: Dict[str, Event] = {}
+
+Events_t: TypeAlias = Events  # a field may share the class's id_short
 
 
 class SparqlEndpoint(Property):
@@ -168,11 +264,14 @@ class Knowledge(SubmodelElementCollection):
     description: str = "The state kept about this asset in the knowledge graph: its variables, and the store they are kept in."
 
     variable: Dict[str, StateVariable] = {}
+    Processes: Optional[Processes_t] = None
+    Events: Optional[Events_t] = None
     Target: SparqlTarget_t = SparqlTarget()
 
 
-StateVariable.model_rebuild()
-SparqlTarget.model_rebuild()
+for _model in (DerivationHolds, Derivation, StateVariable, DynamicsCondition, DynamicsEffects, Process, Event, Processes,
+               Events, SparqlTarget):
+    _model.model_rebuild()
 Knowledge_t: TypeAlias = Knowledge  # a field may share the class's id_short
 
 Knowledge.model_rebuild()

@@ -1,5 +1,10 @@
 # The execution model: specification
 
+> **Draft 2, 30 Nov 2026** adds what the earlier AIPlanning model had (PDDL's metrics, processes and events, trajectory
+> constraints and preferences) and `min`/`max` in formulas: Cost (5.8), Processes and Events (7.1), Derivations (7.2),
+> a Goal's Constraints, Preferences and Metric (8.1 to 8.3); the model is again a superset of the PDDL flavours. The new
+> codes and features are in sections 11 and 12, the reading in 15; section 16 lists what it supersedes.
+>
 > **Draft 1, 26 Nov 2026.** Phase 0 of the execution plan (`aaspire-internal/docs/execution-plan.md`, section 5):
 > the contract every consumer's reader (modplan's, the line planner's), modreg's validator and the behaviour tree's
 > compiler build against. It restates decisions D1 to D38 and section 4.2 of the plan as rules, and
@@ -53,11 +58,14 @@ CapabilityContainer
    ├─ ConditionSet   Pre · Invariant · Post    terms (section 5)
    ├─ EffectSet      Start · During · End      terms
    ├─ Duration       Value | Formula + Uses    seconds (section 5.7)
+   ├─ Cost           Value | Formula + Uses    in the metric's unit (section 5.8)
    └─ Translation    Call · Reply              Lua Blobs, for the behaviour tree (section 9)
 ```
 
-Besides capabilities, terms appear in a **Goal** (a submodel of any AAS that states one, e.g. a batch: `Subjects`
-and `Condition`, section 8), and state is declared in the **Knowledge** of an AAS's Variables (section 7).
+Besides capabilities, terms appear in a **Goal** (a submodel of any AAS that states one, e.g. a batch: `Subjects`,
+`Condition` and, optionally, `Constraints`, `Preferences` and `Metric`, section 8), and state is declared in the
+**Knowledge** of an AAS's Variables (section 7), with, optionally, the `Processes` and `Events` that change it without
+an action (7.1) and the `Derivation` of a derived variable (7.2).
 
 A capability is read **on its own**: everything it means is in its own CapabilityRelations (D32). GeneralizedBy and
 the class semanticId record where its terms come from; no consumer merges across them (section 10).
@@ -98,8 +106,8 @@ One property of one subject. Children:
 | (the term itself) | `exec:Condition` or `exec:Effect` | its **property**: exactly one supplemental semanticId, a vocabulary property [`structure.meaning`] |
 | `Subject` | `exec:Term/Subject` | ModelReference to an item of the capability's (or goal's) Subjects, or to the `Variable` of an enclosing quantifier [`reference.subject`] |
 | `Operator` | `exec:Condition/Operator` or `exec:Effect/Operator` | one of the operators of 5.4, as a string |
-| operand | | exactly one of `Value`, `ValueReference`, `Formula` + `Uses`; none for `measured`, `unchanged` and `clear` [`structure.operand`] |
-| `Rate` | `exec:Effect/Rate` | End effects only, optional [`structure.rate`]: a reference to the rate the change runs at |
+| operand | | exactly one of `Value`, `ValueReference`, `Formula` + `Uses`; none for `measured`, `unchanged` and `clear`, and none for a Process's effects, whose Rate is the amount per second [`structure.operand`] |
+| `Rate` | `exec:Effect/Rate` | End effects, optional, and a Process's effects, required (7.1) [`structure.rate`]: a reference to the rate the change runs at |
 
 **Operands.**
 
@@ -177,9 +185,10 @@ The only text in the model (W3C EBNF):
 ```ebnf
 Formula    ::= Term ( ( "+" | "-" ) Term )*
 Term       ::= Factor ( ( "*" | "/" ) Factor )*
-Factor     ::= Number | "pi" | Alias | "(" Formula ")" | "-" Factor
+Factor     ::= Number | "pi" | Alias | Function | "(" Formula ")" | "-" Factor
+Function   ::= ( "min" | "max" ) "(" Formula ( "," Formula )+ ")"     /* two or more arguments */
 Number     ::= Digit+ ( "." Digit+ )? ( [eE] [+-]? Digit+ )?
-Alias      ::= [A-Za-z_] [A-Za-z0-9_]*     /* an idShort in this term's Uses; "pi" is not an alias */
+Alias      ::= [A-Za-z_] [A-Za-z0-9_]*     /* an idShort in this term's Uses; "pi", "min" and "max" are not aliases */
 ```
 
 Whitespace between tokens is ignored. Every alias must be declared in `Uses` [`formula.alias`], every Use should be
@@ -187,7 +196,12 @@ used [`formula.unused`, warning], and the formula must parse [`formula.syntax`].
 property the term is about (its concept description); literals carry no units, and the author converts
 (`1000 * ContentVolume` for mL to mm³). A formula is linear in every alias that names a state variable some effect
 in the domain changes [`formula.linear`] (multiplying two such aliases, or dividing by one, is refused; constants
-may multiply and divide freely). The one-line view (`end Unit.ContentVolume += Volume`) is generated for tests,
+may multiply and divide freely). `min` and `max` are the one non-arithmetic function (draft 2): `max(2, Stroke / Speed)`.
+They are piecewise linear, so a planner that handles a changing state only through linear terms cannot take them over
+one: a `min` or `max` with an alias that names a changing state counts as **non-linear** where the condition is
+watched over time (an Invariant, a Process's condition, an Event's condition) [`formula.linear`]. Over constants and
+parameters it is allowed anywhere, and over a changing state where the value is read at one instant (a Pre, a Post, an
+effect's operand, a Duration, a Cost, a goal's condition and metric). The one-line view (`end Unit.ContentVolume += Volume`) is generated for tests,
 logs and documentation and never stored.
 
 ### 5.6 Phases and their meaning
@@ -223,6 +237,13 @@ The action's duration, in seconds, is, in this order:
 2. otherwise, from the End effects with a Rate: `|operand| / rate` for `increase` and `decrease`,
    `|operand − value at start| / rate` for `assign`; the longest of them;
 3. otherwise unknown: consumers that need durations refuse the capability by name (feature `durative`, section 12).
+
+### 5.8 Cost
+
+`Cost` (`exec:Cost`), beside `Duration` in the CapabilityRelations, is what one execution of the action costs, in the unit
+of the goal's `Metric` (8.3): `Value` or `Formula` + `Uses`, as a Duration is (`max(2, Stroke / Speed)` is as good a cost as a
+duration). A plan's `total-cost` is the sum of the Costs of its actions; an action without a Cost counts 0. Feature
+`action-costs`. A consumer without a metric ignores it.
 
 ## 6. Example (the module's Dosing, as aas-model has it)
 
@@ -266,12 +287,108 @@ and where they are kept:
   not name a state property [`constraint.state`] (D5).
 - What is stored follows D26: a result is declared, and so stored, only where a term or a goal reads it as a number.
 
+### 7.1 Processes and events (draft 2)
+
+Some state changes without any action: a clock runs, a liquid warms, a product spoils once it has been open too long.
+The Knowledge says so with two optional collections, `Processes` (`…/state/Processes/1/0`) and `Events`
+(`…/state/Events/1/0`), each of named SMCs (`…/state/Process/1/0`, `…/state/Event/1/0`; the idShort is the name) with:
+
+| Child | Content |
+|---|---|
+| `Subjects` | an SML as in section 4. **Item 0 is the Knowledge's own subject**: the resource (a fixed Self, or an element of it) in a resource's Knowledge, the unit (a run-time `…/Product` subject standing for each of the product type's units) in a product type's. Further items are fixed or run-time subjects the terms need. A product type's Knowledge holds the dynamics of its units |
+| `Condition` (`…/state/Dynamics/Condition/1/0`) | condition terms, an implicit And (5.2; `unchanged` is not allowed) |
+| `Effects` (`…/state/Dynamics/Effects/1/0`) | effect terms; a Process's and an Event's differ as below |
+
+- **Process (PDDL+ process).** It runs in every state in which its `Condition` holds, whether or not an action runs,
+  and stops when it no longer does. Its effects are **continuous**: `increase` or `decrease` of a number, with a
+  `Rate` (a reference to a constant of the AAS, per second, in the property's unit) and **no operand**
+  [`dynamics.operator`, `dynamics.rate-missing`, `structure.operand`]. The rates of every running process, and of every
+  End effect with a Rate, add up on one variable. A Process cannot hold a OneOf [`structure.placement`].
+- **Event (PDDL+ event).** It fires **once, when its `Condition` becomes true** (false in the previous state, true now; true
+  in the initial state counts as becoming true at time 0), and its `Effects` apply together at that instant, computed
+  from the state before (as a phase's, 5.6), with every operator of an End effect except a Rate
+  [`dynamics.event-rate`] and no OneOf. Events are mandatory: no plan may avoid one, and an event fires before an
+  action starts at the same instant. To fire again its condition must first become false.
+- Every variable a term of a Process or Event reads or changes is declared [`declaration.missing`, `effect.target`];
+  references to subjects are by index into its own `Subjects` [`reference.subject`], the path of a reference
+  being the one of the item (`…/Knowledge/Processes/OpenClock/Subjects/0`).
+- **Who runs them.** A planner or a predictor evaluates them (feature `processes` and `continuous`, or `events`); the
+  behaviour tree does not (D24): at run time the world does it, and what it did shows in the store through the
+  mappings, so a variable a Process or Event changes should be observed, not asserted. An effect of one on an observed or derived
+  variable is an expectation like any other (5.6).
+- *Provisional:* simultaneous events are applied in the order of their idShorts, each on the state the previous one
+  left. Two events that assign one variable different values in one instant are the author's to avoid; the validator
+  does not look for them.
+
+### 7.2 Derivations (draft 2)
+
+A variable whose meaning is `lab:derived` is computed, never stored (D36). A boolean one carries a `Derivation`
+(`…/state/Derivation/1/0`), an SMC of its StateVariable, with:
+
+| Child | Content |
+|---|---|
+| `Subjects` | an SML as in section 4; **item 0 is the variable's own subject** (the same AAS or element as the StateVariable's `Subject`, a unit in a product type); more items as needed |
+| `Holds` (`…/state/Derivation/Holds/1/0`) | condition terms, an implicit And: the variable is **true exactly when they hold, and false otherwise** (never unknown) |
+
+`Free` of a station (`lab:Free`) holds a derivation: `Not Exists unit: unit.HeldBy = S0`. Only boolean derived variables have
+a Derivation [`derivation.target`, `derivation.value-type`], and every derived variable other than `lab:Location` has one
+[`derivation.missing`]. **`lab:Location` stays built in**: its rule is the one of section 13 (a position within a
+tolerance of a place), not terms, and it has no Derivation. Derivations do not refer to one another in a cycle.
+Consumers expand a derivation: PDDL writes it as `:derived`, or inline where the planner has no derived predicates; the
+behaviour tree's compiler writes it as a SPARQL `ASK` / `FILTER (NOT) EXISTS`. Feature `derived`.
+
 ## 8. Goals
 
 A Goal (`…/submodels/Goal/1/0`, in a batch AAS or any AAS that states a task) holds `Subjects` (as in section 4;
 a batch's has one run-time subject, the unit) and `Condition` (`…/goal/Condition/1/0`): condition terms, an
-implicit And, that must hold at the end. A batch's goal holds for every unit (D10); its operands may reference the
+implicit And, that must hold at the end (the **hard** goal). A batch's goal holds for every unit (D10); its operands may reference the
 product type's required properties (`ContentVolume = RequiredCapabilities/Filling/PropertySet/FillVolume`).
+Draft 2 adds three optional collections, in this order of idShorts: `Constraints`, `Preferences`, `Metric`. Every term in
+them is a condition term over the goal's Subjects (a quantifier's Variable as in 5.3), for every unit as the Condition is.
+
+### 8.1 Constraints: trajectory constraints (PDDL3; feature `trajectory-constraints`)
+
+`Constraints` (`…/goal/Constraints/1/0`) holds hard constraints on the **whole plan**, each an SMC whose semantic id is its
+kind (`…/goal/Constraint/<Kind>/1/0`) and whose displayName says what it states. The trajectory is the initial state and
+every state after it (after each action starts or ends, each event fires, and, for a Process's variable, at every
+time point). The set is PDDL3's, without its `always-within`, `hold-during` and `hold-after` (which a `Within`, an `Always`
+over a time-bounded condition or a process can say; add them when a use needs them):
+
+| Kind | Children | Holds when |
+|---|---|---|
+| `Always` | `Condition` | the condition holds in every state |
+| `Sometime` | `Condition` | it holds in at least one state |
+| `AtMostOnce` | `Condition` | it holds in at most one stretch: once it was true and then false, it stays false |
+| `SometimeBefore` | `Trigger`, `Witness` | whenever the trigger holds, the witness held in a state **strictly before** |
+| `SometimeAfter` | `Trigger`, `Witness` | whenever the trigger holds, the witness holds in that state or a **later** one |
+| `Within` | `Time`, `Condition` | the condition holds in some state at most `Time` seconds from the start; `Time` is a Property, `xs:double`, positive [`goal.time`] |
+
+`Condition`, `Trigger` and `Witness` hold condition terms (`…/goal/Constraint/Condition|Trigger|Witness/1/0`), an implicit And.
+
+### 8.2 Preferences: soft goals (feature `preferences`)
+
+`Preferences` (`…/goal/Preferences/1/0`) holds named SMCs (`…/goal/Preference/1/0`; the idShort is the name the Metric refers
+to it by), each with `Condition` (condition terms, an implicit And) and `Weight` (a Property, `xs:double`, not negative
+[`preference.weight`]). A preference is **satisfied** when its condition holds at the end and **violated** otherwise (an end
+condition only: a preference over the trajectory is a Constraint the plan may break, not stated in draft 2). A plan may leave a preference violated; it
+costs the Weight, **per violating unit**, in the Metric.
+
+### 8.3 Metric (feature `metric`)
+
+`Metric` (`…/goal/Metric/1/0`) says what a plan is judged by: `Direction` (`minimize` or `maximize`) and a `Formula` with `Uses`
+(5.5; `min` and `max` allowed). A Use stands for one of:
+
+| Use | Reference | Value |
+|---|---|---|
+| `total-time` | ExternalReference to `exec:Metric/TotalTime/1/0` | the plan's makespan, seconds |
+| `total-cost` | ExternalReference to `exec:Metric/TotalCost/1/0` | the sum of its actions' Costs (5.8) |
+| a preference | ModelReference to a Preference of this Goal | its penalty: its `Weight` times the number of units that violate it |
+| state | a reference to a Subjects item, the property's meaning as supplemental semantic id | the property's value in the final state; summed over the units where the subject is a unit |
+
+A Use that is none of these (an unknown external reference, a preference that is not in this Goal) is an error
+[`metric.unknown`]. A goal with Preferences and no Metric is read with the metric *minimize the sum of the penalties*. A
+preference no Use refers to adds nothing where a Metric exists. The units of `total-time` and `total-cost` are not
+reconciled: the author's formula weighs them.
 
 ## 9. Translation (summary; D34, D38)
 
@@ -317,7 +434,7 @@ path of the element. Fixture group D holds one invalid model per code.
 | `structure.kind` | error | a term's semanticId is a known kind; its children are the kind's | 5 |
 | `structure.meaning` | error | an atom has exactly one supplemental semanticId, a vocabulary property | 5.1 |
 | `structure.operand` | error | exactly one operand, or none for `measured`, `unchanged`, `clear` | 5.1 |
-| `structure.rate` | error | Rate only on End effects | 5.1 |
+| `structure.rate` | error | Rate only on End effects and on a Process's effects | 5.1, 7.1 |
 | `structure.not-arity` | error | Not has exactly one term | 5.2 |
 | `structure.placement` | error | condition kinds in conditions, effect kinds in effects; OneOf at End, not nested | 5.2 |
 | `structure.subject-name` | error | every Subjects item has an English displayName | 4 |
@@ -332,13 +449,22 @@ path of the element. Fixture group D holds one invalid model per code.
 | `formula.syntax` | error | the formula parses | 5.5 |
 | `formula.alias` | error | every alias is declared in Uses | 5.5 |
 | `formula.unused` | warning | every Use is used | 5.5 |
-| `formula.linear` | error | linear in the states that change | 5.5 |
+| `formula.linear` | error | linear in the states that change; no `min`/`max` over one where it is watched over time | 5.5 |
 | `effect.conflict` | error | no two assigns of one variable in one phase | 5.6 |
 | `effect.target` | error | an effect targets a declared state variable | 7 |
 | `declaration.vocabulary` | error | value type and cardinality come from the vocabulary and agree with it | 7 |
 | `declaration.kind` | error | at most one mapping sinks into a variable; none into a derived one | 7 |
 | `declaration.missing` | error | every (subject, property) resolves to a declaration | 7 |
 | `constraint.state` | error | no BasicConstraint names a state property | 7 |
+| `dynamics.rate-missing` | error | a Process's effect has a Rate | 7.1 |
+| `dynamics.operator` | error | a Process's effects are `increase` or `decrease` only | 7.1 |
+| `dynamics.event-rate` | error | an Event's effect has no Rate | 7.1 |
+| `derivation.target` | error | only a variable whose meaning is `lab:derived` has a Derivation | 7.2 |
+| `derivation.value-type` | error | a Derivation is on a boolean variable (so none on `lab:Location`) | 7.2 |
+| `derivation.missing` | error | every derived variable other than `lab:Location` has a Derivation | 7.2 |
+| `goal.time` | error | a `Within`'s Time is a positive number | 8.1 |
+| `preference.weight` | error | a Preference has a Weight, not negative | 8.2 |
+| `metric.unknown` | error | every Use of a Metric is total-time, total-cost, a preference of the Goal, or a subject's state | 8.3 |
 | `translation.realized-by` | error | a capability with a Translation is realized by exactly one Operation | 9 |
 | `translation.coverage` | error | Call covers the inputs; Reply names declared outcomes and errors (the line planner's compiler) | 9 |
 | `level.widening` | error | a specialization only narrows and adds | 10 |
@@ -363,13 +489,21 @@ LossReport; what it cannot relax safely it refuses).
 | `non-deterministic` | `OneOf`, `measured` |
 | `set-valued` | `contains`, `notContains`, `add`, `remove` |
 | `locks` | `unchanged` |
+| `action-costs` | a `Cost` (5.8) |
+| `trajectory-constraints` | a Goal's `Constraints` (8.1) |
+| `preferences` | a Goal's `Preferences` (8.2) |
+| `metric` | a Goal's `Metric` (8.3) |
+| `processes` | a `Process` (7.1; with `continuous`, its Rates) |
+| `events` | an `Event` (7.1) |
+| `derived` | a `Derivation` (7.2) |
 
 | Consumer | Supports | Notes |
 |---|---|---|
 | modplan | numeric, durative, continuous, locks, negative and conjunctive conditions | refuses `Or` (or `Not` over a comparison) in an Invariant over a state that changes at a rate (its event-based checker is exact only for conjunctions of linear conditions) |
 | line planner, FOND | non-deterministic, negative, disjunctive, existential, universal, conditional, set-valued | numeric only where finite (D29); durative relaxed to instants (LossReport) |
 | line planner, PDDL 2.1 temporal | numeric, durative, continuous (linear) | non-deterministic refused |
-| behaviour-tree compiler | everything a SPARQL ASK or update can express | `During` is not compiled (definitions for planning only); `unchanged` becomes a monitored Invariant |
+| line planner, PDDL 3 and PDDL+ (to come) | action-costs, metric, preferences, trajectory-constraints, processes, events, derived | the superset of the earlier AIPlanning model: `:metric`, `:preference` and constraints, `:process` and `:event`, `:derived`; `Within` as a timed constraint; a Process's variables only in linear terms (5.5) |
+| behaviour-tree compiler | everything a SPARQL ASK or update can express, and `derived` (as SPARQL) | processes, events, constraints, preferences, metric and costs are for planning and are not compiled; `During` is not compiled (definitions for planning only); `unchanged` becomes a monitored Invariant |
 
 ## 13. The state store
 
@@ -520,9 +654,14 @@ these paths unique across its AASs (a reader of a whole line keys by AAS id and 
   `{"number": x}`, `{"pi": true}`, `{"alias": "X"}`, `{"neg": AST}`, `{"+": [AST, AST]}` (also `-`, `*`, `/`),
   left-associative as parsed.
 - **Duration:** an operand, or `null` where none is stated (5.7's rule 2 is an evaluator's, not the reader's).
+- **Cost** (draft 2): `"cost": operand`, **absent where none is stated** (the new keys of draft 2 are absent where they do not
+  apply, so that a reading of draft 1 is still one of draft 2).
+- **Formulas with `min`/`max`:** AST `{"min": [AST, AST, ...]}` and `{"max": [...]}`, every argument listed (not left-associated).
 - **Identities** of elements (a fixed subject that is an element, a Knowledge variable's subject) are written as the
   state store names them (section 13): `<submodel id>#<idShortPath>`, the path without the submodel's idShort.
-- **Features:** sorted names of section 12. `numeric` counts a formula only where a Use reads a subject's state;
+- **Features:** sorted names of section 12 (a Cost adds `action-costs`; a Process `processes` and `continuous`, an Event
+  `events`; a Derivation `derived`; a goal `trajectory-constraints`, `preferences`, `metric`; `numeric` also counts a `min`/`max`
+  over a state, and `increase`/`decrease` of a Process). `numeric` counts a formula only where a Use reads a subject's state;
   `durative` counts an explicit Duration, an Invariant, a During or a Start effect, not a duration a Rate implies.
 - **Not in the reading:** RealizedBy, GeneralizedBy and ComposedOf (the validator reads them; the rules of
   sections 9 and 10 report through findings). A container without CapabilityRelations (a product's required
@@ -530,8 +669,23 @@ these paths unique across its AASs (a reader of a whole line keys by AAS id and 
 - **Knowledge:** `[{"aas": id, "subject": IRI or null, "property": IRI, "valueType": …, "cardinality": …, "initial":
   operand or null, "kind": "observed" | "asserted" | "derived"}]` for every StateVariable of the environment, sorted by
   aas, subject, property.
-- **Goal:** `{"aas": id, "subjects": […], "condition": [terms]}`; a list of them where the environment holds
-  several. Capabilities are keyed `<AAS id>#<path>` where two AASs share a path.
+- **Goal:** `{"aas": id, "subjects": […], "condition": [terms]}`, and where it has them (draft 2) `"constraints"`,
+  `"preferences"`, `"metric"` and `"features"` (sorted, only where not empty: the constraint, preference and metric
+  features and those of its terms); a list of them where the environment holds several. Its quantifier variables are
+  numbered across its condition, constraints and preferences. Each of
+  `constraints` (in idShort order) is `{"id": idShort, "kind": "always" | "sometime" | "atMostOnce" | "sometimeBefore" |
+  "sometimeAfter" | "within", …}` with `"condition": [terms]` (always, sometime, atMostOnce, within), `"trigger": [terms]` and
+  `"witness": [terms]` (sometimeBefore, sometimeAfter) and `"time": 600.0` (within; a float, seconds). `preferences` is
+  `[{"id": idShort, "weight": 5.0, "condition": [terms]}]` (`weight` absent where the model has none). `metric` is
+  `{"direction": "minimize" | "maximize", "operand": {"formula": AST, "uses": {…}}}`, whose uses are operands, or
+  `{"metric": "total-time"}`, `{"metric": "total-cost"}`, `{"violations": "<Preference id>"}` (its penalty, 8.3) and the state
+  operand `{"state": {"subject": i, "property": IRI}}` of 5.1.
+- **Dynamics** (draft 2): `"dynamics": {"<path>": {"aas": id, "kind": "process" | "event", "subjects": […], "condition": [terms],
+  "effects": [terms], "features": […]}}`, absent where the environment has none, keyed by the idShort path from the Variables
+  submodel (`Variables/Knowledge/Processes/OpenClock`; `<AAS id>#<path>` where two AASs share one), terms as a capability's
+  (a Process's effect has `rate` and no `operand`), variables numbered across its terms.
+- **Derivations** (draft 2): a Knowledge entry of a derived variable that has one gains `"derivation": {"subjects": […],
+  "holds": [terms], "features": […]}` (always with `"derived"`; absent for `lab:Location` and for any other variable). Capabilities are keyed `<AAS id>#<path>` where two AASs share a path.
 - **Findings:** `[{"code": "…", "severity": "error" | "warning", "path": "<idShort path of the element>"}]`, sorted
   by path, then code. The path is that of the smallest element the rule is about (the `Operator`, the `Subject`,
   the term); `effect.conflict` names the later term, `level.incomplete` the specialization's phase. `effect.target`
@@ -550,6 +704,11 @@ these paths unique across its AASs (a reader of a whole line keys by AAS id and 
 - **`clear`** is implemented in aas-model but was missing from the plan's operator list; it is part of this spec.
 - **Specializations** are not complete supersets (section 10); `level.incomplete` stays a warning until Phase 13.
 - **The plan's 4.2.3 and 4.2.8** are superseded by this document; the plan points here.
+- **Draft 2 supersedes the plan's silence on** metrics, processes and events, trajectory constraints and preferences, which
+  the earlier AIPlanning model had and draft 1 dropped (D22 asked for every formalism): Cost (5.8), `min`/`max` (5.5),
+  Processes, Events and Derivations (7), Constraints, Preferences and Metric (8). Nothing of draft 1 changes: every
+  draft 1 model is a draft 2 model, and its reading is unchanged.
+- **`structure.rate`** now also admits a Process's effects (7.1).
 
 ## 17. Left open (for later phases)
 
@@ -563,4 +722,5 @@ these paths unique across its AASs (a reader of a whole line keys by AAS id and 
 | 8 | a Reply naming neither outcome nor error: node or controller failure | Phase 7 |
 | 21 | type-level terms in RDF | Phase 13 |
 | 24 | custody: `OccupiedBy` or `Occupancy`/`Capacity`; modules without a queue | before Phases 6 and 7 |
+| — | draft 2's choices on the ARSO owners' table: a Process's Rate being a constant of the AAS (`lab:OpenRate`) rather than a literal, the order in which simultaneous events apply (7.1), a preference over the trajectory (8.2), PDDL3's `always-within`, `hold-during` and `hold-after` (8.1), and how a planner without derived predicates expands a Derivation | Phase 3 (the line planner's PDDL compiler) |
 | — | this spec's terms (Subjects, ConditionSet, EffectSet, Duration, Translation, the term kinds) in ARSO's capabilities module: `ARSO/Modules/capabilities.ttl` (0.14) describes only 02020's structure | Phase 0 agreement |

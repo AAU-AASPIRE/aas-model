@@ -1,0 +1,9 @@
+{
+  "findings": [
+    {
+      "code": "dynamics.rate-missing",
+      "severity": "error",
+      "path": "Variables/Knowledge/Processes/OpenClock/Effects/Term_00"
+    }
+  ]
+}

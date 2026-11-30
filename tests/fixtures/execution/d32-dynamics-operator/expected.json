@@ -1,0 +1,9 @@
+{
+  "findings": [
+    {
+      "code": "dynamics.operator",
+      "severity": "error",
+      "path": "Variables/Knowledge/Processes/OpenClock/Effects/Term_00/Operator"
+    }
+  ]
+}

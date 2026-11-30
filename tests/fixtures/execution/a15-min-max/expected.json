@@ -1,0 +1,114 @@
+{
+  "capabilities": {
+    "CapabilityDescription/AuxiliaryCapabilities/Dosing": {
+      "aas": "https://smartproductionlab.aau.dk/aas/fixtures/a15-min-max",
+      "meaning": "lab:Dosing",
+      "subjects": [
+        {
+          "name": "This axis",
+          "fixed": "https://smartproductionlab.aau.dk/aas/fixtures/a15-min-max"
+        },
+        {
+          "name": "Container in the nest",
+          "standsFor": "https://smartproductionlab.aau.dk/Product"
+        }
+      ],
+      "pre": [
+        {
+          "condition": {
+            "subject": {
+              "subject": 0
+            },
+            "property": "lab:Position",
+            "op": "greaterOrEqual",
+            "operand": {
+              "formula": {
+                "-": [
+                  {
+                    "min": [
+                      {
+                        "alias": "NestPosition"
+                      },
+                      {
+                        "number": 80.0
+                      }
+                    ]
+                  },
+                  {
+                    "alias": "RimHeight"
+                  }
+                ]
+              },
+              "uses": {
+                "NestPosition": {
+                  "element": "CapabilityDescription/AuxiliaryCapabilities/Dosing/PropertySet/NestPosition/Value"
+                },
+                "RimHeight": {
+                  "state": {
+                    "subject": 1,
+                    "property": "lab:RimHeight"
+                  }
+                }
+              }
+            }
+          }
+        }
+      ],
+      "invariant": [],
+      "post": [],
+      "start": [],
+      "during": [],
+      "end": [],
+      "duration": {
+        "formula": {
+          "max": [
+            {
+              "number": 2.0
+            },
+            {
+              "/": [
+                {
+                  "alias": "Volume"
+                },
+                {
+                  "alias": "FlowRate"
+                }
+              ]
+            },
+            {
+              "number": 0.5
+            }
+          ]
+        },
+        "uses": {
+          "Volume": {
+            "parameter": {
+              "operation": "Skills/Dispense/Start/Start",
+              "variable": "Volume"
+            }
+          },
+          "FlowRate": {
+            "element": "CapabilityDescription/AuxiliaryCapabilities/Dosing/PropertySet/FlowRate/Value"
+          }
+        }
+      },
+      "features": [
+        "durative",
+        "numeric"
+      ]
+    }
+  },
+  "goal": null,
+  "knowledge": [
+    {
+      "aas": "https://smartproductionlab.aau.dk/aas/fixtures/a15-min-max",
+      "subject": "https://smartproductionlab.aau.dk/aas/fixtures/a15-min-max",
+      "property": "lab:Position",
+      "valueType": "number",
+      "cardinality": "single",
+      "initial": null,
+      "kind": "asserted"
+    }
+  ],
+  "findings": []
+}

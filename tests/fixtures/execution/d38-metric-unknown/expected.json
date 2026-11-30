@@ -1,0 +1,9 @@
+{
+  "findings": [
+    {
+      "code": "metric.unknown",
+      "severity": "error",
+      "path": "Goal/Metric/Uses/Bogus"
+    }
+  ]
+}

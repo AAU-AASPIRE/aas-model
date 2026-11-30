@@ -73,6 +73,8 @@ SHUTTLE_ASSET_TYPE = f"{COMPONENT_TYPE}/Shuttle"
 
 # How long an action takes, in seconds, where no Rate of an End effect says it.
 EXECUTION_DURATION = f"{BASE_URL}/execution/Duration/1/0"
+# What an action costs, in the unit of the goal's metric (draft 2, feature action-costs): beside Duration.
+EXECUTION_COST = f"{BASE_URL}/execution/Cost/1/0"
 
 # The batch AAS (D10, D13): what is made, how many, and the goal every unit is to reach. Units are not listed: each
 # BT instance mints the IRI of the unit it makes (urn:uuid:<uuid>, D35).
@@ -82,6 +84,28 @@ SM_GOAL = f"{BASE_URL}/submodels/Goal/1/0"
 BATCH_PRODUCT_TYPE = f"{BASE_URL}/batch/ProductType/1/0"
 BATCH_QUANTITY = f"{BASE_URL}/batch/Quantity/1/0"
 GOAL_CONDITION = f"{BASE_URL}/goal/Condition/1/0"
+# Beside the Goal's Condition (draft 2): trajectory constraints over the whole plan (PDDL3), soft goals, a metric.
+GOAL_CONSTRAINTS = f"{BASE_URL}/goal/Constraints/1/0"
+GOAL_CONSTRAINT_ALWAYS = f"{BASE_URL}/goal/Constraint/Always/1/0"
+GOAL_CONSTRAINT_SOMETIME = f"{BASE_URL}/goal/Constraint/Sometime/1/0"
+GOAL_CONSTRAINT_AT_MOST_ONCE = f"{BASE_URL}/goal/Constraint/AtMostOnce/1/0"
+GOAL_CONSTRAINT_SOMETIME_BEFORE = f"{BASE_URL}/goal/Constraint/SometimeBefore/1/0"
+GOAL_CONSTRAINT_SOMETIME_AFTER = f"{BASE_URL}/goal/Constraint/SometimeAfter/1/0"
+GOAL_CONSTRAINT_WITHIN = f"{BASE_URL}/goal/Constraint/Within/1/0"
+GOAL_CONSTRAINT_CONDITION = f"{BASE_URL}/goal/Constraint/Condition/1/0"
+GOAL_CONSTRAINT_TRIGGER = f"{BASE_URL}/goal/Constraint/Trigger/1/0"
+GOAL_CONSTRAINT_WITNESS = f"{BASE_URL}/goal/Constraint/Witness/1/0"
+GOAL_CONSTRAINT_TIME = f"{BASE_URL}/goal/Constraint/Time/1/0"
+GOAL_PREFERENCES = f"{BASE_URL}/goal/Preferences/1/0"
+GOAL_PREFERENCE = f"{BASE_URL}/goal/Preference/1/0"
+GOAL_PREFERENCE_CONDITION = f"{BASE_URL}/goal/Preference/Condition/1/0"
+GOAL_PREFERENCE_WEIGHT = f"{BASE_URL}/goal/Preference/Weight/1/0"
+GOAL_METRIC = f"{BASE_URL}/goal/Metric/1/0"
+GOAL_METRIC_DIRECTION = f"{BASE_URL}/goal/Metric/Direction/1/0"
+# What a metric's Use may stand for besides a subject's state or a preference of the goal: the makespan of the plan
+# (seconds) and the sum of its actions' Costs. External references, the value of a Use.
+METRIC_TOTAL_TIME = f"{BASE_URL}/execution/Metric/TotalTime/1/0"
+METRIC_TOTAL_COST = f"{BASE_URL}/execution/Metric/TotalCost/1/0"
 EXECUTION_CONDITION_SET = f"{BASE_URL}/execution/ConditionSet/1/0"
 EXECUTION_PRE = f"{BASE_URL}/execution/ConditionSet/Pre/1/0"
 EXECUTION_INVARIANT = f"{BASE_URL}/execution/ConditionSet/Invariant/1/0"
@@ -132,6 +156,16 @@ STATE_VARIABLE_INITIAL = f"{BASE_URL}/state/StateVariable/Initial/1/0"
 STATE_VARIABLE_SUBJECT = f"{BASE_URL}/state/StateVariable/Subject/1/0"
 STATE_VARIABLE_VALUE_TYPE = f"{BASE_URL}/state/StateVariable/ValueType/1/0"
 STATE_VARIABLE_CARDINALITY = f"{BASE_URL}/state/StateVariable/Cardinality/1/0"
+# What the world does without an action (draft 2): processes (continuous) and events (instantaneous) of a Knowledge,
+# and the derivation of a derived variable.
+STATE_PROCESSES = f"{BASE_URL}/state/Processes/1/0"
+STATE_PROCESS = f"{BASE_URL}/state/Process/1/0"
+STATE_EVENTS = f"{BASE_URL}/state/Events/1/0"
+STATE_EVENT = f"{BASE_URL}/state/Event/1/0"
+STATE_DYNAMICS_CONDITION = f"{BASE_URL}/state/Dynamics/Condition/1/0"
+STATE_DYNAMICS_EFFECTS = f"{BASE_URL}/state/Dynamics/Effects/1/0"
+STATE_DERIVATION = f"{BASE_URL}/state/Derivation/1/0"
+STATE_DERIVATION_HOLDS = f"{BASE_URL}/state/Derivation/Holds/1/0"
 STATE_SPARQL_TARGET = f"{BASE_URL}/state/SparqlTarget/1/0"
 STATE_SPARQL_TARGET_ENDPOINT = f"{BASE_URL}/state/SparqlTarget/Endpoint/1/0"
 STATE_SPARQL_TARGET_GRAPH = f"{BASE_URL}/state/SparqlTarget/Graph/1/0"

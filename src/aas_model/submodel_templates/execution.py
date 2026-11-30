@@ -51,7 +51,9 @@ no I/O), over tables the host fills:
 ``{ok = false, error = "<SkillError idShort>"}`` (``error`` where the skill's Errors name the failure).
 
 **Duration**, in the CapabilityRelations beside them, says how long the action takes where no Rate of an End
-effect does: a nominal value, or a formula over the capability's properties and the call's parameters.
+effect does: a nominal value, or a formula over the capability's properties and the call's parameters. **Cost**
+beside it says what the action costs, in the unit of the goal's metric (the same two forms). A formula may use
+``min(a, b, ...)`` and ``max(a, b, ...)`` (``max(2, Stroke / Speed)``).
 
 **Terms.** A term is an SMC whose semantic id says what it is:
 
@@ -92,7 +94,7 @@ from aas_model.constants import (
     EXECUTION_TERM_FORMULA, EXECUTION_TERM_SUBJECT, EXECUTION_TERM_VALUE,
     EXECUTION_TERM_VALUE_REFERENCE, EXECUTION_WHEN, EXECUTION_WHEN_CONDITION, EXECUTION_WHEN_THEN, LAB,
     PRODUCT_ASSET_TYPE, SHUTTLE_ASSET_TYPE, EXECUTION_DURATION, EXECUTION_SUBJECT_REQUIREMENT, EXECUTION_TRANSLATION,
-    EXECUTION_TRANSLATION_CALL, EXECUTION_TRANSLATION_REPLY,
+    EXECUTION_TRANSLATION_CALL, EXECUTION_TRANSLATION_REPLY, EXECUTION_COST,
 )
 
 
@@ -403,6 +405,20 @@ class ExecutionDuration(SubmodelElementCollection):
     Uses: Optional[FormulaUses_t] = None
 
 ExecutionDuration_t: TypeAlias = ExecutionDuration  # a field may share the class's id_short
+
+
+class ExecutionCost(SubmodelElementCollection):
+    """What the action costs, in the unit of the goal's metric (draft 2, feature ``action-costs``): a nominal
+    ``Value``, or a ``Formula`` over its ``Uses`` (as Duration's). The goal's Metric sums the Costs of the plan's
+    actions through ``total-cost``."""
+    id_short: str = "Cost"
+    semantic_id: str = EXECUTION_COST
+    description: str = "What the action costs, in the unit of the metric."
+    Value: Optional[TermValue_t] = None
+    Formula: Optional[TermFormula_t] = None
+    Uses: Optional[FormulaUses_t] = None
+
+ExecutionCost_t: TypeAlias = ExecutionCost  # a field may share the class's id_short
 
 
 # ── Translation ──────────────────────────────────────────────────────────────
