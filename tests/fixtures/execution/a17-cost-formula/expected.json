@@ -3,7 +3,12 @@
     "CapabilityDescription/AuxiliaryCapabilities/Dosing": {
       "aas": "https://smartproductionlab.aau.dk/aas/fixtures/a17-cost-formula",
       "meaning": "lab:Dosing",
-      "subjects": [{"name": "Unit dosed into", "standsFor": "https://smartproductionlab.aau.dk/Product"}],
+      "subjects": [
+        {
+          "name": "Unit dosed into",
+          "standsFor": "https://smartproductionlab.aau.dk/Product"
+        }
+      ],
       "pre": [],
       "invariant": [],
       "post": [],
@@ -12,10 +17,17 @@
       "end": [
         {
           "effect": {
-            "subject": {"subject": 0},
+            "subject": {
+              "subject": 0
+            },
             "property": "lab:ContentVolume",
             "op": "increase",
-            "operand": {"parameter": {"operation": "Skills/Dispense/Start/Start", "variable": "Volume"}}
+            "operand": {
+              "parameter": {
+                "operation": "Skills/Dispense/Start/Start",
+                "variable": "Volume"
+              }
+            }
           }
         }
       ],
@@ -23,14 +35,34 @@
       "cost": {
         "formula": {
           "max": [
-            {"number": 1.0},
             {
-              "*": [{"number": 2.0}, {"parameter": {"operation": "Skills/Dispense/Start/Start", "variable": "Volume"}}]
+              "number": 1.0
+            },
+            {
+              "*": [
+                {
+                  "number": 2.0
+                },
+                {
+                  "alias": "Volume"
+                }
+              ]
             }
           ]
+        },
+        "arguments": {
+          "Volume": {
+            "parameter": {
+              "operation": "Skills/Dispense/Start/Start",
+              "variable": "Volume"
+            }
+          }
         }
       },
-      "features": ["action-costs", "numeric"]
+      "features": [
+        "action-costs",
+        "numeric"
+      ]
     }
   },
   "goal": null,

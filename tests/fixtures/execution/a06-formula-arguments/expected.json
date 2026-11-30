@@ -1,10 +1,10 @@
 {
   "capabilities": {
     "CapabilityDescription/AuxiliaryCapabilities/Dosing": {
-      "aas": "https://smartproductionlab.aau.dk/aas/fixtures/a06-formula-uses",
+      "aas": "https://smartproductionlab.aau.dk/aas/fixtures/a06-formula-arguments",
       "meaning": "lab:Dosing",
       "subjects": [
-        {"name": "This axis", "fixed": "https://smartproductionlab.aau.dk/aas/fixtures/a06-formula-uses"},
+        {"name": "This axis", "fixed": "https://smartproductionlab.aau.dk/aas/fixtures/a06-formula-arguments"},
         {"name": "Container in the nest", "standsFor": "https://smartproductionlab.aau.dk/Product"}
       ],
       "pre": [],
@@ -17,14 +17,15 @@
             "operand": {
               "formula": {
                 "+": [
-                  {
-                    "-": [
-                      {"element": "CapabilityDescription/AuxiliaryCapabilities/Dosing/PropertySet/NestPosition/Value"},
-                      {"state": {"subject": 1, "property": "lab:RimHeight"}}
-                    ]
-                  },
+                  {"-": [{"alias": "NestPosition"}, {"alias": "RimHeight"}]},
                   {"*": [{"number": 2.0}, {"pi": true}]}
                 ]
+              },
+              "arguments": {
+                "NestPosition": {
+                  "element": "CapabilityDescription/AuxiliaryCapabilities/Dosing/PropertySet/NestPosition/Value"
+                },
+                "RimHeight": {"state": {"subject": 1, "property": "lab:RimHeight"}}
               }
             }
           }
@@ -41,8 +42,8 @@
   "goal": null,
   "knowledge": [
     {
-      "aas": "https://smartproductionlab.aau.dk/aas/fixtures/a06-formula-uses",
-      "subject": "https://smartproductionlab.aau.dk/aas/fixtures/a06-formula-uses",
+      "aas": "https://smartproductionlab.aau.dk/aas/fixtures/a06-formula-arguments",
+      "subject": "https://smartproductionlab.aau.dk/aas/fixtures/a06-formula-arguments",
       "property": "lab:Position",
       "valueType": "number",
       "cardinality": "single",

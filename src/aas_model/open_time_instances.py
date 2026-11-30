@@ -34,8 +34,8 @@ from aas_model.submodel_templates.capability_description import (
 )
 from aas_model.submodel_templates.execution import (
     Body, ConditionOperator, ConditionSet, EffectOperator, EffectSet, EndTerms, ExecutionCost, ExecutionDuration,
-    Exists, Expression, Not, PreTerms, QuantifiedVariable, Rate, SelfSubject, StateCondition, StateEffect,
-    Subjects, TermSubject, TermValue, TermValueReference, UnitSubject,
+    Exists, FormulaArgument, FormulaArguments, Not, PreTerms, QuantifiedVariable, Rate, SelfSubject, StateCondition, StateEffect,
+    Subjects, TermFormula, TermSubject, TermValue, TermValueReference, UnitSubject,
 )
 from aas_model.submodel_templates.knowledge import (
     Derivation, DerivationHolds, DynamicsCondition, DynamicsEffects, Event, Events, Knowledge, Process, Processes,
@@ -170,8 +170,8 @@ def stoppering_press() -> ArsoResource:
         return ModelReference(key=(*capability, Key(type_=SMC, value="PropertySet"), Key(type_=SMC, value=name),
                                    Key(type_="Property", value="Value")))
 
-    def stroke_over_speed(text: str) -> Expression:
-        return Expression.from_text(text, {"Stroke": constant("Stroke"), "Speed": constant("Speed")})
+    def arguments() -> FormulaArguments:
+        return FormulaArguments(argument={"Stroke": FormulaArgument(value=constant("Stroke")), "Speed": FormulaArgument(value=constant("Speed"))})
 
     press, vial = subject(0), subject(1)
     stoppering = ModuleCapabilityContainer(
@@ -197,9 +197,9 @@ def stoppering_press() -> ArsoResource:
                 display_name={"en": "Unit stoppered"}, supplemental_semantic_ids=[_lab("Stoppered")],
                 Subject=TermSubject(value=vial), Operator=EffectOperator.of("assign"), Value=_boolean(True))})),
             # The stroke takes Stroke / Speed, at least 2 s.
-            Duration=ExecutionDuration(Expression=stroke_over_speed("max(2, Stroke / Speed)")),
+            Duration=ExecutionDuration(Formula=TermFormula(value="max(2, Stroke / Speed)"), Arguments=arguments()),
             # What a stoppering costs: the press time and one for the stopper.
-            Cost=ExecutionCost(Expression=stroke_over_speed("Stroke / Speed + 1")),
+            Cost=ExecutionCost(Formula=TermFormula(value="Stroke / Speed + 1"), Arguments=arguments()),
         ))
     free = _ref(STATION_ID, "Variables", "Knowledge", "Free", "Derivation", "Subjects", "0", leaf="ReferenceElement")
     any_unit = _ref(STATION_ID, "Variables", "Knowledge", "Free", "Derivation", "Holds", "Term_00", "Term_00", "Variable",
@@ -230,8 +230,8 @@ def open_time_batch() -> Batch:
     the_unit = _ref(BATCH_ID, "Goal", "Subjects", "0", leaf="ReferenceElement")
     preference = _ref(BATCH_ID, "Goal", "Preferences", "InTolerance", leaf=SMC)
 
-    def metric(iri: str) -> ExternalReference:
-        return ExternalReference(key=(Key(type_="GlobalReference", value=iri),))
+    def metric(iri: str) -> FormulaArgument:
+        return FormulaArgument(value=ExternalReference(key=(Key(type_="GlobalReference", value=iri),)))
 
     return Batch(
         id_short="OpenTimeBatch0001AAS", id=BATCH_ID, display_name={"en": "Batch 0001 of open-time limited vials"},
@@ -261,9 +261,9 @@ def open_time_batch() -> Batch:
                 Weight=PreferenceWeight(value="100.0"))}),
             # What the plan is judged by: its time, ten per unit of cost, and the preference's penalty.
             Metric=GoalMetric(Direction=MetricDirection(value="minimize"),
-                              Expression=Expression.from_text("Time + 10 * Cost + Penalty", {
+                              Formula=TermFormula(value="Time + 10 * Cost + Penalty"), Arguments=FormulaArguments(argument={
                                   "Time": metric(METRIC_TOTAL_TIME), "Cost": metric(METRIC_TOTAL_COST),
-                                  "Penalty": preference})),
+                                  "Penalty": FormulaArgument(value=preference)})),
         ),
     )
 

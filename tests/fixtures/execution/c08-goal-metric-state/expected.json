@@ -2,14 +2,46 @@
   "capabilities": {},
   "goal": {
     "aas": "https://smartproductionlab.aau.dk/aas/fixtures/c08-goal-metric-state/batch",
-    "subjects": [{"name": "The unit", "standsFor": "https://smartproductionlab.aau.dk/Product"}],
-    "condition": [
+    "subjects": [
       {
-        "condition": {"subject": {"subject": 0}, "property": "lab:Weighed", "op": "eq", "operand": {"boolean": true}}
+        "name": "The unit",
+        "standsFor": "https://smartproductionlab.aau.dk/Product"
       }
     ],
-    "metric": {"direction": "maximize", "operand": {"formula": {"state": {"subject": 0, "property": "lab:ContentVolume"}}}},
-    "features": ["metric", "numeric"]
+    "condition": [
+      {
+        "condition": {
+          "subject": {
+            "subject": 0
+          },
+          "property": "lab:Weighed",
+          "op": "eq",
+          "operand": {
+            "boolean": true
+          }
+        }
+      }
+    ],
+    "metric": {
+      "direction": "maximize",
+      "operand": {
+        "formula": {
+          "alias": "Content"
+        },
+        "arguments": {
+          "Content": {
+            "state": {
+              "subject": 0,
+              "property": "lab:ContentVolume"
+            }
+          }
+        }
+      }
+    },
+    "features": [
+      "metric",
+      "numeric"
+    ]
   },
   "knowledge": [],
   "findings": []

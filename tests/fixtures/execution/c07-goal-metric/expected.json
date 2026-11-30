@@ -2,10 +2,24 @@
   "capabilities": {},
   "goal": {
     "aas": "https://smartproductionlab.aau.dk/aas/fixtures/c07-goal-metric/batch",
-    "subjects": [{"name": "The unit", "standsFor": "https://smartproductionlab.aau.dk/Product"}],
+    "subjects": [
+      {
+        "name": "The unit",
+        "standsFor": "https://smartproductionlab.aau.dk/Product"
+      }
+    ],
     "condition": [
       {
-        "condition": {"subject": {"subject": 0}, "property": "lab:Weighed", "op": "eq", "operand": {"boolean": true}}
+        "condition": {
+          "subject": {
+            "subject": 0
+          },
+          "property": "lab:Weighed",
+          "op": "eq",
+          "operand": {
+            "boolean": true
+          }
+        }
       }
     ],
     "preferences": [
@@ -15,10 +29,14 @@
         "condition": [
           {
             "condition": {
-              "subject": {"subject": 0},
+              "subject": {
+                "subject": 0
+              },
               "property": "lab:FillResult",
               "op": "eq",
-              "operand": {"iri": "lab:InTolerance"}
+              "operand": {
+                "iri": "lab:InTolerance"
+              }
             }
           }
         ]
@@ -29,14 +47,45 @@
       "operand": {
         "formula": {
           "+": [
-            {"metric": "total-time"},
-            {"*": [{"number": 2.0}, {"metric": "total-cost"}]},
-            {"violations": "InTolerance"}
+            {
+              "+": [
+                {
+                  "alias": "Time"
+                },
+                {
+                  "*": [
+                    {
+                      "number": 2.0
+                    },
+                    {
+                      "alias": "Cost"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "alias": "Penalty"
+            }
           ]
+        },
+        "arguments": {
+          "Time": {
+            "metric": "total-time"
+          },
+          "Cost": {
+            "metric": "total-cost"
+          },
+          "Penalty": {
+            "violations": "InTolerance"
+          }
         }
       }
     },
-    "features": ["metric", "preferences"]
+    "features": [
+      "metric",
+      "preferences"
+    ]
   },
   "knowledge": [],
   "findings": []

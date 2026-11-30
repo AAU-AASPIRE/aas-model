@@ -34,7 +34,7 @@ from basyx.aas.adapter.json import json_serialization  # noqa: E402
 from aas_model import build_from_model  # noqa: E402
 from aas_model.batch_template import Batch  # noqa: E402
 from aas_model.constants import (  # noqa: E402
-    BASE_URL, EXEC_ONE_OF, LAB, METRIC_TOTAL_COST, METRIC_TOTAL_TIME, OM_PLUS, PRODUCT_ASSET_TYPE, RESOURCE_TYPE,
+    BASE_URL, EXEC_ONE_OF, LAB, METRIC_TOTAL_COST, METRIC_TOTAL_TIME, PRODUCT_ASSET_TYPE, RESOURCE_TYPE,
 )
 from aas_model.resource_template.modules import ModuleSkill  # noqa: E402
 from aas_model.resource_template.modules.asset import ArsoResource  # noqa: E402
@@ -55,9 +55,9 @@ from aas_model.submodel_templates.control_component_instance import ParameterVar
 from aas_model.submodel_templates.coordinates import CoordinateX, CoordinateY, Coordinates, RelativeCoordinate  # noqa: E402
 from aas_model.submodel_templates.execution import (  # noqa: E402
     And, Body, CarrierSubject, ConditionOperator, ConditionSet, DuringTerms, EffectBody, EffectForAll, EffectOperator,
-    EffectSet, EndTerms, ExecutionCost, ExecutionDuration, ExecutionSubject, Exists, ExprApply, ExprValue, Expression, ForAll, InvariantTerms,
+    EffectSet, EndTerms, ExecutionCost, ExecutionDuration, ExecutionSubject, Exists, ForAll, FormulaArgument, FormulaArguments, InvariantTerms,
     Not, OneOfEffects, Or, Outcome, PlaceSubject, PostTerms, PreTerms, QuantifiedVariable, Rate, RequirementSubject,
-    SelfSubject, StartTerms, StateCondition, StateEffect, Subjects, TermSubject, TermValue,
+    SelfSubject, StartTerms, StateCondition, StateEffect, Subjects, TermFormula, TermSubject, TermValue,
     TermValueReference, Translation, UnitSubject, When, WhenCondition, WhenThen,
 )
 from aas_model.submodel_templates.knowledge import (  # noqa: E402
@@ -255,10 +255,16 @@ def iri(x: str) -> TermValue:
 
 
 class Formula(NamedTuple):
-    """An arithmetic operand as the author writes it: its text, and what each name stands for (a reference, or a
-    reference and the meaning of the subject's property it reads). ``Expression.from_text`` builds the tree."""
+    """An arithmetic operand: its text, and what each name stands for (a reference, or a reference and the meaning of
+    the subject's property it reads)."""
     text: str
-    uses: dict
+    arguments: dict
+
+
+def arguments(table: dict) -> FormulaArguments:
+    return FormulaArguments(argument={name: (FormulaArgument(value=ref[0], supplemental_semantic_ids=[ref[1]])
+                                             if isinstance(ref, tuple) else FormulaArgument(value=ref))
+                                      for name, ref in table.items()})
 
 
 def _operand(operand) -> dict:
@@ -268,9 +274,7 @@ def _operand(operand) -> dict:
         return {"Value": operand}
     if isinstance(operand, ModelReference):
         return {"ValueReference": TermValueReference(value=operand)}
-    if isinstance(operand, Expression):
-        return {"Expression": operand}
-    return {"Expression": Expression.from_text(operand.text, operand.uses)}
+    return {"Formula": TermFormula(value=operand.text), "Arguments": arguments(operand.arguments)}
 
 
 def condition(name: str, meaning: str | None, subject: ModelReference, operator: str, operand=None) -> StateCondition:
@@ -474,7 +478,7 @@ def a05(name):
     return one(name, cap)
 
 
-@fixture("a06-formula-uses")
+@fixture("a06-formula-arguments")
 def a06(name):
     cap = Cap(aas_id(name), "Dosing", lab("Dosing"))
     axis, container = cap.subject(0), cap.subject(1)
@@ -787,7 +791,7 @@ def total(iri_: str) -> ExternalReference:
 
 
 def metric(direction: str, text: str, table: dict) -> GoalMetric:
-    return GoalMetric(Direction=MetricDirection(value=direction), Expression=Expression.from_text(text, table))
+    return GoalMetric(Direction=MetricDirection(value=direction), Formula=TermFormula(value=text), Arguments=arguments(table))
 
 
 def preference_ref(batch: str, name: str) -> ModelReference:
@@ -1044,6 +1048,28 @@ def d15(name):
     return dosing(name, build)
 
 
+@fixture("d16-formula-syntax")
+def d16(name):
+    return dosing(name, lambda cap: cap.build([unit()], pre=[
+        condition("Content at least a sum", CV, cap.subject(0), "geq", Formula("2 +* 3", {}))]))
+
+
+@fixture("d17-formula-alias")
+def d17(name):
+    return dosing(name, lambda cap: cap.build(
+        [unit()], properties={"FillVolume": (2.0, lab("FillVolume"))}, pre=[
+            condition("Content at least the volume", CV, cap.subject(0), "geq",
+                      Formula("Volume + Other", {"Volume": cap.prop("FillVolume")}))]))
+
+
+@fixture("d18-formula-unused")
+def d18(name):
+    return dosing(name, lambda cap: cap.build(
+        [unit()], properties={"FillVolume": (2.0, lab("FillVolume"))}, pre=[
+            condition("Content at least the volume", CV, cap.subject(0), "geq",
+                      Formula("Volume", {"Volume": cap.prop("FillVolume"), "Spare": cap.prop("FillVolume")}))]))
+
+
 @fixture("d19-formula-linear")
 def d19(name):
     def build(cap):
@@ -1053,23 +1079,6 @@ def d19(name):
                   end=[effect("Unit gains a volume", CV, vial, "increase", number(1.0)),
                        effect("Unit's weight set", FILL_WEIGHT, vial, "assign", number(2.0))])
     return dosing(name, build)
-
-
-@fixture("d40-structure-kind-arity")
-def d40(name):
-    """An Apply of plus with one argument: plus takes two or more."""
-    return dosing(name, lambda cap: cap.build([unit()], pre=[condition(
-        "Content at least one", CV, cap.subject(0), "geq", Expression(term={
-            "Term_00": ExprApply.of(OM_PLUS, ExprValue(value="1.0"))}))]))
-
-
-@fixture("d41-structure-kind-symbol")
-def d41(name):
-    """An Apply of an operation the model does not know (arith1's power)."""
-    return dosing(name, lambda cap: cap.build([unit()], pre=[condition(
-        "Content at least a power", CV, cap.subject(0), "geq", Expression(term={
-            "Term_00": ExprApply.of("http://www.openmath.org/cd/arith1#power", ExprValue(value="2.0"),
-                                    ExprValue(value="3.0"))}))]))
 
 
 @fixture("d42-structure-kind-operator")

@@ -103,7 +103,7 @@ GOAL_PREFERENCE_WEIGHT = f"{BASE_URL}/goal/Preference/Weight/1/0"
 GOAL_METRIC = f"{BASE_URL}/goal/Metric/1/0"
 GOAL_METRIC_DIRECTION = f"{BASE_URL}/goal/Metric/Direction/1/0"
 # What a metric's Use may stand for besides a subject's state or a preference of the goal: the makespan of the plan
-# (seconds) and the sum of its actions' Costs. External references, the value of a Use.
+# (seconds) and the sum of its actions' Costs. External references, the value of an Argument.
 METRIC_TOTAL_TIME = f"{BASE_URL}/execution/Metric/TotalTime/1/0"
 METRIC_TOTAL_COST = f"{BASE_URL}/execution/Metric/TotalCost/1/0"
 EXECUTION_CONDITION_SET = f"{BASE_URL}/execution/ConditionSet/1/0"
@@ -121,16 +121,11 @@ EXECUTION_CONDITION_OPERATOR = f"{BASE_URL}/execution/Condition/Operator/1/0"
 EXECUTION_EFFECT_OPERATOR = f"{BASE_URL}/execution/Effect/Operator/1/0"
 EXECUTION_TERM_VALUE = f"{BASE_URL}/execution/Term/Value/1/0"
 EXECUTION_TERM_VALUE_REFERENCE = f"{BASE_URL}/execution/Term/ValueReference/1/0"
-# An arithmetic expression is a tree in the manner of MathML Content: Apply (<apply>) with the operation as its
-# supplemental semantic id (an OpenMath content-dictionary symbol), Value (<cn>), Symbol (<csymbol>, a constant) and a
-# ReferenceElement (<ci>, bound by the reference: EXECUTION_TERM_VALUE_REFERENCE).
-EXECUTION_EXPRESSION = f"{BASE_URL}/execution/Expression/1/0"
-EXECUTION_APPLY = f"{BASE_URL}/execution/Apply/1/0"
-EXECUTION_SYMBOL = f"{BASE_URL}/execution/Symbol/1/0"
+# An arithmetic operand is text: a Formula (infix) beside the Arguments (ReferenceElements) its names stand for.
+EXECUTION_TERM_FORMULA = f"{BASE_URL}/execution/Term/Formula/1/0"
+EXECUTION_FORMULA_ARGUMENTS = f"{BASE_URL}/execution/Term/Arguments/1/0"
+EXECUTION_FORMULA_ARGUMENT = f"{BASE_URL}/execution/Term/Argument/1/0"
 OPENMATH = "http://www.openmath.org/cd/"
-OM_PLUS, OM_MINUS, OM_TIMES = f"{OPENMATH}arith1#plus", f"{OPENMATH}arith1#minus", f"{OPENMATH}arith1#times"
-OM_DIVIDE, OM_UNARY_MINUS = f"{OPENMATH}arith1#divide", f"{OPENMATH}arith1#unary_minus"
-OM_MIN, OM_MAX, OM_PI = f"{OPENMATH}minmax1#min", f"{OPENMATH}minmax1#max", f"{OPENMATH}nums1#pi"
 # The identifiers of what a term does are OpenMath symbols (<CDBase>/<cd>#<name>, docs/execution-model.md 5.4): OpenMath's
 # own content dictionaries where it has the symbol (relation1, set1, logic1, quant1), the lab's where it has not
 # (docs/cd/exec-conditions.ocd, exec-effects.ocd, exec-temporal.ocd). The semantic id says the structure, the symbol the meaning.

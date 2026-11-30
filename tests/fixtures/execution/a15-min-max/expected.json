@@ -4,13 +4,21 @@
       "aas": "https://smartproductionlab.aau.dk/aas/fixtures/a15-min-max",
       "meaning": "lab:Dosing",
       "subjects": [
-        {"name": "This axis", "fixed": "https://smartproductionlab.aau.dk/aas/fixtures/a15-min-max"},
-        {"name": "Container in the nest", "standsFor": "https://smartproductionlab.aau.dk/Product"}
+        {
+          "name": "This axis",
+          "fixed": "https://smartproductionlab.aau.dk/aas/fixtures/a15-min-max"
+        },
+        {
+          "name": "Container in the nest",
+          "standsFor": "https://smartproductionlab.aau.dk/Product"
+        }
       ],
       "pre": [
         {
           "condition": {
-            "subject": {"subject": 0},
+            "subject": {
+              "subject": 0
+            },
             "property": "lab:Position",
             "op": "geq",
             "operand": {
@@ -18,12 +26,29 @@
                 "-": [
                   {
                     "min": [
-                      {"element": "CapabilityDescription/AuxiliaryCapabilities/Dosing/PropertySet/NestPosition/Value"},
-                      {"number": 80.0}
+                      {
+                        "alias": "NestPosition"
+                      },
+                      {
+                        "number": 80.0
+                      }
                     ]
                   },
-                  {"state": {"subject": 1, "property": "lab:RimHeight"}}
+                  {
+                    "alias": "RimHeight"
+                  }
                 ]
+              },
+              "arguments": {
+                "NestPosition": {
+                  "element": "CapabilityDescription/AuxiliaryCapabilities/Dosing/PropertySet/NestPosition/Value"
+                },
+                "RimHeight": {
+                  "state": {
+                    "subject": 1,
+                    "property": "lab:RimHeight"
+                  }
+                }
               }
             }
           }
@@ -37,18 +62,40 @@
       "duration": {
         "formula": {
           "max": [
-            {"number": 2.0},
+            {
+              "number": 2.0
+            },
             {
               "/": [
-                {"parameter": {"operation": "Skills/Dispense/Start/Start", "variable": "Volume"}},
-                {"element": "CapabilityDescription/AuxiliaryCapabilities/Dosing/PropertySet/FlowRate/Value"}
+                {
+                  "alias": "Volume"
+                },
+                {
+                  "alias": "FlowRate"
+                }
               ]
             },
-            {"number": 0.5}
+            {
+              "number": 0.5
+            }
           ]
+        },
+        "arguments": {
+          "Volume": {
+            "parameter": {
+              "operation": "Skills/Dispense/Start/Start",
+              "variable": "Volume"
+            }
+          },
+          "FlowRate": {
+            "element": "CapabilityDescription/AuxiliaryCapabilities/Dosing/PropertySet/FlowRate/Value"
+          }
         }
       },
-      "features": ["durative", "numeric"]
+      "features": [
+        "durative",
+        "numeric"
+      ]
     }
   },
   "goal": null,

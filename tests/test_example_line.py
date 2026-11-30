@@ -11,8 +11,8 @@ from basyx.aas import model
 from aas_model import build_from_model
 from aas_model.submodel_templates.execution import SYMBOL_NAMES
 from aas_model.constants import (
-    EXECUTION_AND, EXECUTION_APPLY, EXECUTION_CONDITION, EXECUTION_DURING, EXECUTION_EFFECT, EXECUTION_ONE_OF, EXECUTION_SUBJECT, LAB,
-    OM_DIVIDE, OM_MAX, OM_MIN, OM_MINUS, OM_PI, OM_PLUS, OM_TIMES, OM_UNARY_MINUS, PRODUCT_ASSET_TYPE, STATE_VARIABLE,
+    EXECUTION_AND, EXECUTION_CONDITION, EXECUTION_DURING, EXECUTION_EFFECT, EXECUTION_ONE_OF, EXECUTION_SUBJECT, LAB,
+    PRODUCT_ASSET_TYPE, STATE_VARIABLE,
 )
 from aas_model.batch_instances import BATCH_FACTORIES
 from aas_model.product_instances import PRODUCT_FACTORIES
@@ -53,50 +53,6 @@ def _knowledge(store, aas_id: str) -> list:
 
 def _semantic_id(element) -> str:
     return element.semantic_id.key[0].value if element.semantic_id else ""
-
-
-ARITHMETIC = {OM_PLUS: sum, OM_TIMES: math.prod, OM_MIN: min, OM_MAX: max, OM_MINUS: lambda a: a[0] - a[1],
-              OM_DIVIDE: lambda a: a[0] / a[1], OM_UNARY_MINUS: lambda a: -a[0]}
-
-
-def _expression_root(expression):
-    (root,) = expression.value
-    return root
-
-
-def _leaves(node):
-    """The references (MathML's ``ci``) of an expression's tree, in order."""
-    if isinstance(node, model.ReferenceElement):
-        yield node
-    elif _semantic_id(node) == EXECUTION_APPLY:
-        for argument in sorted(node.value, key=lambda e: e.id_short):
-            yield from _leaves(argument)
-
-
-def _evaluate_tree(node, leaf) -> float:
-    """An expression's tree as a number; ``leaf(reference_element)`` gives the value of a reference. Reads the tree,
-    never a text."""
-    if isinstance(node, model.ReferenceElement):
-        return leaf(node)
-    if isinstance(node, model.Property):
-        return float(node.value)
-    if _semantic_id(node) == EXECUTION_APPLY:
-        symbol = _meaning(node)
-        arguments = [_evaluate_tree(a, leaf) for a in sorted(node.value, key=lambda e: e.id_short)]
-        return ARITHMETIC[symbol](arguments)
-    assert _meaning(node) == OM_PI
-    return math.pi
-
-
-def _shape(store, node):
-    """An expression's tree as nested tuples (symbol, arguments...), for comparing two."""
-    if isinstance(node, model.ReferenceElement):
-        return (str(node.value), _meaning(node))
-    if isinstance(node, model.Property):
-        return float(node.value)
-    if _semantic_id(node) == EXECUTION_APPLY:
-        return (_meaning(node), *(_shape(store, a) for a in sorted(node.value, key=lambda e: e.id_short)))
-    return _meaning(node)
 
 
 def _meaning(element) -> str | None:
@@ -182,8 +138,7 @@ def test_conditions_and_effects_are_term_trees_in_the_capability_relations():
     rim = relations.get_referable(["ConditionSet", "Invariant", "Term_00"])
     assert _semantic_id(rim) == EXECUTION_CONDITION and _meaning(rim) == f"{LAB}Position"
     assert _subject(store, rim).display_name["en"] == "Needle axis"
-    rim_height = next(leaf for leaf in _leaves(_expression_root(rim.get_referable("Expression")))
-                      if _meaning(leaf) == f"{LAB}RimHeight")
+    rim_height = rim.get_referable(["Arguments", "RimHeight"])
     assert rim_height.value.resolve(store).display_name["en"] == "Container in the nest"
     assert _meaning(rim_height) == f"{LAB}RimHeight"
 
@@ -191,9 +146,9 @@ def test_conditions_and_effects_are_term_trees_in_the_capability_relations():
     assert _semantic_id(during) == EXECUTION_DURING
     immersion = during.get_referable("Term_00")
     assert _semantic_id(immersion) == EXECUTION_EFFECT and _meaning(immersion) == f"{LAB}OutletImmersion"
-    assert {_meaning(leaf) for leaf in _leaves(_expression_root(immersion.get_referable("Expression")))} == {
-        f"{LAB}Position", None, f"{LAB}InnerBottomHeight", f"{LAB}ContentVolume", f"{LAB}InnerDiameter"}
-    assert immersion.get_referable("Expression").display_name["en"].startswith("Position − NestPosition")   # a view
+    assert {use.id_short: _meaning(use) for use in immersion.get_referable("Arguments").value} == {
+        "Position": f"{LAB}Position", "NestPosition": None, "InnerBottomHeight": f"{LAB}InnerBottomHeight",
+        "ContentVolume": f"{LAB}ContentVolume", "InnerDiameter": f"{LAB}InnerDiameter"}
     weighing = description.get_referable(["AuxiliaryCapabilities", "Weighing"])
     assert sorted((when, SYMBOL_NAMES[t.get_referable("Operator").value]) for when, t in _terms(weighing, "ConditionSet")) == [
         ("Invariant", "unchanged"), ("Pre", "eq")]
@@ -343,7 +298,7 @@ def test_the_offered_filling_is_derived_and_bound_to_its_skill():
 
 
 def _unit_properties(store, element) -> set:
-    """The meanings of what the terms and Uses below an element say of a unit."""
+    """The meanings of what the terms and Arguments below an element say of a unit."""
     found = set()
     if isinstance(element, model.SubmodelElementCollection):
         subject = next((e for e in element.value if e.id_short == "Subject"), None)
@@ -444,11 +399,9 @@ def _said(store, container) -> dict:
 
 
 def _bound(term) -> tuple:
-    """What a term holds: its operator and value, expression (as a tree) or reference."""
+    """What a term holds: its operator and value, formula or reference."""
     named = {e.id_short: e for e in term.value}
-    target = named.get("Value") or named.get("Expression") or named.get("ValueReference")
-    if isinstance(target, model.SubmodelElementCollection):
-        return SYMBOL_NAMES[named["Operator"].value], _shape(None, _expression_root(target))
+    target = named.get("Value") or named.get("Formula") or named.get("ValueReference")
     return SYMBOL_NAMES[named["Operator"].value], target.value if isinstance(target, model.Property) else str(target.value) \
         if target else None
 
@@ -482,19 +435,18 @@ def _component_offers(store, aas) -> dict:
 
 
 def _evaluate(store, term, unit: dict) -> float:
-    """A condition's bound as a number: its value, the property it references, or its expression (a
-    unit's property, a reference naming the unit, at the vial's declared value)."""
+    """A condition's bound as a number: its value, the property it references, or its formula over its Arguments (a
+    unit's property, a Use naming the unit, at the vial's declared value)."""
     named = {e.id_short: e for e in term.value}
     if "Value" in named:
         return float(named["Value"].value)
     if "ValueReference" in named:
         return float(named["ValueReference"].value.resolve(store).value)
-
-    def leaf(reference) -> float:
-        used = reference.value.resolve(store)
-        return unit[_meaning(reference)] if isinstance(used, model.ReferenceElement) else float(used.value)
-
-    return _evaluate_tree(_expression_root(named["Expression"]), leaf)
+    values = {}
+    for use in named["Arguments"].value:
+        used = use.value.resolve(store)
+        values[use.id_short] = unit[_meaning(use)] if isinstance(used, model.ReferenceElement) else float(used.value)
+    return eval(named["Formula"].value, {"__builtins__": {}}, {"pi": math.pi, **values})
 
 
 SATISFIABLE = {"eq": lambda low, high, b: low <= b <= high, "lt": lambda low, high, b: low < b,
@@ -717,18 +669,10 @@ def test_every_capability_of_the_line_says_how_long_it_takes():
     from aas_model.resource_instances.modules.filling_module import MODULE
     duration = _submodel(store, MODULE, "CapabilityDescription").get_referable(
         ["OfferedCapabilities", "Filling", "CapabilityRelations", "Duration"])
-    root = _expression_root(duration.get_referable("Expression"))
-    names = {}                                                        # what each leaf stands for, by its target's idShort
-
-    def leaf(reference) -> float:
-        target = reference.value.resolve(store)
-        name = reference.value.key[-1].value
-        names.setdefault(name, []).append(target)
-        return 2.0 if name == "Volume" else float(target.value)       # Volume: the call's parameter
-
-    assert _evaluate_tree(root, leaf) == pytest.approx(8.6)
-    assert [float(t.value) for t in names["Value"]][:1] == [40.0] and {12.5, 0.2} <= {float(t.value) for t in names["Value"]}
-    assert duration.get_referable("Expression").display_name["en"] == "2 · Position / Speed + Volume / FlowRate + Weighing"
+    values = {use.id_short: float(use.value.resolve(store).value) for use in duration.get_referable("Arguments").value}
+    values["Volume"] = 2.0                                            # the call's parameter
+    assert values["Position"] == 40.0 and values["Speed"] == 12.5 and values["Weighing"] == 0.2
+    assert eval(duration.get_referable("Formula").value, {"__builtins__": {}}, values) == pytest.approx(8.6)
 
 
 def test_a_fond_planner_finds_the_outcomes_a_filling_can_have():

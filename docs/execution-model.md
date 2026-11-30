@@ -1,5 +1,14 @@
 # The execution model: specification
 
+> **Draft 5, 30 Nov 2026** takes arithmetic back to text, and keeps the typed, shallow logic of draft 4 as it is. A computed
+> operand is a `Formula` Property (`xs:string`, infix text) beside an `Arguments` SMC of ReferenceElements whose idShorts are
+> the names the formula uses (what draft 2 called `Uses`, renamed); a name binds to nothing else (5.5). The `Expression` tree
+> of draft 3 (`Apply`, `Symbol`, the OpenMath arithmetic symbols) is gone, and with it `structure.kind` for arity and for an
+> unknown arithmetic symbol; `formula.syntax`, `formula.alias` and `formula.unused` are back (section 11). Why: the tree was
+> deep (one SMC per operator and number), nobody reads it, and the binding of a name is local and checked. A formula may be
+> shown as MathML by a renderer (a view, for a plugin of the web UI later); it is never stored. Sections 5.1, 5.5, 8.3, 11, 15
+> and 16 change; the operators and connectives of draft 4 (5.2 to 5.4) do not.
+>
 > **Draft 4, 30 Nov 2026** makes every identifier of an operation a standard symbol IRI, and keeps the typed, shallow term
 > structure. The operators of atoms (`eq`, `geq`, `in`, `assign`, …), the connectives (`and`, `forall`, `when`, …) and the
 > trajectory constraints (`always`, `within`, …) are OpenMath content-dictionary symbols: OpenMath's own (`relation1`,
@@ -8,12 +17,8 @@
 > as a supplemental semanticId (5.2); the reading's `op` is the symbol's name in its dictionary (15). Sections 5.2 to 5.5,
 > 8.1, 11, 12, 15, 16 and 17 change; the structure (semanticIds, children, operands) does not.
 >
-> **Draft 3, 30 Nov 2026** makes arithmetic part of the term tree (revising plan D19, "the only text is arithmetic in a
-> Formula"): an operand that is computed is an `Expression`, a tree after MathML Content (`Apply`, number, constant,
-> reference) whose operations are OpenMath symbols. No formula string and no `Uses` remain in an AAS; section 5.5 is
-> rewritten, `formula.syntax`, `formula.alias` and `formula.unused` are gone (section 11), and the reading of an
-> operand changes (section 15: `uses` disappears, leaves are inline). Authoring formats may still write a formula as
-> text, which the writer parses once (5.5).
+>
+> **Draft 3, 30 Nov 2026** made arithmetic a tree (`Expression`, MathML Content); draft 5 supersedes it (16).
 >
 > **Draft 2, 30 Nov 2026** adds what the earlier AIPlanning model had (PDDL's metrics, processes and events, trajectory
 > constraints and preferences) and `min`/`max` in formulas: Cost (5.8), Processes and Events (7.1), Derivations (7.2),
@@ -52,8 +57,9 @@ matching only), and how the tree is built (Phases 6 and 7).
   `…/variables/Knowledge/1/0`; goals `…/goal/Condition/1/0`.
 - **Meaning** (which property, which outcome, what a requirement is) is a supplemental semanticId from the lab
   vocabulary (`lab:` = `https://smartproductionlab.aau.dk/semantics/`, AAU-AASPIRE/ontologies). Nothing is
-  matched by idShort or display name: an idShort like `Term_00` only orders, and a display name is for people.
-- **Symbol** (what an operation is: an operator, a connective, a trajectory constraint, an arithmetic operation) is an
+  matched by idShort or display name: an idShort like `Term_00` only orders, and a display name is for people, with one
+  exception: the idShorts in `Arguments` are the names a formula uses (5.5).
+- **Symbol** (what an operation is: an operator, a connective, a trajectory constraint) is an
   OpenMath symbol IRI `<CDBase>/<cd>#<name>`: with CDBase `http://www.openmath.org/cd` for OpenMath's own dictionaries
   (`relation1#geq`), with CDBase `https://smartproductionlab.aau.dk/cd` for the lab's (`exec-effects#assign`). The rule
   throughout: **the semanticId says the structure, the symbol and the vocabulary term the meaning**. The lab's dictionaries
@@ -77,8 +83,8 @@ CapabilityContainer
    ├─ Subjects                                 SML of ReferenceElements (section 4)
    ├─ ConditionSet   Pre · Invariant · Post    terms (section 5)
    ├─ EffectSet      Start · During · End      terms
-   ├─ Duration       Value | Expression        seconds (section 5.7)
-   ├─ Cost           Value | Expression        in the metric's unit (section 5.8)
+   ├─ Duration       Value | Formula + Arguments    seconds (section 5.7)
+   ├─ Cost           Value | Formula + Arguments    in the metric's unit (section 5.8)
    └─ Translation    Call · Reply              Lua Blobs, for the behaviour tree (section 9)
 ```
 
@@ -126,7 +132,7 @@ One property of one subject. Children:
 | (the term itself) | `exec:Condition` or `exec:Effect` | its **property**: exactly one supplemental semanticId, a vocabulary property [`structure.meaning`] |
 | `Subject` | `exec:Term/Subject` | ModelReference to an item of the capability's (or goal's) Subjects, or to the `Variable` of an enclosing quantifier [`reference.subject`] |
 | `Operator` | `exec:Condition/Operator` or `exec:Effect/Operator` | Property, `xs:anyURI`: the IRI of one of the operator symbols of 5.4 [`structure.kind`] |
-| operand | | exactly one of `Value`, `ValueReference`, `Expression`; none for `measured`, `unchanged` and `clear`, and none for a Process's effects, whose Rate is the amount per second [`structure.operand`] |
+| operand | | exactly one of `Value`, `ValueReference`, `Formula` + `Arguments`; none for `measured`, `unchanged` and `clear`, and none for a Process's effects, whose Rate is the amount per second [`structure.operand`] |
 | `Rate` | `exec:Effect/Rate` | End effects, optional, and a Process's effects, required (7.1) [`structure.rate`]: a reference to the rate the change runs at |
 
 **Operands.**
@@ -137,12 +143,12 @@ One property of one subject. Children:
 | `ValueReference` to a Subjects item | ModelReference ending in `Subjects/<i>` | the subject's bound identity (`HeldBy := This module`) |
 | `ValueReference` to an Operation variable | ModelReference passing through an Operation (`Skills/Dispensing/Start/Start/Volume`) | the value the call sent (input) or the device answered (output); known when the call is made or answered |
 | `ValueReference` to another element | ModelReference to a Property or Range of an AAS: a PropertySet `Value`, a step binding of a composite skill, another capability's `Duration/Value` | a constant, read with the model |
-| `Expression` | section 5.5: one arithmetic tree, whose leaves are numbers, constants and references of the forms above (a plain `Value` or `ValueReference` needs no Expression) | a number |
+| `Formula` + `Arguments` | section 5.5 | a number |
 
-A reference in an Expression (a leaf, 5.5) is any of the references above, or a **subject's property**: a reference to a
-Subjects item (or quantifier Variable) with the property's meaning as the reference's supplemental semanticId
-(`Subjects/1`, `lab:RimHeight`). That reads the subject's state variable (or, for a unit, a constant of its product type:
-section 7).
+An `Argument` is a ReferenceElement whose idShort is the name the formula uses; its value is any of the references above, or a **subject's
+property**: a reference to a Subjects item (or quantifier Variable) with the property's meaning as the Argument's
+supplemental semanticId (`RimHeight → Subjects/1`, `lab:RimHeight`). That reads the subject's state variable (or, for
+a unit, a constant of its product type: section 7).
 
 A reference never points at a state variable's declaration; state is read through a subject and a meaning.
 
@@ -177,7 +183,7 @@ phase or a Goal, is an error [`structure.placement`]. A OneOf must not nest in a
 
 A quantifier declares its own variable: `Variable` (`exec:Variable`) is a ReferenceElement **inside the
 quantifier** whose value is an ExternalReference to what it ranges over (as a run-time subject's is), with a
-displayName ("Any vial on the tray"). Atoms in its `Body` name it as their `Subject` (or as a leaf of an Expression) by a
+displayName ("Any vial on the tray"). Atoms in its `Body` name it as their `Subject` (or in an Argument) by a
 ModelReference to that `Variable` element. Scope is containment: a reference to the Variable of a quantifier that
 does not enclose the term is an error [`reference.scope`].
 
@@ -230,66 +236,14 @@ symbol in a condition, a word like `equal` of draft 3) is a **`structure.kind`**
 `operator.*` apply to a known symbol only. A reader keys them by the symbol (name `geq`), never by a string compared with a
 word.
 
-### 5.5 Expressions
+### 5.5 Formulas
 
-An `Expression` (`exec:Expression/1/0`) holds **exactly one node**, `Term_00`: the root of an arithmetic tree. There is no
-formula string and no alias table: the references are the operands, in place. The tree follows **MathML Content markup**
-(`apply`, `cn`, `ci`, `csymbol`), with the **OpenMath content dictionaries** `arith1`, `minmax1` and `nums1` as the identifiers
-of the operations. Why: a standard vocabulary for the operators instead of one of our own; positional arguments, as in
-MathML; and nothing in it collides with the consumers, whose own forms (PDDL's numeric expressions `+ - * /`, with
-`min`/`max` expanded or computed at grounding by its compilers; GTPyhop's Python evaluation) each a reader produces
-from the tree. Same split as everywhere in the model: the semanticId says the structure, the supplemental semanticId the
-meaning.
-
-| Node | MathML | Element | semanticId (supplemental semanticId) | Arguments |
-|---|---|---|---|---|
-| operation | `apply` | SMC | `exec:Apply` (the operation: an OpenMath symbol, below) | its children, in the order of their idShorts `Term_00`, `Term_01`, … |
-| number | `cn` | Property, `xs:double` | `exec:Term/Value` | none; in the unit of the property the term is about |
-| constant | `csymbol` | SMC with no children | `exec:Symbol` (`http://www.openmath.org/cd/nums1#pi`) | none |
-| name | `ci` | ReferenceElement | `exec:Term/ValueReference` | none; the reference is the binding (the forms of 5.1) |
-
-| Operation (OpenMath symbol, `http://www.openmath.org/cd/…`) | Arguments | Key in the reading (15) |
-|---|---|---|
-| `arith1#plus` | two or more | `+` |
-| `arith1#times` | two or more | `*` |
-| `arith1#minus` | exactly two: `Term_00` minuend, `Term_01` subtrahend | `-` |
-| `arith1#divide` | exactly two: `Term_00` numerator, `Term_01` denominator | `/` |
-| `arith1#unary_minus` | exactly one | `neg` |
-| `minmax1#min`, `minmax1#max` | two or more | `min`, `max` |
-| `nums1#pi` (a Symbol) | | `{"pi": true}` |
-
-Any argument position holds an Apply or a leaf. An Expression whose root is a leaf is a single operand (a Metric of one
-name). An Apply with the wrong number of arguments, an Expression without exactly one node, an Apply without exactly
-one operation symbol or with one that is not in the table (`arith1#power`), or a node of another kind is a
-**`structure.kind`** finding at the Apply (the rule that already covers an `Or` with one member: no new code); a Value
-that is not `xs:double` is `operand.type`; a leaf that is not a number (a reference to a Subjects item without a property, to a string) is `operand.type`. 
-
-**One vocabulary, two shapes.** With draft 4 the comparisons' and the logic's identifiers are OpenMath's too, so the vocabulary
-of the whole term (arithmetic, comparison, logic, quantifiers, membership) is that of MathML Content and OpenMath, the lab's
-dictionaries adding what they have no symbol for (updates, trajectory constraints). The **tree stays typed and shallow**: an
-atom is one level (Subject, Operator, operand), not an `apply(geq, apply(property, subject), operand)` of three, and each
-kind is an SMC of its own semanticId with its own children, so a template and SHACL shapes can check it (which children,
-which types) and a reader can dispatch on the semanticId without interpreting a symbol. Only inside an Expression, where
-the shape is free recursion, is the node generic (`Apply`) and the symbol decides.
-
-Numbers are in the unit of the property the term is about (its concept description); literals carry no units, and the
-author converts (`1000 · ContentVolume` for mL to mm³). An Expression is **linear** in every reference that names a state
-variable some effect in the domain changes [`formula.linear`]: two such references multiplied, or one divided by another's
-value, are refused (a `times` with two or more arguments that read a changing state, or a `divide` whose `Term_01` reads one); constants and parameters may multiply and divide freely. `min` and `max` (draft 2) are piecewise linear, so a
-planner that handles a changing state only through linear terms cannot take them over one: a `min` or `max` over a
-changing state counts as **non-linear** where the condition is watched over time (an Invariant, a Process's condition, an
-Event's condition) [`formula.linear`]. Over constants and parameters it is allowed anywhere, and over a changing state
-where the value is read at one instant (a Pre, a Post, an effect's operand, a Duration, a Cost, a goal's condition and
-metric).
-
-**The display name is a view.** The root `Expression`'s displayName may state the formula as text for people
-(`NestPosition − RimHeight + InsertDepth`), generated by the writer from the tree. It is never read by any consumer and
-never checked: when it and the tree differ, the tree is the model. The one-line view of an effect
-(`end Unit.ContentVolume += Volume`) is generated for tests, logs and documentation and never stored.
-
-**Authoring formats.** Where a person writes a formula (a module specification, aas-model's builders), it may be written
-as text, and the writer (modreg for the module specs; `Expression.from_text` in aas-model) parses it once into this tree.
-That grammar is an authoring grammar, not a model rule (W3C EBNF):
+A computed operand is a **`Formula`** (`exec:Term/Formula`), a Property of `xs:string` holding infix text, beside an
+**`Arguments`** SMC (`exec:Term/Arguments`) of ReferenceElements (`exec:Term/Argument`). The idShort of each Argument is a name the
+formula uses, and its value is what the name stands for (the forms of 5.1: a parameter, a property of the capability, an Operation
+variable, a subject's property with its meaning as supplemental semanticId; in a Metric also the references of 8.3). **A name binds
+only to the formula's own Arguments**: never to an idShort elsewhere, never to an enclosing formula's, never by display name. The
+formula is the only text in the model besides identifiers (W3C EBNF):
 
 ```ebnf
 Formula    ::= Term ( ( "+" | "-" ) Term )*
@@ -297,13 +251,28 @@ Term       ::= Factor ( ( "*" | "/" ) Factor )*
 Factor     ::= Number | "pi" | Name | Function | "(" Formula ")" | "-" Factor
 Function   ::= ( "min" | "max" ) "(" Formula ( "," Formula )+ ")"     /* two or more arguments */
 Number     ::= Digit+ ( "." Digit+ )? ( [eE] [+-]? Digit+ )?
-Name       ::= [A-Za-z_] [A-Za-z0-9_]*     /* bound by the format to a reference; "pi", "min" and "max" are not names */
+Name       ::= [A-Za-z_] [A-Za-z0-9_]*     /* an idShort in this formula's Arguments; "pi", "min" and "max" are not names */
 ```
 
-Whitespace is ignored. A chain of one operator (`a + b + c`, `a * b * c`) becomes **one** n-ary `plus` or `times`; `-` and
-`/` are binary and left-associative (`a - b - c` is `minus(minus(a, b), c)`); a bracketed group stays a node of its own
-(`a + (b + c)`). Every name must be bound and every binding used: the writer refuses a text with a name it cannot bind or
-a binding it does not use (what `formula.alias` and `formula.unused` once reported on the AAS).
+Whitespace between tokens is ignored; `min`, `max` and `pi` are the names of OpenMath's `minmax1#min`, `minmax1#max` and
+`nums1#pi` and are reserved (no Argument may be called so). The formula must parse [`formula.syntax`], every name in it must be
+an Argument [`formula.alias`], and every Argument should be used [`formula.unused`, warning]. The parse is the reading's AST
+(15): `+` and `*` flat (`a + b + c` is one node of three), `-` and `/` of exactly two, unary minus `neg`, `min` and `max` of two
+or more, numbers as floats. Numbers are in the unit of the property the term is about (its concept description); literals carry no
+units, and the author converts (`1000 * ContentVolume` for mL to mm³).
+
+**Linearity** is a rule on the parsed formula. It is linear in every name whose Argument is a state variable some effect in the
+domain changes [`formula.linear`]: two such names multiplied, or one divided by another's value, are refused (a `*` node with two
+or more of them, or a `/` whose divisor reads one); constants and parameters may multiply and divide freely. `min` and `max`
+(draft 2: `max(2, Stroke / Speed)`) are piecewise linear, so a planner that handles a changing state only through linear terms
+cannot take them over one: a `min` or `max` over a changing state counts as **non-linear** where the condition is watched over
+time (an Invariant, a Process's condition, an Event's condition) [`formula.linear`]. Over constants and parameters it is allowed
+anywhere, and over a changing state where the value is read at one instant (a Pre, a Post, an effect's operand, a Duration, a
+Cost, a goal's condition and metric).
+
+**Views.** A renderer may show a formula as MathML (Presentation, for people; or Content, for tools that want a tree), built from
+the parse: a view, for example a plugin of the web UI later, never stored and never read by a consumer. The one-line view of an
+effect (`end Unit.ContentVolume += Volume`) is generated for tests, logs and documentation and never stored.
 
 ### 5.6 Phases and their meaning
 
@@ -334,7 +303,7 @@ means **unknown**, not false.
 ### 5.7 Duration
 
 The action's duration, in seconds, is, in this order:
-1. the `Duration` element of the CapabilityRelations (`Value`, or `Expression`), if there is one;
+1. the `Duration` element of the CapabilityRelations (`Value`, or `Formula` + `Arguments`), if there is one;
 2. otherwise, from the End effects with a Rate: `|operand| / rate` for `increase` and `decrease`,
    `|operand − value at start| / rate` for `assign`; the longest of them;
 3. otherwise unknown: consumers that need durations refuse the capability by name (feature `durative`, section 12).
@@ -342,7 +311,7 @@ The action's duration, in seconds, is, in this order:
 ### 5.8 Cost
 
 `Cost` (`exec:Cost`), beside `Duration` in the CapabilityRelations, is what one execution of the action costs, in the unit
-of the goal's `Metric` (8.3): `Value` or `Expression`, as a Duration is (`max(2, Stroke / Speed)` is as good a cost as a
+of the goal's `Metric` (8.3): `Value` or `Formula` + `Arguments`, as a Duration is (`max(2, Stroke / Speed)` is as good a cost as a
 duration). A plan's `total-cost` is the sum of the Costs of its actions; an action without a Cost counts 0. Feature
 `action-costs`. A consumer without a metric ignores it.
 
@@ -354,7 +323,8 @@ Dosing  (FillingModule, AuxiliaryCapabilities)        RealizedBy Pump/Skills/Dis
   S1 Container in the nest → …/Product                            (run-time: a unit)
   Pre        S0.Position ≥ PropertySet/FillPosition                                      "Needle at fill depth"
   Invariant  S0.Position ≥ NestPosition − RimHeight + InsertDepth                        "Needle inside the rim"
-               Expression: plus(minus(PropertySet/NestPosition, S1 · lab:RimHeight), PropertySet/InsertDepth)
+               Arguments NestPosition → PropertySet/NestPosition · RimHeight → S1 · lab:RimHeight
+               InsertDepth → PropertySet/InsertDepth
   During     S1.OutletImmersion := Position − NestPosition + InnerBottomHeight
                                    + 1000 · ContentVolume / (pi · InnerDiameter² / 4)    "Outlet immersion"
 ```
@@ -377,10 +347,10 @@ and where they are kept:
 - **Kinds** (D36). A variable is **observed** if exactly one AIMC mapping of the same AAS sinks into it, **derived**
   if its meaning is `lab:derived` in the vocabulary (no mapping, no `Initial`), and **asserted** otherwise. Two
   mappings sinking into one variable, or a mapping sinking into a derived one, is an error [`declaration.kind`].
-- **Resolution.** Every (subject, property) an atom or a leaf of an Expression reads or changes must resolve to a declaration
+- **Resolution.** Every (subject, property) an atom or Argument reads or changes must resolve to a declaration
   [`declaration.missing`]: for a fixed subject, a StateVariable of its AAS's Knowledge whose Subject is that AAS or
   element; for a unit, the product type's Knowledge (checked when the batch is known); for a run-time resource
-  subject, the Knowledge of each AAS it may be bound to (checked when the planner grounds it). A leaf may also read a
+  subject, the Knowledge of each AAS it may be bound to (checked when the planner grounds it). An Argument may also read a
   **constant** of a unit (`RimHeight`, `InnerDiameter`): a Property of the product type with that meaning, outside the
   Knowledge.
 - An effect must target a declared state variable [`effect.target`]; a `BasicConstraint` in a ConstraintSet must
@@ -479,19 +449,19 @@ costs the Weight, **per violating unit**, in the Metric.
 
 ### 8.3 Metric (feature `metric`)
 
-`Metric` (`…/goal/Metric/1/0`) says what a plan is judged by: `Direction` (`minimize` or `maximize`) and an `Expression`
-(5.5; `min` and `max` allowed; always an Expression, its root a leaf where the metric is one name). A reference leaf stands for one of:
+`Metric` (`…/goal/Metric/1/0`) says what a plan is judged by: `Direction` (`minimize` or `maximize`) and a `Formula` with `Arguments`
+(5.5; `min` and `max` allowed). An Argument stands for one of:
 
-| Leaf | Reference | Value |
+| Argument | Reference | Value |
 |---|---|---|
 | `total-time` | ExternalReference to `exec:Metric/TotalTime/1/0` | the plan's makespan, seconds |
 | `total-cost` | ExternalReference to `exec:Metric/TotalCost/1/0` | the sum of its actions' Costs (5.8) |
 | a preference | ModelReference to a Preference of this Goal | its penalty: its `Weight` times the number of units that violate it |
 | state | a reference to a Subjects item, the property's meaning as supplemental semantic id | the property's value in the final state; summed over the units where the subject is a unit |
 
-A reference leaf that is none of these (an unknown external reference, a preference that is not in this Goal) is an error
+An Argument that is none of these (an unknown external reference, a preference that is not in this Goal) is an error
 [`metric.unknown`]. A goal with Preferences and no Metric is read with the metric *minimize the sum of the penalties*. A
-preference no leaf refers to adds nothing where a Metric exists. The units of `total-time` and `total-cost` are not
+preference no Argument refers to adds nothing where a Metric exists. The units of `total-time` and `total-cost` are not
 reconciled: the author's formula weighs them.
 
 ## 9. Translation (summary; D34, D38)
@@ -535,7 +505,7 @@ path of the element. Fixture group D holds one invalid model per code.
 
 | Code | Severity | Rule | Section |
 |---|---|---|---|
-| `structure.kind` | error | a term's semanticId is a known kind; its children are the kind's; a connective or trajectory constraint carries its own symbol; an Operator is a symbol of its kind's list (5.4); an Apply has a known operation symbol and its arity | 5, 5.2, 5.4, 5.5, 8.1 |
+| `structure.kind` | error | a term's semanticId is a known kind; its children are the kind's; a connective or trajectory constraint carries its own symbol; an Operator is a symbol of its kind's list (5.4) | 5, 5.2, 5.4, 8.1 |
 | `structure.meaning` | error | an atom has exactly one supplemental semanticId, a vocabulary property | 5.1 |
 | `structure.operand` | error | exactly one operand, or none for `measured`, `unchanged`, `clear` | 5.1 |
 | `structure.rate` | error | Rate only on End effects and on a Process's effects | 5.1, 7.1 |
@@ -545,12 +515,15 @@ path of the element. Fixture group D holds one invalid model per code.
 | `reference.unresolved` | error | every reference resolves | 5.1 |
 | `reference.subject` | error | an atom's Subject is an item of Subjects or an enclosing quantifier's Variable | 5.1 |
 | `reference.scope` | error | a quantifier's Variable is used only inside it | 5.3 |
-| `operand.type` | error | a literal's valueType matches the property's value type; an Expression's Value is `xs:double` and its leaves are numbers | 5.1, 5.5 |
+| `operand.type` | error | a literal's valueType matches the property's value type | 5.1 |
 | `operator.cardinality` | error | the operator symbol suits the property's cardinality and value type (`set1#in` on a set, `relation1#lt` on a number) | 5.4 |
 | `operator.unchanged` | error | `exec-conditions#unchanged` only in Invariant | 5.4 |
 | `operator.during` | error | During only `exec-effects#assign` | 5.4 |
 | `operator.equal-measured` | warning | no `relation1#eq` on a measured property | 5.4 |
-| `formula.linear` | error | an Expression is linear in the states that change; no `min`/`max` over one where it is watched over time | 5.5 |
+| `formula.syntax` | error | the formula parses | 5.5 |
+| `formula.alias` | error | every name in the formula is an Argument of its own `Arguments` | 5.5 |
+| `formula.unused` | warning | every Argument is used by the formula | 5.5 |
+| `formula.linear` | error | the parsed formula is linear in the states that change; no `min`/`max` over one where it is watched over time | 5.5 |
 | `effect.conflict` | error | no two assigns of one variable in one phase | 5.6 |
 | `effect.target` | error | an effect targets a declared state variable | 7 |
 | `declaration.vocabulary` | error | value type and cardinality come from the vocabulary and agree with it | 7 |
@@ -565,7 +538,7 @@ path of the element. Fixture group D holds one invalid model per code.
 | `derivation.missing` | error | every derived variable other than `lab:Location` has a Derivation | 7.2 |
 | `goal.time` | error | a `Within`'s Time is a positive number | 8.1 |
 | `preference.weight` | error | a Preference has a Weight, not negative | 8.2 |
-| `metric.unknown` | error | every reference leaf of a Metric is total-time, total-cost, a preference of the Goal, or a subject's state | 8.3 |
+| `metric.unknown` | error | every Argument of a Metric is total-time, total-cost, a preference of the Goal, or a subject's state | 8.3 |
 | `translation.realized-by` | error | a capability with a Translation is realized by exactly one Operation | 9 |
 | `translation.coverage` | error | Call covers the inputs; Reply names declared outcomes and errors (the line planner's compiler) | 9 |
 | `level.widening` | error | a specialization only narrows and adds | 10 |
@@ -584,7 +557,7 @@ LossReport; what it cannot relax safely it refuses).
 | `disjunctive-conditions` | `Or` |
 | `existential-conditions`, `universal-conditions` | `Exists`, `ForAll` in conditions |
 | `universal-effects`, `conditional-effects` | `ForAll` in effects, `When` |
-| `numeric` | comparisons other than `eq`/`neq` (`lt`, `leq`, `gt`, `geq`), `increase`, `decrease`, expressions over state |
+| `numeric` | comparisons other than `eq`/`neq` (`lt`, `leq`, `gt`, `geq`), `increase`, `decrease`, formulas over state |
 | `durative` | `Invariant`, `During`, `Start` effects, a known duration |
 | `continuous` | a `Rate` |
 | `non-deterministic` | `OneOf`, `measured` |
@@ -751,7 +724,7 @@ these paths unique across its AASs (a reader of a whole line keys by AAS id and 
   the IRI: the name is what the dictionary calls the symbol, so the table is mechanical (the part after `#`), a reader needs no
   second vocabulary, and the keys of connectives and of constraints are the same names they had.
 
-  | Use | Name (symbol after `#`) | Dictionary (CDBase `http://www.openmath.org/cd` or the lab's `https://smartproductionlab.aau.dk/cd`) | Draft 3's word |
+  | For | Name (symbol after `#`) | Dictionary (CDBase `http://www.openmath.org/cd` or the lab's `https://smartproductionlab.aau.dk/cd`) | Draft 3's word |
   |---|---|---|---|
   | condition's `op` | `eq`, `neq`, `lt`, `leq`, `gt`, `geq` | `relation1` | `equal`, `notEqual`, `less`, `lessOrEqual`, `greater`, `greaterOrEqual` |
   | | `in`, `notin` | `set1` | `contains`, `notContains` |
@@ -761,7 +734,7 @@ these paths unique across its AASs (a reader of a whole line keys by AAS id and 
   | | `exists`, `forall` | `quant1` | the same |
   | | `when`, `oneOf` | lab `exec-effects` | the same |
   | constraint's `kind` | `always`, `sometime`, `atMostOnce`, `sometimeBefore`, `sometimeAfter`, `within` | lab `exec-temporal` | the same |
-  | formula's key | `+` `*` `-` `/` `neg` `min` `max` `pi` | `arith1`, `minmax1`, `nums1` (arithmetic keeps its signs: they are what the formula looks like, and the draft 3 fixtures hold) | the same |
+  | formula's key (the parse of the text, 5.5) | `+` `*` `-` `/` `neg` `min` `max` `pi` | none in the AAS: the signs of the text; `min`, `max` and `pi` are the names of `minmax1#min`, `minmax1#max` and `nums1#pi` | the same |
 
 - **Operands:** `{"number": 2.0}`, `{"boolean": true}`, `{"string": "…"}`, `{"iri": "lab:InTolerance"}` (literals);
   `{"subject": i}` or `{"variable": "v0"}` (an identity); `{"parameter": {"operation": "<idShort path>", "variable":
@@ -769,23 +742,20 @@ these paths unique across its AASs (a reader of a whole line keys by AAS id and 
   `Skills/Dispense/Start/Start`, the command's collection, then its Operation); `{"element": "<idShort path>"}` (a constant of the same AAS, its path from the
   submodel's idShort; of another AAS `{"element": "<submodel id>#<idShortPath>"}`, the form of section 13); `{"state": {"subject": i,
   "property": IRI}}` or `{"state": {"variable": "v0", "property": IRI}}` (a subject's or a quantifier variable's
-  property, in a formula only); `{"formula": AST}` (an Expression, draft 3), see the next item.
-- **Formulas** (draft 3): `{"formula": AST}` with AST `{"number": x}` (a Value), `{"pi": true}` (the Symbol `nums1#pi`),
-  a leaf as an operand object inline (`{"element": …}`, `{"parameter": …}`, `{"state": …}`; in a metric also `{"metric": …}`
-  and `{"violations": …}`), and an Apply as one key by its operation's OpenMath symbol: `arith1#plus` is `{"+": [AST, …]}`,
-  `arith1#times` `{"*": [AST, …]}` (two or more arguments, a **flat list**: `a + b + c` is `{"+": [a, b, c]}`; the reading
-  does not normalize a tree, a nested plus stays nested), `arith1#minus` `{"-": [a, b]}`, `arith1#divide` `{"/": [a, b]}`,
-  `arith1#unary_minus` `{"neg": AST}`, `minmax1#min` and `minmax1#max` `{"min": [AST, …]}` and `{"max": [AST, …]}`. The
-  arguments are in the order of their idShorts, every one listed. `uses` no longer exists. An unknown symbol or a wrong
-  arity is `structure.kind` (5.5).
+  property, in Arguments only); `{"formula": AST, "arguments": {"Name": operand}}` (draft 5: the key is `arguments`, the idShorts of the
+  Arguments, one entry for each, each an operand and none a formula) with AST `{"number": x}`, `{"pi": true}`, `{"alias": "X"}` (a
+  name of the formula, a key of `arguments`), `{"neg": AST}`, `{"+": [AST, ...]}` and `{"*": [AST, ...]}` flat (every operand of
+  a chain listed, two or more), `{"-": [AST, AST]}` and `{"/": [AST, AST]}` of exactly two, left-associative as parsed, brackets
+  not in the tree.
 - **Duration:** an operand, or `null` where none is stated (5.7's rule 2 is an evaluator's, not the reader's).
 - **Cost** (draft 2): `"cost": operand`, **absent where none is stated** (the new keys of draft 2 are absent where they do not
   apply, so that a reading of draft 1 is still one of draft 2).
+- **Formulas with `min`/`max`:** AST `{"min": [AST, AST, ...]}` and `{"max": [...]}`, every argument listed (not left-associated).
 - **Identities** of elements (a fixed subject that is an element, a Knowledge variable's subject) are written as the
   state store names them (section 13): `<submodel id>#<idShortPath>`, the path without the submodel's idShort.
 - **Features:** sorted names of section 12 (a Cost adds `action-costs`; a Process `processes` and `continuous`, an Event
   `events`; a Derivation `derived`; a goal `trajectory-constraints`, `preferences`, `metric`; `numeric` also counts a `min`/`max`
-  over a state, and `increase`/`decrease` of a Process). `numeric` counts an Expression only where a leaf reads a subject's state;
+  over a state, and `increase`/`decrease` of a Process). `numeric` counts a formula only where an Argument reads a subject's state;
   `durative` counts an explicit Duration, an Invariant, a During or a Start effect, not a duration a Rate implies.
 - **Not in the reading:** RealizedBy, GeneralizedBy and ComposedOf (the validator reads them; the rules of
   sections 9 and 10 report through findings). A container without CapabilityRelations (a product's required
@@ -801,7 +771,7 @@ these paths unique across its AASs (a reader of a whole line keys by AAS id and 
   "sometimeAfter" | "within", …}` with `"condition": [terms]` (always, sometime, atMostOnce, within), `"trigger": [terms]` and
   `"witness": [terms]` (sometimeBefore, sometimeAfter) and `"time": 600.0` (within; a float, seconds). `preferences` is
   `[{"id": idShort, "weight": 5.0, "condition": [terms]}]` (`weight` absent where the model has none). `metric` is
-  `{"direction": "minimize" | "maximize", "operand": {"formula": AST}}`, whose leaves are
+  `{"direction": "minimize" | "maximize", "operand": {"formula": AST, "arguments": {…}}}`, whose arguments are operands, or
   `{"metric": "total-time"}`, `{"metric": "total-cost"}`, `{"violations": "<Preference id>"}` (its penalty, 8.3) and the state
   operand `{"state": {"subject": i, "property": IRI}}` of 5.1.
 - **Dynamics** (draft 2): `"dynamics": {"<path>": {"aas": id, "kind": "process" | "event", "subjects": […], "condition": [terms],
@@ -816,9 +786,8 @@ these paths unique across its AASs (a reader of a whole line keys by AAS id and 
   is reported for an effect without a declaration, `declaration.missing` for a read. What breaks a kind's shape and has
   no code of its own (a missing `Operator`, `Variable`, `Body`, `Condition` or `Then`; an operator whose symbol is not in the kind's
   list (5.4; reported at the `Operator`); a connective or constraint without its own symbol; an `Or` or a `OneOf` with fewer than two members; an unknown term semanticId) is `structure.kind`; a missing
-  `Subject` is `reference.subject`; an Apply that breaks the shape of 5.5 (arity, operation symbol) is `structure.kind`, at the
-  Apply; `formula.linear` is reported at the `Expression`, `metric.unknown` at the leaf.
-- **Whose findings.** The reader reports the `structure.*` and `reference.*` codes as it reads, and never raises; the other codes are the validator's, over the reading. A valid fixture has none; an invalid fixture (group D) states exactly its one finding and
+  `Subject` is `reference.subject`; `formula.alias` is reported once per formula, at its `Formula`, `formula.unused` at the unused `Arguments/<name>`, `formula.syntax` and `formula.linear` at the `Formula`, `metric.unknown` at the Argument.
+- **Whose findings.** The reader reports the `structure.*`, `reference.*` and `formula.syntax`, `formula.alias` and `formula.unused` codes as it reads, and never raises; the other codes are the validator's, over the reading. A valid fixture has none; an invalid fixture (group D) states exactly its one finding and
   may leave the rest of the reading out.
 
 ## 16. Where aas-model differs, and what Phase 1 changes
@@ -832,10 +801,15 @@ these paths unique across its AASs (a reader of a whole line keys by AAS id and 
   the earlier AIPlanning model had and draft 1 dropped (D22 asked for every formalism): Cost (5.8), `min`/`max` (5.5),
   Processes, Events and Derivations (7), Constraints, Preferences and Metric (8). Nothing of draft 1 changes: every
   draft 1 model is a draft 2 model, and its reading is unchanged.
-- **Draft 3 supersedes plan D19** ("the only text is arithmetic in a Formula, every name declared in Uses"): arithmetic is part
-  of the term tree (5.5). `TermFormula`, `FormulaUses` and `FormulaUse` are gone from aas-model's templates (`Expression`, `ExprApply`,
-  `ExprValue`, `ExprSymbol`, `ExprReference` replace them); a Rate stays a reference and a `Within`'s Time a number. The reading of an
-  operand with a formula changes (15); the other readings of drafts 1 and 2 do not.
+- **Draft 5 supersedes draft 3** (the `Expression` tree, which had superseded plan D19's "the only text is arithmetic in a Formula, every
+  name declared in Uses"): arithmetic is text again. aas-model's `TermFormula`, `FormulaArguments` and `FormulaArgument` (semanticIds
+  `exec:Term/Formula`, `exec:Term/Arguments`, `exec:Term/Argument`; the last two are draft 2's Uses and Use, renamed) replace `Expression`,
+  `ExprApply`, `ExprValue`, `ExprSymbol` and `ExprReference`, and the OpenMath arithmetic constants (`OM_PLUS` ... `OM_PI`) are gone;
+  the symbols of operators and connectives stay. Why the tree went: it was deep (one SMC for each operator, number and
+  name, so `a - b` was five elements) and nobody read it, where a formula is one string a person can check; and the binding is
+  not lost, because a name binds only to its own formula's Arguments and the check is `formula.alias` and `formula.unused`. The reading's
+  `uses` is renamed `arguments` (15). Fixtures d16 to d18 are back (`formula.syntax`, `formula.alias`, `formula.unused`); d40 and d41
+  (arity and unknown arithmetic symbol) are gone, as nothing is left for them to check; d42 stays.
 - **`structure.rate`** now also admits a Process's effects (7.1).
 - **Draft 4 supersedes draft 3's operator words** with symbol IRIs (5.4): aas-model's `ConditionOperator` and `EffectOperator` are Properties of
   valueType `xs:anyURI` whose allowed values are the IRIs (`ConditionOperator.of("geq")` builds one from its name), And, Or, Not, Exists,

@@ -15,7 +15,7 @@ Written by `python scripts/export_examples.py` from `aas_model.resource_instance
 `Vial2mLOpenTimeAAS`, `StopperingPressAAS` and `OpenTimeBatch0001AAS`: a vial that spoils if it stays open too long, a press
 that stoppers it, and a batch that asks for it. They are separate from the example line above (its files and tests are
 unchanged) and show in one place what draft 2 of [docs/execution-model.md](../../docs/execution-model.md) adds: `min`/`max`
-in expressions (5.5; since draft 3 arithmetic is a tree of `Apply` nodes with OpenMath symbols, not a formula string), Cost (5.8), Processes and Events (7.1), Derivations (7.2), a Goal's Constraints, Preferences and
+in formulas (5.5), Cost (5.8), Processes and Events (7.1), Derivations (7.2), a Goal's Constraints, Preferences and
 Metric (8.1 to 8.3). Written by the same `python scripts/export_examples.py` from `aas_model.open_time_instances`; the
 vocabulary is `lab:` 0.14 (OpenTime, MaxOpenTime, OpenRate, Spoiled, Free, Stroke). One-line view, as the specification's
 section 14 writes it:

@@ -2797,370 +2797,260 @@
                       },
                       "value": [
                         {
+                          "idShort": "Formula",
+                          "modelType": "Property",
+                          "semanticId": {
+                            "keys": [
+                              {
+                                "type": "GlobalReference",
+                                "value": "https://smartproductionlab.aau.dk/execution/Term/Formula/1/0"
+                              }
+                            ],
+                            "type": "ExternalReference"
+                          },
+                          "value": "2 * Position / Speed + Volume / FlowRate + Weighing",
+                          "valueType": "xs:string"
+                        },
+                        {
                           "description": [
                             {
                               "language": "en",
-                              "text": "An arithmetic operand: one node of a tree."
+                              "text": "The names the formula uses, each the element it stands for."
                             }
                           ],
-                          "displayName": [
-                            {
-                              "language": "en",
-                              "text": "2 · Position / Speed + Volume / FlowRate + Weighing"
-                            }
-                          ],
-                          "idShort": "Expression",
+                          "idShort": "Arguments",
                           "modelType": "SubmodelElementCollection",
                           "semanticId": {
                             "keys": [
                               {
                                 "type": "GlobalReference",
-                                "value": "https://smartproductionlab.aau.dk/execution/Expression/1/0"
+                                "value": "https://smartproductionlab.aau.dk/execution/Term/Arguments/1/0"
                               }
                             ],
                             "type": "ExternalReference"
                           },
                           "value": [
                             {
-                              "idShort": "Term_00",
-                              "modelType": "SubmodelElementCollection",
+                              "idShort": "Position",
+                              "modelType": "ReferenceElement",
                               "semanticId": {
                                 "keys": [
                                   {
                                     "type": "GlobalReference",
-                                    "value": "https://smartproductionlab.aau.dk/execution/Apply/1/0"
+                                    "value": "https://smartproductionlab.aau.dk/execution/Term/Argument/1/0"
                                   }
                                 ],
                                 "type": "ExternalReference"
                               },
-                              "supplementalSemanticIds": [
-                                {
-                                  "keys": [
-                                    {
-                                      "type": "GlobalReference",
-                                      "value": "http://www.openmath.org/cd/arith1#plus"
-                                    }
-                                  ],
-                                  "type": "ExternalReference"
-                                }
-                              ],
-                              "value": [
-                                {
-                                  "idShort": "Term_00",
-                                  "modelType": "SubmodelElementCollection",
-                                  "semanticId": {
-                                    "keys": [
-                                      {
-                                        "type": "GlobalReference",
-                                        "value": "https://smartproductionlab.aau.dk/execution/Apply/1/0"
-                                      }
-                                    ],
-                                    "type": "ExternalReference"
+                              "value": {
+                                "keys": [
+                                  {
+                                    "type": "Submodel",
+                                    "value": "https://smartproductionlab.aau.dk/aas/FillingModuleAAS/submodels/Skills"
                                   },
-                                  "supplementalSemanticIds": [
-                                    {
-                                      "keys": [
-                                        {
-                                          "type": "GlobalReference",
-                                          "value": "http://www.openmath.org/cd/arith1#divide"
-                                        }
-                                      ],
-                                      "type": "ExternalReference"
-                                    }
-                                  ],
-                                  "value": [
-                                    {
-                                      "idShort": "Term_00",
-                                      "modelType": "SubmodelElementCollection",
-                                      "semanticId": {
-                                        "keys": [
-                                          {
-                                            "type": "GlobalReference",
-                                            "value": "https://smartproductionlab.aau.dk/execution/Apply/1/0"
-                                          }
-                                        ],
-                                        "type": "ExternalReference"
-                                      },
-                                      "supplementalSemanticIds": [
-                                        {
-                                          "keys": [
-                                            {
-                                              "type": "GlobalReference",
-                                              "value": "http://www.openmath.org/cd/arith1#times"
-                                            }
-                                          ],
-                                          "type": "ExternalReference"
-                                        }
-                                      ],
-                                      "value": [
-                                        {
-                                          "idShort": "Term_00",
-                                          "modelType": "Property",
-                                          "semanticId": {
-                                            "keys": [
-                                              {
-                                                "type": "GlobalReference",
-                                                "value": "https://smartproductionlab.aau.dk/execution/Term/Value/1/0"
-                                              }
-                                            ],
-                                            "type": "ExternalReference"
-                                          },
-                                          "value": "2.0",
-                                          "valueType": "xs:double"
-                                        },
-                                        {
-                                          "idShort": "Term_01",
-                                          "modelType": "ReferenceElement",
-                                          "semanticId": {
-                                            "keys": [
-                                              {
-                                                "type": "GlobalReference",
-                                                "value": "https://smartproductionlab.aau.dk/execution/Term/ValueReference/1/0"
-                                              }
-                                            ],
-                                            "type": "ExternalReference"
-                                          },
-                                          "value": {
-                                            "keys": [
-                                              {
-                                                "type": "Submodel",
-                                                "value": "https://smartproductionlab.aau.dk/aas/FillingModuleAAS/submodels/Skills"
-                                              },
-                                              {
-                                                "type": "SubmodelElementCollection",
-                                                "value": "Dispensing"
-                                              },
-                                              {
-                                                "type": "SubmodelElementCollection",
-                                                "value": "Start"
-                                              },
-                                              {
-                                                "type": "SubmodelElementCollection",
-                                                "value": "Steps"
-                                              },
-                                              {
-                                                "type": "SubmodelElementCollection",
-                                                "value": "Step_0000"
-                                              },
-                                              {
-                                                "type": "SubmodelElementCollection",
-                                                "value": "Bindings"
-                                              },
-                                              {
-                                                "type": "SubmodelElementCollection",
-                                                "value": "Binding_0000"
-                                              },
-                                              {
-                                                "type": "Property",
-                                                "value": "Value"
-                                              }
-                                            ],
-                                            "type": "ModelReference"
-                                          }
-                                        }
-                                      ]
-                                    },
-                                    {
-                                      "idShort": "Term_01",
-                                      "modelType": "ReferenceElement",
-                                      "semanticId": {
-                                        "keys": [
-                                          {
-                                            "type": "GlobalReference",
-                                            "value": "https://smartproductionlab.aau.dk/execution/Term/ValueReference/1/0"
-                                          }
-                                        ],
-                                        "type": "ExternalReference"
-                                      },
-                                      "value": {
-                                        "keys": [
-                                          {
-                                            "type": "Submodel",
-                                            "value": "https://smartproductionlab.aau.dk/aas/FillingLinearAxisAAS/submodels/CapabilityDescription"
-                                          },
-                                          {
-                                            "type": "SubmodelElementCollection",
-                                            "value": "AuxiliaryCapabilities"
-                                          },
-                                          {
-                                            "type": "SubmodelElementCollection",
-                                            "value": "Positioning"
-                                          },
-                                          {
-                                            "type": "SubmodelElementCollection",
-                                            "value": "PropertySet"
-                                          },
-                                          {
-                                            "type": "SubmodelElementCollection",
-                                            "value": "Speed"
-                                          },
-                                          {
-                                            "type": "Property",
-                                            "value": "Value"
-                                          }
-                                        ],
-                                        "type": "ModelReference"
-                                      }
-                                    }
-                                  ]
-                                },
-                                {
-                                  "idShort": "Term_01",
-                                  "modelType": "SubmodelElementCollection",
-                                  "semanticId": {
-                                    "keys": [
-                                      {
-                                        "type": "GlobalReference",
-                                        "value": "https://smartproductionlab.aau.dk/execution/Apply/1/0"
-                                      }
-                                    ],
-                                    "type": "ExternalReference"
+                                  {
+                                    "type": "SubmodelElementCollection",
+                                    "value": "Dispensing"
                                   },
-                                  "supplementalSemanticIds": [
-                                    {
-                                      "keys": [
-                                        {
-                                          "type": "GlobalReference",
-                                          "value": "http://www.openmath.org/cd/arith1#divide"
-                                        }
-                                      ],
-                                      "type": "ExternalReference"
-                                    }
-                                  ],
-                                  "value": [
-                                    {
-                                      "idShort": "Term_00",
-                                      "modelType": "ReferenceElement",
-                                      "semanticId": {
-                                        "keys": [
-                                          {
-                                            "type": "GlobalReference",
-                                            "value": "https://smartproductionlab.aau.dk/execution/Term/ValueReference/1/0"
-                                          }
-                                        ],
-                                        "type": "ExternalReference"
-                                      },
-                                      "value": {
-                                        "keys": [
-                                          {
-                                            "type": "Submodel",
-                                            "value": "https://smartproductionlab.aau.dk/aas/FillingModuleAAS/submodels/Skills"
-                                          },
-                                          {
-                                            "type": "SubmodelElementCollection",
-                                            "value": "Dispensing"
-                                          },
-                                          {
-                                            "type": "SubmodelElementCollection",
-                                            "value": "Start"
-                                          },
-                                          {
-                                            "type": "Operation",
-                                            "value": "Start"
-                                          },
-                                          {
-                                            "type": "Property",
-                                            "value": "Volume"
-                                          }
-                                        ],
-                                        "type": "ModelReference"
-                                      }
-                                    },
-                                    {
-                                      "idShort": "Term_01",
-                                      "modelType": "ReferenceElement",
-                                      "semanticId": {
-                                        "keys": [
-                                          {
-                                            "type": "GlobalReference",
-                                            "value": "https://smartproductionlab.aau.dk/execution/Term/ValueReference/1/0"
-                                          }
-                                        ],
-                                        "type": "ExternalReference"
-                                      },
-                                      "value": {
-                                        "keys": [
-                                          {
-                                            "type": "Submodel",
-                                            "value": "https://smartproductionlab.aau.dk/aas/FillingModuleAAS/submodels/Skills"
-                                          },
-                                          {
-                                            "type": "SubmodelElementCollection",
-                                            "value": "Dispensing"
-                                          },
-                                          {
-                                            "type": "SubmodelElementCollection",
-                                            "value": "Start"
-                                          },
-                                          {
-                                            "type": "SubmodelElementCollection",
-                                            "value": "Steps"
-                                          },
-                                          {
-                                            "type": "SubmodelElementCollection",
-                                            "value": "Step_0001"
-                                          },
-                                          {
-                                            "type": "SubmodelElementCollection",
-                                            "value": "Bindings"
-                                          },
-                                          {
-                                            "type": "SubmodelElementCollection",
-                                            "value": "Binding_0001"
-                                          },
-                                          {
-                                            "type": "Property",
-                                            "value": "Value"
-                                          }
-                                        ],
-                                        "type": "ModelReference"
-                                      }
-                                    }
-                                  ]
-                                },
-                                {
-                                  "idShort": "Term_02",
-                                  "modelType": "ReferenceElement",
-                                  "semanticId": {
-                                    "keys": [
-                                      {
-                                        "type": "GlobalReference",
-                                        "value": "https://smartproductionlab.aau.dk/execution/Term/ValueReference/1/0"
-                                      }
-                                    ],
-                                    "type": "ExternalReference"
+                                  {
+                                    "type": "SubmodelElementCollection",
+                                    "value": "Start"
                                   },
-                                  "value": {
-                                    "keys": [
-                                      {
-                                        "type": "Submodel",
-                                        "value": "https://smartproductionlab.aau.dk/aas/FillingScaleAAS/submodels/CapabilityDescription"
-                                      },
-                                      {
-                                        "type": "SubmodelElementCollection",
-                                        "value": "AuxiliaryCapabilities"
-                                      },
-                                      {
-                                        "type": "SubmodelElementCollection",
-                                        "value": "Weighing"
-                                      },
-                                      {
-                                        "type": "SubmodelElementCollection",
-                                        "value": "CapabilityRelations"
-                                      },
-                                      {
-                                        "type": "SubmodelElementCollection",
-                                        "value": "Duration"
-                                      },
-                                      {
-                                        "type": "Property",
-                                        "value": "Value"
-                                      }
-                                    ],
-                                    "type": "ModelReference"
+                                  {
+                                    "type": "SubmodelElementCollection",
+                                    "value": "Steps"
+                                  },
+                                  {
+                                    "type": "SubmodelElementCollection",
+                                    "value": "Step_0000"
+                                  },
+                                  {
+                                    "type": "SubmodelElementCollection",
+                                    "value": "Bindings"
+                                  },
+                                  {
+                                    "type": "SubmodelElementCollection",
+                                    "value": "Binding_0000"
+                                  },
+                                  {
+                                    "type": "Property",
+                                    "value": "Value"
                                   }
-                                }
-                              ]
+                                ],
+                                "type": "ModelReference"
+                              }
+                            },
+                            {
+                              "idShort": "Speed",
+                              "modelType": "ReferenceElement",
+                              "semanticId": {
+                                "keys": [
+                                  {
+                                    "type": "GlobalReference",
+                                    "value": "https://smartproductionlab.aau.dk/execution/Term/Argument/1/0"
+                                  }
+                                ],
+                                "type": "ExternalReference"
+                              },
+                              "value": {
+                                "keys": [
+                                  {
+                                    "type": "Submodel",
+                                    "value": "https://smartproductionlab.aau.dk/aas/FillingLinearAxisAAS/submodels/CapabilityDescription"
+                                  },
+                                  {
+                                    "type": "SubmodelElementCollection",
+                                    "value": "AuxiliaryCapabilities"
+                                  },
+                                  {
+                                    "type": "SubmodelElementCollection",
+                                    "value": "Positioning"
+                                  },
+                                  {
+                                    "type": "SubmodelElementCollection",
+                                    "value": "PropertySet"
+                                  },
+                                  {
+                                    "type": "SubmodelElementCollection",
+                                    "value": "Speed"
+                                  },
+                                  {
+                                    "type": "Property",
+                                    "value": "Value"
+                                  }
+                                ],
+                                "type": "ModelReference"
+                              }
+                            },
+                            {
+                              "idShort": "Volume",
+                              "modelType": "ReferenceElement",
+                              "semanticId": {
+                                "keys": [
+                                  {
+                                    "type": "GlobalReference",
+                                    "value": "https://smartproductionlab.aau.dk/execution/Term/Argument/1/0"
+                                  }
+                                ],
+                                "type": "ExternalReference"
+                              },
+                              "value": {
+                                "keys": [
+                                  {
+                                    "type": "Submodel",
+                                    "value": "https://smartproductionlab.aau.dk/aas/FillingModuleAAS/submodels/Skills"
+                                  },
+                                  {
+                                    "type": "SubmodelElementCollection",
+                                    "value": "Dispensing"
+                                  },
+                                  {
+                                    "type": "SubmodelElementCollection",
+                                    "value": "Start"
+                                  },
+                                  {
+                                    "type": "Operation",
+                                    "value": "Start"
+                                  },
+                                  {
+                                    "type": "Property",
+                                    "value": "Volume"
+                                  }
+                                ],
+                                "type": "ModelReference"
+                              }
+                            },
+                            {
+                              "idShort": "FlowRate",
+                              "modelType": "ReferenceElement",
+                              "semanticId": {
+                                "keys": [
+                                  {
+                                    "type": "GlobalReference",
+                                    "value": "https://smartproductionlab.aau.dk/execution/Term/Argument/1/0"
+                                  }
+                                ],
+                                "type": "ExternalReference"
+                              },
+                              "value": {
+                                "keys": [
+                                  {
+                                    "type": "Submodel",
+                                    "value": "https://smartproductionlab.aau.dk/aas/FillingModuleAAS/submodels/Skills"
+                                  },
+                                  {
+                                    "type": "SubmodelElementCollection",
+                                    "value": "Dispensing"
+                                  },
+                                  {
+                                    "type": "SubmodelElementCollection",
+                                    "value": "Start"
+                                  },
+                                  {
+                                    "type": "SubmodelElementCollection",
+                                    "value": "Steps"
+                                  },
+                                  {
+                                    "type": "SubmodelElementCollection",
+                                    "value": "Step_0001"
+                                  },
+                                  {
+                                    "type": "SubmodelElementCollection",
+                                    "value": "Bindings"
+                                  },
+                                  {
+                                    "type": "SubmodelElementCollection",
+                                    "value": "Binding_0001"
+                                  },
+                                  {
+                                    "type": "Property",
+                                    "value": "Value"
+                                  }
+                                ],
+                                "type": "ModelReference"
+                              }
+                            },
+                            {
+                              "idShort": "Weighing",
+                              "modelType": "ReferenceElement",
+                              "semanticId": {
+                                "keys": [
+                                  {
+                                    "type": "GlobalReference",
+                                    "value": "https://smartproductionlab.aau.dk/execution/Term/Argument/1/0"
+                                  }
+                                ],
+                                "type": "ExternalReference"
+                              },
+                              "value": {
+                                "keys": [
+                                  {
+                                    "type": "Submodel",
+                                    "value": "https://smartproductionlab.aau.dk/aas/FillingScaleAAS/submodels/CapabilityDescription"
+                                  },
+                                  {
+                                    "type": "SubmodelElementCollection",
+                                    "value": "AuxiliaryCapabilities"
+                                  },
+                                  {
+                                    "type": "SubmodelElementCollection",
+                                    "value": "Weighing"
+                                  },
+                                  {
+                                    "type": "SubmodelElementCollection",
+                                    "value": "CapabilityRelations"
+                                  },
+                                  {
+                                    "type": "SubmodelElementCollection",
+                                    "value": "Duration"
+                                  },
+                                  {
+                                    "type": "Property",
+                                    "value": "Value"
+                                  }
+                                ],
+                                "type": "ModelReference"
+                              }
                             }
                           ]
                         }
@@ -3799,38 +3689,89 @@
                                   "valueType": "xs:anyURI"
                                 },
                                 {
+                                  "idShort": "Formula",
+                                  "modelType": "Property",
+                                  "semanticId": {
+                                    "keys": [
+                                      {
+                                        "type": "GlobalReference",
+                                        "value": "https://smartproductionlab.aau.dk/execution/Term/Formula/1/0"
+                                      }
+                                    ],
+                                    "type": "ExternalReference"
+                                  },
+                                  "value": "NestPosition - InnerBottomHeight - BottomClearance",
+                                  "valueType": "xs:string"
+                                },
+                                {
                                   "description": [
                                     {
                                       "language": "en",
-                                      "text": "An arithmetic operand: one node of a tree."
+                                      "text": "The names the formula uses, each the element it stands for."
                                     }
                                   ],
-                                  "displayName": [
-                                    {
-                                      "language": "en",
-                                      "text": "NestPosition − InnerBottomHeight − BottomClearance"
-                                    }
-                                  ],
-                                  "idShort": "Expression",
+                                  "idShort": "Arguments",
                                   "modelType": "SubmodelElementCollection",
                                   "semanticId": {
                                     "keys": [
                                       {
                                         "type": "GlobalReference",
-                                        "value": "https://smartproductionlab.aau.dk/execution/Expression/1/0"
+                                        "value": "https://smartproductionlab.aau.dk/execution/Term/Arguments/1/0"
                                       }
                                     ],
                                     "type": "ExternalReference"
                                   },
                                   "value": [
                                     {
-                                      "idShort": "Term_00",
-                                      "modelType": "SubmodelElementCollection",
+                                      "idShort": "NestPosition",
+                                      "modelType": "ReferenceElement",
                                       "semanticId": {
                                         "keys": [
                                           {
                                             "type": "GlobalReference",
-                                            "value": "https://smartproductionlab.aau.dk/execution/Apply/1/0"
+                                            "value": "https://smartproductionlab.aau.dk/execution/Term/Argument/1/0"
+                                          }
+                                        ],
+                                        "type": "ExternalReference"
+                                      },
+                                      "value": {
+                                        "keys": [
+                                          {
+                                            "type": "Submodel",
+                                            "value": "https://smartproductionlab.aau.dk/aas/FillingModuleAAS/submodels/CapabilityDescription"
+                                          },
+                                          {
+                                            "type": "SubmodelElementCollection",
+                                            "value": "AuxiliaryCapabilities"
+                                          },
+                                          {
+                                            "type": "SubmodelElementCollection",
+                                            "value": "Positioning"
+                                          },
+                                          {
+                                            "type": "SubmodelElementCollection",
+                                            "value": "PropertySet"
+                                          },
+                                          {
+                                            "type": "SubmodelElementCollection",
+                                            "value": "NestPosition"
+                                          },
+                                          {
+                                            "type": "Property",
+                                            "value": "Value"
+                                          }
+                                        ],
+                                        "type": "ModelReference"
+                                      }
+                                    },
+                                    {
+                                      "idShort": "InnerBottomHeight",
+                                      "modelType": "ReferenceElement",
+                                      "semanticId": {
+                                        "keys": [
+                                          {
+                                            "type": "GlobalReference",
+                                            "value": "https://smartproductionlab.aau.dk/execution/Term/Argument/1/0"
                                           }
                                         ],
                                         "type": "ExternalReference"
@@ -3840,177 +3781,83 @@
                                           "keys": [
                                             {
                                               "type": "GlobalReference",
-                                              "value": "http://www.openmath.org/cd/arith1#minus"
+                                              "value": "https://smartproductionlab.aau.dk/semantics/InnerBottomHeight"
                                             }
                                           ],
                                           "type": "ExternalReference"
                                         }
                                       ],
-                                      "value": [
-                                        {
-                                          "idShort": "Term_00",
-                                          "modelType": "SubmodelElementCollection",
-                                          "semanticId": {
-                                            "keys": [
-                                              {
-                                                "type": "GlobalReference",
-                                                "value": "https://smartproductionlab.aau.dk/execution/Apply/1/0"
-                                              }
-                                            ],
-                                            "type": "ExternalReference"
+                                      "value": {
+                                        "keys": [
+                                          {
+                                            "type": "Submodel",
+                                            "value": "https://smartproductionlab.aau.dk/aas/FillingModuleAAS/submodels/CapabilityDescription"
                                           },
-                                          "supplementalSemanticIds": [
-                                            {
-                                              "keys": [
-                                                {
-                                                  "type": "GlobalReference",
-                                                  "value": "http://www.openmath.org/cd/arith1#minus"
-                                                }
-                                              ],
-                                              "type": "ExternalReference"
-                                            }
-                                          ],
-                                          "value": [
-                                            {
-                                              "idShort": "Term_00",
-                                              "modelType": "ReferenceElement",
-                                              "semanticId": {
-                                                "keys": [
-                                                  {
-                                                    "type": "GlobalReference",
-                                                    "value": "https://smartproductionlab.aau.dk/execution/Term/ValueReference/1/0"
-                                                  }
-                                                ],
-                                                "type": "ExternalReference"
-                                              },
-                                              "value": {
-                                                "keys": [
-                                                  {
-                                                    "type": "Submodel",
-                                                    "value": "https://smartproductionlab.aau.dk/aas/FillingModuleAAS/submodels/CapabilityDescription"
-                                                  },
-                                                  {
-                                                    "type": "SubmodelElementCollection",
-                                                    "value": "AuxiliaryCapabilities"
-                                                  },
-                                                  {
-                                                    "type": "SubmodelElementCollection",
-                                                    "value": "Positioning"
-                                                  },
-                                                  {
-                                                    "type": "SubmodelElementCollection",
-                                                    "value": "PropertySet"
-                                                  },
-                                                  {
-                                                    "type": "SubmodelElementCollection",
-                                                    "value": "NestPosition"
-                                                  },
-                                                  {
-                                                    "type": "Property",
-                                                    "value": "Value"
-                                                  }
-                                                ],
-                                                "type": "ModelReference"
-                                              }
-                                            },
-                                            {
-                                              "idShort": "Term_01",
-                                              "modelType": "ReferenceElement",
-                                              "semanticId": {
-                                                "keys": [
-                                                  {
-                                                    "type": "GlobalReference",
-                                                    "value": "https://smartproductionlab.aau.dk/execution/Term/ValueReference/1/0"
-                                                  }
-                                                ],
-                                                "type": "ExternalReference"
-                                              },
-                                              "supplementalSemanticIds": [
-                                                {
-                                                  "keys": [
-                                                    {
-                                                      "type": "GlobalReference",
-                                                      "value": "https://smartproductionlab.aau.dk/semantics/InnerBottomHeight"
-                                                    }
-                                                  ],
-                                                  "type": "ExternalReference"
-                                                }
-                                              ],
-                                              "value": {
-                                                "keys": [
-                                                  {
-                                                    "type": "Submodel",
-                                                    "value": "https://smartproductionlab.aau.dk/aas/FillingModuleAAS/submodels/CapabilityDescription"
-                                                  },
-                                                  {
-                                                    "type": "SubmodelElementCollection",
-                                                    "value": "AuxiliaryCapabilities"
-                                                  },
-                                                  {
-                                                    "type": "SubmodelElementCollection",
-                                                    "value": "Positioning"
-                                                  },
-                                                  {
-                                                    "type": "SubmodelElementCollection",
-                                                    "value": "CapabilityRelations"
-                                                  },
-                                                  {
-                                                    "type": "SubmodelElementList",
-                                                    "value": "Subjects"
-                                                  },
-                                                  {
-                                                    "type": "ReferenceElement",
-                                                    "value": "1"
-                                                  }
-                                                ],
-                                                "type": "ModelReference"
-                                              }
-                                            }
-                                          ]
-                                        },
-                                        {
-                                          "idShort": "Term_01",
-                                          "modelType": "ReferenceElement",
-                                          "semanticId": {
-                                            "keys": [
-                                              {
-                                                "type": "GlobalReference",
-                                                "value": "https://smartproductionlab.aau.dk/execution/Term/ValueReference/1/0"
-                                              }
-                                            ],
-                                            "type": "ExternalReference"
+                                          {
+                                            "type": "SubmodelElementCollection",
+                                            "value": "AuxiliaryCapabilities"
                                           },
-                                          "value": {
-                                            "keys": [
-                                              {
-                                                "type": "Submodel",
-                                                "value": "https://smartproductionlab.aau.dk/aas/FillingModuleAAS/submodels/CapabilityDescription"
-                                              },
-                                              {
-                                                "type": "SubmodelElementCollection",
-                                                "value": "AuxiliaryCapabilities"
-                                              },
-                                              {
-                                                "type": "SubmodelElementCollection",
-                                                "value": "Positioning"
-                                              },
-                                              {
-                                                "type": "SubmodelElementCollection",
-                                                "value": "PropertySet"
-                                              },
-                                              {
-                                                "type": "SubmodelElementCollection",
-                                                "value": "BottomClearance"
-                                              },
-                                              {
-                                                "type": "Property",
-                                                "value": "Value"
-                                              }
-                                            ],
-                                            "type": "ModelReference"
+                                          {
+                                            "type": "SubmodelElementCollection",
+                                            "value": "Positioning"
+                                          },
+                                          {
+                                            "type": "SubmodelElementCollection",
+                                            "value": "CapabilityRelations"
+                                          },
+                                          {
+                                            "type": "SubmodelElementList",
+                                            "value": "Subjects"
+                                          },
+                                          {
+                                            "type": "ReferenceElement",
+                                            "value": "1"
                                           }
-                                        }
-                                      ]
+                                        ],
+                                        "type": "ModelReference"
+                                      }
+                                    },
+                                    {
+                                      "idShort": "BottomClearance",
+                                      "modelType": "ReferenceElement",
+                                      "semanticId": {
+                                        "keys": [
+                                          {
+                                            "type": "GlobalReference",
+                                            "value": "https://smartproductionlab.aau.dk/execution/Term/Argument/1/0"
+                                          }
+                                        ],
+                                        "type": "ExternalReference"
+                                      },
+                                      "value": {
+                                        "keys": [
+                                          {
+                                            "type": "Submodel",
+                                            "value": "https://smartproductionlab.aau.dk/aas/FillingModuleAAS/submodels/CapabilityDescription"
+                                          },
+                                          {
+                                            "type": "SubmodelElementCollection",
+                                            "value": "AuxiliaryCapabilities"
+                                          },
+                                          {
+                                            "type": "SubmodelElementCollection",
+                                            "value": "Positioning"
+                                          },
+                                          {
+                                            "type": "SubmodelElementCollection",
+                                            "value": "PropertySet"
+                                          },
+                                          {
+                                            "type": "SubmodelElementCollection",
+                                            "value": "BottomClearance"
+                                          },
+                                          {
+                                            "type": "Property",
+                                            "value": "Value"
+                                          }
+                                        ],
+                                        "type": "ModelReference"
+                                      }
                                     }
                                   ]
                                 }
@@ -4780,38 +4627,89 @@
                                   "valueType": "xs:anyURI"
                                 },
                                 {
+                                  "idShort": "Formula",
+                                  "modelType": "Property",
+                                  "semanticId": {
+                                    "keys": [
+                                      {
+                                        "type": "GlobalReference",
+                                        "value": "https://smartproductionlab.aau.dk/execution/Term/Formula/1/0"
+                                      }
+                                    ],
+                                    "type": "ExternalReference"
+                                  },
+                                  "value": "NestPosition - RimHeight + InsertDepth",
+                                  "valueType": "xs:string"
+                                },
+                                {
                                   "description": [
                                     {
                                       "language": "en",
-                                      "text": "An arithmetic operand: one node of a tree."
+                                      "text": "The names the formula uses, each the element it stands for."
                                     }
                                   ],
-                                  "displayName": [
-                                    {
-                                      "language": "en",
-                                      "text": "NestPosition − RimHeight + InsertDepth"
-                                    }
-                                  ],
-                                  "idShort": "Expression",
+                                  "idShort": "Arguments",
                                   "modelType": "SubmodelElementCollection",
                                   "semanticId": {
                                     "keys": [
                                       {
                                         "type": "GlobalReference",
-                                        "value": "https://smartproductionlab.aau.dk/execution/Expression/1/0"
+                                        "value": "https://smartproductionlab.aau.dk/execution/Term/Arguments/1/0"
                                       }
                                     ],
                                     "type": "ExternalReference"
                                   },
                                   "value": [
                                     {
-                                      "idShort": "Term_00",
-                                      "modelType": "SubmodelElementCollection",
+                                      "idShort": "NestPosition",
+                                      "modelType": "ReferenceElement",
                                       "semanticId": {
                                         "keys": [
                                           {
                                             "type": "GlobalReference",
-                                            "value": "https://smartproductionlab.aau.dk/execution/Apply/1/0"
+                                            "value": "https://smartproductionlab.aau.dk/execution/Term/Argument/1/0"
+                                          }
+                                        ],
+                                        "type": "ExternalReference"
+                                      },
+                                      "value": {
+                                        "keys": [
+                                          {
+                                            "type": "Submodel",
+                                            "value": "https://smartproductionlab.aau.dk/aas/FillingModuleAAS/submodels/CapabilityDescription"
+                                          },
+                                          {
+                                            "type": "SubmodelElementCollection",
+                                            "value": "AuxiliaryCapabilities"
+                                          },
+                                          {
+                                            "type": "SubmodelElementCollection",
+                                            "value": "Dosing"
+                                          },
+                                          {
+                                            "type": "SubmodelElementCollection",
+                                            "value": "PropertySet"
+                                          },
+                                          {
+                                            "type": "SubmodelElementCollection",
+                                            "value": "NestPosition"
+                                          },
+                                          {
+                                            "type": "Property",
+                                            "value": "Value"
+                                          }
+                                        ],
+                                        "type": "ModelReference"
+                                      }
+                                    },
+                                    {
+                                      "idShort": "RimHeight",
+                                      "modelType": "ReferenceElement",
+                                      "semanticId": {
+                                        "keys": [
+                                          {
+                                            "type": "GlobalReference",
+                                            "value": "https://smartproductionlab.aau.dk/execution/Term/Argument/1/0"
                                           }
                                         ],
                                         "type": "ExternalReference"
@@ -4821,177 +4719,83 @@
                                           "keys": [
                                             {
                                               "type": "GlobalReference",
-                                              "value": "http://www.openmath.org/cd/arith1#plus"
+                                              "value": "https://smartproductionlab.aau.dk/semantics/RimHeight"
                                             }
                                           ],
                                           "type": "ExternalReference"
                                         }
                                       ],
-                                      "value": [
-                                        {
-                                          "idShort": "Term_00",
-                                          "modelType": "SubmodelElementCollection",
-                                          "semanticId": {
-                                            "keys": [
-                                              {
-                                                "type": "GlobalReference",
-                                                "value": "https://smartproductionlab.aau.dk/execution/Apply/1/0"
-                                              }
-                                            ],
-                                            "type": "ExternalReference"
+                                      "value": {
+                                        "keys": [
+                                          {
+                                            "type": "Submodel",
+                                            "value": "https://smartproductionlab.aau.dk/aas/FillingModuleAAS/submodels/CapabilityDescription"
                                           },
-                                          "supplementalSemanticIds": [
-                                            {
-                                              "keys": [
-                                                {
-                                                  "type": "GlobalReference",
-                                                  "value": "http://www.openmath.org/cd/arith1#minus"
-                                                }
-                                              ],
-                                              "type": "ExternalReference"
-                                            }
-                                          ],
-                                          "value": [
-                                            {
-                                              "idShort": "Term_00",
-                                              "modelType": "ReferenceElement",
-                                              "semanticId": {
-                                                "keys": [
-                                                  {
-                                                    "type": "GlobalReference",
-                                                    "value": "https://smartproductionlab.aau.dk/execution/Term/ValueReference/1/0"
-                                                  }
-                                                ],
-                                                "type": "ExternalReference"
-                                              },
-                                              "value": {
-                                                "keys": [
-                                                  {
-                                                    "type": "Submodel",
-                                                    "value": "https://smartproductionlab.aau.dk/aas/FillingModuleAAS/submodels/CapabilityDescription"
-                                                  },
-                                                  {
-                                                    "type": "SubmodelElementCollection",
-                                                    "value": "AuxiliaryCapabilities"
-                                                  },
-                                                  {
-                                                    "type": "SubmodelElementCollection",
-                                                    "value": "Dosing"
-                                                  },
-                                                  {
-                                                    "type": "SubmodelElementCollection",
-                                                    "value": "PropertySet"
-                                                  },
-                                                  {
-                                                    "type": "SubmodelElementCollection",
-                                                    "value": "NestPosition"
-                                                  },
-                                                  {
-                                                    "type": "Property",
-                                                    "value": "Value"
-                                                  }
-                                                ],
-                                                "type": "ModelReference"
-                                              }
-                                            },
-                                            {
-                                              "idShort": "Term_01",
-                                              "modelType": "ReferenceElement",
-                                              "semanticId": {
-                                                "keys": [
-                                                  {
-                                                    "type": "GlobalReference",
-                                                    "value": "https://smartproductionlab.aau.dk/execution/Term/ValueReference/1/0"
-                                                  }
-                                                ],
-                                                "type": "ExternalReference"
-                                              },
-                                              "supplementalSemanticIds": [
-                                                {
-                                                  "keys": [
-                                                    {
-                                                      "type": "GlobalReference",
-                                                      "value": "https://smartproductionlab.aau.dk/semantics/RimHeight"
-                                                    }
-                                                  ],
-                                                  "type": "ExternalReference"
-                                                }
-                                              ],
-                                              "value": {
-                                                "keys": [
-                                                  {
-                                                    "type": "Submodel",
-                                                    "value": "https://smartproductionlab.aau.dk/aas/FillingModuleAAS/submodels/CapabilityDescription"
-                                                  },
-                                                  {
-                                                    "type": "SubmodelElementCollection",
-                                                    "value": "AuxiliaryCapabilities"
-                                                  },
-                                                  {
-                                                    "type": "SubmodelElementCollection",
-                                                    "value": "Dosing"
-                                                  },
-                                                  {
-                                                    "type": "SubmodelElementCollection",
-                                                    "value": "CapabilityRelations"
-                                                  },
-                                                  {
-                                                    "type": "SubmodelElementList",
-                                                    "value": "Subjects"
-                                                  },
-                                                  {
-                                                    "type": "ReferenceElement",
-                                                    "value": "1"
-                                                  }
-                                                ],
-                                                "type": "ModelReference"
-                                              }
-                                            }
-                                          ]
-                                        },
-                                        {
-                                          "idShort": "Term_01",
-                                          "modelType": "ReferenceElement",
-                                          "semanticId": {
-                                            "keys": [
-                                              {
-                                                "type": "GlobalReference",
-                                                "value": "https://smartproductionlab.aau.dk/execution/Term/ValueReference/1/0"
-                                              }
-                                            ],
-                                            "type": "ExternalReference"
+                                          {
+                                            "type": "SubmodelElementCollection",
+                                            "value": "AuxiliaryCapabilities"
                                           },
-                                          "value": {
-                                            "keys": [
-                                              {
-                                                "type": "Submodel",
-                                                "value": "https://smartproductionlab.aau.dk/aas/FillingModuleAAS/submodels/CapabilityDescription"
-                                              },
-                                              {
-                                                "type": "SubmodelElementCollection",
-                                                "value": "AuxiliaryCapabilities"
-                                              },
-                                              {
-                                                "type": "SubmodelElementCollection",
-                                                "value": "Dosing"
-                                              },
-                                              {
-                                                "type": "SubmodelElementCollection",
-                                                "value": "PropertySet"
-                                              },
-                                              {
-                                                "type": "SubmodelElementCollection",
-                                                "value": "InsertDepth"
-                                              },
-                                              {
-                                                "type": "Property",
-                                                "value": "Value"
-                                              }
-                                            ],
-                                            "type": "ModelReference"
+                                          {
+                                            "type": "SubmodelElementCollection",
+                                            "value": "Dosing"
+                                          },
+                                          {
+                                            "type": "SubmodelElementCollection",
+                                            "value": "CapabilityRelations"
+                                          },
+                                          {
+                                            "type": "SubmodelElementList",
+                                            "value": "Subjects"
+                                          },
+                                          {
+                                            "type": "ReferenceElement",
+                                            "value": "1"
                                           }
-                                        }
-                                      ]
+                                        ],
+                                        "type": "ModelReference"
+                                      }
+                                    },
+                                    {
+                                      "idShort": "InsertDepth",
+                                      "modelType": "ReferenceElement",
+                                      "semanticId": {
+                                        "keys": [
+                                          {
+                                            "type": "GlobalReference",
+                                            "value": "https://smartproductionlab.aau.dk/execution/Term/Argument/1/0"
+                                          }
+                                        ],
+                                        "type": "ExternalReference"
+                                      },
+                                      "value": {
+                                        "keys": [
+                                          {
+                                            "type": "Submodel",
+                                            "value": "https://smartproductionlab.aau.dk/aas/FillingModuleAAS/submodels/CapabilityDescription"
+                                          },
+                                          {
+                                            "type": "SubmodelElementCollection",
+                                            "value": "AuxiliaryCapabilities"
+                                          },
+                                          {
+                                            "type": "SubmodelElementCollection",
+                                            "value": "Dosing"
+                                          },
+                                          {
+                                            "type": "SubmodelElementCollection",
+                                            "value": "PropertySet"
+                                          },
+                                          {
+                                            "type": "SubmodelElementCollection",
+                                            "value": "InsertDepth"
+                                          },
+                                          {
+                                            "type": "Property",
+                                            "value": "Value"
+                                          }
+                                        ],
+                                        "type": "ModelReference"
+                                      }
                                     }
                                   ]
                                 }
@@ -5133,38 +4937,47 @@
                                   "valueType": "xs:anyURI"
                                 },
                                 {
+                                  "idShort": "Formula",
+                                  "modelType": "Property",
+                                  "semanticId": {
+                                    "keys": [
+                                      {
+                                        "type": "GlobalReference",
+                                        "value": "https://smartproductionlab.aau.dk/execution/Term/Formula/1/0"
+                                      }
+                                    ],
+                                    "type": "ExternalReference"
+                                  },
+                                  "value": "Position - NestPosition + InnerBottomHeight + 1000 * ContentVolume / (pi * InnerDiameter * InnerDiameter / 4)",
+                                  "valueType": "xs:string"
+                                },
+                                {
                                   "description": [
                                     {
                                       "language": "en",
-                                      "text": "An arithmetic operand: one node of a tree."
+                                      "text": "The names the formula uses, each the element it stands for."
                                     }
                                   ],
-                                  "displayName": [
-                                    {
-                                      "language": "en",
-                                      "text": "Position − NestPosition + InnerBottomHeight + 1000 · ContentVolume / (π · InnerDiameter · InnerDiameter / 4)"
-                                    }
-                                  ],
-                                  "idShort": "Expression",
+                                  "idShort": "Arguments",
                                   "modelType": "SubmodelElementCollection",
                                   "semanticId": {
                                     "keys": [
                                       {
                                         "type": "GlobalReference",
-                                        "value": "https://smartproductionlab.aau.dk/execution/Expression/1/0"
+                                        "value": "https://smartproductionlab.aau.dk/execution/Term/Arguments/1/0"
                                       }
                                     ],
                                     "type": "ExternalReference"
                                   },
                                   "value": [
                                     {
-                                      "idShort": "Term_00",
-                                      "modelType": "SubmodelElementCollection",
+                                      "idShort": "Position",
+                                      "modelType": "ReferenceElement",
                                       "semanticId": {
                                         "keys": [
                                           {
                                             "type": "GlobalReference",
-                                            "value": "https://smartproductionlab.aau.dk/execution/Apply/1/0"
+                                            "value": "https://smartproductionlab.aau.dk/execution/Term/Argument/1/0"
                                           }
                                         ],
                                         "type": "ExternalReference"
@@ -5174,505 +4987,242 @@
                                           "keys": [
                                             {
                                               "type": "GlobalReference",
-                                              "value": "http://www.openmath.org/cd/arith1#plus"
+                                              "value": "https://smartproductionlab.aau.dk/semantics/Position"
                                             }
                                           ],
                                           "type": "ExternalReference"
                                         }
                                       ],
-                                      "value": [
-                                        {
-                                          "idShort": "Term_00",
-                                          "modelType": "SubmodelElementCollection",
-                                          "semanticId": {
-                                            "keys": [
-                                              {
-                                                "type": "GlobalReference",
-                                                "value": "https://smartproductionlab.aau.dk/execution/Apply/1/0"
-                                              }
-                                            ],
-                                            "type": "ExternalReference"
+                                      "value": {
+                                        "keys": [
+                                          {
+                                            "type": "Submodel",
+                                            "value": "https://smartproductionlab.aau.dk/aas/FillingModuleAAS/submodels/CapabilityDescription"
                                           },
-                                          "supplementalSemanticIds": [
-                                            {
-                                              "keys": [
-                                                {
-                                                  "type": "GlobalReference",
-                                                  "value": "http://www.openmath.org/cd/arith1#minus"
-                                                }
-                                              ],
-                                              "type": "ExternalReference"
-                                            }
-                                          ],
-                                          "value": [
-                                            {
-                                              "idShort": "Term_00",
-                                              "modelType": "ReferenceElement",
-                                              "semanticId": {
-                                                "keys": [
-                                                  {
-                                                    "type": "GlobalReference",
-                                                    "value": "https://smartproductionlab.aau.dk/execution/Term/ValueReference/1/0"
-                                                  }
-                                                ],
-                                                "type": "ExternalReference"
-                                              },
-                                              "supplementalSemanticIds": [
-                                                {
-                                                  "keys": [
-                                                    {
-                                                      "type": "GlobalReference",
-                                                      "value": "https://smartproductionlab.aau.dk/semantics/Position"
-                                                    }
-                                                  ],
-                                                  "type": "ExternalReference"
-                                                }
-                                              ],
-                                              "value": {
-                                                "keys": [
-                                                  {
-                                                    "type": "Submodel",
-                                                    "value": "https://smartproductionlab.aau.dk/aas/FillingModuleAAS/submodels/CapabilityDescription"
-                                                  },
-                                                  {
-                                                    "type": "SubmodelElementCollection",
-                                                    "value": "AuxiliaryCapabilities"
-                                                  },
-                                                  {
-                                                    "type": "SubmodelElementCollection",
-                                                    "value": "Dosing"
-                                                  },
-                                                  {
-                                                    "type": "SubmodelElementCollection",
-                                                    "value": "CapabilityRelations"
-                                                  },
-                                                  {
-                                                    "type": "SubmodelElementList",
-                                                    "value": "Subjects"
-                                                  },
-                                                  {
-                                                    "type": "ReferenceElement",
-                                                    "value": "0"
-                                                  }
-                                                ],
-                                                "type": "ModelReference"
-                                              }
-                                            },
-                                            {
-                                              "idShort": "Term_01",
-                                              "modelType": "ReferenceElement",
-                                              "semanticId": {
-                                                "keys": [
-                                                  {
-                                                    "type": "GlobalReference",
-                                                    "value": "https://smartproductionlab.aau.dk/execution/Term/ValueReference/1/0"
-                                                  }
-                                                ],
-                                                "type": "ExternalReference"
-                                              },
-                                              "value": {
-                                                "keys": [
-                                                  {
-                                                    "type": "Submodel",
-                                                    "value": "https://smartproductionlab.aau.dk/aas/FillingModuleAAS/submodels/CapabilityDescription"
-                                                  },
-                                                  {
-                                                    "type": "SubmodelElementCollection",
-                                                    "value": "AuxiliaryCapabilities"
-                                                  },
-                                                  {
-                                                    "type": "SubmodelElementCollection",
-                                                    "value": "Dosing"
-                                                  },
-                                                  {
-                                                    "type": "SubmodelElementCollection",
-                                                    "value": "PropertySet"
-                                                  },
-                                                  {
-                                                    "type": "SubmodelElementCollection",
-                                                    "value": "NestPosition"
-                                                  },
-                                                  {
-                                                    "type": "Property",
-                                                    "value": "Value"
-                                                  }
-                                                ],
-                                                "type": "ModelReference"
-                                              }
-                                            }
-                                          ]
-                                        },
-                                        {
-                                          "idShort": "Term_01",
-                                          "modelType": "ReferenceElement",
-                                          "semanticId": {
-                                            "keys": [
-                                              {
-                                                "type": "GlobalReference",
-                                                "value": "https://smartproductionlab.aau.dk/execution/Term/ValueReference/1/0"
-                                              }
-                                            ],
-                                            "type": "ExternalReference"
+                                          {
+                                            "type": "SubmodelElementCollection",
+                                            "value": "AuxiliaryCapabilities"
                                           },
-                                          "supplementalSemanticIds": [
-                                            {
-                                              "keys": [
-                                                {
-                                                  "type": "GlobalReference",
-                                                  "value": "https://smartproductionlab.aau.dk/semantics/InnerBottomHeight"
-                                                }
-                                              ],
-                                              "type": "ExternalReference"
-                                            }
-                                          ],
-                                          "value": {
-                                            "keys": [
-                                              {
-                                                "type": "Submodel",
-                                                "value": "https://smartproductionlab.aau.dk/aas/FillingModuleAAS/submodels/CapabilityDescription"
-                                              },
-                                              {
-                                                "type": "SubmodelElementCollection",
-                                                "value": "AuxiliaryCapabilities"
-                                              },
-                                              {
-                                                "type": "SubmodelElementCollection",
-                                                "value": "Dosing"
-                                              },
-                                              {
-                                                "type": "SubmodelElementCollection",
-                                                "value": "CapabilityRelations"
-                                              },
-                                              {
-                                                "type": "SubmodelElementList",
-                                                "value": "Subjects"
-                                              },
-                                              {
-                                                "type": "ReferenceElement",
-                                                "value": "1"
-                                              }
-                                            ],
-                                            "type": "ModelReference"
+                                          {
+                                            "type": "SubmodelElementCollection",
+                                            "value": "Dosing"
+                                          },
+                                          {
+                                            "type": "SubmodelElementCollection",
+                                            "value": "CapabilityRelations"
+                                          },
+                                          {
+                                            "type": "SubmodelElementList",
+                                            "value": "Subjects"
+                                          },
+                                          {
+                                            "type": "ReferenceElement",
+                                            "value": "0"
                                           }
-                                        },
-                                        {
-                                          "idShort": "Term_02",
-                                          "modelType": "SubmodelElementCollection",
-                                          "semanticId": {
-                                            "keys": [
-                                              {
-                                                "type": "GlobalReference",
-                                                "value": "https://smartproductionlab.aau.dk/execution/Apply/1/0"
-                                              }
-                                            ],
-                                            "type": "ExternalReference"
+                                        ],
+                                        "type": "ModelReference"
+                                      }
+                                    },
+                                    {
+                                      "idShort": "NestPosition",
+                                      "modelType": "ReferenceElement",
+                                      "semanticId": {
+                                        "keys": [
+                                          {
+                                            "type": "GlobalReference",
+                                            "value": "https://smartproductionlab.aau.dk/execution/Term/Argument/1/0"
+                                          }
+                                        ],
+                                        "type": "ExternalReference"
+                                      },
+                                      "value": {
+                                        "keys": [
+                                          {
+                                            "type": "Submodel",
+                                            "value": "https://smartproductionlab.aau.dk/aas/FillingModuleAAS/submodels/CapabilityDescription"
                                           },
-                                          "supplementalSemanticIds": [
+                                          {
+                                            "type": "SubmodelElementCollection",
+                                            "value": "AuxiliaryCapabilities"
+                                          },
+                                          {
+                                            "type": "SubmodelElementCollection",
+                                            "value": "Dosing"
+                                          },
+                                          {
+                                            "type": "SubmodelElementCollection",
+                                            "value": "PropertySet"
+                                          },
+                                          {
+                                            "type": "SubmodelElementCollection",
+                                            "value": "NestPosition"
+                                          },
+                                          {
+                                            "type": "Property",
+                                            "value": "Value"
+                                          }
+                                        ],
+                                        "type": "ModelReference"
+                                      }
+                                    },
+                                    {
+                                      "idShort": "InnerBottomHeight",
+                                      "modelType": "ReferenceElement",
+                                      "semanticId": {
+                                        "keys": [
+                                          {
+                                            "type": "GlobalReference",
+                                            "value": "https://smartproductionlab.aau.dk/execution/Term/Argument/1/0"
+                                          }
+                                        ],
+                                        "type": "ExternalReference"
+                                      },
+                                      "supplementalSemanticIds": [
+                                        {
+                                          "keys": [
                                             {
-                                              "keys": [
-                                                {
-                                                  "type": "GlobalReference",
-                                                  "value": "http://www.openmath.org/cd/arith1#divide"
-                                                }
-                                              ],
-                                              "type": "ExternalReference"
+                                              "type": "GlobalReference",
+                                              "value": "https://smartproductionlab.aau.dk/semantics/InnerBottomHeight"
                                             }
                                           ],
-                                          "value": [
-                                            {
-                                              "idShort": "Term_00",
-                                              "modelType": "SubmodelElementCollection",
-                                              "semanticId": {
-                                                "keys": [
-                                                  {
-                                                    "type": "GlobalReference",
-                                                    "value": "https://smartproductionlab.aau.dk/execution/Apply/1/0"
-                                                  }
-                                                ],
-                                                "type": "ExternalReference"
-                                              },
-                                              "supplementalSemanticIds": [
-                                                {
-                                                  "keys": [
-                                                    {
-                                                      "type": "GlobalReference",
-                                                      "value": "http://www.openmath.org/cd/arith1#times"
-                                                    }
-                                                  ],
-                                                  "type": "ExternalReference"
-                                                }
-                                              ],
-                                              "value": [
-                                                {
-                                                  "idShort": "Term_00",
-                                                  "modelType": "Property",
-                                                  "semanticId": {
-                                                    "keys": [
-                                                      {
-                                                        "type": "GlobalReference",
-                                                        "value": "https://smartproductionlab.aau.dk/execution/Term/Value/1/0"
-                                                      }
-                                                    ],
-                                                    "type": "ExternalReference"
-                                                  },
-                                                  "value": "1000.0",
-                                                  "valueType": "xs:double"
-                                                },
-                                                {
-                                                  "idShort": "Term_01",
-                                                  "modelType": "ReferenceElement",
-                                                  "semanticId": {
-                                                    "keys": [
-                                                      {
-                                                        "type": "GlobalReference",
-                                                        "value": "https://smartproductionlab.aau.dk/execution/Term/ValueReference/1/0"
-                                                      }
-                                                    ],
-                                                    "type": "ExternalReference"
-                                                  },
-                                                  "supplementalSemanticIds": [
-                                                    {
-                                                      "keys": [
-                                                        {
-                                                          "type": "GlobalReference",
-                                                          "value": "https://smartproductionlab.aau.dk/semantics/ContentVolume"
-                                                        }
-                                                      ],
-                                                      "type": "ExternalReference"
-                                                    }
-                                                  ],
-                                                  "value": {
-                                                    "keys": [
-                                                      {
-                                                        "type": "Submodel",
-                                                        "value": "https://smartproductionlab.aau.dk/aas/FillingModuleAAS/submodels/CapabilityDescription"
-                                                      },
-                                                      {
-                                                        "type": "SubmodelElementCollection",
-                                                        "value": "AuxiliaryCapabilities"
-                                                      },
-                                                      {
-                                                        "type": "SubmodelElementCollection",
-                                                        "value": "Dosing"
-                                                      },
-                                                      {
-                                                        "type": "SubmodelElementCollection",
-                                                        "value": "CapabilityRelations"
-                                                      },
-                                                      {
-                                                        "type": "SubmodelElementList",
-                                                        "value": "Subjects"
-                                                      },
-                                                      {
-                                                        "type": "ReferenceElement",
-                                                        "value": "1"
-                                                      }
-                                                    ],
-                                                    "type": "ModelReference"
-                                                  }
-                                                }
-                                              ]
-                                            },
-                                            {
-                                              "idShort": "Term_01",
-                                              "modelType": "SubmodelElementCollection",
-                                              "semanticId": {
-                                                "keys": [
-                                                  {
-                                                    "type": "GlobalReference",
-                                                    "value": "https://smartproductionlab.aau.dk/execution/Apply/1/0"
-                                                  }
-                                                ],
-                                                "type": "ExternalReference"
-                                              },
-                                              "supplementalSemanticIds": [
-                                                {
-                                                  "keys": [
-                                                    {
-                                                      "type": "GlobalReference",
-                                                      "value": "http://www.openmath.org/cd/arith1#divide"
-                                                    }
-                                                  ],
-                                                  "type": "ExternalReference"
-                                                }
-                                              ],
-                                              "value": [
-                                                {
-                                                  "idShort": "Term_00",
-                                                  "modelType": "SubmodelElementCollection",
-                                                  "semanticId": {
-                                                    "keys": [
-                                                      {
-                                                        "type": "GlobalReference",
-                                                        "value": "https://smartproductionlab.aau.dk/execution/Apply/1/0"
-                                                      }
-                                                    ],
-                                                    "type": "ExternalReference"
-                                                  },
-                                                  "supplementalSemanticIds": [
-                                                    {
-                                                      "keys": [
-                                                        {
-                                                          "type": "GlobalReference",
-                                                          "value": "http://www.openmath.org/cd/arith1#times"
-                                                        }
-                                                      ],
-                                                      "type": "ExternalReference"
-                                                    }
-                                                  ],
-                                                  "value": [
-                                                    {
-                                                      "idShort": "Term_00",
-                                                      "modelType": "SubmodelElementCollection",
-                                                      "semanticId": {
-                                                        "keys": [
-                                                          {
-                                                            "type": "GlobalReference",
-                                                            "value": "https://smartproductionlab.aau.dk/execution/Symbol/1/0"
-                                                          }
-                                                        ],
-                                                        "type": "ExternalReference"
-                                                      },
-                                                      "supplementalSemanticIds": [
-                                                        {
-                                                          "keys": [
-                                                            {
-                                                              "type": "GlobalReference",
-                                                              "value": "http://www.openmath.org/cd/nums1#pi"
-                                                            }
-                                                          ],
-                                                          "type": "ExternalReference"
-                                                        }
-                                                      ]
-                                                    },
-                                                    {
-                                                      "idShort": "Term_01",
-                                                      "modelType": "ReferenceElement",
-                                                      "semanticId": {
-                                                        "keys": [
-                                                          {
-                                                            "type": "GlobalReference",
-                                                            "value": "https://smartproductionlab.aau.dk/execution/Term/ValueReference/1/0"
-                                                          }
-                                                        ],
-                                                        "type": "ExternalReference"
-                                                      },
-                                                      "supplementalSemanticIds": [
-                                                        {
-                                                          "keys": [
-                                                            {
-                                                              "type": "GlobalReference",
-                                                              "value": "https://smartproductionlab.aau.dk/semantics/InnerDiameter"
-                                                            }
-                                                          ],
-                                                          "type": "ExternalReference"
-                                                        }
-                                                      ],
-                                                      "value": {
-                                                        "keys": [
-                                                          {
-                                                            "type": "Submodel",
-                                                            "value": "https://smartproductionlab.aau.dk/aas/FillingModuleAAS/submodels/CapabilityDescription"
-                                                          },
-                                                          {
-                                                            "type": "SubmodelElementCollection",
-                                                            "value": "AuxiliaryCapabilities"
-                                                          },
-                                                          {
-                                                            "type": "SubmodelElementCollection",
-                                                            "value": "Dosing"
-                                                          },
-                                                          {
-                                                            "type": "SubmodelElementCollection",
-                                                            "value": "CapabilityRelations"
-                                                          },
-                                                          {
-                                                            "type": "SubmodelElementList",
-                                                            "value": "Subjects"
-                                                          },
-                                                          {
-                                                            "type": "ReferenceElement",
-                                                            "value": "1"
-                                                          }
-                                                        ],
-                                                        "type": "ModelReference"
-                                                      }
-                                                    },
-                                                    {
-                                                      "idShort": "Term_02",
-                                                      "modelType": "ReferenceElement",
-                                                      "semanticId": {
-                                                        "keys": [
-                                                          {
-                                                            "type": "GlobalReference",
-                                                            "value": "https://smartproductionlab.aau.dk/execution/Term/ValueReference/1/0"
-                                                          }
-                                                        ],
-                                                        "type": "ExternalReference"
-                                                      },
-                                                      "supplementalSemanticIds": [
-                                                        {
-                                                          "keys": [
-                                                            {
-                                                              "type": "GlobalReference",
-                                                              "value": "https://smartproductionlab.aau.dk/semantics/InnerDiameter"
-                                                            }
-                                                          ],
-                                                          "type": "ExternalReference"
-                                                        }
-                                                      ],
-                                                      "value": {
-                                                        "keys": [
-                                                          {
-                                                            "type": "Submodel",
-                                                            "value": "https://smartproductionlab.aau.dk/aas/FillingModuleAAS/submodels/CapabilityDescription"
-                                                          },
-                                                          {
-                                                            "type": "SubmodelElementCollection",
-                                                            "value": "AuxiliaryCapabilities"
-                                                          },
-                                                          {
-                                                            "type": "SubmodelElementCollection",
-                                                            "value": "Dosing"
-                                                          },
-                                                          {
-                                                            "type": "SubmodelElementCollection",
-                                                            "value": "CapabilityRelations"
-                                                          },
-                                                          {
-                                                            "type": "SubmodelElementList",
-                                                            "value": "Subjects"
-                                                          },
-                                                          {
-                                                            "type": "ReferenceElement",
-                                                            "value": "1"
-                                                          }
-                                                        ],
-                                                        "type": "ModelReference"
-                                                      }
-                                                    }
-                                                  ]
-                                                },
-                                                {
-                                                  "idShort": "Term_01",
-                                                  "modelType": "Property",
-                                                  "semanticId": {
-                                                    "keys": [
-                                                      {
-                                                        "type": "GlobalReference",
-                                                        "value": "https://smartproductionlab.aau.dk/execution/Term/Value/1/0"
-                                                      }
-                                                    ],
-                                                    "type": "ExternalReference"
-                                                  },
-                                                  "value": "4.0",
-                                                  "valueType": "xs:double"
-                                                }
-                                              ]
-                                            }
-                                          ]
+                                          "type": "ExternalReference"
                                         }
-                                      ]
+                                      ],
+                                      "value": {
+                                        "keys": [
+                                          {
+                                            "type": "Submodel",
+                                            "value": "https://smartproductionlab.aau.dk/aas/FillingModuleAAS/submodels/CapabilityDescription"
+                                          },
+                                          {
+                                            "type": "SubmodelElementCollection",
+                                            "value": "AuxiliaryCapabilities"
+                                          },
+                                          {
+                                            "type": "SubmodelElementCollection",
+                                            "value": "Dosing"
+                                          },
+                                          {
+                                            "type": "SubmodelElementCollection",
+                                            "value": "CapabilityRelations"
+                                          },
+                                          {
+                                            "type": "SubmodelElementList",
+                                            "value": "Subjects"
+                                          },
+                                          {
+                                            "type": "ReferenceElement",
+                                            "value": "1"
+                                          }
+                                        ],
+                                        "type": "ModelReference"
+                                      }
+                                    },
+                                    {
+                                      "idShort": "ContentVolume",
+                                      "modelType": "ReferenceElement",
+                                      "semanticId": {
+                                        "keys": [
+                                          {
+                                            "type": "GlobalReference",
+                                            "value": "https://smartproductionlab.aau.dk/execution/Term/Argument/1/0"
+                                          }
+                                        ],
+                                        "type": "ExternalReference"
+                                      },
+                                      "supplementalSemanticIds": [
+                                        {
+                                          "keys": [
+                                            {
+                                              "type": "GlobalReference",
+                                              "value": "https://smartproductionlab.aau.dk/semantics/ContentVolume"
+                                            }
+                                          ],
+                                          "type": "ExternalReference"
+                                        }
+                                      ],
+                                      "value": {
+                                        "keys": [
+                                          {
+                                            "type": "Submodel",
+                                            "value": "https://smartproductionlab.aau.dk/aas/FillingModuleAAS/submodels/CapabilityDescription"
+                                          },
+                                          {
+                                            "type": "SubmodelElementCollection",
+                                            "value": "AuxiliaryCapabilities"
+                                          },
+                                          {
+                                            "type": "SubmodelElementCollection",
+                                            "value": "Dosing"
+                                          },
+                                          {
+                                            "type": "SubmodelElementCollection",
+                                            "value": "CapabilityRelations"
+                                          },
+                                          {
+                                            "type": "SubmodelElementList",
+                                            "value": "Subjects"
+                                          },
+                                          {
+                                            "type": "ReferenceElement",
+                                            "value": "1"
+                                          }
+                                        ],
+                                        "type": "ModelReference"
+                                      }
+                                    },
+                                    {
+                                      "idShort": "InnerDiameter",
+                                      "modelType": "ReferenceElement",
+                                      "semanticId": {
+                                        "keys": [
+                                          {
+                                            "type": "GlobalReference",
+                                            "value": "https://smartproductionlab.aau.dk/execution/Term/Argument/1/0"
+                                          }
+                                        ],
+                                        "type": "ExternalReference"
+                                      },
+                                      "supplementalSemanticIds": [
+                                        {
+                                          "keys": [
+                                            {
+                                              "type": "GlobalReference",
+                                              "value": "https://smartproductionlab.aau.dk/semantics/InnerDiameter"
+                                            }
+                                          ],
+                                          "type": "ExternalReference"
+                                        }
+                                      ],
+                                      "value": {
+                                        "keys": [
+                                          {
+                                            "type": "Submodel",
+                                            "value": "https://smartproductionlab.aau.dk/aas/FillingModuleAAS/submodels/CapabilityDescription"
+                                          },
+                                          {
+                                            "type": "SubmodelElementCollection",
+                                            "value": "AuxiliaryCapabilities"
+                                          },
+                                          {
+                                            "type": "SubmodelElementCollection",
+                                            "value": "Dosing"
+                                          },
+                                          {
+                                            "type": "SubmodelElementCollection",
+                                            "value": "CapabilityRelations"
+                                          },
+                                          {
+                                            "type": "SubmodelElementList",
+                                            "value": "Subjects"
+                                          },
+                                          {
+                                            "type": "ReferenceElement",
+                                            "value": "1"
+                                          }
+                                        ],
+                                        "type": "ModelReference"
+                                      }
                                     }
                                   ]
                                 }

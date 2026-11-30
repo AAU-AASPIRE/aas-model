@@ -538,170 +538,112 @@
               "valueType": "xs:string"
             },
             {
+              "idShort": "Formula",
+              "modelType": "Property",
+              "semanticId": {
+                "keys": [
+                  {
+                    "type": "GlobalReference",
+                    "value": "https://smartproductionlab.aau.dk/execution/Term/Formula/1/0"
+                  }
+                ],
+                "type": "ExternalReference"
+              },
+              "value": "Time + 2 * Cost + Penalty",
+              "valueType": "xs:string"
+            },
+            {
               "description": [
                 {
                   "language": "en",
-                  "text": "An arithmetic operand: one node of a tree."
+                  "text": "The names the formula uses, each the element it stands for."
                 }
               ],
-              "displayName": [
-                {
-                  "language": "en",
-                  "text": "Time + 2 · Cost + Penalty"
-                }
-              ],
-              "idShort": "Expression",
+              "idShort": "Arguments",
               "modelType": "SubmodelElementCollection",
               "semanticId": {
                 "keys": [
                   {
                     "type": "GlobalReference",
-                    "value": "https://smartproductionlab.aau.dk/execution/Expression/1/0"
+                    "value": "https://smartproductionlab.aau.dk/execution/Term/Arguments/1/0"
                   }
                 ],
                 "type": "ExternalReference"
               },
               "value": [
                 {
-                  "idShort": "Term_00",
-                  "modelType": "SubmodelElementCollection",
+                  "idShort": "Time",
+                  "modelType": "ReferenceElement",
                   "semanticId": {
                     "keys": [
                       {
                         "type": "GlobalReference",
-                        "value": "https://smartproductionlab.aau.dk/execution/Apply/1/0"
+                        "value": "https://smartproductionlab.aau.dk/execution/Term/Argument/1/0"
                       }
                     ],
                     "type": "ExternalReference"
                   },
-                  "supplementalSemanticIds": [
-                    {
-                      "keys": [
-                        {
-                          "type": "GlobalReference",
-                          "value": "http://www.openmath.org/cd/arith1#plus"
-                        }
-                      ],
-                      "type": "ExternalReference"
-                    }
-                  ],
-                  "value": [
-                    {
-                      "idShort": "Term_00",
-                      "modelType": "ReferenceElement",
-                      "semanticId": {
-                        "keys": [
-                          {
-                            "type": "GlobalReference",
-                            "value": "https://smartproductionlab.aau.dk/execution/Term/ValueReference/1/0"
-                          }
-                        ],
-                        "type": "ExternalReference"
-                      },
-                      "value": {
-                        "keys": [
-                          {
-                            "type": "GlobalReference",
-                            "value": "https://smartproductionlab.aau.dk/execution/Metric/TotalTime/1/0"
-                          }
-                        ],
-                        "type": "ExternalReference"
+                  "value": {
+                    "keys": [
+                      {
+                        "type": "GlobalReference",
+                        "value": "https://smartproductionlab.aau.dk/execution/Metric/TotalTime/1/0"
                       }
-                    },
-                    {
-                      "idShort": "Term_01",
-                      "modelType": "SubmodelElementCollection",
-                      "semanticId": {
-                        "keys": [
-                          {
-                            "type": "GlobalReference",
-                            "value": "https://smartproductionlab.aau.dk/execution/Apply/1/0"
-                          }
-                        ],
-                        "type": "ExternalReference"
-                      },
-                      "supplementalSemanticIds": [
-                        {
-                          "keys": [
-                            {
-                              "type": "GlobalReference",
-                              "value": "http://www.openmath.org/cd/arith1#times"
-                            }
-                          ],
-                          "type": "ExternalReference"
-                        }
-                      ],
-                      "value": [
-                        {
-                          "idShort": "Term_00",
-                          "modelType": "Property",
-                          "semanticId": {
-                            "keys": [
-                              {
-                                "type": "GlobalReference",
-                                "value": "https://smartproductionlab.aau.dk/execution/Term/Value/1/0"
-                              }
-                            ],
-                            "type": "ExternalReference"
-                          },
-                          "value": "2.0",
-                          "valueType": "xs:double"
-                        },
-                        {
-                          "idShort": "Term_01",
-                          "modelType": "ReferenceElement",
-                          "semanticId": {
-                            "keys": [
-                              {
-                                "type": "GlobalReference",
-                                "value": "https://smartproductionlab.aau.dk/execution/Term/ValueReference/1/0"
-                              }
-                            ],
-                            "type": "ExternalReference"
-                          },
-                          "value": {
-                            "keys": [
-                              {
-                                "type": "GlobalReference",
-                                "value": "https://smartproductionlab.aau.dk/execution/Metric/TotalCost/1/0"
-                              }
-                            ],
-                            "type": "ExternalReference"
-                          }
-                        }
-                      ]
-                    },
-                    {
-                      "idShort": "Term_02",
-                      "modelType": "ReferenceElement",
-                      "semanticId": {
-                        "keys": [
-                          {
-                            "type": "GlobalReference",
-                            "value": "https://smartproductionlab.aau.dk/execution/Term/ValueReference/1/0"
-                          }
-                        ],
-                        "type": "ExternalReference"
-                      },
-                      "value": {
-                        "keys": [
-                          {
-                            "type": "Submodel",
-                            "value": "https://smartproductionlab.aau.dk/aas/fixtures/c07-goal-metric/batch/submodels/Goal"
-                          },
-                          {
-                            "type": "SubmodelElementCollection",
-                            "value": "Preferences"
-                          },
-                          {
-                            "type": "SubmodelElementCollection",
-                            "value": "InTolerance"
-                          }
-                        ],
-                        "type": "ModelReference"
+                    ],
+                    "type": "ExternalReference"
+                  }
+                },
+                {
+                  "idShort": "Cost",
+                  "modelType": "ReferenceElement",
+                  "semanticId": {
+                    "keys": [
+                      {
+                        "type": "GlobalReference",
+                        "value": "https://smartproductionlab.aau.dk/execution/Term/Argument/1/0"
                       }
-                    }
-                  ]
+                    ],
+                    "type": "ExternalReference"
+                  },
+                  "value": {
+                    "keys": [
+                      {
+                        "type": "GlobalReference",
+                        "value": "https://smartproductionlab.aau.dk/execution/Metric/TotalCost/1/0"
+                      }
+                    ],
+                    "type": "ExternalReference"
+                  }
+                },
+                {
+                  "idShort": "Penalty",
+                  "modelType": "ReferenceElement",
+                  "semanticId": {
+                    "keys": [
+                      {
+                        "type": "GlobalReference",
+                        "value": "https://smartproductionlab.aau.dk/execution/Term/Argument/1/0"
+                      }
+                    ],
+                    "type": "ExternalReference"
+                  },
+                  "value": {
+                    "keys": [
+                      {
+                        "type": "Submodel",
+                        "value": "https://smartproductionlab.aau.dk/aas/fixtures/c07-goal-metric/batch/submodels/Goal"
+                      },
+                      {
+                        "type": "SubmodelElementCollection",
+                        "value": "Preferences"
+                      },
+                      {
+                        "type": "SubmodelElementCollection",
+                        "value": "InTolerance"
+                      }
+                    ],
+                    "type": "ModelReference"
+                  }
                 }
               ]
             }

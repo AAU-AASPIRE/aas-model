@@ -10,7 +10,7 @@ A custom (non-IDTA) set of submodels, as the MES writes them::
     ├── Constraints           optional: trajectory constraints over the whole plan (Always, Sometime, AtMostOnce,
     │                         SometimeBefore, SometimeAfter, Within), PDDL3
     ├── Preferences           optional: soft goals, each a named SMC with condition terms and a Weight
-    └── Metric                optional: Direction (minimize, maximize) and an Expression over total-time, total-cost,
+    └── Metric                optional: Direction (minimize, maximize) and a Formula over total-time, total-cost,
                               the violation count of a preference, and state
 
 Units are not listed: products are modelled at batch level only. A behaviour tree describes the flow of one unit
@@ -37,7 +37,7 @@ from aas_model.constants import (
     EXEC_ALWAYS, EXEC_AT_MOST_ONCE, EXEC_SOMETIME, EXEC_SOMETIME_AFTER, EXEC_SOMETIME_BEFORE, EXEC_WITHIN,
 )
 from aas_model.submodel_templates.execution import (
-    ConditionTerm, Expression_t, Subjects,
+    ConditionTerm, FormulaArguments_t, Subjects, TermFormula_t,
 )
 
 
@@ -229,7 +229,7 @@ MetricDirection_t: TypeAlias = MetricDirection  # a field may share the class's 
 
 
 class GoalMetric(SubmodelElementCollection):
-    """What a plan is judged by: an ``Expression``, minimized or maximized. Its references stand for the makespan
+    """What a plan is judged by: ``Formula`` over its ``Arguments``, minimized or maximized. An Argument stands for the makespan
     (an ExternalReference to ``METRIC_TOTAL_TIME``), the sum of the actions' Costs (``METRIC_TOTAL_COST``), the
     violation count of a preference (a ModelReference to the Preference), or a subject's property in the final state
     (a reference to an item of Subjects, with the property's meaning as supplemental semantic id)."""
@@ -237,7 +237,8 @@ class GoalMetric(SubmodelElementCollection):
     semantic_id: str = GOAL_METRIC
     description: str = "What a plan is judged by."
     Direction: MetricDirection_t = MetricDirection()
-    Expression: Expression_t
+    Formula: TermFormula_t
+    Arguments: FormulaArguments_t
 
 GoalMetric_t: TypeAlias = GoalMetric  # a field may share the class's id_short
 

@@ -529,149 +529,76 @@
                       },
                       "value": [
                         {
+                          "idShort": "Formula",
+                          "modelType": "Property",
+                          "semanticId": {
+                            "keys": [
+                              {
+                                "type": "GlobalReference",
+                                "value": "https://smartproductionlab.aau.dk/execution/Term/Formula/1/0"
+                              }
+                            ],
+                            "type": "ExternalReference"
+                          },
+                          "value": "max(1, 2 * Volume)",
+                          "valueType": "xs:string"
+                        },
+                        {
                           "description": [
                             {
                               "language": "en",
-                              "text": "An arithmetic operand: one node of a tree."
+                              "text": "The names the formula uses, each the element it stands for."
                             }
                           ],
-                          "displayName": [
-                            {
-                              "language": "en",
-                              "text": "max(1, 2 · Volume)"
-                            }
-                          ],
-                          "idShort": "Expression",
+                          "idShort": "Arguments",
                           "modelType": "SubmodelElementCollection",
                           "semanticId": {
                             "keys": [
                               {
                                 "type": "GlobalReference",
-                                "value": "https://smartproductionlab.aau.dk/execution/Expression/1/0"
+                                "value": "https://smartproductionlab.aau.dk/execution/Term/Arguments/1/0"
                               }
                             ],
                             "type": "ExternalReference"
                           },
                           "value": [
                             {
-                              "idShort": "Term_00",
-                              "modelType": "SubmodelElementCollection",
+                              "idShort": "Volume",
+                              "modelType": "ReferenceElement",
                               "semanticId": {
                                 "keys": [
                                   {
                                     "type": "GlobalReference",
-                                    "value": "https://smartproductionlab.aau.dk/execution/Apply/1/0"
+                                    "value": "https://smartproductionlab.aau.dk/execution/Term/Argument/1/0"
                                   }
                                 ],
                                 "type": "ExternalReference"
                               },
-                              "supplementalSemanticIds": [
-                                {
-                                  "keys": [
-                                    {
-                                      "type": "GlobalReference",
-                                      "value": "http://www.openmath.org/cd/minmax1#max"
-                                    }
-                                  ],
-                                  "type": "ExternalReference"
-                                }
-                              ],
-                              "value": [
-                                {
-                                  "idShort": "Term_00",
-                                  "modelType": "Property",
-                                  "semanticId": {
-                                    "keys": [
-                                      {
-                                        "type": "GlobalReference",
-                                        "value": "https://smartproductionlab.aau.dk/execution/Term/Value/1/0"
-                                      }
-                                    ],
-                                    "type": "ExternalReference"
+                              "value": {
+                                "keys": [
+                                  {
+                                    "type": "Submodel",
+                                    "value": "https://smartproductionlab.aau.dk/aas/fixtures/a17-cost-formula/submodels/Skills"
                                   },
-                                  "value": "1.0",
-                                  "valueType": "xs:double"
-                                },
-                                {
-                                  "idShort": "Term_01",
-                                  "modelType": "SubmodelElementCollection",
-                                  "semanticId": {
-                                    "keys": [
-                                      {
-                                        "type": "GlobalReference",
-                                        "value": "https://smartproductionlab.aau.dk/execution/Apply/1/0"
-                                      }
-                                    ],
-                                    "type": "ExternalReference"
+                                  {
+                                    "type": "SubmodelElementCollection",
+                                    "value": "Dispense"
                                   },
-                                  "supplementalSemanticIds": [
-                                    {
-                                      "keys": [
-                                        {
-                                          "type": "GlobalReference",
-                                          "value": "http://www.openmath.org/cd/arith1#times"
-                                        }
-                                      ],
-                                      "type": "ExternalReference"
-                                    }
-                                  ],
-                                  "value": [
-                                    {
-                                      "idShort": "Term_00",
-                                      "modelType": "Property",
-                                      "semanticId": {
-                                        "keys": [
-                                          {
-                                            "type": "GlobalReference",
-                                            "value": "https://smartproductionlab.aau.dk/execution/Term/Value/1/0"
-                                          }
-                                        ],
-                                        "type": "ExternalReference"
-                                      },
-                                      "value": "2.0",
-                                      "valueType": "xs:double"
-                                    },
-                                    {
-                                      "idShort": "Term_01",
-                                      "modelType": "ReferenceElement",
-                                      "semanticId": {
-                                        "keys": [
-                                          {
-                                            "type": "GlobalReference",
-                                            "value": "https://smartproductionlab.aau.dk/execution/Term/ValueReference/1/0"
-                                          }
-                                        ],
-                                        "type": "ExternalReference"
-                                      },
-                                      "value": {
-                                        "keys": [
-                                          {
-                                            "type": "Submodel",
-                                            "value": "https://smartproductionlab.aau.dk/aas/fixtures/a17-cost-formula/submodels/Skills"
-                                          },
-                                          {
-                                            "type": "SubmodelElementCollection",
-                                            "value": "Dispense"
-                                          },
-                                          {
-                                            "type": "SubmodelElementCollection",
-                                            "value": "Start"
-                                          },
-                                          {
-                                            "type": "Operation",
-                                            "value": "Start"
-                                          },
-                                          {
-                                            "type": "Property",
-                                            "value": "Volume"
-                                          }
-                                        ],
-                                        "type": "ModelReference"
-                                      }
-                                    }
-                                  ]
-                                }
-                              ]
+                                  {
+                                    "type": "SubmodelElementCollection",
+                                    "value": "Start"
+                                  },
+                                  {
+                                    "type": "Operation",
+                                    "value": "Start"
+                                  },
+                                  {
+                                    "type": "Property",
+                                    "value": "Volume"
+                                  }
+                                ],
+                                "type": "ModelReference"
+                              }
                             }
                           ]
                         }

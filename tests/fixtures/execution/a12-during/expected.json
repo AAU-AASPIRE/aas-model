@@ -19,15 +19,14 @@
             "op": "assign",
             "operand": {
               "formula": {
-                "+": [
-                  {
-                    "-": [
-                      {"state": {"subject": 0, "property": "lab:Position"}},
-                      {"element": "CapabilityDescription/AuxiliaryCapabilities/Dosing/PropertySet/NestPosition/Value"}
-                    ]
-                  },
-                  {"state": {"subject": 1, "property": "lab:InnerBottomHeight"}}
-                ]
+                "+": [{"-": [{"alias": "Position"}, {"alias": "NestPosition"}]}, {"alias": "InnerBottomHeight"}]
+              },
+              "arguments": {
+                "Position": {"state": {"subject": 0, "property": "lab:Position"}},
+                "NestPosition": {
+                  "element": "CapabilityDescription/AuxiliaryCapabilities/Dosing/PropertySet/NestPosition/Value"
+                },
+                "InnerBottomHeight": {"state": {"subject": 1, "property": "lab:InnerBottomHeight"}}
               }
             }
           }
