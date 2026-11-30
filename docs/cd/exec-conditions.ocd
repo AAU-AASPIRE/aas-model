@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The lab's content dictionary exec-conditions (OpenMath 2, docs/execution-model.md 5.4). A symbol is identified as
+     <CDBase>/exec-conditions#<Name>. The execution model's semanticId says a term's structure; the symbol says what it means. -->
+<CD xmlns="http://www.openmath.org/OpenMathCD">
+  <CDName>exec-conditions</CDName>
+  <CDURL>https://smartproductionlab.aau.dk/cd/exec-conditions.ocd</CDURL>
+  <CDBase>https://smartproductionlab.aau.dk/cd</CDBase>
+  <CDReviewDate>2027-11-30</CDReviewDate>
+  <CDStatus>experimental</CDStatus>
+  <CDDate>2026-11-30</CDDate>
+  <CDVersion>0</CDVersion>
+  <CDRevision>1</CDRevision>
+  <Description>Operators of the execution model's conditions that OpenMath has no symbol for. The others are OpenMath's relation1 (eq, neq, lt, leq, gt, geq) and set1 (in, notin).</Description>
+
+  <CDDefinition>
+    <Name>unchanged</Name>
+    <Role>application</Role>
+    <Description>unchanged(subject, property): nothing but the action itself changes the value of the property of the subject while the action runs. A lock; it takes no operand, and is used in an Invariant only.</Description>
+    <Example>An Invariant: unchanged(unit, ContentVolume).</Example>
+  </CDDefinition>
+</CD>

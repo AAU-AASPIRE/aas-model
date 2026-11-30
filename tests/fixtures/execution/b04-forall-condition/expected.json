@@ -13,7 +13,7 @@
                 "condition": {
                   "subject": {"variable": "v0"},
                   "property": "lab:Weighed",
-                  "op": "equal",
+                  "op": "eq",
                   "operand": {"boolean": true}
                 }
               }

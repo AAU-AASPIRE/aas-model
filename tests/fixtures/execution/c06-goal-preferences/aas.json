@@ -305,8 +305,8 @@
                     ],
                     "type": "ExternalReference"
                   },
-                  "value": "equal",
-                  "valueType": "xs:string"
+                  "value": "http://www.openmath.org/cd/relation1#eq",
+                  "valueType": "xs:anyURI"
                 },
                 {
                   "idShort": "Value",
@@ -462,8 +462,8 @@
                             ],
                             "type": "ExternalReference"
                           },
-                          "value": "equal",
-                          "valueType": "xs:string"
+                          "value": "http://www.openmath.org/cd/relation1#eq",
+                          "valueType": "xs:anyURI"
                         },
                         {
                           "idShort": "Value",
@@ -617,8 +617,8 @@
                             ],
                             "type": "ExternalReference"
                           },
-                          "value": "equal",
-                          "valueType": "xs:string"
+                          "value": "http://www.openmath.org/cd/relation1#eq",
+                          "valueType": "xs:anyURI"
                         },
                         {
                           "idShort": "Value",

@@ -5,7 +5,7 @@
     "subjects": [{"name": "The unit", "standsFor": "https://smartproductionlab.aau.dk/Product"}],
     "condition": [
       {
-        "condition": {"subject": {"subject": 0}, "property": "lab:Weighed", "op": "equal", "operand": {"boolean": true}}
+        "condition": {"subject": {"subject": 0}, "property": "lab:Weighed", "op": "eq", "operand": {"boolean": true}}
       }
     ],
     "metric": {"direction": "maximize", "operand": {"formula": {"state": {"subject": 0, "property": "lab:ContentVolume"}}}},

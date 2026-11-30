@@ -14,7 +14,7 @@
           "condition": {
             "subject": {"subject": 0},
             "property": "lab:Position",
-            "op": "greaterOrEqual",
+            "op": "geq",
             "operand": {"element": "CapabilityDescription/AuxiliaryCapabilities/Dosing/PropertySet/FillPosition/Value"}
           }
         }

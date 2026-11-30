@@ -335,8 +335,8 @@
                                     ],
                                     "type": "ExternalReference"
                                   },
-                                  "value": "unchanged",
-                                  "valueType": "xs:string"
+                                  "value": "https://smartproductionlab.aau.dk/cd/exec-conditions#unchanged",
+                                  "valueType": "xs:anyURI"
                                 }
                               ]
                             }

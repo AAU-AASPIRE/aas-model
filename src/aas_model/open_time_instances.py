@@ -74,7 +74,7 @@ def _boolean(x: bool) -> TermValue:
 
 def _is(name: str, meaning: str, subject: ModelReference, value: bool) -> StateCondition:
     return StateCondition(display_name={"en": name}, supplemental_semantic_ids=[meaning], Subject=TermSubject(value=subject),
-                          Operator=ConditionOperator(value="equal"), Value=_boolean(value))
+                          Operator=ConditionOperator.of("eq"), Value=_boolean(value))
 
 
 def _required(meaning: str, **properties) -> ModuleCapabilityContainer:
@@ -136,7 +136,7 @@ def vial_2ml_open_time() -> Product:
                 Condition=DynamicsCondition(term={"Term_00": _is("Unit not stoppered", _lab("Stoppered"), clock, False)}),
                 Effects=DynamicsEffects(term={"Term_00": StateEffect(
                     display_name={"en": "Open time grows"}, supplemental_semantic_ids=[_lab("OpenTime")],
-                    Subject=TermSubject(value=clock), Operator=EffectOperator(value="increase"),
+                    Subject=TermSubject(value=clock), Operator=EffectOperator.of("increase"),
                     Rate=Rate(value=_constant("Stoppering", "OpenRate")))}))}),
             # Once it is open longer than the product allows (and still is), the unit is spoiled.
             Events=Events(event={"Spoil": Event(
@@ -145,12 +145,12 @@ def vial_2ml_open_time() -> Product:
                 Condition=DynamicsCondition(term={
                     "Term_00": StateCondition(
                         display_name={"en": "Open longer than allowed"}, supplemental_semantic_ids=[_lab("OpenTime")],
-                        Subject=TermSubject(value=spoil), Operator=ConditionOperator(value="greater"),
+                        Subject=TermSubject(value=spoil), Operator=ConditionOperator.of("gt"),
                         ValueReference=TermValueReference(value=_constant("Stoppering", "MaxOpenTime"))),
                     "Term_01": _is("Unit not stoppered", _lab("Stoppered"), spoil, False)}),
                 Effects=DynamicsEffects(term={"Term_00": StateEffect(
                     display_name={"en": "Unit spoiled"}, supplemental_semantic_ids=[_lab("Spoiled")],
-                    Subject=TermSubject(value=spoil), Operator=EffectOperator(value="assign"),
+                    Subject=TermSubject(value=spoil), Operator=EffectOperator.of("assign"),
                     Value=_boolean(True))}))}),
         )),
     )
@@ -190,12 +190,12 @@ def stoppering_press() -> ArsoResource:
             ConditionSet=ConditionSet(Pre=PreTerms(term={
                 "Term_00": StateCondition(
                     display_name={"en": "Unit held here"}, supplemental_semantic_ids=[_lab("HeldBy")],
-                    Subject=TermSubject(value=vial), Operator=ConditionOperator(value="equal"),
+                    Subject=TermSubject(value=vial), Operator=ConditionOperator.of("eq"),
                     ValueReference=TermValueReference(value=press)),
                 "Term_01": _is("Unit still open", _lab("Stoppered"), vial, False)})),
             EffectSet=EffectSet(End=EndTerms(term={"Term_00": StateEffect(
                 display_name={"en": "Unit stoppered"}, supplemental_semantic_ids=[_lab("Stoppered")],
-                Subject=TermSubject(value=vial), Operator=EffectOperator(value="assign"), Value=_boolean(True))})),
+                Subject=TermSubject(value=vial), Operator=EffectOperator.of("assign"), Value=_boolean(True))})),
             # The stroke takes Stroke / Speed, at least 2 s.
             Duration=ExecutionDuration(Expression=stroke_over_speed("max(2, Stroke / Speed)")),
             # What a stoppering costs: the press time and one for the stopper.
@@ -219,7 +219,7 @@ def stoppering_press() -> ArsoResource:
                         Variable=QuantifiedVariable.over(PRODUCT_ASSET, display_name={"en": "Any unit"}),
                         Body=Body(term={"Term_00": StateCondition(
                             display_name={"en": "Unit held by this press"}, supplemental_semantic_ids=[_lab("HeldBy")],
-                            Subject=TermSubject(value=any_unit), Operator=ConditionOperator(value="equal"),
+                            Subject=TermSubject(value=any_unit), Operator=ConditionOperator.of("eq"),
                             ValueReference=TermValueReference(value=free))}))})})))})),
     )
 
@@ -244,7 +244,7 @@ def open_time_batch() -> Batch:
             Condition=GoalCondition(term={
                 "Term_00": StateCondition(
                     display_name={"en": "Filled with the fill volume"}, supplemental_semantic_ids=[_lab("ContentVolume")],
-                    Subject=TermSubject(value=the_unit), Operator=ConditionOperator(value="equal"),
+                    Subject=TermSubject(value=the_unit), Operator=ConditionOperator.of("eq"),
                     ValueReference=TermValueReference(value=_constant("Filling", "FillVolume"))),
                 "Term_01": _is("Stoppered", _lab("Stoppered"), the_unit, True)}),
             # Hard, over the whole plan: the unit is never spoiled.
@@ -256,7 +256,7 @@ def open_time_batch() -> Batch:
                 display_name={"en": "Fill in tolerance"},
                 Condition=PreferenceCondition(term={"Term_00": StateCondition(
                     display_name={"en": "Fill in tolerance"}, supplemental_semantic_ids=[_lab("FillResult")],
-                    Subject=TermSubject(value=the_unit), Operator=ConditionOperator(value="equal"),
+                    Subject=TermSubject(value=the_unit), Operator=ConditionOperator.of("eq"),
                     Value=TermValue(value=_lab("InTolerance"), value_type="xs:anyURI"))}),
                 Weight=PreferenceWeight(value="100.0"))}),
             # What the plan is judged by: its time, ten per unit of cost, and the preference's penalty.

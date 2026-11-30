@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The lab's content dictionary exec-effects (OpenMath 2, docs/execution-model.md 5.4). A symbol is identified as
+     <CDBase>/exec-effects#<Name>. The execution model's semanticId says a term's structure; the symbol says what it means. -->
+<CD xmlns="http://www.openmath.org/OpenMathCD">
+  <CDName>exec-effects</CDName>
+  <CDURL>https://smartproductionlab.aau.dk/cd/exec-effects.ocd</CDURL>
+  <CDBase>https://smartproductionlab.aau.dk/cd</CDBase>
+  <CDReviewDate>2027-11-30</CDReviewDate>
+  <CDStatus>experimental</CDStatus>
+  <CDDate>2026-11-30</CDDate>
+  <CDVersion>0</CDVersion>
+  <CDRevision>1</CDRevision>
+  <Description>What an effect of the execution model does to the property of a subject, and the two connectives of effects that OpenMath has no symbol for. The effect's other connectives are logic1#and and quant1#forall.</Description>
+
+  <CDDefinition>
+    <Name>assign</Name>
+    <Role>application</Role>
+    <Description>assign(subject, property, value): the property has the value afterwards.</Description>
+    <Example>End: assign(unit, Weighed, true).</Example>
+  </CDDefinition>
+
+  <CDDefinition>
+    <Name>increase</Name>
+    <Role>application</Role>
+    <Description>increase(subject, property, amount): the numeric property is larger by the amount afterwards (an End effect may add a rate: the change runs continuously at that rate). With a rate and no amount, in a Process: the property grows by the rate per second.</Description>
+    <Example>End: increase(unit, ContentVolume, Volume).</Example>
+  </CDDefinition>
+
+  <CDDefinition>
+    <Name>decrease</Name>
+    <Role>application</Role>
+    <Description>decrease(subject, property, amount): the numeric property is smaller by the amount afterwards (or, in a Process with a rate and no amount, falls by the rate per second).</Description>
+  </CDDefinition>
+
+  <CDDefinition>
+    <Name>measured</Name>
+    <Role>application</Role>
+    <Description>measured(subject, property): the property has a value afterwards that is not known before; which value, the action's Reply or a sensor says. It takes no operand.</Description>
+    <Example>End: measured(unit, FillWeight).</Example>
+  </CDDefinition>
+
+  <CDDefinition>
+    <Name>clear</Name>
+    <Role>application</Role>
+    <Description>clear(subject, property): the property has no value afterwards (a station is occupied by no one). It takes no operand.</Description>
+  </CDDefinition>
+
+  <CDDefinition>
+    <Name>add</Name>
+    <Role>application</Role>
+    <Description>add(subject, property, element): the set-valued property contains the element afterwards.</Description>
+  </CDDefinition>
+
+  <CDDefinition>
+    <Name>remove</Name>
+    <Role>application</Role>
+    <Description>remove(subject, property, element): the set-valued property does not contain the element afterwards.</Description>
+  </CDDefinition>
+
+  <CDDefinition>
+    <Name>when</Name>
+    <Role>application</Role>
+    <Description>when(condition, effects): the effects apply if the condition held in the state before the phase. A connective of effects.</Description>
+  </CDDefinition>
+
+  <CDDefinition>
+    <Name>oneOf</Name>
+    <Role>application</Role>
+    <Description>oneOf(outcome, outcome, ...): exactly one of the outcomes happens (two or more; non-deterministic); which one is known only when the action has ended. A connective of End effects, FOND's oneof.</Description>
+  </CDDefinition>
+</CD>

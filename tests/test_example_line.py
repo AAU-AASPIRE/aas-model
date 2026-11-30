@@ -9,6 +9,7 @@ import pytest
 from basyx.aas import model
 
 from aas_model import build_from_model
+from aas_model.submodel_templates.execution import SYMBOL_NAMES
 from aas_model.constants import (
     EXECUTION_AND, EXECUTION_APPLY, EXECUTION_CONDITION, EXECUTION_DURING, EXECUTION_EFFECT, EXECUTION_ONE_OF, EXECUTION_SUBJECT, LAB,
     OM_DIVIDE, OM_MAX, OM_MIN, OM_MINUS, OM_PI, OM_PLUS, OM_TIMES, OM_UNARY_MINUS, PRODUCT_ASSET_TYPE, STATE_VARIABLE,
@@ -194,8 +195,8 @@ def test_conditions_and_effects_are_term_trees_in_the_capability_relations():
         f"{LAB}Position", None, f"{LAB}InnerBottomHeight", f"{LAB}ContentVolume", f"{LAB}InnerDiameter"}
     assert immersion.get_referable("Expression").display_name["en"].startswith("Position − NestPosition")   # a view
     weighing = description.get_referable(["AuxiliaryCapabilities", "Weighing"])
-    assert sorted((when, t.get_referable("Operator").value) for when, t in _terms(weighing, "ConditionSet")) == [
-        ("Invariant", "unchanged"), ("Pre", "equal")]
+    assert sorted((when, SYMBOL_NAMES[t.get_referable("Operator").value]) for when, t in _terms(weighing, "ConditionSet")) == [
+        ("Invariant", "unchanged"), ("Pre", "eq")]
 
 
 def test_subjects_are_an_aas_or_the_semantic_id_of_what_they_stand_for():
@@ -447,8 +448,8 @@ def _bound(term) -> tuple:
     named = {e.id_short: e for e in term.value}
     target = named.get("Value") or named.get("Expression") or named.get("ValueReference")
     if isinstance(target, model.SubmodelElementCollection):
-        return named["Operator"].value, _shape(None, _expression_root(target))
-    return named["Operator"].value, target.value if isinstance(target, model.Property) else str(target.value) \
+        return SYMBOL_NAMES[named["Operator"].value], _shape(None, _expression_root(target))
+    return SYMBOL_NAMES[named["Operator"].value], target.value if isinstance(target, model.Property) else str(target.value) \
         if target else None
 
 
@@ -496,9 +497,9 @@ def _evaluate(store, term, unit: dict) -> float:
     return _evaluate_tree(_expression_root(named["Expression"]), leaf)
 
 
-SATISFIABLE = {"equal": lambda low, high, b: low <= b <= high, "less": lambda low, high, b: low < b,
-               "lessOrEqual": lambda low, high, b: low <= b, "greater": lambda low, high, b: high > b,
-               "greaterOrEqual": lambda low, high, b: high >= b}
+SATISFIABLE = {"eq": lambda low, high, b: low <= b <= high, "lt": lambda low, high, b: low < b,
+               "leq": lambda low, high, b: low <= b, "gt": lambda low, high, b: high > b,
+               "geq": lambda low, high, b: high >= b}
 
 
 def test_the_stations_conditions_on_a_component_leave_it_room_within_what_it_offers():
@@ -514,7 +515,7 @@ def test_the_stations_conditions_on_a_component_leave_it_room_within_what_it_off
         for when, root in _terms(container, "ConditionSet"):
             for term in _top_level(root):
                 component = _asset(store, _subject(store, term))
-                operator = term.get_referable("Operator").value
+                operator = SYMBOL_NAMES[term.get_referable("Operator").value]
                 if not isinstance(component, model.AssetAdministrationShell) or component.id == MODULE \
                         or operator not in SATISFIABLE:
                     continue
@@ -593,10 +594,10 @@ class _Ground:
             if when != "Pre" and when != "Invariant":
                 continue
             key = (self._identity(subjects, grounding, term.get_referable("Subject").value), _meaning(term))
-            operator, have = term.get_referable("Operator").value, self.state.get(key)
+            operator, have = SYMBOL_NAMES[term.get_referable("Operator").value], self.state.get(key)
             want = self._operand(subjects, grounding, term, parameters) if operator != "unchanged" else have
-            holds = {"equal": have == want, "less": have is not None and have < want,
-                     "greater": have is not None and have > want, "unchanged": True}[operator]
+            holds = {"eq": have == want, "lt": have is not None and have < want,
+                     "gt": have is not None and have > want, "unchanged": True}[operator]
             assert holds, f"{container.id_short}: {term.display_name['en']} ({key}: {have!r} {operator} {want!r})"
         for when, term in _terms(container, "EffectSet"):
             if when != "End":
@@ -607,7 +608,7 @@ class _Ground:
 
     def _effect(self, subjects, grounding: list, term, parameters: dict) -> None:
         key = (self._identity(subjects, grounding, term.get_referable("Subject").value), _meaning(term))
-        operator = term.get_referable("Operator").value
+        operator = SYMBOL_NAMES[term.get_referable("Operator").value]
         if operator == "measured":
             self.state[key] = "known"
             return
@@ -745,7 +746,7 @@ def test_a_fond_planner_finds_the_outcomes_a_filling_can_have():
 
     filling = _submodel(store, MODULE, "CapabilityDescription").get_referable(["OfferedCapabilities", "Filling"])
     measured = {_meaning(t) for when, t in _terms(filling, "EffectSet") if _semantic_id(t) == EXECUTION_EFFECT
-                and t.get_referable("Operator").value == "measured" and _is_unit(_subject(store, t))}
+                and SYMBOL_NAMES[t.get_referable("Operator").value] == "measured" and _is_unit(_subject(store, t))}
     assert measured == {f"{LAB}FillWeight"}
     (one_of,) = [t for _, t in _terms(filling, "EffectSet") if _semantic_id(t) == EXECUTION_ONE_OF]
     results = {o.id_short: o.get_referable("Term_00").get_referable("Value").value for o in one_of.value}

@@ -58,11 +58,11 @@ min and max (``max(2, Stroke / Speed)``).
 **Terms.** A term is an SMC whose semantic id says what it is:
 
 - ``Condition`` / ``Effect``: one property of one subject. The property rides as a supplemental semantic id
-  (the lab vocabulary); ``Subject`` references an item of Subjects, or the Variable of an enclosing quantifier; ``Operator`` is one of the operators
-  below; the operand is exactly one of ``Value`` (a literal), ``ValueReference`` (a parameter, a property of
+  (the lab vocabulary); ``Subject`` references an item of Subjects, or the Variable of an enclosing quantifier; ``Operator`` is the IRI of an operator symbol (``CONDITION_OPERATORS``, ``EFFECT_OPERATORS``; OpenMath's relation1 and set1, the lab's exec-conditions and exec-effects: docs/cd/); the operand is exactly one of ``Value`` (a literal), ``ValueReference`` (a parameter, a property of
   the capability, a subject) or ``Expression`` (below). An End effect may carry a ``Rate``: the change
   runs continuously at that rate until the end.
-- ``And``, ``Or``, ``Not``, ``Exists``, ``ForAll`` combine conditions; ``And``, ``ForAll``, ``When`` and
+- ``And``, ``Or``, ``Not``, ``Exists``, ``ForAll`` combine conditions (each carries its symbol, logic1 or quant1, as a supplemental
+  semantic id; ``When`` and ``OneOf`` the lab's exec-effects); ``And``, ``ForAll``, ``When`` and
   ``OneOf`` combine effects; they nest freely. Several terms directly under Pre, End, ... all hold (an implicit
   And). A quantifier declares its own ``Variable``: a ReferenceElement inside it whose value is the semantic id of
   what it ranges over, with a display name; atoms in its ``Body`` name it as their ``Subject`` (or as a reference in an Expression) by a
@@ -99,6 +99,9 @@ from aas_model.constants import (
     EXECUTION_TERM_VALUE_REFERENCE, EXECUTION_WHEN, EXECUTION_WHEN_CONDITION, EXECUTION_WHEN_THEN, LAB,
     PRODUCT_ASSET_TYPE, SHUTTLE_ASSET_TYPE, EXECUTION_DURATION, EXECUTION_SUBJECT_REQUIREMENT, EXECUTION_TRANSLATION,
     EXECUTION_TRANSLATION_CALL, EXECUTION_TRANSLATION_REPLY, EXECUTION_COST,
+    EXEC_ADD, EXEC_ASSIGN, EXEC_CLEAR, EXEC_DECREASE, EXEC_INCREASE, EXEC_MEASURED, EXEC_ONE_OF, EXEC_REMOVE,
+    EXEC_UNCHANGED, EXEC_WHEN, OM_AND, OM_EQ, OM_EXISTS, OM_FORALL, OM_GEQ, OM_GT, OM_IN, OM_LEQ, OM_LT, OM_NEQ,
+    OM_NOT, OM_NOTIN, OM_OR,
 )
 
 
@@ -175,26 +178,45 @@ class TermSubject(ReferenceElement):
 TermSubject_t: TypeAlias = TermSubject  # a field may share the class's id_short
 
 
+# The operators of atoms, by the name the symbol has in its content dictionary (the reading's "op", section 15). The
+# Operator's value is the symbol's IRI; `of` takes the name.
+CONDITION_OPERATORS = {"eq": OM_EQ, "neq": OM_NEQ, "lt": OM_LT, "leq": OM_LEQ, "gt": OM_GT, "geq": OM_GEQ,
+                       "in": OM_IN, "notin": OM_NOTIN, "unchanged": EXEC_UNCHANGED}
+EFFECT_OPERATORS = {"assign": EXEC_ASSIGN, "increase": EXEC_INCREASE, "decrease": EXEC_DECREASE,
+                    "measured": EXEC_MEASURED, "clear": EXEC_CLEAR, "add": EXEC_ADD, "remove": EXEC_REMOVE}
+# the name each operator symbol has in its dictionary: the reading's "op" (section 15 of docs/execution-model.md)
+SYMBOL_NAMES = {iri: name for names in (CONDITION_OPERATORS, EFFECT_OPERATORS) for name, iri in names.items()}
+
+
 class ConditionOperator(Property):
-    """How the property compares with the operand. ``unchanged`` (Invariant only) is a lock: nothing else may
-    change the value while the action runs; contains and notContains are for set-valued properties."""
+    """How the property compares with the operand: a symbol IRI of OpenMath's relation1 (eq, neq, lt, leq, gt, geq) or
+    set1 (in, notin), or the lab's `unchanged` (Invariant only: a lock, nothing else may change the value while the
+    action runs). For `in` and `notin` the property is the set and the operand the element: `operand in property`."""
     id_short: str = "Operator"
     semantic_id: str = EXECUTION_CONDITION_OPERATOR
-    FORM_CHOICES = (
-        "equal", "notEqual", "less", "lessOrEqual", "greater", "greaterOrEqual", "unchanged", "contains",
-        "notContains",
-    )
+    value_type: str = "xs:anyURI"
+    FORM_CHOICES = tuple(CONDITION_OPERATORS.values())
+
+    @classmethod
+    def of(cls, name: str, **kwargs) -> "ConditionOperator":
+        """The operator by the name its symbol has in its dictionary (``geq``)."""
+        return cls(value=CONDITION_OPERATORS[name], **kwargs)
 
 ConditionOperator_t: TypeAlias = ConditionOperator  # a field may share the class's id_short
 
 
 class EffectOperator(Property):
-    """What the effect does to the property. ``measured``: the value becomes known (no operand); ``clear``: the
-    property has no value afterwards (no operand: a station no longer occupied); add and remove are for set-valued
-    properties."""
+    """What the effect does to the property: a symbol IRI of the lab's exec-effects dictionary. ``measured``: the value
+    becomes known (no operand); ``clear``: the property has no value afterwards (no operand: a station no longer
+    occupied); add and remove are for set-valued properties."""
     id_short: str = "Operator"
     semantic_id: str = EXECUTION_EFFECT_OPERATOR
-    FORM_CHOICES = ("assign", "increase", "decrease", "measured", "clear", "add", "remove")
+    value_type: str = "xs:anyURI"
+    FORM_CHOICES = tuple(EFFECT_OPERATORS.values())
+
+    @classmethod
+    def of(cls, name: str, **kwargs) -> "EffectOperator":
+        return cls(value=EFFECT_OPERATORS[name], **kwargs)
 
 EffectOperator_t: TypeAlias = EffectOperator  # a field may share the class's id_short
 
@@ -429,18 +451,21 @@ class StateEffect(SubmodelElementCollection):
 
 class And(SubmodelElementCollection):
     semantic_id: str = EXECUTION_AND
+    supplemental_semantic_ids: List[str] = [OM_AND]
     description: str = "All of its terms hold."
     term: Dict[str, "ConditionTerm"] = {}
 
 
 class Or(SubmodelElementCollection):
     semantic_id: str = EXECUTION_OR
+    supplemental_semantic_ids: List[str] = [OM_OR]
     description: str = "At least one of its terms holds."
     term: Dict[str, "ConditionTerm"] = {}
 
 
 class Not(SubmodelElementCollection):
     semantic_id: str = EXECUTION_NOT
+    supplemental_semantic_ids: List[str] = [OM_NOT]
     description: str = "Its one term does not hold."
     term: Dict[str, "ConditionTerm"] = {}
 
@@ -473,6 +498,7 @@ Body_t: TypeAlias = Body  # a field may share the class's id_short
 class Exists(SubmodelElementCollection):
     """The Body holds for at least one value of the Variable."""
     semantic_id: str = EXECUTION_EXISTS
+    supplemental_semantic_ids: List[str] = [OM_EXISTS]
     Variable: QuantifiedVariable_t
     Body: Body_t
 
@@ -480,6 +506,7 @@ class Exists(SubmodelElementCollection):
 class ForAll(SubmodelElementCollection):
     """The Body holds for every value of the Variable."""
     semantic_id: str = EXECUTION_FOR_ALL
+    supplemental_semantic_ids: List[str] = [OM_FORALL]
     Variable: QuantifiedVariable_t
     Body: Body_t
 
@@ -489,6 +516,7 @@ ConditionTerm = Union[StateCondition, And, Or, Not, Exists, ForAll]
 
 class EffectAnd(SubmodelElementCollection):
     semantic_id: str = EXECUTION_AND
+    supplemental_semantic_ids: List[str] = [OM_AND]
     description: str = "All of its effects apply."
     term: Dict[str, "EffectTerm"] = {}
 
@@ -504,6 +532,7 @@ EffectBody_t: TypeAlias = EffectBody  # a field may share the class's id_short
 class EffectForAll(SubmodelElementCollection):
     """The Body's effects apply for every value of the Variable."""
     semantic_id: str = EXECUTION_FOR_ALL
+    supplemental_semantic_ids: List[str] = [OM_FORALL]
     Variable: QuantifiedVariable_t
     Body: EffectBody_t
 
@@ -527,6 +556,7 @@ WhenThen_t: TypeAlias = WhenThen  # a field may share the class's id_short
 class When(SubmodelElementCollection):
     """A conditional effect: Then applies where Condition holds when the effect applies."""
     semantic_id: str = EXECUTION_WHEN
+    supplemental_semantic_ids: List[str] = [EXEC_WHEN]
     Condition: WhenCondition_t
     Then: WhenThen_t
 
@@ -541,6 +571,7 @@ class Outcome(SubmodelElementCollection):
 class OneOfEffects(SubmodelElementCollection):
     """Exactly one of its outcomes happens; which is known only once the action has ended (FOND oneof)."""
     semantic_id: str = EXECUTION_ONE_OF
+    supplemental_semantic_ids: List[str] = [EXEC_ONE_OF]
     outcome: Dict[str, Outcome] = {}
 
 

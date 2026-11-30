@@ -131,6 +131,22 @@ OPENMATH = "http://www.openmath.org/cd/"
 OM_PLUS, OM_MINUS, OM_TIMES = f"{OPENMATH}arith1#plus", f"{OPENMATH}arith1#minus", f"{OPENMATH}arith1#times"
 OM_DIVIDE, OM_UNARY_MINUS = f"{OPENMATH}arith1#divide", f"{OPENMATH}arith1#unary_minus"
 OM_MIN, OM_MAX, OM_PI = f"{OPENMATH}minmax1#min", f"{OPENMATH}minmax1#max", f"{OPENMATH}nums1#pi"
+# The identifiers of what a term does are OpenMath symbols (<CDBase>/<cd>#<name>, docs/execution-model.md 5.4): OpenMath's
+# own content dictionaries where it has the symbol (relation1, set1, logic1, quant1), the lab's where it has not
+# (docs/cd/exec-conditions.ocd, exec-effects.ocd, exec-temporal.ocd). The semantic id says the structure, the symbol the meaning.
+CD_BASE = f"{BASE_URL}/cd"
+OM_EQ, OM_NEQ, OM_LT = f"{OPENMATH}relation1#eq", f"{OPENMATH}relation1#neq", f"{OPENMATH}relation1#lt"
+OM_LEQ, OM_GT, OM_GEQ = f"{OPENMATH}relation1#leq", f"{OPENMATH}relation1#gt", f"{OPENMATH}relation1#geq"
+OM_IN, OM_NOTIN = f"{OPENMATH}set1#in", f"{OPENMATH}set1#notin"
+OM_AND, OM_OR, OM_NOT = f"{OPENMATH}logic1#and", f"{OPENMATH}logic1#or", f"{OPENMATH}logic1#not"
+OM_EXISTS, OM_FORALL = f"{OPENMATH}quant1#exists", f"{OPENMATH}quant1#forall"
+EXEC_UNCHANGED = f"{CD_BASE}/exec-conditions#unchanged"
+EXEC_ASSIGN, EXEC_INCREASE, EXEC_DECREASE = (f"{CD_BASE}/exec-effects#{n}" for n in ("assign", "increase", "decrease"))
+EXEC_MEASURED, EXEC_CLEAR, EXEC_ADD, EXEC_REMOVE = (f"{CD_BASE}/exec-effects#{n}" for n in ("measured", "clear", "add", "remove"))
+EXEC_WHEN, EXEC_ONE_OF = f"{CD_BASE}/exec-effects#when", f"{CD_BASE}/exec-effects#oneOf"
+EXEC_ALWAYS, EXEC_SOMETIME, EXEC_AT_MOST_ONCE = (f"{CD_BASE}/exec-temporal#{n}" for n in ("always", "sometime", "atMostOnce"))
+EXEC_SOMETIME_BEFORE, EXEC_SOMETIME_AFTER, EXEC_WITHIN = (
+    f"{CD_BASE}/exec-temporal#{n}" for n in ("sometimeBefore", "sometimeAfter", "within"))
 EXECUTION_RATE = f"{BASE_URL}/execution/Effect/Rate/1/0"
 EXECUTION_AND = f"{BASE_URL}/execution/And/1/0"
 EXECUTION_OR = f"{BASE_URL}/execution/Or/1/0"

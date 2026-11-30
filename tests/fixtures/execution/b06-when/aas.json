@@ -254,6 +254,17 @@
                                 ],
                                 "type": "ExternalReference"
                               },
+                              "supplementalSemanticIds": [
+                                {
+                                  "keys": [
+                                    {
+                                      "type": "GlobalReference",
+                                      "value": "https://smartproductionlab.aau.dk/cd/exec-effects#when"
+                                    }
+                                  ],
+                                  "type": "ExternalReference"
+                                }
+                              ],
                               "value": [
                                 {
                                   "idShort": "Condition",
@@ -358,8 +369,8 @@
                                             ],
                                             "type": "ExternalReference"
                                           },
-                                          "value": "equal",
-                                          "valueType": "xs:string"
+                                          "value": "http://www.openmath.org/cd/relation1#eq",
+                                          "valueType": "xs:anyURI"
                                         },
                                         {
                                           "idShort": "Value",
@@ -483,8 +494,8 @@
                                             ],
                                             "type": "ExternalReference"
                                           },
-                                          "value": "assign",
-                                          "valueType": "xs:string"
+                                          "value": "https://smartproductionlab.aau.dk/cd/exec-effects#assign",
+                                          "valueType": "xs:anyURI"
                                         },
                                         {
                                           "idShort": "Value",

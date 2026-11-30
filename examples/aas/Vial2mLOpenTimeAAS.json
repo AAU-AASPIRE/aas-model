@@ -1645,8 +1645,8 @@
                                 ],
                                 "type": "ExternalReference"
                               },
-                              "value": "equal",
-                              "valueType": "xs:string"
+                              "value": "http://www.openmath.org/cd/relation1#eq",
+                              "valueType": "xs:anyURI"
                             },
                             {
                               "idShort": "Value",
@@ -1776,8 +1776,8 @@
                                 ],
                                 "type": "ExternalReference"
                               },
-                              "value": "increase",
-                              "valueType": "xs:string"
+                              "value": "https://smartproductionlab.aau.dk/cd/exec-effects#increase",
+                              "valueType": "xs:anyURI"
                             },
                             {
                               "idShort": "Rate",
@@ -2041,8 +2041,8 @@
                                 ],
                                 "type": "ExternalReference"
                               },
-                              "value": "greater",
-                              "valueType": "xs:string"
+                              "value": "http://www.openmath.org/cd/relation1#gt",
+                              "valueType": "xs:anyURI"
                             },
                             {
                               "idShort": "ValueReference",
@@ -2178,8 +2178,8 @@
                                 ],
                                 "type": "ExternalReference"
                               },
-                              "value": "equal",
-                              "valueType": "xs:string"
+                              "value": "http://www.openmath.org/cd/relation1#eq",
+                              "valueType": "xs:anyURI"
                             },
                             {
                               "idShort": "Value",
@@ -2309,8 +2309,8 @@
                                 ],
                                 "type": "ExternalReference"
                               },
-                              "value": "assign",
-                              "valueType": "xs:string"
+                              "value": "https://smartproductionlab.aau.dk/cd/exec-effects#assign",
+                              "valueType": "xs:anyURI"
                             },
                             {
                               "idShort": "Value",

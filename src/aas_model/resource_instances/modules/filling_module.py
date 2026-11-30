@@ -253,7 +253,7 @@ def filling_linear_axis() -> Component:
                     EffectSet=EffectSet(End=EndTerms(term={"Term_00": StateEffect(
                         display_name={"en": "Axis ends at the target"}, supplemental_semantic_ids=[f"{LAB}Position"],
                         Subject=TermSubject(value=_subject(AXIS_POSITIONING, 0)),
-                        Operator=EffectOperator(value="assign"),
+                        Operator=EffectOperator.of("assign"),
                         ValueReference=TermValueReference(value=ModelReference(
                             key=(*MOVE_AXIS_START, Key(type_="Property", value="Position")))),
                         Rate=Rate(value=_property(AXIS_POSITIONING, "Speed")),
@@ -305,14 +305,14 @@ def filling_pump() -> Component:
                         display_name={"en": "Unit holds the dosed volume"},
                         supplemental_semantic_ids=[f"{LAB}ContentVolume"],
                         Subject=TermSubject(value=_subject(PUMP_DOSING, 1)),
-                        Operator=EffectOperator(value="increase"),
+                        Operator=EffectOperator.of("increase"),
                         ValueReference=TermValueReference(value=ModelReference(
                             key=(*DISPENSE_START, Key(type_="Property", value="Volume")))),
                         Rate=Rate(value=ModelReference(key=(*DISPENSE_START, Key(type_="Property", value="FlowRate")))),
                     ), "Term_01": StateEffect(
                         display_name={"en": "Unit no longer weighed"}, supplemental_semantic_ids=[f"{LAB}Weighed"],
                         Subject=TermSubject(value=_subject(PUMP_DOSING, 1)),
-                        Operator=EffectOperator(value="assign"),
+                        Operator=EffectOperator.of("assign"),
                         Value=TermValue(value="false", value_type="xs:boolean"),
                     )})),
                 ),
@@ -357,12 +357,12 @@ def filling_scale() -> Component:
                         "Term_00": StateEffect(
                             display_name={"en": "Unit weighed"}, supplemental_semantic_ids=[f"{LAB}Weighed"],
                             Subject=TermSubject(value=_subject(SCALE_WEIGHING, 1)),
-                            Operator=EffectOperator(value="assign"),
+                            Operator=EffectOperator.of("assign"),
                             Value=TermValue(value="true", value_type="xs:boolean")),
                         "Term_01": StateEffect(
                             display_name={"en": "Unit's weight known"}, supplemental_semantic_ids=[f"{LAB}FillWeight"],
                             Subject=TermSubject(value=_subject(SCALE_WEIGHING, 1)),
-                            Operator=EffectOperator(value="measured")),
+                            Operator=EffectOperator.of("measured")),
                     })),
                     # The weighing itself: the skill's open-loop time (Completion After).
                     Duration=ExecutionDuration(Value=TermValue(value="0.2", value_type="xs:double")),
@@ -400,7 +400,7 @@ def filling_module() -> Module:
             ConditionSet=ConditionSet(Invariant=InvariantTerms(term={"Term_00": StateCondition(
                 display_name={"en": "Needle above the bottom"}, supplemental_semantic_ids=[f"{LAB}Position"],
                 Subject=TermSubject(value=_subject(POSITIONING, 0)),
-                Operator=ConditionOperator(value="lessOrEqual"),
+                Operator=ConditionOperator.of("leq"),
                 Expression=Expression.from_text("NestPosition - InnerBottomHeight - BottomClearance", {
                     "NestPosition": _property(POSITIONING, "NestPosition"),
                     "InnerBottomHeight": (_subject(POSITIONING, 1), f"{LAB}InnerBottomHeight"),
@@ -434,13 +434,13 @@ def filling_module() -> Module:
                 Pre=PreTerms(term={"Term_00": StateCondition(
                     display_name={"en": "Needle at fill depth"}, supplemental_semantic_ids=[f"{LAB}Position"],
                     Subject=TermSubject(value=dose_axis),
-                    Operator=ConditionOperator(value="greaterOrEqual"),
+                    Operator=ConditionOperator.of("geq"),
                     ValueReference=TermValueReference(value=_property(DOSING, "FillPosition")),
                 )}),
                 Invariant=InvariantTerms(term={"Term_00": StateCondition(
                     display_name={"en": "Needle inside the rim"}, supplemental_semantic_ids=[f"{LAB}Position"],
                     Subject=TermSubject(value=dose_axis),
-                    Operator=ConditionOperator(value="greaterOrEqual"),
+                    Operator=ConditionOperator.of("geq"),
                     Expression=Expression.from_text("NestPosition - RimHeight + InsertDepth", {
                         "NestPosition": nest,
                         "RimHeight": (dose_unit, f"{LAB}RimHeight"),
@@ -451,7 +451,7 @@ def filling_module() -> Module:
             EffectSet=EffectSet(During=DuringTerms(term={"Term_00": StateEffect(
                 display_name={"en": "Outlet immersion"}, supplemental_semantic_ids=[f"{LAB}OutletImmersion"],
                 Subject=TermSubject(value=dose_unit),
-                Operator=EffectOperator(value="assign"),
+                Operator=EffectOperator.of("assign"),
                 Expression=Expression.from_text(
                     "Position - NestPosition + InnerBottomHeight"
                     " + 1000 * ContentVolume / (pi * InnerDiameter * InnerDiameter / 4)", {
@@ -480,12 +480,12 @@ def filling_module() -> Module:
                 Pre=PreTerms(term={"Term_00": StateCondition(
                     display_name={"en": "Needle up"},
                     supplemental_semantic_ids=[f"{LAB}Position"], Subject=TermSubject(value=weigh_axis),
-                    Operator=ConditionOperator(value="equal"), Value=TermValue(value="0.0", value_type="xs:double"),
+                    Operator=ConditionOperator.of("eq"), Value=TermValue(value="0.0", value_type="xs:double"),
                 )}),
                 Invariant=InvariantTerms(term={"Term_00": StateCondition(
                     display_name={"en": "Needle still"},
                     supplemental_semantic_ids=[f"{LAB}Position"], Subject=TermSubject(value=weigh_axis),
-                    Operator=ConditionOperator(value="unchanged"),
+                    Operator=ConditionOperator.of("unchanged"),
                 )}),
             ),
         ),
@@ -533,12 +533,12 @@ def filling_module() -> Module:
                 Pre=PreTerms(term={"Term_00": StateCondition(
                     display_name={"en": "Unit empty"},
                     supplemental_semantic_ids=[f"{LAB}ContentVolume"], Subject=TermSubject(value=fill_unit),
-                    Operator=ConditionOperator(value="equal"), Value=TermValue(value="0.0", value_type="xs:double"),
+                    Operator=ConditionOperator.of("eq"), Value=TermValue(value="0.0", value_type="xs:double"),
                 )}),
                 Invariant=InvariantTerms(term={"Term_00": StateCondition(
                     display_name={"en": "Unit held here"},
                     supplemental_semantic_ids=[f"{LAB}HeldBy"], Subject=TermSubject(value=fill_unit),
-                    Operator=ConditionOperator(value="equal"),
+                    Operator=ConditionOperator.of("eq"),
                     ValueReference=TermValueReference(value=_subject(FILLING, 0)),
                 )}),
             ),
@@ -546,7 +546,7 @@ def filling_module() -> Module:
                 "Term_00": StateEffect(
                     display_name={"en": "Unit holds the fill volume"},
                     supplemental_semantic_ids=[f"{LAB}ContentVolume"], Subject=TermSubject(value=fill_unit),
-                    Operator=EffectOperator(value="increase"),
+                    Operator=EffectOperator.of("increase"),
                     ValueReference=TermValueReference(value=ModelReference(
                         key=(*DISPENSING_START, Key(type_="Property", value="Volume")))),
                     Rate=Rate(value=ModelReference(key=(*DISPENSING_STEPS, Key(type_=SMC, value="Step_0001"),
@@ -555,18 +555,18 @@ def filling_module() -> Module:
                 ),
                 "Term_02": StateEffect(
                     display_name={"en": "Unit weighed"}, supplemental_semantic_ids=[f"{LAB}Weighed"],
-                    Subject=TermSubject(value=fill_unit), Operator=EffectOperator(value="assign"),
+                    Subject=TermSubject(value=fill_unit), Operator=EffectOperator.of("assign"),
                     Value=TermValue(value="true", value_type="xs:boolean"),
                 ),
                 "Term_01": StateEffect(
                     display_name={"en": "Unit's weight known"},
                     supplemental_semantic_ids=[f"{LAB}FillWeight"], Subject=TermSubject(value=fill_unit),
-                    Operator=EffectOperator(value="measured"),
+                    Operator=EffectOperator.of("measured"),
                 ),
                 "Term_03": OneOfEffects(display_name={"en": "Fill classified"}, outcome={
                     result: Outcome(supplemental_semantic_ids=[f"{LAB}{result}"], term={"Term_00": StateEffect(
                         display_name={"en": text}, supplemental_semantic_ids=[f"{LAB}FillResult"],
-                        Subject=TermSubject(value=fill_unit), Operator=EffectOperator(value="assign"),
+                        Subject=TermSubject(value=fill_unit), Operator=EffectOperator.of("assign"),
                         Value=TermValue(value=f"{LAB}{result}", value_type="xs:anyURI"))})
                     for result, text in (("InTolerance", "Fill in tolerance"), ("OutOfTolerance", "Fill out of tolerance"))
                 }),
@@ -619,7 +619,7 @@ def filling_module() -> Module:
     def at_transfer_point(capability: tuple) -> StateCondition:
         return StateCondition(
             display_name={"en": "Shuttle at the transfer point"}, supplemental_semantic_ids=[f"{LAB}Location"],
-            Subject=TermSubject(value=_subject(capability, 2)), Operator=ConditionOperator(value="equal"),
+            Subject=TermSubject(value=_subject(capability, 2)), Operator=ConditionOperator.of("eq"),
             ValueReference=TermValueReference(value=_subject(capability, 1)))
 
     occupying = handover(
@@ -628,17 +628,17 @@ def filling_module() -> Module:
             "Term_00": at_transfer_point(OCCUPYING),
             "Term_01": StateCondition(
                 display_name={"en": "Unit on the shuttle"}, supplemental_semantic_ids=[f"{LAB}HeldBy"],
-                Subject=TermSubject(value=_subject(OCCUPYING, 3)), Operator=ConditionOperator(value="equal"),
+                Subject=TermSubject(value=_subject(OCCUPYING, 3)), Operator=ConditionOperator.of("eq"),
                 ValueReference=TermValueReference(value=_subject(OCCUPYING, 2))),
         },
         end={
             "Term_00": StateEffect(
                 display_name={"en": "Unit held here"}, supplemental_semantic_ids=[f"{LAB}HeldBy"],
-                Subject=TermSubject(value=_subject(OCCUPYING, 3)), Operator=EffectOperator(value="assign"),
+                Subject=TermSubject(value=_subject(OCCUPYING, 3)), Operator=EffectOperator.of("assign"),
                 ValueReference=TermValueReference(value=_subject(OCCUPYING, 0))),
             "Term_01": StateEffect(
                 display_name={"en": "Serves the unit"}, supplemental_semantic_ids=[f"{LAB}OccupiedBy"],
-                Subject=TermSubject(value=_subject(OCCUPYING, 0)), Operator=EffectOperator(value="assign"),
+                Subject=TermSubject(value=_subject(OCCUPYING, 0)), Operator=EffectOperator.of("assign"),
                 ValueReference=TermValueReference(value=_subject(OCCUPYING, 3))),
         },
     )
@@ -648,21 +648,21 @@ def filling_module() -> Module:
             "Term_00": at_transfer_point(RELEASING),
             "Term_01": StateCondition(
                 display_name={"en": "Unit held here"}, supplemental_semantic_ids=[f"{LAB}HeldBy"],
-                Subject=TermSubject(value=_subject(RELEASING, 3)), Operator=ConditionOperator(value="equal"),
+                Subject=TermSubject(value=_subject(RELEASING, 3)), Operator=ConditionOperator.of("eq"),
                 ValueReference=TermValueReference(value=_subject(RELEASING, 0))),
             "Term_02": StateCondition(
                 display_name={"en": "Serves the unit"}, supplemental_semantic_ids=[f"{LAB}OccupiedBy"],
-                Subject=TermSubject(value=_subject(RELEASING, 0)), Operator=ConditionOperator(value="equal"),
+                Subject=TermSubject(value=_subject(RELEASING, 0)), Operator=ConditionOperator.of("eq"),
                 ValueReference=TermValueReference(value=_subject(RELEASING, 3))),
         },
         end={
             "Term_00": StateEffect(
                 display_name={"en": "Unit on the shuttle"}, supplemental_semantic_ids=[f"{LAB}HeldBy"],
-                Subject=TermSubject(value=_subject(RELEASING, 3)), Operator=EffectOperator(value="assign"),
+                Subject=TermSubject(value=_subject(RELEASING, 3)), Operator=EffectOperator.of("assign"),
                 ValueReference=TermValueReference(value=_subject(RELEASING, 2))),
             "Term_01": StateEffect(
                 display_name={"en": "Free again"}, supplemental_semantic_ids=[f"{LAB}OccupiedBy"],
-                Subject=TermSubject(value=_subject(RELEASING, 0)), Operator=EffectOperator(value="clear")),
+                Subject=TermSubject(value=_subject(RELEASING, 0)), Operator=EffectOperator.of("clear")),
         },
     )
 

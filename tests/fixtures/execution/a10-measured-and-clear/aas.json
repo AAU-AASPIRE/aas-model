@@ -368,8 +368,8 @@
                                     ],
                                     "type": "ExternalReference"
                                   },
-                                  "value": "measured",
-                                  "valueType": "xs:string"
+                                  "value": "https://smartproductionlab.aau.dk/cd/exec-effects#measured",
+                                  "valueType": "xs:anyURI"
                                 }
                               ]
                             },
@@ -463,8 +463,8 @@
                                     ],
                                     "type": "ExternalReference"
                                   },
-                                  "value": "clear",
-                                  "valueType": "xs:string"
+                                  "value": "https://smartproductionlab.aau.dk/cd/exec-effects#clear",
+                                  "valueType": "xs:anyURI"
                                 }
                               ]
                             }

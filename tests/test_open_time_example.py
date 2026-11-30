@@ -12,6 +12,7 @@ import pytest
 from basyx.aas import model
 
 from aas_model import build_from_model
+from aas_model.submodel_templates.execution import SYMBOL_NAMES
 from aas_model.constants import (
     BASE_URL, EXECUTION_APPLY, EXECUTION_COST, EXECUTION_DURATION, GOAL_CONSTRAINT_ALWAYS, GOAL_METRIC, GOAL_PREFERENCE, METRIC_TOTAL_COST,
     METRIC_TOTAL_TIME, OM_MAX, OM_PLUS, OM_TIMES, STATE_DERIVATION, STATE_EVENT, STATE_PROCESS,
@@ -67,10 +68,10 @@ def test_the_product_types_dynamics_are_a_process_with_a_rate_and_an_event():
     kinds = {_semantic_id(e): e for e in _all(store) if _semantic_id(e) in (STATE_PROCESS, STATE_EVENT)}
     process, event = kinds[STATE_PROCESS], kinds[STATE_EVENT]
     (effect,) = list(process.get_referable("Effects").value)
-    assert effect.get_referable("Operator").value == "increase"
+    assert SYMBOL_NAMES[effect.get_referable("Operator").value] == "increase"
     assert float(effect.get_referable("Rate").value.resolve(store).value) == 1.0           # the clock: 1 s per s
     assert not any(c.id_short in ("Value", "ValueReference", "Expression") for c in effect.value)   # the Rate is the amount
-    assert event.get_referable("Effects").get_referable("Term_00").get_referable("Operator").value == "assign"
+    assert SYMBOL_NAMES[event.get_referable("Effects").get_referable("Term_00").get_referable("Operator").value] == "assign"
     limit = event.get_referable("Condition").get_referable("Term_00").get_referable("ValueReference").value.resolve(store)
     assert float(limit.value) == 600.0
 

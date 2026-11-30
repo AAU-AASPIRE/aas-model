@@ -1861,8 +1861,8 @@
                                     ],
                                     "type": "ExternalReference"
                                   },
-                                  "value": "equal",
-                                  "valueType": "xs:string"
+                                  "value": "http://www.openmath.org/cd/relation1#eq",
+                                  "valueType": "xs:anyURI"
                                 },
                                 {
                                   "idShort": "Value",
@@ -1992,8 +1992,8 @@
                                     ],
                                     "type": "ExternalReference"
                                   },
-                                  "value": "equal",
-                                  "valueType": "xs:string"
+                                  "value": "http://www.openmath.org/cd/relation1#eq",
+                                  "valueType": "xs:anyURI"
                                 },
                                 {
                                   "idShort": "ValueReference",
@@ -2171,8 +2171,8 @@
                                     ],
                                     "type": "ExternalReference"
                                   },
-                                  "value": "increase",
-                                  "valueType": "xs:string"
+                                  "value": "https://smartproductionlab.aau.dk/cd/exec-effects#increase",
+                                  "valueType": "xs:anyURI"
                                 },
                                 {
                                   "idShort": "ValueReference",
@@ -2354,8 +2354,8 @@
                                     ],
                                     "type": "ExternalReference"
                                   },
-                                  "value": "assign",
-                                  "valueType": "xs:string"
+                                  "value": "https://smartproductionlab.aau.dk/cd/exec-effects#assign",
+                                  "valueType": "xs:anyURI"
                                 },
                                 {
                                   "idShort": "Value",
@@ -2464,8 +2464,8 @@
                                     ],
                                     "type": "ExternalReference"
                                   },
-                                  "value": "measured",
-                                  "valueType": "xs:string"
+                                  "value": "https://smartproductionlab.aau.dk/cd/exec-effects#measured",
+                                  "valueType": "xs:anyURI"
                                 }
                               ]
                             },
@@ -2487,6 +2487,17 @@
                                 ],
                                 "type": "ExternalReference"
                               },
+                              "supplementalSemanticIds": [
+                                {
+                                  "keys": [
+                                    {
+                                      "type": "GlobalReference",
+                                      "value": "https://smartproductionlab.aau.dk/cd/exec-effects#oneOf"
+                                    }
+                                  ],
+                                  "type": "ExternalReference"
+                                }
+                              ],
                               "value": [
                                 {
                                   "idShort": "InTolerance",
@@ -2602,8 +2613,8 @@
                                             ],
                                             "type": "ExternalReference"
                                           },
-                                          "value": "assign",
-                                          "valueType": "xs:string"
+                                          "value": "https://smartproductionlab.aau.dk/cd/exec-effects#assign",
+                                          "valueType": "xs:anyURI"
                                         },
                                         {
                                           "idShort": "Value",
@@ -2738,8 +2749,8 @@
                                             ],
                                             "type": "ExternalReference"
                                           },
-                                          "value": "assign",
-                                          "valueType": "xs:string"
+                                          "value": "https://smartproductionlab.aau.dk/cd/exec-effects#assign",
+                                          "valueType": "xs:anyURI"
                                         },
                                         {
                                           "idShort": "Value",
@@ -3784,8 +3795,8 @@
                                     ],
                                     "type": "ExternalReference"
                                   },
-                                  "value": "lessOrEqual",
-                                  "valueType": "xs:string"
+                                  "value": "http://www.openmath.org/cd/relation1#leq",
+                                  "valueType": "xs:anyURI"
                                 },
                                 {
                                   "description": [
@@ -4607,8 +4618,8 @@
                                     ],
                                     "type": "ExternalReference"
                                   },
-                                  "value": "greaterOrEqual",
-                                  "valueType": "xs:string"
+                                  "value": "http://www.openmath.org/cd/relation1#geq",
+                                  "valueType": "xs:anyURI"
                                 },
                                 {
                                   "idShort": "ValueReference",
@@ -4765,8 +4776,8 @@
                                     ],
                                     "type": "ExternalReference"
                                   },
-                                  "value": "greaterOrEqual",
-                                  "valueType": "xs:string"
+                                  "value": "http://www.openmath.org/cd/relation1#geq",
+                                  "valueType": "xs:anyURI"
                                 },
                                 {
                                   "description": [
@@ -5118,8 +5129,8 @@
                                     ],
                                     "type": "ExternalReference"
                                   },
-                                  "value": "assign",
-                                  "valueType": "xs:string"
+                                  "value": "https://smartproductionlab.aau.dk/cd/exec-effects#assign",
+                                  "valueType": "xs:anyURI"
                                 },
                                 {
                                   "description": [
@@ -6056,8 +6067,8 @@
                                     ],
                                     "type": "ExternalReference"
                                   },
-                                  "value": "equal",
-                                  "valueType": "xs:string"
+                                  "value": "http://www.openmath.org/cd/relation1#eq",
+                                  "valueType": "xs:anyURI"
                                 },
                                 {
                                   "idShort": "Value",
@@ -6187,8 +6198,8 @@
                                     ],
                                     "type": "ExternalReference"
                                   },
-                                  "value": "unchanged",
-                                  "valueType": "xs:string"
+                                  "value": "https://smartproductionlab.aau.dk/cd/exec-conditions#unchanged",
+                                  "valueType": "xs:anyURI"
                                 }
                               ]
                             }
@@ -6631,8 +6642,8 @@
                                     ],
                                     "type": "ExternalReference"
                                   },
-                                  "value": "equal",
-                                  "valueType": "xs:string"
+                                  "value": "http://www.openmath.org/cd/relation1#eq",
+                                  "valueType": "xs:anyURI"
                                 },
                                 {
                                   "idShort": "ValueReference",
@@ -6768,8 +6779,8 @@
                                     ],
                                     "type": "ExternalReference"
                                   },
-                                  "value": "equal",
-                                  "valueType": "xs:string"
+                                  "value": "http://www.openmath.org/cd/relation1#eq",
+                                  "valueType": "xs:anyURI"
                                 },
                                 {
                                   "idShort": "ValueReference",
@@ -6947,8 +6958,8 @@
                                     ],
                                     "type": "ExternalReference"
                                   },
-                                  "value": "assign",
-                                  "valueType": "xs:string"
+                                  "value": "https://smartproductionlab.aau.dk/cd/exec-effects#assign",
+                                  "valueType": "xs:anyURI"
                                 },
                                 {
                                   "idShort": "ValueReference",
@@ -7084,8 +7095,8 @@
                                     ],
                                     "type": "ExternalReference"
                                   },
-                                  "value": "assign",
-                                  "valueType": "xs:string"
+                                  "value": "https://smartproductionlab.aau.dk/cd/exec-effects#assign",
+                                  "valueType": "xs:anyURI"
                                 },
                                 {
                                   "idShort": "ValueReference",
@@ -7648,8 +7659,8 @@
                                     ],
                                     "type": "ExternalReference"
                                   },
-                                  "value": "equal",
-                                  "valueType": "xs:string"
+                                  "value": "http://www.openmath.org/cd/relation1#eq",
+                                  "valueType": "xs:anyURI"
                                 },
                                 {
                                   "idShort": "ValueReference",
@@ -7785,8 +7796,8 @@
                                     ],
                                     "type": "ExternalReference"
                                   },
-                                  "value": "equal",
-                                  "valueType": "xs:string"
+                                  "value": "http://www.openmath.org/cd/relation1#eq",
+                                  "valueType": "xs:anyURI"
                                 },
                                 {
                                   "idShort": "ValueReference",
@@ -7922,8 +7933,8 @@
                                     ],
                                     "type": "ExternalReference"
                                   },
-                                  "value": "equal",
-                                  "valueType": "xs:string"
+                                  "value": "http://www.openmath.org/cd/relation1#eq",
+                                  "valueType": "xs:anyURI"
                                 },
                                 {
                                   "idShort": "ValueReference",
@@ -8101,8 +8112,8 @@
                                     ],
                                     "type": "ExternalReference"
                                   },
-                                  "value": "assign",
-                                  "valueType": "xs:string"
+                                  "value": "https://smartproductionlab.aau.dk/cd/exec-effects#assign",
+                                  "valueType": "xs:anyURI"
                                 },
                                 {
                                   "idShort": "ValueReference",
@@ -8238,8 +8249,8 @@
                                     ],
                                     "type": "ExternalReference"
                                   },
-                                  "value": "clear",
-                                  "valueType": "xs:string"
+                                  "value": "https://smartproductionlab.aau.dk/cd/exec-effects#clear",
+                                  "valueType": "xs:anyURI"
                                 }
                               ]
                             }

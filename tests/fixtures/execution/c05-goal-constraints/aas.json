@@ -305,8 +305,8 @@
                     ],
                     "type": "ExternalReference"
                   },
-                  "value": "equal",
-                  "valueType": "xs:string"
+                  "value": "http://www.openmath.org/cd/relation1#eq",
+                  "valueType": "xs:anyURI"
                 },
                 {
                   "idShort": "Value",
@@ -364,6 +364,17 @@
                 ],
                 "type": "ExternalReference"
               },
+              "supplementalSemanticIds": [
+                {
+                  "keys": [
+                    {
+                      "type": "GlobalReference",
+                      "value": "https://smartproductionlab.aau.dk/cd/exec-temporal#always"
+                    }
+                  ],
+                  "type": "ExternalReference"
+                }
+              ],
               "value": [
                 {
                   "description": [
@@ -462,8 +473,8 @@
                             ],
                             "type": "ExternalReference"
                           },
-                          "value": "equal",
-                          "valueType": "xs:string"
+                          "value": "http://www.openmath.org/cd/relation1#eq",
+                          "valueType": "xs:anyURI"
                         },
                         {
                           "idShort": "Value",
@@ -504,6 +515,17 @@
                 ],
                 "type": "ExternalReference"
               },
+              "supplementalSemanticIds": [
+                {
+                  "keys": [
+                    {
+                      "type": "GlobalReference",
+                      "value": "https://smartproductionlab.aau.dk/cd/exec-temporal#sometime"
+                    }
+                  ],
+                  "type": "ExternalReference"
+                }
+              ],
               "value": [
                 {
                   "description": [
@@ -602,8 +624,8 @@
                             ],
                             "type": "ExternalReference"
                           },
-                          "value": "equal",
-                          "valueType": "xs:string"
+                          "value": "http://www.openmath.org/cd/relation1#eq",
+                          "valueType": "xs:anyURI"
                         },
                         {
                           "idShort": "Value",
@@ -644,6 +666,17 @@
                 ],
                 "type": "ExternalReference"
               },
+              "supplementalSemanticIds": [
+                {
+                  "keys": [
+                    {
+                      "type": "GlobalReference",
+                      "value": "https://smartproductionlab.aau.dk/cd/exec-temporal#atMostOnce"
+                    }
+                  ],
+                  "type": "ExternalReference"
+                }
+              ],
               "value": [
                 {
                   "description": [
@@ -742,8 +775,8 @@
                             ],
                             "type": "ExternalReference"
                           },
-                          "value": "equal",
-                          "valueType": "xs:string"
+                          "value": "http://www.openmath.org/cd/relation1#eq",
+                          "valueType": "xs:anyURI"
                         },
                         {
                           "idShort": "Value",
@@ -784,6 +817,17 @@
                 ],
                 "type": "ExternalReference"
               },
+              "supplementalSemanticIds": [
+                {
+                  "keys": [
+                    {
+                      "type": "GlobalReference",
+                      "value": "https://smartproductionlab.aau.dk/cd/exec-temporal#sometimeBefore"
+                    }
+                  ],
+                  "type": "ExternalReference"
+                }
+              ],
               "value": [
                 {
                   "description": [
@@ -882,8 +926,8 @@
                             ],
                             "type": "ExternalReference"
                           },
-                          "value": "equal",
-                          "valueType": "xs:string"
+                          "value": "http://www.openmath.org/cd/relation1#eq",
+                          "valueType": "xs:anyURI"
                         },
                         {
                           "idShort": "Value",
@@ -1001,8 +1045,8 @@
                             ],
                             "type": "ExternalReference"
                           },
-                          "value": "equal",
-                          "valueType": "xs:string"
+                          "value": "http://www.openmath.org/cd/relation1#eq",
+                          "valueType": "xs:anyURI"
                         },
                         {
                           "idShort": "Value",
@@ -1043,6 +1087,17 @@
                 ],
                 "type": "ExternalReference"
               },
+              "supplementalSemanticIds": [
+                {
+                  "keys": [
+                    {
+                      "type": "GlobalReference",
+                      "value": "https://smartproductionlab.aau.dk/cd/exec-temporal#sometimeAfter"
+                    }
+                  ],
+                  "type": "ExternalReference"
+                }
+              ],
               "value": [
                 {
                   "description": [
@@ -1141,8 +1196,8 @@
                             ],
                             "type": "ExternalReference"
                           },
-                          "value": "equal",
-                          "valueType": "xs:string"
+                          "value": "http://www.openmath.org/cd/relation1#eq",
+                          "valueType": "xs:anyURI"
                         },
                         {
                           "idShort": "Value",
@@ -1260,8 +1315,8 @@
                             ],
                             "type": "ExternalReference"
                           },
-                          "value": "equal",
-                          "valueType": "xs:string"
+                          "value": "http://www.openmath.org/cd/relation1#eq",
+                          "valueType": "xs:anyURI"
                         },
                         {
                           "idShort": "Value",
@@ -1302,6 +1357,17 @@
                 ],
                 "type": "ExternalReference"
               },
+              "supplementalSemanticIds": [
+                {
+                  "keys": [
+                    {
+                      "type": "GlobalReference",
+                      "value": "https://smartproductionlab.aau.dk/cd/exec-temporal#within"
+                    }
+                  ],
+                  "type": "ExternalReference"
+                }
+              ],
               "value": [
                 {
                   "idShort": "Time",
@@ -1415,8 +1481,8 @@
                             ],
                             "type": "ExternalReference"
                           },
-                          "value": "equal",
-                          "valueType": "xs:string"
+                          "value": "http://www.openmath.org/cd/relation1#eq",
+                          "valueType": "xs:anyURI"
                         },
                         {
                           "idShort": "Value",

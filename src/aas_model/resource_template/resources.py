@@ -261,7 +261,7 @@ class DispensingStation(ProcessingStation):
                         ConditionSet=ConditionSet(Pre=PreTerms(term={"Term_00": StateCondition(
                             display_name={"en": "Unit empty"}, supplemental_semantic_ids=[f"{LAB}ContentVolume"],
                             Subject=TermSubject(value=subject_ref(OFFERED_CAPABILITIES, "Dispensing", 1)),
-                            Operator=ConditionOperator(value="equal"),
+                            Operator=ConditionOperator.of("eq"),
                             Value=TermValue(value="0.0", value_type="xs:double"),
                         )})),
                     ),
@@ -386,7 +386,7 @@ class PlanarShuttle(Shuttle):
                             display_name={"en": "Shuttle at the target place"},
                             supplemental_semantic_ids=[f"{LAB}Location"],
                             Subject=TermSubject(value=subject_ref(AUXILIARY_CAPABILITIES, "MoveToPosition", 0)),
-                            Operator=EffectOperator(value="assign"),
+                            Operator=EffectOperator.of("assign"),
                             ValueReference=TermValueReference(value=subject_ref(AUXILIARY_CAPABILITIES, "MoveToPosition", 1)),
                         )})),
                         # Nominal, until the time series says how long moves take (D11).

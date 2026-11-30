@@ -1,5 +1,13 @@
 # The execution model: specification
 
+> **Draft 4, 30 Nov 2026** makes every identifier of an operation a standard symbol IRI, and keeps the typed, shallow term
+> structure. The operators of atoms (`eq`, `geq`, `in`, `assign`, …), the connectives (`and`, `forall`, `when`, …) and the
+> trajectory constraints (`always`, `within`, …) are OpenMath content-dictionary symbols: OpenMath's own (`relation1`,
+> `set1`, `logic1`, `quant1`) where it has them, the lab's (`exec-conditions`, `exec-effects`, `exec-temporal`, in
+> `docs/cd/`) where it has not. An atom's Operator is a Property holding the symbol's IRI (5.4); a connective carries its symbol
+> as a supplemental semanticId (5.2); the reading's `op` is the symbol's name in its dictionary (15). Sections 5.2 to 5.5,
+> 8.1, 11, 12, 15, 16 and 17 change; the structure (semanticIds, children, operands) does not.
+>
 > **Draft 3, 30 Nov 2026** makes arithmetic part of the term tree (revising plan D19, "the only text is arithmetic in a
 > Formula"): an operand that is computed is an `Expression`, a tree after MathML Content (`Apply`, number, constant,
 > reference) whose operations are OpenMath symbols. No formula string and no `Uses` remain in an AAS; section 5.5 is
@@ -45,6 +53,11 @@ matching only), and how the tree is built (Phases 6 and 7).
 - **Meaning** (which property, which outcome, what a requirement is) is a supplemental semanticId from the lab
   vocabulary (`lab:` = `https://smartproductionlab.aau.dk/semantics/`, AAU-AASPIRE/ontologies). Nothing is
   matched by idShort or display name: an idShort like `Term_00` only orders, and a display name is for people.
+- **Symbol** (what an operation is: an operator, a connective, a trajectory constraint, an arithmetic operation) is an
+  OpenMath symbol IRI `<CDBase>/<cd>#<name>`: with CDBase `http://www.openmath.org/cd` for OpenMath's own dictionaries
+  (`relation1#geq`), with CDBase `https://smartproductionlab.aau.dk/cd` for the lab's (`exec-effects#assign`). The rule
+  throughout: **the semanticId says the structure, the symbol and the vocabulary term the meaning**. The lab's dictionaries
+  are OpenMath 2 CD files (`.ocd`) in `docs/cd/`, each symbol with a description and a role (5.4).
 - **Provisional (open question 6).** The `exec:` IRIs stay as they are until the ARSO owners decide between
   `arso:` and `pprl:`; a rename is then a one-to-one table in each reader, not a change of the model.
 - **Where the code lives (27 Nov; plan D24, revised).** Each consumer reads the model with a reader of its own, into
@@ -112,7 +125,7 @@ One property of one subject. Children:
 |---|---|---|
 | (the term itself) | `exec:Condition` or `exec:Effect` | its **property**: exactly one supplemental semanticId, a vocabulary property [`structure.meaning`] |
 | `Subject` | `exec:Term/Subject` | ModelReference to an item of the capability's (or goal's) Subjects, or to the `Variable` of an enclosing quantifier [`reference.subject`] |
-| `Operator` | `exec:Condition/Operator` or `exec:Effect/Operator` | one of the operators of 5.4, as a string |
+| `Operator` | `exec:Condition/Operator` or `exec:Effect/Operator` | Property, `xs:anyURI`: the IRI of one of the operator symbols of 5.4 [`structure.kind`] |
 | operand | | exactly one of `Value`, `ValueReference`, `Expression`; none for `measured`, `unchanged` and `clear`, and none for a Process's effects, whose Rate is the amount per second [`structure.operand`] |
 | `Rate` | `exec:Effect/Rate` | End effects, optional, and a Process's effects, required (7.1) [`structure.rate`]: a reference to the rate the change runs at |
 
@@ -138,15 +151,23 @@ the property's unit) from start to end.
 
 ### 5.2 Connectives
 
-| Kind | Children | In conditions | In effects |
-|---|---|---|---|
-| `exec:And` | terms | yes | yes |
-| `exec:Or` | terms (≥ 2) | yes | no |
-| `exec:Not` | exactly one term [`structure.not-arity`] | yes | no |
-| `exec:Exists` | `Variable`, `Body` (terms) | yes | no |
-| `exec:ForAll` | `Variable`, `Body` (terms) | yes | yes |
-| `exec:When` | `Condition` (condition terms), `Then` (effect terms) | no | yes |
-| `exec:OneOf` | `Outcome`s (≥ 2), each an SMC of effect terms with its meaning as supplemental semanticId; the OneOf has its own meaning (what is decided: `lab:FillResult`) | no | End only |
+| Kind | Symbol (supplemental semanticId) | Name in the reading | Children | In conditions | In effects |
+|---|---|---|---|---|---|
+| `exec:And` | `logic1#and` | `and` | terms | yes | yes |
+| `exec:Or` | `logic1#or` | `or` | terms (≥ 2) | yes | no |
+| `exec:Not` | `logic1#not` | `not` | exactly one term [`structure.not-arity`] | yes | no |
+| `exec:Exists` | `quant1#exists` | `exists` | `Variable`, `Body` (terms) | yes | no |
+| `exec:ForAll` | `quant1#forall` | `forall` | `Variable`, `Body` (terms) | yes | yes |
+| `exec:When` | `exec-effects#when` | `when` | `Condition` (condition terms), `Then` (effect terms) | no | yes |
+| `exec:OneOf` | `exec-effects#oneOf` | `oneOf` | `Outcome`s (≥ 2), each an SMC of effect terms with its meaning as supplemental semanticId | no | End only |
+
+Every connective carries its symbol as a supplemental semanticId, beside its semanticId: the semanticId is what a reader
+dispatches on (the structure: the children it has), the symbol is what the term means, in a vocabulary other tools know
+(`logic1#and` is MathML's `and`; `quant1#forall` is OpenMath's binder, here with the Variable and Body as its binding
+and its scope). A OneOf has two supplemental semanticIds: its symbol and its own meaning (what is decided:
+`lab:FillResult`); they are told apart by their prefix (a symbol begins with one of the two CDBases of section 2). A
+connective without its symbol, or with another connective's, is a `structure.kind` finding at the term. A reader that
+needs only the structure may ignore the symbol; that the two agree is the validator's.
 
 A condition kind under an EffectSet phase (outside a When's `Condition`), or an effect kind under a ConditionSet
 phase or a Goal, is an error [`structure.placement`]. A OneOf must not nest in another OneOf, a When or a ForAll
@@ -169,21 +190,45 @@ example uses a quantifier yet.
 
 ### 5.4 Operators
 
-| Operator | Property | Where | Operand | Meaning |
-|---|---|---|---|---|
-| `equal`, `notEqual` | single | conditions | any | the value equals / differs from the operand |
-| `less`, `lessOrEqual`, `greater`, `greaterOrEqual` | single, number | conditions | number | comparison |
-| `unchanged` | single | Invariant only [`operator.unchanged`] | none | a lock: nothing else changes the value while the action runs |
-| `contains`, `notContains` | set | conditions | one value | membership |
-| `assign` | single | effects | any | the value becomes the operand |
-| `increase`, `decrease` | single, number | effects (not During) | number | the value changes by the operand |
-| `measured` | single | End effects | none | the value becomes known; which value is not known before |
-| `clear` | single | effects (not During) | none | the variable has no value afterwards (a station no longer serves anyone) |
-| `add`, `remove` | set | effects (not During) | one value | the value joins / leaves the set |
+The Operator of an atom is the IRI of a symbol, written as a Property of valueType `xs:anyURI`. Its **name** is the part after the
+`#`; the reading (15) and this document use the name, and no name occurs twice in the list.
+
+| Symbol (`http://www.openmath.org/cd/…`) | Name | Property | Where | Operand | Meaning |
+|---|---|---|---|---|---|
+| `relation1#eq`, `relation1#neq` | `eq`, `neq` | single | conditions | any | the value equals / differs from the operand |
+| `relation1#lt`, `#leq`, `#gt`, `#geq` | `lt`, `leq`, `gt`, `geq` | single, number | conditions | number | comparison: `geq` is "the value is at least the operand" |
+| `set1#in`, `set1#notin` | `in`, `notin` | set | conditions | one value | membership: the **operand** is (not) a member of the property's set (OpenMath's `in(element, set)`; the atom reads `operand in property`) |
+| `exec-conditions#unchanged` (lab) | `unchanged` | single | Invariant only [`operator.unchanged`] | none | a lock: nothing else changes the value while the action runs |
+| `exec-effects#assign` (lab) | `assign` | single | effects | any | the value becomes the operand |
+| `exec-effects#increase`, `#decrease` | `increase`, `decrease` | single, number | effects (not During) | number | the value changes by the operand |
+| `exec-effects#measured` | `measured` | single | End effects | none | the value becomes known; which value is not known before |
+| `exec-effects#clear` | `clear` | single | effects (not During) | none | the variable has no value afterwards (a station no longer serves anyone) |
+| `exec-effects#add`, `#remove` | `add`, `remove` | set | effects (not During) | one value | the value joins / leaves the set |
+
+(The lab's symbols have the CDBase `https://smartproductionlab.aau.dk/cd`: `https://smartproductionlab.aau.dk/cd/exec-effects#assign`.)
+
+**Why a Property holding the IRI**, not a ReferenceElement to an ExternalReference. The Operator is a closed choice of one
+identifier, which is what a Property with a list of allowed values (`FormChoices`) is; one element with one string is the
+simplest an AAS can say it, and every AAS tool and the web UI show and edit it as a string (a ReferenceElement shows a key
+list, and has no value list to choose from). It still is a standard identifier: the value is the symbol's IRI, to be
+resolved or compared as a string. A `valueId` carrying the IRI beside a readable name was rejected: two places for one fact.
+The cost is a long string in the AAS; the reading's `op` is the short name.
+
+**The content dictionaries.** The lab's symbols are defined in OpenMath 2 content dictionaries, `docs/cd/exec-conditions.ocd`
+(`unchanged`), `exec-effects.ocd` (`assign`, `increase`, `decrease`, `measured`, `clear`, `add`, `remove`, and the
+connectives `when`, `oneOf`) and `exec-temporal.ocd` (8.1), each `CDDefinition` with its `Name`, `Role` and `Description`. Every
+role is `application`: an atom is the application of its operator to the subject's property and the operand, a connective
+the application of its symbol to its terms (`forall` and `exists` of `quant1` are OpenMath binders: here the Variable and the
+Body are the binding and the scope, not a lambda). aas-model's `constants.py` holds the IRIs; the test
+`tests/test_content_dictionaries.py` keeps the files, the constants and the fixtures in step.
 
 The operator must suit the property's cardinality and value type in the vocabulary [`operator.cardinality`];
 During allows only `assign` [`operator.during`]. A condition on a property that some effect makes `measured`
-should not use `equal` [`operator.equal-measured`, warning]: compare with a range, or branch on the classification.
+should not use `eq` [`operator.equal-measured`, warning]: compare with a range, or branch on the classification.
+An Operator whose value is not a symbol of its kind's list (an unknown symbol such as `relation1#approx`, an effect's
+symbol in a condition, a word like `equal` of draft 3) is a **`structure.kind`** finding at the `Operator`; the rules of
+`operator.*` apply to a known symbol only. A reader keys them by the symbol (name `geq`), never by a string compared with a
+word.
 
 ### 5.5 Expressions
 
@@ -217,8 +262,15 @@ Any argument position holds an Apply or a leaf. An Expression whose root is a le
 name). An Apply with the wrong number of arguments, an Expression without exactly one node, an Apply without exactly
 one operation symbol or with one that is not in the table (`arith1#power`), or a node of another kind is a
 **`structure.kind`** finding at the Apply (the rule that already covers an `Or` with one member: no new code); a Value
-that is not `xs:double` is `operand.type`; a leaf that is not a number (a reference to a Subjects item without a property, to a string) is `operand.type`. Comparison
-operators of conditions stay the `Operator` property (5.4).
+that is not `xs:double` is `operand.type`; a leaf that is not a number (a reference to a Subjects item without a property, to a string) is `operand.type`. 
+
+**One vocabulary, two shapes.** With draft 4 the comparisons' and the logic's identifiers are OpenMath's too, so the vocabulary
+of the whole term (arithmetic, comparison, logic, quantifiers, membership) is that of MathML Content and OpenMath, the lab's
+dictionaries adding what they have no symbol for (updates, trajectory constraints). The **tree stays typed and shallow**: an
+atom is one level (Subject, Operator, operand), not an `apply(geq, apply(property, subject), operand)` of three, and each
+kind is an SMC of its own semanticId with its own children, so a template and SHACL shapes can check it (which children,
+which types) and a reader can dispatch on the semanticId without interpreting a symbol. Only inside an Expression, where
+the shape is free recursion, is the node generic (`Apply`) and the symbol decides.
 
 Numbers are in the unit of the property the term is about (its concept description); literals carry no units, and the
 author converts (`1000 · ContentVolume` for mL to mm³). An Expression is **linear** in every reference that names a state
@@ -260,7 +312,7 @@ means **unknown**, not false.
 
 - **Conditions.** `Pre` must hold when the action starts, `Invariant` throughout, `Post` when it has ended
   (checked, not caused: a Post the effects do not establish is a failed action). An atom over an unknown value is
-  **false**, whatever its operator (`notEqual` included); `Not` is true where its term is false. So
+  **false**, whatever its operator (`neq` included); `Not` is true where its term is false. So
   `Not(ContentVolume = 0)` holds for a unit whose content is unknown, and `ContentVolume ≠ 0` does not.
 - **Effects.** All effects of one phase are computed from the state before that phase and applied together (as in
   PDDL): Start effects when the action starts, End effects when it ends, each phase as one write (D16). Two effects
@@ -402,14 +454,18 @@ every state after it (after each action starts or ends, each event fires, and, f
 time point). The set is PDDL3's, without its `always-within`, `hold-during` and `hold-after` (which a `Within`, an `Always`
 over a time-bounded condition or a process can say; add them when a use needs them):
 
-| Kind | Children | Holds when |
-|---|---|---|
-| `Always` | `Condition` | the condition holds in every state |
-| `Sometime` | `Condition` | it holds in at least one state |
-| `AtMostOnce` | `Condition` | it holds in at most one stretch: once it was true and then false, it stays false |
-| `SometimeBefore` | `Trigger`, `Witness` | whenever the trigger holds, the witness held in a state **strictly before** |
-| `SometimeAfter` | `Trigger`, `Witness` | whenever the trigger holds, the witness holds in that state or a **later** one |
-| `Within` | `Time`, `Condition` | the condition holds in some state at most `Time` seconds from the start; `Time` is a Property, `xs:double`, positive [`goal.time`] |
+| Kind | Symbol (supplemental semanticId, `exec-temporal#…`) | Children | Holds when |
+|---|---|---|---|
+| `Always` | `always` | `Condition` | the condition holds in every state |
+| `Sometime` | `sometime` | `Condition` | it holds in at least one state |
+| `AtMostOnce` | `atMostOnce` | `Condition` | it holds in at most one stretch: once it was true and then false, it stays false |
+| `SometimeBefore` | `sometimeBefore` | `Trigger`, `Witness` | whenever the trigger holds, the witness held in a state **strictly before** |
+| `SometimeAfter` | `sometimeAfter` | `Trigger`, `Witness` | whenever the trigger holds, the witness holds in that state or a **later** one |
+| `Within` | `within` | `Time`, `Condition` | the condition holds in some state at most `Time` seconds from the start; `Time` is a Property, `xs:double`, positive [`goal.time`] |
+
+The symbols are the lab's (`https://smartproductionlab.aau.dk/cd/exec-temporal#always`, …, defined in `docs/cd/exec-temporal.ocd`;
+PDDL3 and temporal logics have no OpenMath symbols), carried like a connective's (5.2); the names are those of the reading's
+constraint `kind` (15).
 
 `Condition`, `Trigger` and `Witness` hold condition terms (`…/goal/Constraint/Condition|Trigger|Witness/1/0`), an implicit And.
 
@@ -479,7 +535,7 @@ path of the element. Fixture group D holds one invalid model per code.
 
 | Code | Severity | Rule | Section |
 |---|---|---|---|
-| `structure.kind` | error | a term's semanticId is a known kind; its children are the kind's, including an Apply's: a known operation symbol and its arity | 5, 5.5 |
+| `structure.kind` | error | a term's semanticId is a known kind; its children are the kind's; a connective or trajectory constraint carries its own symbol; an Operator is a symbol of its kind's list (5.4); an Apply has a known operation symbol and its arity | 5, 5.2, 5.4, 5.5, 8.1 |
 | `structure.meaning` | error | an atom has exactly one supplemental semanticId, a vocabulary property | 5.1 |
 | `structure.operand` | error | exactly one operand, or none for `measured`, `unchanged`, `clear` | 5.1 |
 | `structure.rate` | error | Rate only on End effects and on a Process's effects | 5.1, 7.1 |
@@ -490,10 +546,10 @@ path of the element. Fixture group D holds one invalid model per code.
 | `reference.subject` | error | an atom's Subject is an item of Subjects or an enclosing quantifier's Variable | 5.1 |
 | `reference.scope` | error | a quantifier's Variable is used only inside it | 5.3 |
 | `operand.type` | error | a literal's valueType matches the property's value type; an Expression's Value is `xs:double` and its leaves are numbers | 5.1, 5.5 |
-| `operator.cardinality` | error | the operator suits the property's cardinality and value type | 5.4 |
-| `operator.unchanged` | error | `unchanged` only in Invariant | 5.4 |
-| `operator.during` | error | During only `assign` | 5.4 |
-| `operator.equal-measured` | warning | no `equal` on a measured property | 5.4 |
+| `operator.cardinality` | error | the operator symbol suits the property's cardinality and value type (`set1#in` on a set, `relation1#lt` on a number) | 5.4 |
+| `operator.unchanged` | error | `exec-conditions#unchanged` only in Invariant | 5.4 |
+| `operator.during` | error | During only `exec-effects#assign` | 5.4 |
+| `operator.equal-measured` | warning | no `relation1#eq` on a measured property | 5.4 |
 | `formula.linear` | error | an Expression is linear in the states that change; no `min`/`max` over one where it is watched over time | 5.5 |
 | `effect.conflict` | error | no two assigns of one variable in one phase | 5.6 |
 | `effect.target` | error | an effect targets a declared state variable | 7 |
@@ -528,11 +584,11 @@ LossReport; what it cannot relax safely it refuses).
 | `disjunctive-conditions` | `Or` |
 | `existential-conditions`, `universal-conditions` | `Exists`, `ForAll` in conditions |
 | `universal-effects`, `conditional-effects` | `ForAll` in effects, `When` |
-| `numeric` | comparisons other than equal/notEqual, `increase`, `decrease`, expressions over state |
+| `numeric` | comparisons other than `eq`/`neq` (`lt`, `leq`, `gt`, `geq`), `increase`, `decrease`, expressions over state |
 | `durative` | `Invariant`, `During`, `Start` effects, a known duration |
 | `continuous` | a `Rate` |
 | `non-deterministic` | `OneOf`, `measured` |
-| `set-valued` | `contains`, `notContains`, `add`, `remove` |
+| `set-valued` | `in`, `notin`, `add`, `remove` |
 | `locks` | `unchanged` |
 | `action-costs` | a `Cost` (5.8) |
 | `trajectory-constraints` | a Goal's `Constraints` (8.1) |
@@ -684,11 +740,29 @@ these paths unique across its AASs (a reader of a whole line keys by AAS id and 
   execution model's, without the version suffix) and `fixture:` (`urn:fixture:`); any other IRI in full.
 - **Terms** are in idShort order. An atom is `{"condition": {…}}` or `{"effect": {…}}` with `subject` (a
   reference: `{"subject": i}` or `{"variable": "v0"}`), `property`, `op`, `operand` (absent where there is none) and,
-  for an effect, `rate` (an operand, or absent). Connectives: `{"and": [terms]}`, `{"or": […]}`, `{"not": term}`,
+  for an effect, `rate` (an operand, or absent). `op` is the **name of the Operator's symbol in its content dictionary** (draft 4;
+  the table below), not the IRI and no longer draft 3's word. Connectives: `{"and": [terms]}`, `{"or": […]}`, `{"not": term}`,
   `{"exists": {"variable": V, "body": […]}}`, `{"forall": {…}}`, `{"when": {"if": […], "then": […]}}`,
   `{"oneOf": {"meaning": IRI, "outcomes": [{"id": idShort, "meaning": IRI, "effects": […]}]}}`. A quantifier's
   `V` is `{"id": "v0", "name": "…", "standsFor": IRI}`, numbered in the reading's order across the capability
   (phases Pre to End, terms by idShort, depth first).
+- **Names** (draft 4). The reading never writes an IRI of a symbol: it writes its name in the dictionary, as written there, and the
+  names are unique within each use (atoms, connectives, constraints). Why the name and not the old words (`equal`, `greaterOrEqual`) or
+  the IRI: the name is what the dictionary calls the symbol, so the table is mechanical (the part after `#`), a reader needs no
+  second vocabulary, and the keys of connectives and of constraints are the same names they had.
+
+  | Use | Name (symbol after `#`) | Dictionary (CDBase `http://www.openmath.org/cd` or the lab's `https://smartproductionlab.aau.dk/cd`) | Draft 3's word |
+  |---|---|---|---|
+  | condition's `op` | `eq`, `neq`, `lt`, `leq`, `gt`, `geq` | `relation1` | `equal`, `notEqual`, `less`, `lessOrEqual`, `greater`, `greaterOrEqual` |
+  | | `in`, `notin` | `set1` | `contains`, `notContains` |
+  | | `unchanged` | lab `exec-conditions` | `unchanged` |
+  | effect's `op` | `assign`, `increase`, `decrease`, `measured`, `clear`, `add`, `remove` | lab `exec-effects` | the same |
+  | connective's key | `and`, `or`, `not` | `logic1` | the same |
+  | | `exists`, `forall` | `quant1` | the same |
+  | | `when`, `oneOf` | lab `exec-effects` | the same |
+  | constraint's `kind` | `always`, `sometime`, `atMostOnce`, `sometimeBefore`, `sometimeAfter`, `within` | lab `exec-temporal` | the same |
+  | formula's key | `+` `*` `-` `/` `neg` `min` `max` `pi` | `arith1`, `minmax1`, `nums1` (arithmetic keeps its signs: they are what the formula looks like, and the draft 3 fixtures hold) | the same |
+
 - **Operands:** `{"number": 2.0}`, `{"boolean": true}`, `{"string": "…"}`, `{"iri": "lab:InTolerance"}` (literals);
   `{"subject": i}` or `{"variable": "v0"}` (an identity); `{"parameter": {"operation": "<idShort path>", "variable":
   "<idShort>"}}` (an Operation variable, its path from the Skills submodel's idShort through the Operation:
@@ -740,8 +814,8 @@ these paths unique across its AASs (a reader of a whole line keys by AAS id and 
   by path, then code. The path is that of the smallest element the rule is about (the `Operator`, the `Subject`,
   the term); `effect.conflict` names the later term, `level.incomplete` the specialization's phase. `effect.target`
   is reported for an effect without a declaration, `declaration.missing` for a read. What breaks a kind's shape and has
-  no code of its own (a missing `Operator`, `Variable`, `Body`, `Condition` or `Then`; an operator outside the kind's
-  list; an `Or` or a `OneOf` with fewer than two members; an unknown term semanticId) is `structure.kind`; a missing
+  no code of its own (a missing `Operator`, `Variable`, `Body`, `Condition` or `Then`; an operator whose symbol is not in the kind's
+  list (5.4; reported at the `Operator`); a connective or constraint without its own symbol; an `Or` or a `OneOf` with fewer than two members; an unknown term semanticId) is `structure.kind`; a missing
   `Subject` is `reference.subject`; an Apply that breaks the shape of 5.5 (arity, operation symbol) is `structure.kind`, at the
   Apply; `formula.linear` is reported at the `Expression`, `metric.unknown` at the leaf.
 - **Whose findings.** The reader reports the `structure.*` and `reference.*` codes as it reads, and never raises; the other codes are the validator's, over the reading. A valid fixture has none; an invalid fixture (group D) states exactly its one finding and
@@ -763,6 +837,12 @@ these paths unique across its AASs (a reader of a whole line keys by AAS id and 
   `ExprValue`, `ExprSymbol`, `ExprReference` replace them); a Rate stays a reference and a `Within`'s Time a number. The reading of an
   operand with a formula changes (15); the other readings of drafts 1 and 2 do not.
 - **`structure.rate`** now also admits a Process's effects (7.1).
+- **Draft 4 supersedes draft 3's operator words** with symbol IRIs (5.4): aas-model's `ConditionOperator` and `EffectOperator` are Properties of
+  valueType `xs:anyURI` whose allowed values are the IRIs (`ConditionOperator.of("geq")` builds one from its name), And, Or, Not, Exists,
+  ForAll, When, OneOf and the six constraints carry their symbol as a default supplemental semanticId (a OneOf's meaning follows it), and
+  the dictionaries are in `docs/cd/`. The reading's `op` changes to the names of the table in 15 (the keys of connectives and
+  constraints, and the formula's keys, do not). A draft 3 AAS (`"equal"`) is not a draft 4 AAS: the check reports it (`structure.kind`).
+  Fixture d42 is the unknown operator symbol (`structure.kind`, at the Operator).
 
 ## 17. Left open (for later phases)
 
@@ -777,5 +857,5 @@ these paths unique across its AASs (a reader of a whole line keys by AAS id and 
 | 21 | type-level terms in RDF | Phase 13 |
 | 24 | custody: `OccupiedBy` or `Occupancy`/`Capacity`; modules without a queue | before Phases 6 and 7 |
 | — | draft 2's choices on the ARSO owners' table: a Process's Rate being a constant of the AAS (`lab:OpenRate`) rather than a literal, the order in which simultaneous events apply (7.1), a preference over the trajectory (8.2), PDDL3's `always-within`, `hold-during` and `hold-after` (8.1), and how a planner without derived predicates expands a Derivation | Phase 3 (the line planner's PDDL compiler) |
-| — | draft 3: the comparison operators of conditions (`equal`, `less`, …) could map to OpenMath's `relation1` (`eq`, `lt`, …) the way the arithmetic operations map to `arith1`; they stay the `Operator` property for now | when a consumer wants them |
+| — | draft 4: the lab's content dictionaries (`exec-conditions`, `exec-effects`, `exec-temporal`) are experimental and served nowhere: `https://smartproductionlab.aau.dk/cd/<cd>.ocd` should resolve to the files of `docs/cd/` (the site's job); whether to propose the update and trajectory symbols to the OpenMath society | when the site publishes them |
 | — | this spec's terms (Subjects, ConditionSet, EffectSet, Duration, Translation, the term kinds) in ARSO's capabilities module: `ARSO/Modules/capabilities.ttl` (0.14) describes only 02020's structure | Phase 0 agreement |

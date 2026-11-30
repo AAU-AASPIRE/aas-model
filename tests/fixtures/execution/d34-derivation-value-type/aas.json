@@ -280,6 +280,17 @@
                             ],
                             "type": "ExternalReference"
                           },
+                          "supplementalSemanticIds": [
+                            {
+                              "keys": [
+                                {
+                                  "type": "GlobalReference",
+                                  "value": "http://www.openmath.org/cd/logic1#not"
+                                }
+                              ],
+                              "type": "ExternalReference"
+                            }
+                          ],
                           "value": [
                             {
                               "displayName": [
@@ -299,6 +310,17 @@
                                 ],
                                 "type": "ExternalReference"
                               },
+                              "supplementalSemanticIds": [
+                                {
+                                  "keys": [
+                                    {
+                                      "type": "GlobalReference",
+                                      "value": "http://www.openmath.org/cd/quant1#exists"
+                                    }
+                                  ],
+                                  "type": "ExternalReference"
+                                }
+                              ],
                               "value": [
                                 {
                                   "description": [
@@ -445,8 +467,8 @@
                                             ],
                                             "type": "ExternalReference"
                                           },
-                                          "value": "equal",
-                                          "valueType": "xs:string"
+                                          "value": "http://www.openmath.org/cd/relation1#eq",
+                                          "valueType": "xs:anyURI"
                                         },
                                         {
                                           "idShort": "ValueReference",

@@ -18,6 +18,7 @@ from aas_model.resource_instances import RESOURCE_FACTORIES
 from aas_model.resource_template.operational import MODULE_CONTROL, OperationalCapabilityDescription
 from aas_model.submodel_templates.capability_description import ModuleCapabilityDescription
 from aas_model.submodel_templates.execution import (
+    CONDITION_OPERATORS, EFFECT_OPERATORS, SYMBOL_NAMES,
     And, Body, ConditionOperator, ConditionSet, EffectOperator, EffectSet, EndTerms, ForAll, OneOfEffects, Or,
     Outcome, PreTerms, QuantifiedVariable, StateCondition, StateEffect, TermValue, When, WhenCondition, WhenThen,
 )
@@ -82,7 +83,7 @@ def test_module_control_states_what_it_needs_and_changes_in_its_relations():
     pre = {t.display_name["en"]: t for t in relations.get_referable(["ConditionSet", "Pre"]).value}
     assert set(pre) == {"Shuttle at the transfer point", "Unit on the shuttle"}         # the queue arbitrates
     end = {t.display_name["en"]: t for t in relations.get_referable(["EffectSet", "End"]).value}
-    assert end["Unit held here"].get_referable("Operator").value == "assign"
+    assert SYMBOL_NAMES[end["Unit held here"].get_referable("Operator").value] == "assign"
     served = end["Serves the unit"]                                                     # observed: the tree waits
     assert served.supplemental_semantic_id[0].key[0].value == f"{LAB}OccupiedBy"
     assert served.get_referable("Subject").value.resolve(store).display_name["en"] == "This device"
@@ -91,7 +92,7 @@ def test_module_control_states_what_it_needs_and_changes_in_its_relations():
     pre = {t.display_name["en"] for t in releasing.get_referable(["ConditionSet", "Pre"]).value}
     assert "Serves the unit" in pre
     end = {t.display_name["en"]: t for t in releasing.get_referable(["EffectSet", "End"]).value}
-    assert end["Free again"].get_referable("Operator").value == "clear"
+    assert SYMBOL_NAMES[end["Free again"].get_referable("Operator").value] == "clear"
     # The skill's Operation is the device's command and nothing more; the Translation builds it from the subjects.
     occupy = RESOURCE_FACTORIES["dispensingStation"]().skills.Skill["Occupy"].Start.SkillOperation["Start"]
     assert not occupy.input_variable and [v.id_short for v in occupy.in_output_variable] == ["Uuid"]
@@ -109,9 +110,9 @@ def test_dispensing_binds_the_unit_and_the_volume_of_its_operation():
     assert unit.value.type_ == "ExternalReference" and unit.value.key[0].value == PRODUCT_ASSET_TYPE
     (pre,) = relations.ConditionSet.Pre.term.values()
     assert isinstance(pre, StateCondition) and pre.supplemental_semantic_ids == [f"{LAB}ContentVolume"]
-    assert (pre.Operator.value, pre.Value.value) == ("equal", "0.0")
+    assert (SYMBOL_NAMES[pre.Operator.value], pre.Value.value) == ("eq", "0.0")
     (end,) = relations.EffectSet.End.term.values()
-    assert isinstance(end, StateEffect) and end.Operator.value == "increase"
+    assert isinstance(end, StateEffect) and SYMBOL_NAMES[end.Operator.value] == "increase"
     assert [key.value for key in end.ValueReference.value.key[-2:]] == ["Start", "Volume"]
     assert relations.CapabilityRealizedBy                              # the instance added its skill
 
@@ -141,7 +142,7 @@ def test_a_shuttle_move_takes_the_shuttle_to_a_place_the_call_names():
     assert [s.display_name["en"] for s in (shuttle, place)] == ["This shuttle", "Target place"]
     assert place.value.type_ == "ExternalReference" and place.value.key[0].value == f"{LAB}TransferPoint"
     (end,) = relations.EffectSet.End.term.values()
-    assert (end.Operator.value, end.supplemental_semantic_ids) == ("assign", [f"{LAB}Location"])
+    assert (SYMBOL_NAMES[end.Operator.value], end.supplemental_semantic_ids) == ("assign", [f"{LAB}Location"])
     assert [k.value for k in end.Subject.value.key[-2:]] == ["Subjects", "0"]
     assert [k.value for k in end.ValueReference.value.key[-2:]] == ["Subjects", "1"]
 
@@ -170,8 +171,8 @@ def test_the_filling_modules_transfer_point_is_a_place_a_shuttle_can_be_sent_to(
 
 
 def test_term_kinds_nest_survive_json_and_are_told_apart_by_semantic_id_in_aas():
-    condition = StateCondition(Operator=ConditionOperator(value="equal"), Value=TermValue(value="0", value_type="xs:int"))
-    effect = StateEffect(Operator=EffectOperator(value="assign"), Value=TermValue(value="1", value_type="xs:int"))
+    condition = StateCondition(Operator=ConditionOperator.of("eq"), Value=TermValue(value="0", value_type="xs:int"))
+    effect = StateEffect(Operator=EffectOperator.of("assign"), Value=TermValue(value="1", value_type="xs:int"))
     conditions = ConditionSet(Pre=PreTerms(term={
         "Term_00": And(term={"Term_00": condition, "Term_01": Or(term={"Term_00": condition})}),
         "Term_01": ForAll(Variable=QuantifiedVariable.over(PRODUCT_ASSET_TYPE, display_name={"en": "Any unit"}),
@@ -212,9 +213,13 @@ def test_term_kinds_nest_survive_json_and_are_told_apart_by_semantic_id_in_aas()
 
 def test_operators_are_restricted_to_their_kind():
     with pytest.raises(ValueError):
-        ConditionOperator(value="assign")
+        ConditionOperator(value=EFFECT_OPERATORS["assign"])
     with pytest.raises(ValueError):
-        EffectOperator(value="equal")
+        EffectOperator(value=CONDITION_OPERATORS["eq"])
+    with pytest.raises(ValueError):
+        ConditionOperator(value="equal")                      # draft 3's word: the value is a symbol IRI now
+    assert ConditionOperator.of("geq").value == "http://www.openmath.org/cd/relation1#geq"
+    assert ConditionOperator.of("in").value_type == "xs:anyURI"
 
 
 def test_a_product_declares_the_state_of_its_units():

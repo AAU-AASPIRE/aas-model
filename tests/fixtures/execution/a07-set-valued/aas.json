@@ -401,8 +401,8 @@
                                     ],
                                     "type": "ExternalReference"
                                   },
-                                  "value": "contains",
-                                  "valueType": "xs:string"
+                                  "value": "http://www.openmath.org/cd/set1#in",
+                                  "valueType": "xs:anyURI"
                                 },
                                 {
                                   "idShort": "ValueReference",
@@ -580,8 +580,8 @@
                                     ],
                                     "type": "ExternalReference"
                                   },
-                                  "value": "remove",
-                                  "valueType": "xs:string"
+                                  "value": "https://smartproductionlab.aau.dk/cd/exec-effects#remove",
+                                  "valueType": "xs:anyURI"
                                 },
                                 {
                                   "idShort": "ValueReference",
@@ -717,8 +717,8 @@
                                     ],
                                     "type": "ExternalReference"
                                   },
-                                  "value": "add",
-                                  "valueType": "xs:string"
+                                  "value": "https://smartproductionlab.aau.dk/cd/exec-effects#add",
+                                  "valueType": "xs:anyURI"
                                 },
                                 {
                                   "idShort": "ValueReference",

@@ -125,8 +125,7 @@ def test_a_fixture_with_its_own_vocabulary_has_it_in_the_fixture_namespace(name)
 
 # ── expected.json: the canonical reading of section 15 ──────────────────────────────────────────────────────
 
-CONDITION_OPERATORS = {"equal", "notEqual", "less", "lessOrEqual", "greater", "greaterOrEqual", "unchanged", "contains",
-                       "notContains"}
+CONDITION_OPERATORS = {"eq", "neq", "lt", "leq", "gt", "geq", "in", "notin", "unchanged"}   # the names in the dictionaries
 EFFECT_OPERATORS = {"assign", "increase", "decrease", "measured", "clear", "add", "remove"}
 NO_OPERAND = {"unchanged", "measured", "clear"}
 KINDS = {"observed", "asserted", "derived"}
@@ -421,6 +420,7 @@ def test_the_checker_refuses_what_section_15_does_not_allow():
     for damage in (
         lambda r: r["capabilities"][next(iter(r["capabilities"]))]["pre"][0]["condition"].update(op="assign"),
         lambda r: r["capabilities"][next(iter(r["capabilities"]))]["pre"][0]["condition"].pop("operand"),
+        lambda r: r["capabilities"][next(iter(r["capabilities"]))]["pre"][0]["condition"].update(op="equal"),   # draft 3's word
         lambda r: r["capabilities"][next(iter(r["capabilities"]))].update(features=["numerical"]),
         lambda r: r["capabilities"][next(iter(r["capabilities"]))]["pre"][0]["condition"].update(subject={"subject": 7}),
         lambda r: r.update(findings=[{"code": "made.up", "severity": "error", "path": "x"}]),

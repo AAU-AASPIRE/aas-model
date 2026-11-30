@@ -326,8 +326,8 @@
                                     ],
                                     "type": "ExternalReference"
                                   },
-                                  "value": "measured",
-                                  "valueType": "xs:string"
+                                  "value": "https://smartproductionlab.aau.dk/cd/exec-effects#measured",
+                                  "valueType": "xs:anyURI"
                                 }
                               ]
                             },
@@ -350,6 +350,15 @@
                                 "type": "ExternalReference"
                               },
                               "supplementalSemanticIds": [
+                                {
+                                  "keys": [
+                                    {
+                                      "type": "GlobalReference",
+                                      "value": "https://smartproductionlab.aau.dk/cd/exec-effects#oneOf"
+                                    }
+                                  ],
+                                  "type": "ExternalReference"
+                                },
                                 {
                                   "keys": [
                                     {
@@ -475,8 +484,8 @@
                                             ],
                                             "type": "ExternalReference"
                                           },
-                                          "value": "assign",
-                                          "valueType": "xs:string"
+                                          "value": "https://smartproductionlab.aau.dk/cd/exec-effects#assign",
+                                          "valueType": "xs:anyURI"
                                         },
                                         {
                                           "idShort": "Value",
@@ -611,8 +620,8 @@
                                             ],
                                             "type": "ExternalReference"
                                           },
-                                          "value": "assign",
-                                          "valueType": "xs:string"
+                                          "value": "https://smartproductionlab.aau.dk/cd/exec-effects#assign",
+                                          "valueType": "xs:anyURI"
                                         },
                                         {
                                           "idShort": "Value",

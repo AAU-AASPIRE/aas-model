@@ -19,10 +19,10 @@ other readers later are tested against the same files. The contract is section 1
 - **C**: every kind of subject (c01), Knowledge of the three kinds (c02), a batch's Goal (c03), a specialization that
   is a complete superset (c04); since draft 2 a Goal's trajectory constraints, preferences and metrics (c05 to c08), a
   Process (c09) and an Event (c10) of a product type's Knowledge, and a Derivation (c11).
-- **D, invalid** (d01 to d41, with gaps: d16 to d18 were the codes `formula.syntax`, `formula.alias` and `formula.unused`, gone
+- **D, invalid** (d01 to d42, with gaps: d16 to d18 were the codes `formula.syntax`, `formula.alias` and `formula.unused`, gone
   in draft 3): one model per code of section 11's table, named `d<nn>-<code, dots as dashes>[-<variant>]` (d39 is a second one for
   `formula.linear`, `min`/`max` over a changing state in an Invariant; d40 and d41 are `structure.kind` for an Apply of the wrong arity
-  and of an unknown operation symbol), each breaking that one rule; `expected.json` is `{"findings": [one finding]}`. `level.derived` has none: it is checked
+  and of an unknown operation symbol, d42 for an Operator whose symbol is none of its kind's), each breaking that one rule; `expected.json` is `{"findings": [one finding]}`. `level.derived` has none: it is checked
   from Phase 5 (modplan's compose), and needs a derived capability and its parts.
 
 The reading's keys that draft 2 adds (a capability's `cost`, a goal's `constraints`, `preferences`, `metric` and `features`, a

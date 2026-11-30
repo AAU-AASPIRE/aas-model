@@ -147,7 +147,7 @@ def dispensing_station() -> DispensingStation:
     relations.EffectSet = EffectSet(End=EndTerms(term={"Term_00": StateEffect(
         display_name={"en": "Unit holds the volume"}, supplemental_semantic_ids=[f"{LAB}ContentVolume"],
         Subject=TermSubject(value=subject_ref(OFFERED_CAPABILITIES, name, 1)),
-        Operator=EffectOperator(value="increase"),
+        Operator=EffectOperator.of("increase"),
         ValueReference=TermValueReference(value=operation_variable_ref(name, "Volume")),
     )}))
     relations.Translation = Translation.lua(DISPENSING_CALL, COMMAND_STATE_REPLY)

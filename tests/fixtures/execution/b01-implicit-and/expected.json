@@ -9,12 +9,12 @@
           "condition": {
             "subject": {"subject": 0},
             "property": "lab:ContentVolume",
-            "op": "equal",
+            "op": "eq",
             "operand": {"number": 0.0}
           }
         },
         {
-          "condition": {"subject": {"subject": 0}, "property": "lab:Weighed", "op": "equal", "operand": {"boolean": false}}
+          "condition": {"subject": {"subject": 0}, "property": "lab:Weighed", "op": "eq", "operand": {"boolean": false}}
         },
         {
           "and": [
@@ -22,7 +22,7 @@
               "condition": {
                 "subject": {"subject": 0},
                 "property": "lab:Stoppered",
-                "op": "equal",
+                "op": "eq",
                 "operand": {"boolean": false}
               }
             },
@@ -30,7 +30,7 @@
               "condition": {
                 "subject": {"subject": 0},
                 "property": "lab:Capped",
-                "op": "equal",
+                "op": "eq",
                 "operand": {"boolean": false}
               }
             }

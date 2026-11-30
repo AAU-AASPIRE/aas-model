@@ -34,7 +34,7 @@ from basyx.aas.adapter.json import json_serialization  # noqa: E402
 from aas_model import build_from_model  # noqa: E402
 from aas_model.batch_template import Batch  # noqa: E402
 from aas_model.constants import (  # noqa: E402
-    BASE_URL, LAB, METRIC_TOTAL_COST, METRIC_TOTAL_TIME, OM_PLUS, PRODUCT_ASSET_TYPE, RESOURCE_TYPE,
+    BASE_URL, EXEC_ONE_OF, LAB, METRIC_TOTAL_COST, METRIC_TOTAL_TIME, OM_PLUS, PRODUCT_ASSET_TYPE, RESOURCE_TYPE,
 )
 from aas_model.resource_template.modules import ModuleSkill  # noqa: E402
 from aas_model.resource_template.modules.asset import ArsoResource  # noqa: E402
@@ -275,14 +275,14 @@ def _operand(operand) -> dict:
 
 def condition(name: str, meaning: str | None, subject: ModelReference, operator: str, operand=None) -> StateCondition:
     return StateCondition(display_name={"en": name}, supplemental_semantic_ids=[meaning] if meaning else [],
-                          Subject=TermSubject(value=subject), Operator=ConditionOperator(value=operator),
+                          Subject=TermSubject(value=subject), Operator=ConditionOperator.of(operator),
                           **_operand(operand))
 
 
 def effect(name: str, meaning: str | None, subject: ModelReference, operator: str, operand=None,
            rate: ModelReference | None = None) -> StateEffect:
     return StateEffect(display_name={"en": name}, supplemental_semantic_ids=[meaning] if meaning else [],
-                       Subject=TermSubject(value=subject), Operator=EffectOperator(value=operator),
+                       Subject=TermSubject(value=subject), Operator=EffectOperator.of(operator),
                        Rate=Rate(value=rate) if rate else None, **_operand(operand))
 
 
@@ -324,7 +324,7 @@ def when(name: str, if_: list, then: list) -> When:
 
 def one_of(name: str, meaning: str, **outcomes) -> OneOfEffects:
     """``outcomes``: idShort -> (meaning, effects)."""
-    return OneOfEffects(display_name={"en": name}, supplemental_semantic_ids=[meaning], outcome={
+    return OneOfEffects(display_name={"en": name}, supplemental_semantic_ids=[EXEC_ONE_OF, meaning], outcome={
         id_short: Outcome(supplemental_semantic_ids=[m], term=terms(effects)) for id_short, (m, effects) in outcomes.items()})
 
 
@@ -434,8 +434,8 @@ def a01(name):
     cap = Cap(aas_id(name), "Filling", lab("Filling"), OFFERED)
     axis, vial = cap.subject(0), cap.subject(1)
     cap.build([this("This axis"), unit("Unit being filled")], pre=[
-        condition("Unit empty", CV, vial, "equal", number(0.0)),
-        condition("Needle at fill depth", POSITION, axis, "greaterOrEqual", number(40.0))])
+        condition("Unit empty", CV, vial, "eq", number(0.0)),
+        condition("Needle at fill depth", POSITION, axis, "geq", number(40.0))])
     return one(name, cap, variables=knowledge(POSITION))
 
 
@@ -462,7 +462,7 @@ def a03(name):
 def a04(name):
     cap = Cap(aas_id(name), "Dosing", lab("Dosing"))
     cap.build([this("This axis")], properties={"FillPosition": (40.0, lab("FillPosition"))}, pre=[
-        condition("Needle at fill depth", POSITION, cap.subject(0), "greaterOrEqual", cap.prop("FillPosition"))])
+        condition("Needle at fill depth", POSITION, cap.subject(0), "geq", cap.prop("FillPosition"))])
     return one(name, cap, variables=knowledge(POSITION))
 
 
@@ -479,7 +479,7 @@ def a06(name):
     cap = Cap(aas_id(name), "Dosing", lab("Dosing"))
     axis, container = cap.subject(0), cap.subject(1)
     cap.build([this("This axis"), unit("Container in the nest")], properties={"NestPosition": (70.0, lab("NestPosition"))},
-              invariant=[condition("Needle inside the rim", POSITION, axis, "greaterOrEqual", Formula(
+              invariant=[condition("Needle inside the rim", POSITION, axis, "geq", Formula(
                   "NestPosition - RimHeight + 2 * pi",
                   {"NestPosition": cap.prop("NestPosition"), "RimHeight": (container, lab("RimHeight"))}))])
     return one(name, cap, variables=knowledge(POSITION))
@@ -490,7 +490,7 @@ def a07(name):
     cap = Cap(aas_id(name), "Handover", lab("Releasing"), CONTROL)
     tray, leaving, arriving = cap.subject(0), cap.subject(1), cap.subject(2)
     cap.build([this("This tray"), unit("Unit leaving"), unit("Unit arriving")],
-              pre=[condition("Tray holds the unit", CARRYING, tray, "contains", leaving)],
+              pre=[condition("Tray holds the unit", CARRYING, tray, "in", leaving)],
               end=[effect("Unit leaves the tray", CARRYING, tray, "remove", leaving),
                    effect("Next unit joins", CARRYING, tray, "add", arriving)])
     carrying = StateVariable.own(CARRYING, ValueType=StateVariableValueType(value="reference"),
@@ -574,7 +574,7 @@ def a15(name):
     axis, container = cap.subject(0), cap.subject(1)
     cap.build([this("This axis"), unit("Container in the nest")], skill="Dispense",
               properties={"NestPosition": (70.0, lab("NestPosition")), "FlowRate": (1.0, lab("FlowRate"))},
-              pre=[condition("Needle inside the rim", POSITION, axis, "greaterOrEqual", Formula(
+              pre=[condition("Needle inside the rim", POSITION, axis, "geq", Formula(
                   "min(NestPosition, 80) - RimHeight",
                   {"NestPosition": cap.prop("NestPosition"), "RimHeight": (container, lab("RimHeight"))}))],
               duration=duration(Formula("max(2, Volume / FlowRate, 0.5)", {
@@ -608,10 +608,10 @@ def b01(name):
     cap = Cap(aas_id(name), "Filling", lab("Filling"), OFFERED)
     vial = cap.subject(0)
     cap.build([unit("Unit being filled")], pre=[
-        condition("Unit empty", CV, vial, "equal", number(0.0)),
-        condition("Unit not weighed", WEIGHED, vial, "equal", boolean(False)),
-        conj("Open unit", condition("Unit not stoppered", STOPPERED, vial, "equal", boolean(False)),
-             condition("Unit not capped", CAPPED, vial, "equal", boolean(False)))])
+        condition("Unit empty", CV, vial, "eq", number(0.0)),
+        condition("Unit not weighed", WEIGHED, vial, "eq", boolean(False)),
+        conj("Open unit", condition("Unit not stoppered", STOPPERED, vial, "eq", boolean(False)),
+             condition("Unit not capped", CAPPED, vial, "eq", boolean(False)))])
     return one(name, cap)
 
 
@@ -620,11 +620,11 @@ def b02(name):
     cap = Cap(aas_id(name), "Inspection", lab("Inspection"), OFFERED)
     vial = cap.subject(0)
     cap.build([unit("Unit inspected")], pre=[
-        disj("Weighed or stoppered", condition("Unit weighed", WEIGHED, vial, "equal", boolean(True)),
-             condition("Unit stoppered", STOPPERED, vial, "equal", boolean(True))),
-        negation("Not inspected", condition("Unit inspected", INSPECTED, vial, "equal", boolean(True))),
-        conj("Stoppered and not capped", condition("Unit stoppered", STOPPERED, vial, "equal", boolean(True)),
-             negation("Not capped", condition("Unit capped", CAPPED, vial, "equal", boolean(True))))])
+        disj("Weighed or stoppered", condition("Unit weighed", WEIGHED, vial, "eq", boolean(True)),
+             condition("Unit stoppered", STOPPERED, vial, "eq", boolean(True))),
+        negation("Not inspected", condition("Unit inspected", INSPECTED, vial, "eq", boolean(True))),
+        conj("Stoppered and not capped", condition("Unit stoppered", STOPPERED, vial, "eq", boolean(True)),
+             negation("Not capped", condition("Unit capped", CAPPED, vial, "eq", boolean(True))))])
     return one(name, cap)
 
 
@@ -634,8 +634,8 @@ def b03(name):
     tray, any_unit = cap.subject(0), cap.inside("ConditionSet/Pre/Term_00/Variable")
     cap.build([this("This tray")], pre=[exists(
         "A weighed unit is on the tray", variable("Any unit on the tray"),
-        condition("Unit held here", HELD_BY, any_unit, "equal", tray),
-        condition("Unit weighed", WEIGHED, any_unit, "equal", boolean(True)))])
+        condition("Unit held here", HELD_BY, any_unit, "eq", tray),
+        condition("Unit weighed", WEIGHED, any_unit, "eq", boolean(True)))])
     return one(name, cap)
 
 
@@ -645,7 +645,7 @@ def b04(name):
     every = cap.inside("ConditionSet/Pre/Term_00/Variable")
     cap.build([this("This tray")], pre=[for_all(
         "Every unit is weighed", variable("Every unit"),
-        condition("Unit weighed", WEIGHED, every, "equal", boolean(True)))])
+        condition("Unit weighed", WEIGHED, every, "eq", boolean(True)))])
     return one(name, cap)
 
 
@@ -664,7 +664,7 @@ def b06(name):
     cap = Cap(aas_id(name), "Filling", lab("Filling"), OFFERED)
     vial = cap.subject(0)
     cap.build([unit("Unit being filled")], end=[when(
-        "Weighed if in tolerance", [condition("Fill in tolerance", FILL_RESULT, vial, "equal", iri(IN_TOLERANCE))],
+        "Weighed if in tolerance", [condition("Fill in tolerance", FILL_RESULT, vial, "eq", iri(IN_TOLERANCE))],
         [effect("Unit weighed", WEIGHED, vial, "assign", boolean(True))])])
     return one(name, cap)
 
@@ -691,7 +691,7 @@ def c01(name):
     cap.build([this("This module"), fixed(aas_ref(axis), "Needle axis"), fixed(transfer_point(a), "Own transfer point"),
                unit("Unit being filled"), carrier("Delivering shuttle"), place("Target place"),
                required(lab("FillVolume"), "Required fill volume")],
-              pre=[condition("Unit on the shuttle", HELD_BY, cap.subject(3), "equal", cap.subject(4))])
+              pre=[condition("Unit on the shuttle", HELD_BY, cap.subject(3), "eq", cap.subject(4))])
     return [make_aas(a, capability_description=describe(cap), variables=Variables(
         id_short="Variables", Measurements=coordinates())), make_aas(axis)]
 
@@ -715,8 +715,8 @@ def c03(name):
     the_unit = ModelReference(key=(sm_key(batch, "Goal"), Key(type_=SML, value="Subjects"),
                                    Key(type_="ReferenceElement", value="0")))
     goal = Goal(Subjects=Subjects(value=[unit("The unit")]), Condition=GoalCondition(term=terms([
-        condition("Filled with the required volume", CV, the_unit, "equal", filling.prop("FillVolume")),
-        condition("Weighed", WEIGHED, the_unit, "equal", boolean(True))])))
+        condition("Filled with the required volume", CV, the_unit, "eq", filling.prop("FillVolume")),
+        condition("Weighed", WEIGHED, the_unit, "eq", boolean(True))])))
     return [
         make_aas(product, FixtureProduct, capability_description=describe(filling)),
         make_aas(batch, Batch, batch_information=BatchInformation(
@@ -798,7 +798,7 @@ def preference_ref(batch: str, name: str) -> ModelReference:
 def c05(name):
     def parts(the_unit, batch):
         def is_(meaning, value):
-            return condition(meaning.rsplit("/", 1)[-1], meaning, the_unit, "equal", boolean(value))
+            return condition(meaning.rsplit("/", 1)[-1], meaning, the_unit, "eq", boolean(value))
         return dict(condition=[is_(STOPPERED, True)], Constraints=constraints(
             always("Never spoiled", is_(SPOILED, False)),
             sometime("Weighed at some point", is_(WEIGHED, True)),
@@ -812,9 +812,9 @@ def c05(name):
 @fixture("c06-goal-preferences")
 def c06(name):
     def parts(the_unit, batch):
-        return dict(condition=[condition("Weighed", WEIGHED, the_unit, "equal", boolean(True))], Preferences=preferences(
-            InTolerance=preference("Fill in tolerance", 5, condition("In tolerance", FILL_RESULT, the_unit, "equal", iri(IN_TOLERANCE))),
-            Capped=preference("Unit capped", 1, condition("Capped", CAPPED, the_unit, "equal", boolean(True)))))
+        return dict(condition=[condition("Weighed", WEIGHED, the_unit, "eq", boolean(True))], Preferences=preferences(
+            InTolerance=preference("Fill in tolerance", 5, condition("In tolerance", FILL_RESULT, the_unit, "eq", iri(IN_TOLERANCE))),
+            Capped=preference("Unit capped", 1, condition("Capped", CAPPED, the_unit, "eq", boolean(True)))))
     return goal_environment(name, parts)
 
 
@@ -822,9 +822,9 @@ def c06(name):
 def c07(name):
     def parts(the_unit, batch):
         return dict(
-            condition=[condition("Weighed", WEIGHED, the_unit, "equal", boolean(True))],
+            condition=[condition("Weighed", WEIGHED, the_unit, "eq", boolean(True))],
             Preferences=preferences(InTolerance=preference(
-                "Fill in tolerance", 5, condition("In tolerance", FILL_RESULT, the_unit, "equal", iri(IN_TOLERANCE)))),
+                "Fill in tolerance", 5, condition("In tolerance", FILL_RESULT, the_unit, "eq", iri(IN_TOLERANCE)))),
             Metric=metric("minimize", "Time + 2 * Cost + Penalty", {
                 "Time": total(METRIC_TOTAL_TIME), "Cost": total(METRIC_TOTAL_COST),
                 "Penalty": preference_ref(batch, "InTolerance")}))
@@ -834,7 +834,7 @@ def c07(name):
 @fixture("c08-goal-metric-state")
 def c08(name):
     def parts(the_unit, batch):
-        return dict(condition=[condition("Weighed", WEIGHED, the_unit, "equal", boolean(True))],
+        return dict(condition=[condition("Weighed", WEIGHED, the_unit, "eq", boolean(True))],
                     Metric=metric("maximize", "Content", {"Content": (the_unit, CV)}))
     return goal_environment(name, parts)
 
@@ -860,7 +860,7 @@ def c09(name):
     def dynamics(a, cap):
         unit0 = the_unit_of(a, "Processes/OpenClock")
         return dict(processes={"OpenClock": Process(display_name={"en": "Open time runs"}, **dynamics_parts(
-            [unit("Unit")], [condition("Unit open", STOPPERED, unit0, "equal", boolean(False))],
+            [unit("Unit")], [condition("Unit open", STOPPERED, unit0, "eq", boolean(False))],
             [effect("Open time grows", OPEN_TIME, unit0, "increase", None, rate=cap.prop("OpenRate"))]))})
     return open_product(name, dynamics)
 
@@ -871,8 +871,8 @@ def c10(name):
         unit0 = the_unit_of(a, "Events/Spoil")
         return dict(events={"Spoil": Event(display_name={"en": "Spoils when open too long"}, **dynamics_parts(
             [unit("Unit")],
-            [condition("Open too long", OPEN_TIME, unit0, "greater", cap.prop("MaxOpenTime")),
-             condition("Unit open", STOPPERED, unit0, "equal", boolean(False))],
+            [condition("Open too long", OPEN_TIME, unit0, "gt", cap.prop("MaxOpenTime")),
+             condition("Unit open", STOPPERED, unit0, "eq", boolean(False))],
             [effect("Unit spoiled", SPOILED, unit0, "assign", boolean(True))]))})
     return open_product(name, dynamics)
 
@@ -890,7 +890,7 @@ def not_held(a: str) -> Derivation:
     any_unit = inside_knowledge(a, "Free/Derivation/Holds/Term_00/Term_00/Variable")
     return Derivation(Subjects=Subjects(value=[this("This station")]), Holds=DerivationHolds(term=terms([negation(
         "No unit is held", exists("A unit is held here", variable("Any unit"),
-                                  condition("Unit held here", HELD_BY, any_unit, "equal", station)))])))
+                                  condition("Unit held here", HELD_BY, any_unit, "eq", station)))])))
 
 
 @fixture("c11-derivation")
@@ -905,14 +905,14 @@ def specialization(name: str, widen: bool = False, drop_effect: bool = False) ->
     component, module = aas_id(name, "component"), aas_id(name, "module")
     general = Cap(component, "Positioning", lab("Positioning"))
     general.build([this("This axis"), unit("Unit moved")],
-                  pre=[condition("Axis lifted", POSITION, general.subject(0), "greaterOrEqual", number(3.0))],
+                  pre=[condition("Axis lifted", POSITION, general.subject(0), "geq", number(3.0))],
                   end=[effect("Unit no longer weighed", WEIGHED, general.subject(1), "assign", boolean(False))])
     specific = Cap(module, "NeedlePositioning", lab("Positioning"))
     axis, moved = specific.subject(1), specific.subject(2)
     specific.build(
         [this("This module"), fixed(aas_ref(component), "Needle axis"), unit("Unit moved")], general=general,
-        pre=[condition("Needle lifted", POSITION, axis, "greaterOrEqual", number(1.0 if widen else 5.0)),
-             condition("Unit empty", CV, moved, "equal", number(0.0))],
+        pre=[condition("Needle lifted", POSITION, axis, "geq", number(1.0 if widen else 5.0)),
+             condition("Unit empty", CV, moved, "eq", number(0.0))],
         end=[effect("Unit no longer capped", CAPPED, moved, "assign", boolean(False)) if drop_effect else
              effect("Unit no longer weighed", WEIGHED, moved, "assign", boolean(False))])
     return [make_aas(component, capability_description=describe(general), variables=knowledge(POSITION)),
@@ -936,7 +936,7 @@ def dosing(name: str, build, **submodels) -> list:
 @fixture("d01-structure-kind")
 def d01(name):
     def build(cap):
-        term = condition("Unit empty", CV, cap.subject(0), "equal", number(0.0))
+        term = condition("Unit empty", CV, cap.subject(0), "eq", number(0.0))
         term.semantic_id = f"{BASE_URL}/execution/Maybe/1/0"
         cap.build([unit()], pre=[term])
     return dosing(name, build)
@@ -945,12 +945,12 @@ def d01(name):
 @fixture("d02-structure-meaning")
 def d02(name):
     return dosing(name, lambda cap: cap.build([unit()], pre=[
-        condition("Unit empty", None, cap.subject(0), "equal", number(0.0))]))
+        condition("Unit empty", None, cap.subject(0), "eq", number(0.0))]))
 
 
 @fixture("d03-structure-operand")
 def d03(name):
-    return dosing(name, lambda cap: cap.build([unit()], pre=[condition("Unit empty", CV, cap.subject(0), "equal")]))
+    return dosing(name, lambda cap: cap.build([unit()], pre=[condition("Unit empty", CV, cap.subject(0), "eq")]))
 
 
 @fixture("d04-structure-rate")
@@ -964,8 +964,8 @@ def d04(name):
 def d05(name):
     def build(cap):
         vial = cap.subject(0)
-        cap.build([unit()], pre=[negation("Neither", condition("Unit weighed", WEIGHED, vial, "equal", boolean(True)),
-                                          condition("Unit capped", CAPPED, vial, "equal", boolean(True)))])
+        cap.build([unit()], pre=[negation("Neither", condition("Unit weighed", WEIGHED, vial, "eq", boolean(True)),
+                                          condition("Unit capped", CAPPED, vial, "eq", boolean(True)))])
     return dosing(name, build)
 
 
@@ -983,7 +983,7 @@ def d06(name):
 
 @fixture("d07-structure-subject-name")
 def d07(name):
-    return dosing(name, lambda cap: cap.build([unit(None)], pre=[condition("Unit empty", CV, cap.subject(0), "equal", number(0.0))]))
+    return dosing(name, lambda cap: cap.build([unit(None)], pre=[condition("Unit empty", CV, cap.subject(0), "eq", number(0.0))]))
 
 
 @fixture("d08-reference-unresolved")
@@ -997,7 +997,7 @@ def d08(name):
 def d09(name):
     def build(cap):
         cap.build([unit()], properties={"FillVolume": (2.0, lab("FillVolume"))},
-                  pre=[condition("Unit empty", CV, cap.prop("FillVolume"), "equal", number(0.0))])
+                  pre=[condition("Unit empty", CV, cap.prop("FillVolume"), "eq", number(0.0))])
     return dosing(name, build)
 
 
@@ -1007,21 +1007,21 @@ def d10(name):
         outside = cap.inside("ConditionSet/Pre/Term_00/Variable")
         cap.build([unit()], pre=[
             exists("A unit is weighed", variable("Any unit"),
-                   condition("Unit weighed", WEIGHED, outside, "equal", boolean(True))),
-            condition("Unit weighed", WEIGHED, outside, "equal", boolean(True))])
+                   condition("Unit weighed", WEIGHED, outside, "eq", boolean(True))),
+            condition("Unit weighed", WEIGHED, outside, "eq", boolean(True))])
     return dosing(name, build)
 
 
 @fixture("d11-operand-type")
 def d11(name):
     return dosing(name, lambda cap: cap.build([unit()], pre=[
-        condition("Unit weighed", WEIGHED, cap.subject(0), "equal", number(0.0))]))
+        condition("Unit weighed", WEIGHED, cap.subject(0), "eq", number(0.0))]))
 
 
 @fixture("d12-operator-cardinality")
 def d12(name):
     return dosing(name, lambda cap: cap.build([unit()], pre=[
-        condition("Unit holds 1 mL", CV, cap.subject(0), "contains", number(1.0))]))
+        condition("Unit holds 1 mL", CV, cap.subject(0), "in", number(1.0))]))
 
 
 @fixture("d13-operator-unchanged")
@@ -1039,7 +1039,7 @@ def d14(name):
 def d15(name):
     def build(cap):
         vial = cap.subject(0)
-        cap.build([unit()], pre=[condition("Weight as measured", FILL_WEIGHT, vial, "equal", number(2.0))],
+        cap.build([unit()], pre=[condition("Weight as measured", FILL_WEIGHT, vial, "eq", number(2.0))],
                   end=[effect("Unit's weight known", FILL_WEIGHT, vial, "measured")])
     return dosing(name, build)
 
@@ -1048,7 +1048,7 @@ def d15(name):
 def d19(name):
     def build(cap):
         vial = cap.subject(0)
-        cap.build([unit()], pre=[condition("Diameter within the product", lab("InnerDiameter"), vial, "lessOrEqual", Formula(
+        cap.build([unit()], pre=[condition("Diameter within the product", lab("InnerDiameter"), vial, "leq", Formula(
             "ContentVolume * FillWeight", {"ContentVolume": (vial, CV), "FillWeight": (vial, FILL_WEIGHT)}))],
                   end=[effect("Unit gains a volume", CV, vial, "increase", number(1.0)),
                        effect("Unit's weight set", FILL_WEIGHT, vial, "assign", number(2.0))])
@@ -1059,7 +1059,7 @@ def d19(name):
 def d40(name):
     """An Apply of plus with one argument: plus takes two or more."""
     return dosing(name, lambda cap: cap.build([unit()], pre=[condition(
-        "Content at least one", CV, cap.subject(0), "greaterOrEqual", Expression(term={
+        "Content at least one", CV, cap.subject(0), "geq", Expression(term={
             "Term_00": ExprApply.of(OM_PLUS, ExprValue(value="1.0"))}))]))
 
 
@@ -1067,9 +1067,21 @@ def d40(name):
 def d41(name):
     """An Apply of an operation the model does not know (arith1's power)."""
     return dosing(name, lambda cap: cap.build([unit()], pre=[condition(
-        "Content at least a power", CV, cap.subject(0), "greaterOrEqual", Expression(term={
+        "Content at least a power", CV, cap.subject(0), "geq", Expression(term={
             "Term_00": ExprApply.of("http://www.openmath.org/cd/arith1#power", ExprValue(value="2.0"),
                                     ExprValue(value="3.0"))}))]))
+
+
+@fixture("d42-structure-kind-operator")
+def d42(name):
+    """An Operator whose symbol the model does not know (relation1's approx): the value is not a symbol of the kind's list."""
+    def build(cap):
+        class _AnyOperator(ConditionOperator):                           # the template's own refuses it: FORM_CHOICES
+            FORM_CHOICES = ()
+        term = condition("Content about one", CV, cap.subject(0), "eq", number(1.0))
+        term.Operator = _AnyOperator(value="http://www.openmath.org/cd/relation1#approx", value_type="xs:anyURI")
+        cap.build([unit()], pre=[term])
+    return dosing(name, build)
 
 
 @fixture("d20-effect-conflict")
@@ -1104,7 +1116,7 @@ def d23(name):
 @fixture("d24-declaration-missing")
 def d24(name):
     return dosing(name, lambda cap: cap.build([this("This axis")], pre=[
-        condition("Needle at fill depth", POSITION, cap.subject(0), "greaterOrEqual", number(40.0))]))
+        condition("Needle at fill depth", POSITION, cap.subject(0), "geq", number(40.0))]))
 
 
 @fixture("d25-constraint-state")
@@ -1127,7 +1139,7 @@ def d30(name):
     def dynamics(a, cap):
         unit0 = the_unit_of(a, "Processes/OpenClock")
         return dict(processes={"OpenClock": Process(display_name={"en": "Open time runs"}, **dynamics_parts(
-            [unit("Unit")], [condition("Unit open", STOPPERED, unit0, "equal", boolean(False))],
+            [unit("Unit")], [condition("Unit open", STOPPERED, unit0, "eq", boolean(False))],
             [effect("Open time grows", OPEN_TIME, unit0, "increase")]))})
     return open_product(name, dynamics)
 
@@ -1137,7 +1149,7 @@ def d31(name):
     def dynamics(a, cap):
         unit0 = the_unit_of(a, "Events/Spoil")
         return dict(events={"Spoil": Event(display_name={"en": "Spoils when open too long"}, **dynamics_parts(
-            [unit("Unit")], [condition("Open too long", OPEN_TIME, unit0, "greater", cap.prop("MaxOpenTime"))],
+            [unit("Unit")], [condition("Open too long", OPEN_TIME, unit0, "gt", cap.prop("MaxOpenTime"))],
             [effect("Open time grows", OPEN_TIME, unit0, "increase", number(1.0), rate=cap.prop("OpenRate"))]))})
     return open_product(name, dynamics)
 
@@ -1147,7 +1159,7 @@ def d32(name):
     def dynamics(a, cap):
         unit0 = the_unit_of(a, "Processes/OpenClock")
         return dict(processes={"OpenClock": Process(display_name={"en": "Open time runs"}, **dynamics_parts(
-            [unit("Unit")], [condition("Unit open", STOPPERED, unit0, "equal", boolean(False))],
+            [unit("Unit")], [condition("Unit open", STOPPERED, unit0, "eq", boolean(False))],
             [effect("Open time forgotten", OPEN_TIME, unit0, "clear")]))})
     return open_product(name, dynamics)
 
@@ -1170,24 +1182,24 @@ def d35(name):
 @fixture("d36-goal-time")
 def d36(name):
     def parts(the_unit, batch):
-        return dict(condition=[condition("Stoppered", STOPPERED, the_unit, "equal", boolean(True))], Constraints=constraints(
-            within("Stoppered at once", 0, condition("Stoppered", STOPPERED, the_unit, "equal", boolean(True)))))
+        return dict(condition=[condition("Stoppered", STOPPERED, the_unit, "eq", boolean(True))], Constraints=constraints(
+            within("Stoppered at once", 0, condition("Stoppered", STOPPERED, the_unit, "eq", boolean(True)))))
     return goal_environment(name, parts)
 
 
 @fixture("d37-preference-weight")
 def d37(name):
     def parts(the_unit, batch):
-        return dict(condition=[condition("Weighed", WEIGHED, the_unit, "equal", boolean(True))], Preferences=preferences(
+        return dict(condition=[condition("Weighed", WEIGHED, the_unit, "eq", boolean(True))], Preferences=preferences(
             InTolerance=preference("Fill in tolerance", None,
-                                   condition("In tolerance", FILL_RESULT, the_unit, "equal", iri(IN_TOLERANCE)))))
+                                   condition("In tolerance", FILL_RESULT, the_unit, "eq", iri(IN_TOLERANCE)))))
     return goal_environment(name, parts)
 
 
 @fixture("d38-metric-unknown")
 def d38(name):
     def parts(the_unit, batch):
-        return dict(condition=[condition("Weighed", WEIGHED, the_unit, "equal", boolean(True))], Metric=metric(
+        return dict(condition=[condition("Weighed", WEIGHED, the_unit, "eq", boolean(True))], Metric=metric(
             "minimize", "Bogus", {"Bogus": total(f"{BASE_URL}/execution/Metric/Bogus/1/0")}))
     return goal_environment(name, parts)
 
@@ -1196,7 +1208,7 @@ def d38(name):
 def d39(name):
     def build(cap):
         vial = cap.subject(0)
-        cap.build([unit()], invariant=[condition("Diameter within the content", lab("InnerDiameter"), vial, "lessOrEqual", Formula(
+        cap.build([unit()], invariant=[condition("Diameter within the content", lab("InnerDiameter"), vial, "leq", Formula(
             "max(ContentVolume, 1)", {"ContentVolume": (vial, CV)}))],
                   end=[effect("Unit gains a volume", CV, vial, "increase", number(1.0))])
     return dosing(name, build)

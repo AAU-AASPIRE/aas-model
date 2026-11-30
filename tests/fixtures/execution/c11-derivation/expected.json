@@ -33,7 +33,7 @@
                         "variable": "v0"
                       },
                       "property": "lab:HeldBy",
-                      "op": "equal",
+                      "op": "eq",
                       "operand": {
                         "subject": 0
                       }

@@ -15,7 +15,7 @@
             "subject": 0
           },
           "property": "lab:Stoppered",
-          "op": "equal",
+          "op": "eq",
           "operand": {
             "boolean": true
           }
@@ -33,7 +33,7 @@
                 "subject": 0
               },
               "property": "lab:Spoiled",
-              "op": "equal",
+              "op": "eq",
               "operand": {
                 "boolean": false
               }
@@ -51,7 +51,7 @@
                 "subject": 0
               },
               "property": "lab:Weighed",
-              "op": "equal",
+              "op": "eq",
               "operand": {
                 "boolean": true
               }
@@ -69,7 +69,7 @@
                 "subject": 0
               },
               "property": "lab:Stoppered",
-              "op": "equal",
+              "op": "eq",
               "operand": {
                 "boolean": false
               }
@@ -87,7 +87,7 @@
                 "subject": 0
               },
               "property": "lab:Stoppered",
-              "op": "equal",
+              "op": "eq",
               "operand": {
                 "boolean": true
               }
@@ -101,7 +101,7 @@
                 "subject": 0
               },
               "property": "lab:Weighed",
-              "op": "equal",
+              "op": "eq",
               "operand": {
                 "boolean": true
               }
@@ -119,7 +119,7 @@
                 "subject": 0
               },
               "property": "lab:Weighed",
-              "op": "equal",
+              "op": "eq",
               "operand": {
                 "boolean": true
               }
@@ -133,7 +133,7 @@
                 "subject": 0
               },
               "property": "lab:Stoppered",
-              "op": "equal",
+              "op": "eq",
               "operand": {
                 "boolean": true
               }
@@ -152,7 +152,7 @@
                 "subject": 0
               },
               "property": "lab:Stoppered",
-              "op": "equal",
+              "op": "eq",
               "operand": {
                 "boolean": true
               }

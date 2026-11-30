@@ -517,8 +517,8 @@
                                     ],
                                     "type": "ExternalReference"
                                   },
-                                  "value": "equal",
-                                  "valueType": "xs:string"
+                                  "value": "http://www.openmath.org/cd/relation1#eq",
+                                  "valueType": "xs:anyURI"
                                 },
                                 {
                                   "idShort": "ValueReference",
@@ -654,8 +654,8 @@
                                     ],
                                     "type": "ExternalReference"
                                   },
-                                  "value": "equal",
-                                  "valueType": "xs:string"
+                                  "value": "http://www.openmath.org/cd/relation1#eq",
+                                  "valueType": "xs:anyURI"
                                 },
                                 {
                                   "idShort": "Value",
@@ -806,8 +806,8 @@
                                     ],
                                     "type": "ExternalReference"
                                   },
-                                  "value": "assign",
-                                  "valueType": "xs:string"
+                                  "value": "https://smartproductionlab.aau.dk/cd/exec-effects#assign",
+                                  "valueType": "xs:anyURI"
                                 },
                                 {
                                   "idShort": "Value",
@@ -1484,6 +1484,17 @@
                             ],
                             "type": "ExternalReference"
                           },
+                          "supplementalSemanticIds": [
+                            {
+                              "keys": [
+                                {
+                                  "type": "GlobalReference",
+                                  "value": "http://www.openmath.org/cd/logic1#not"
+                                }
+                              ],
+                              "type": "ExternalReference"
+                            }
+                          ],
                           "value": [
                             {
                               "displayName": [
@@ -1503,6 +1514,17 @@
                                 ],
                                 "type": "ExternalReference"
                               },
+                              "supplementalSemanticIds": [
+                                {
+                                  "keys": [
+                                    {
+                                      "type": "GlobalReference",
+                                      "value": "http://www.openmath.org/cd/quant1#exists"
+                                    }
+                                  ],
+                                  "type": "ExternalReference"
+                                }
+                              ],
                               "value": [
                                 {
                                   "description": [
@@ -1649,8 +1671,8 @@
                                             ],
                                             "type": "ExternalReference"
                                           },
-                                          "value": "equal",
-                                          "valueType": "xs:string"
+                                          "value": "http://www.openmath.org/cd/relation1#eq",
+                                          "valueType": "xs:anyURI"
                                         },
                                         {
                                           "idShort": "ValueReference",

@@ -26,7 +26,7 @@
       ],
       "pre": [
         {
-          "condition": {"subject": {"subject": 3}, "property": "lab:HeldBy", "op": "equal", "operand": {"subject": 4}}
+          "condition": {"subject": {"subject": 3}, "property": "lab:HeldBy", "op": "eq", "operand": {"subject": 4}}
         }
       ],
       "invariant": [],

@@ -359,8 +359,8 @@
                                     ],
                                     "type": "ExternalReference"
                                   },
-                                  "value": "assign",
-                                  "valueType": "xs:string"
+                                  "value": "https://smartproductionlab.aau.dk/cd/exec-effects#assign",
+                                  "valueType": "xs:anyURI"
                                 },
                                 {
                                   "idShort": "ValueReference",

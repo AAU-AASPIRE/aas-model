@@ -17,7 +17,7 @@
                 "condition": {
                   "subject": {"variable": "v0"},
                   "property": "lab:HeldBy",
-                  "op": "equal",
+                  "op": "eq",
                   "operand": {"subject": 0}
                 }
               },
@@ -25,7 +25,7 @@
                 "condition": {
                   "subject": {"variable": "v0"},
                   "property": "lab:Weighed",
-                  "op": "equal",
+                  "op": "eq",
                   "operand": {"boolean": true}
                 }
               }

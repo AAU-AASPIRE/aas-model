@@ -13,7 +13,7 @@
           "condition": {
             "subject": {"subject": 0},
             "property": "fixture:Carrying",
-            "op": "contains",
+            "op": "in",
             "operand": {"subject": 1}
           }
         }

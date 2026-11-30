@@ -326,8 +326,8 @@
                                     ],
                                     "type": "ExternalReference"
                                   },
-                                  "value": "contains",
-                                  "valueType": "xs:string"
+                                  "value": "http://www.openmath.org/cd/set1#in",
+                                  "valueType": "xs:anyURI"
                                 },
                                 {
                                   "idShort": "Value",

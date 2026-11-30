@@ -15,7 +15,7 @@
             "subject": 0
           },
           "property": "lab:Weighed",
-          "op": "equal",
+          "op": "eq",
           "operand": {
             "boolean": true
           }
@@ -33,7 +33,7 @@
                 "subject": 0
               },
               "property": "lab:FillResult",
-              "op": "equal",
+              "op": "eq",
               "operand": {
                 "iri": "lab:InTolerance"
               }
@@ -51,7 +51,7 @@
                 "subject": 0
               },
               "property": "lab:Capped",
-              "op": "equal",
+              "op": "eq",
               "operand": {
                 "boolean": true
               }

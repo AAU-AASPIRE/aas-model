@@ -19,7 +19,7 @@
           "condition": {
             "subject": {"subject": 1},
             "property": "lab:Position",
-            "op": "greaterOrEqual",
+            "op": "geq",
             "operand": {"number": 5.0}
           }
         },
@@ -27,7 +27,7 @@
           "condition": {
             "subject": {"subject": 2},
             "property": "lab:ContentVolume",
-            "op": "equal",
+            "op": "eq",
             "operand": {"number": 0.0}
           }
         }
@@ -64,7 +64,7 @@
           "condition": {
             "subject": {"subject": 0},
             "property": "lab:Position",
-            "op": "greaterOrEqual",
+            "op": "geq",
             "operand": {"number": 3.0}
           }
         }

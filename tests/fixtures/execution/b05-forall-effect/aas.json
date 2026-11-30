@@ -287,6 +287,17 @@
                                 ],
                                 "type": "ExternalReference"
                               },
+                              "supplementalSemanticIds": [
+                                {
+                                  "keys": [
+                                    {
+                                      "type": "GlobalReference",
+                                      "value": "http://www.openmath.org/cd/quant1#forall"
+                                    }
+                                  ],
+                                  "type": "ExternalReference"
+                                }
+                              ],
                               "value": [
                                 {
                                   "description": [
@@ -433,8 +444,8 @@
                                             ],
                                             "type": "ExternalReference"
                                           },
-                                          "value": "assign",
-                                          "valueType": "xs:string"
+                                          "value": "https://smartproductionlab.aau.dk/cd/exec-effects#assign",
+                                          "valueType": "xs:anyURI"
                                         },
                                         {
                                           "idShort": "ValueReference",

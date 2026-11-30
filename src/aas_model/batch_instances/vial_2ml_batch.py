@@ -45,11 +45,11 @@ def vial_2ml_batch() -> Batch:
                 "Term_00": StateCondition(
                     display_name={"en": "Filled with the fill volume"},
                     supplemental_semantic_ids=[f"{LAB}ContentVolume"], Subject=TermSubject(value=THE_UNIT),
-                    Operator=ConditionOperator(value="equal"),
+                    Operator=ConditionOperator.of("eq"),
                     ValueReference=TermValueReference(value=REQUIRED_FILL_VOLUME)),
                 "Term_01": StateCondition(
                     display_name={"en": "Weighed"}, supplemental_semantic_ids=[f"{LAB}Weighed"],
-                    Subject=TermSubject(value=THE_UNIT), Operator=ConditionOperator(value="equal"),
+                    Subject=TermSubject(value=THE_UNIT), Operator=ConditionOperator.of("eq"),
                     Value=TermValue(value="true", value_type="xs:boolean")),
             }),
         ),

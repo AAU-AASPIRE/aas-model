@@ -442,8 +442,8 @@
                                     ],
                                     "type": "ExternalReference"
                                   },
-                                  "value": "greaterOrEqual",
-                                  "valueType": "xs:string"
+                                  "value": "http://www.openmath.org/cd/relation1#geq",
+                                  "valueType": "xs:anyURI"
                                 },
                                 {
                                   "description": [

@@ -24,7 +24,7 @@ states the same goal with its own values.
 
 from __future__ import annotations
 
-from typing import Dict, Optional, TypeAlias, Union
+from typing import Dict, List, Optional, TypeAlias, Union
 
 from aas_pydantic import Property, ReferenceElement, Submodel, SubmodelElementCollection
 
@@ -34,6 +34,7 @@ from aas_model.constants import (
     GOAL_CONSTRAINT_SOMETIME_BEFORE, GOAL_CONSTRAINT_TIME, GOAL_CONSTRAINT_TRIGGER, GOAL_CONSTRAINT_WITHIN,
     GOAL_CONSTRAINT_WITNESS, GOAL_CONSTRAINTS, GOAL_METRIC, GOAL_METRIC_DIRECTION, GOAL_PREFERENCE,
     GOAL_PREFERENCE_CONDITION, GOAL_PREFERENCE_WEIGHT, GOAL_PREFERENCES, SM_BATCH_INFORMATION, SM_GOAL,
+    EXEC_ALWAYS, EXEC_AT_MOST_ONCE, EXEC_SOMETIME, EXEC_SOMETIME_AFTER, EXEC_SOMETIME_BEFORE, EXEC_WITHIN,
 )
 from aas_model.submodel_templates.execution import (
     ConditionTerm, Expression_t, Subjects,
@@ -120,12 +121,14 @@ ConstraintTime_t: TypeAlias = ConstraintTime  # a field may share the class's id
 class AlwaysConstraint(SubmodelElementCollection):
     """``Condition`` holds in every state of the plan (PDDL3 ``always``)."""
     semantic_id: str = GOAL_CONSTRAINT_ALWAYS
+    supplemental_semantic_ids: List[str] = [EXEC_ALWAYS]
     Condition: ConstraintCondition_t = ConstraintCondition()
 
 
 class SometimeConstraint(SubmodelElementCollection):
     """``Condition`` holds in at least one state of the plan (``sometime``)."""
     semantic_id: str = GOAL_CONSTRAINT_SOMETIME
+    supplemental_semantic_ids: List[str] = [EXEC_SOMETIME]
     Condition: ConstraintCondition_t = ConstraintCondition()
 
 
@@ -133,12 +136,14 @@ class AtMostOnceConstraint(SubmodelElementCollection):
     """``Condition`` holds in at most one contiguous stretch of the plan: once false after being true, it stays so
     (``at-most-once``)."""
     semantic_id: str = GOAL_CONSTRAINT_AT_MOST_ONCE
+    supplemental_semantic_ids: List[str] = [EXEC_AT_MOST_ONCE]
     Condition: ConstraintCondition_t = ConstraintCondition()
 
 
 class SometimeBeforeConstraint(SubmodelElementCollection):
     """Whenever ``Trigger`` holds, ``Witness`` held in a state strictly before (``sometime-before``)."""
     semantic_id: str = GOAL_CONSTRAINT_SOMETIME_BEFORE
+    supplemental_semantic_ids: List[str] = [EXEC_SOMETIME_BEFORE]
     Trigger: ConstraintTrigger_t = ConstraintTrigger()
     Witness: ConstraintWitness_t = ConstraintWitness()
 
@@ -146,6 +151,7 @@ class SometimeBeforeConstraint(SubmodelElementCollection):
 class SometimeAfterConstraint(SubmodelElementCollection):
     """Whenever ``Trigger`` holds, ``Witness`` holds in that state or a later one (``sometime-after``)."""
     semantic_id: str = GOAL_CONSTRAINT_SOMETIME_AFTER
+    supplemental_semantic_ids: List[str] = [EXEC_SOMETIME_AFTER]
     Trigger: ConstraintTrigger_t = ConstraintTrigger()
     Witness: ConstraintWitness_t = ConstraintWitness()
 
@@ -153,6 +159,7 @@ class SometimeAfterConstraint(SubmodelElementCollection):
 class WithinConstraint(SubmodelElementCollection):
     """``Condition`` holds in some state at or before ``Time`` seconds from the start (``within``)."""
     semantic_id: str = GOAL_CONSTRAINT_WITHIN
+    supplemental_semantic_ids: List[str] = [EXEC_WITHIN]
     Time: ConstraintTime_t = ConstraintTime()
     Condition: ConstraintCondition_t = ConstraintCondition()
 

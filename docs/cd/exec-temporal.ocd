@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The lab's content dictionary exec-temporal (OpenMath 2, docs/execution-model.md 5.4). A symbol is identified as
+     <CDBase>/exec-temporal#<Name>. The execution model's semanticId says a term's structure; the symbol says what it means. -->
+<CD xmlns="http://www.openmath.org/OpenMathCD">
+  <CDName>exec-temporal</CDName>
+  <CDURL>https://smartproductionlab.aau.dk/cd/exec-temporal.ocd</CDURL>
+  <CDBase>https://smartproductionlab.aau.dk/cd</CDBase>
+  <CDReviewDate>2027-11-30</CDReviewDate>
+  <CDStatus>experimental</CDStatus>
+  <CDDate>2026-11-30</CDDate>
+  <CDVersion>0</CDVersion>
+  <CDRevision>1</CDRevision>
+  <Description>Trajectory constraints of a goal (PDDL3), over the sequence of states of a whole plan: the initial state and every state after it. Conditions are the execution model's condition terms.</Description>
+
+  <CDDefinition>
+    <Name>always</Name>
+    <Role>application</Role>
+    <Description>always(condition): the condition holds in every state of the plan.</Description>
+  </CDDefinition>
+
+  <CDDefinition>
+    <Name>sometime</Name>
+    <Role>application</Role>
+    <Description>sometime(condition): the condition holds in at least one state of the plan.</Description>
+  </CDDefinition>
+
+  <CDDefinition>
+    <Name>atMostOnce</Name>
+    <Role>application</Role>
+    <Description>atMostOnce(condition): the condition holds in at most one stretch of states: once it was true and then false, it stays false.</Description>
+  </CDDefinition>
+
+  <CDDefinition>
+    <Name>sometimeBefore</Name>
+    <Role>application</Role>
+    <Description>sometimeBefore(trigger, witness): whenever the trigger holds, the witness held in a state strictly before.</Description>
+  </CDDefinition>
+
+  <CDDefinition>
+    <Name>sometimeAfter</Name>
+    <Role>application</Role>
+    <Description>sometimeAfter(trigger, witness): whenever the trigger holds, the witness holds in that state or in a later one.</Description>
+  </CDDefinition>
+
+  <CDDefinition>
+    <Name>within</Name>
+    <Role>application</Role>
+    <Description>within(time, condition): the condition holds in some state at most the time (seconds, positive) from the start of the plan.</Description>
+  </CDDefinition>
+</CD>

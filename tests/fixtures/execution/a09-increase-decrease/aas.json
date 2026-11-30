@@ -359,8 +359,8 @@
                                     ],
                                     "type": "ExternalReference"
                                   },
-                                  "value": "increase",
-                                  "valueType": "xs:string"
+                                  "value": "https://smartproductionlab.aau.dk/cd/exec-effects#increase",
+                                  "valueType": "xs:anyURI"
                                 },
                                 {
                                   "idShort": "Value",
@@ -469,8 +469,8 @@
                                     ],
                                     "type": "ExternalReference"
                                   },
-                                  "value": "decrease",
-                                  "valueType": "xs:string"
+                                  "value": "https://smartproductionlab.aau.dk/cd/exec-effects#decrease",
+                                  "valueType": "xs:anyURI"
                                 },
                                 {
                                   "idShort": "Value",
