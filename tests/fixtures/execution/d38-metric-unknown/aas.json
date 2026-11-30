@@ -362,47 +362,38 @@
               "valueType": "xs:string"
             },
             {
-              "idShort": "Formula",
-              "modelType": "Property",
-              "semanticId": {
-                "keys": [
-                  {
-                    "type": "GlobalReference",
-                    "value": "https://smartproductionlab.aau.dk/execution/Term/Formula/1/0"
-                  }
-                ],
-                "type": "ExternalReference"
-              },
-              "value": "Bogus",
-              "valueType": "xs:string"
-            },
-            {
               "description": [
                 {
                   "language": "en",
-                  "text": "The names the formula uses, each the element it stands for."
+                  "text": "An arithmetic operand: one node of a tree."
                 }
               ],
-              "idShort": "Uses",
+              "displayName": [
+                {
+                  "language": "en",
+                  "text": "Bogus"
+                }
+              ],
+              "idShort": "Expression",
               "modelType": "SubmodelElementCollection",
               "semanticId": {
                 "keys": [
                   {
                     "type": "GlobalReference",
-                    "value": "https://smartproductionlab.aau.dk/execution/Term/Uses/1/0"
+                    "value": "https://smartproductionlab.aau.dk/execution/Expression/1/0"
                   }
                 ],
                 "type": "ExternalReference"
               },
               "value": [
                 {
-                  "idShort": "Bogus",
+                  "idShort": "Term_00",
                   "modelType": "ReferenceElement",
                   "semanticId": {
                     "keys": [
                       {
                         "type": "GlobalReference",
-                        "value": "https://smartproductionlab.aau.dk/execution/Term/Use/1/0"
+                        "value": "https://smartproductionlab.aau.dk/execution/Term/ValueReference/1/0"
                       }
                     ],
                     "type": "ExternalReference"

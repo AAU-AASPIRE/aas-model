@@ -95,7 +95,7 @@ def test_the_groups_are_there():
 
 
 def test_the_codes_and_features_are_read_from_the_specification():
-    assert len(_finding_codes()) == 39 and _finding_codes()["level.incomplete"] == "warning"
+    assert len(_finding_codes()) == 36 and _finding_codes()["level.incomplete"] == "warning"
     assert len(_features()) == 19 and {"non-deterministic", "action-costs", "trajectory-constraints", "preferences", "metric",
                                        "processes", "events", "derived"} <= _features()
 
@@ -140,8 +140,9 @@ CONSTRAINT_KINDS = {"always": {"condition"}, "sometime": {"condition"}, "atMostO
 DYNAMICS_KEYS = {"aas", "kind", "subjects", "condition", "effects", "features"}
 METRIC_USES = {"metric": {"total-time", "total-cost"}}
 KNOWLEDGE_KEYS = {"aas", "subject", "property", "valueType", "cardinality", "initial", "kind"}
-OPERATORS_OF_AST = {"+", "-", "*", "/"}
+OPERATORS_OF_AST = {"+", "-", "*", "/"}                                  # neg and the functions: with them in _ast
 FUNCTIONS_OF_AST = {"min", "max"}
+LEAVES_OF_AST = {"number", "parameter", "element", "state", "metric", "violations"}
 
 
 class Malformed(AssertionError):
@@ -164,40 +165,38 @@ def _one_key(value, allowed: set, where: str) -> tuple:
     return next(iter(value.items()))
 
 
-def _ast(value, aliases: set, where: str):
-    key, body = _one_key(value, {"number", "pi", "alias", "neg"} | OPERATORS_OF_AST | FUNCTIONS_OF_AST, where)
-    if key in FUNCTIONS_OF_AST:
+def _ast(value, where: str, subjects: int, variables: set, metric: bool):
+    """An expression's tree: operations by the reading's keys (spec 15), leaves inline as operands."""
+    key, body = _one_key(value, {"pi", "neg"} | OPERATORS_OF_AST | FUNCTIONS_OF_AST | LEAVES_OF_AST, where)
+    if key in ("+", "*") or key in FUNCTIONS_OF_AST:
         _check(isinstance(body, list) and len(body) >= 2, f"{where}: {key} has two arguments or more")
+    elif key in ("-", "/"):
+        _check(isinstance(body, list) and len(body) == 2, f"{where}: {key} has exactly two arguments")
+    if key in OPERATORS_OF_AST or key in FUNCTIONS_OF_AST:
         for part in body:
-            _ast(part, aliases, where)
-    elif key == "number":
-        _check(isinstance(body, float), f"{where}: a number is a float")
+            _ast(part, where, subjects, variables, metric)
     elif key == "pi":
         _check(body is True, f"{where}: pi is true")
-    elif key == "alias":
-        _check(isinstance(body, str), f"{where}: an alias is a name")
-        aliases.add(body)
     elif key == "neg":
-        _ast(body, aliases, where)
+        _ast(body, where, subjects, variables, metric)
     else:
-        _check(isinstance(body, list) and len(body) == 2, f"{where}: {key} has two operands")
-        for part in body:
-            _ast(part, aliases, where)
+        _operand(value, where, subjects, variables, uses=True, metric=metric)
+
+
+def _leaves(ast):
+    """The leaves of an expression's tree, in order."""
+    key, body = next(iter(ast.items()))
+    if key in OPERATORS_OF_AST or key in FUNCTIONS_OF_AST:
+        return [leaf for part in body for leaf in _leaves(part)]
+    return _leaves(body) if key == "neg" else [ast]
 
 
 def _operand(value, where: str, subjects: int, variables: set, uses: bool = False, metric: bool = False):
+    if isinstance(value, dict) and "formula" in value:
+        _check(set(value) == {"formula"}, f"{where}: a formula has nothing beside it")
+        return _ast(value["formula"], where, subjects, variables, metric)
     key, body = _one_key(value, {"number", "boolean", "string", "iri", "subject", "variable", "parameter", "element",
-                                 "state", "formula", "uses", "metric", "violations"}, where) if "formula" not in value else ("formula", None)
-    if key == "formula":
-        _check(set(value) == {"formula", "uses"}, f"{where}: a formula has its uses")
-        aliases: set = set()
-        _ast(value["formula"], aliases, where)
-        _check(isinstance(value["uses"], dict) and set(value["uses"]) == aliases,
-               f"{where}: uses {sorted(value['uses'])} are not the aliases {sorted(aliases)}")
-        for alias, use in value["uses"].items():
-            _check("formula" not in use, f"{where}: a use is no formula")
-            _operand(use, f"{where}/{alias}", subjects, variables, uses=True, metric=metric)
-        return
+                                 "state", "metric", "violations"}, where)
     {"number": lambda: _check(isinstance(body, float), f"{where}: a number is a float"),
      "boolean": lambda: _check(isinstance(body, bool), f"{where}: a boolean"),
      "string": lambda: _check(isinstance(body, str), f"{where}: a string"),
@@ -208,13 +207,12 @@ def _operand(value, where: str, subjects: int, variables: set, uses: bool = Fals
      "parameter": lambda: _check(isinstance(body, dict) and set(body) == {"operation", "variable"}
                                  and all(isinstance(x, str) for x in body.values()), f"{where}: a parameter"),
      "element": lambda: _check(isinstance(body, str) and body, f"{where}: an element path"),
-     "state": lambda: (_check(uses, f"{where}: a state operand is for Uses only"),
+     "state": lambda: (_check(uses, f"{where}: a state operand is for formulas only"),
                        _check(isinstance(body, dict) and set(body) == {"subject", "property"}
                               and isinstance(body["subject"], int) and 0 <= body["subject"] < subjects,
                               f"{where}: a state operand"), _iri(body["property"], where)),
-     "metric": lambda: _check(metric and body in METRIC_USES["metric"], f"{where}: total-time or total-cost, in a metric's uses"),
-     "violations": lambda: _check(metric and isinstance(body, str) and body, f"{where}: a preference's name, in a metric's uses"),
-     "uses": lambda: _check(False, f"{where}: uses belong to a formula")}[key]()
+     "metric": lambda: _check(metric and body in METRIC_USES["metric"], f"{where}: total-time or total-cost, in a metric"),
+     "violations": lambda: _check(metric and isinstance(body, str) and body, f"{where}: a preference's name, in a metric")}[key]()
 
 
 def _reference(value, where: str, subjects: int, variables: set):
@@ -323,11 +321,11 @@ def _goal(goal: dict, features: set):
     if "metric" in goal:
         metric = goal["metric"]
         _check(set(metric) == {"direction", "operand"} and metric["direction"] in ("minimize", "maximize"), "goal/metric: a metric")
-        _check("formula" in metric["operand"], "goal/metric: a formula over its uses")
+        _check("formula" in metric["operand"], "goal/metric: a formula")
         _operand(metric["operand"], "goal/metric", len(goal["subjects"]), set(), metric=True)
         names = {p["id"] for p in goal.get("preferences", [])}
-        for use in metric["operand"]["uses"].values():
-            _check("violations" not in use or use["violations"] in names, "goal/metric: a preference of the goal")
+        for leaf in _leaves(metric["operand"]["formula"]):
+            _check("violations" not in leaf or leaf["violations"] in names, "goal/metric: a preference of the goal")
     if "features" in goal:
         _check(goal["features"], "goal/features: absent where empty")
         _sorted_features(goal["features"], "goal", features)
@@ -427,7 +425,10 @@ def test_the_checker_refuses_what_section_15_does_not_allow():
         lambda r: r["capabilities"][next(iter(r["capabilities"]))]["pre"][0]["condition"].update(subject={"subject": 7}),
         lambda r: r.update(findings=[{"code": "made.up", "severity": "error", "path": "x"}]),
         lambda r: r.pop("knowledge"),
-        lambda r: r["capabilities"][next(iter(r["capabilities"]))].update(cost={"min": [{"number": 1.0}]}),
+        lambda r: r["capabilities"][next(iter(r["capabilities"]))].update(cost={"formula": {"min": [{"number": 1.0}]}}),
+        lambda r: r["capabilities"][next(iter(r["capabilities"]))].update(
+            cost={"formula": {"-": [{"number": 1.0}, {"number": 2.0}, {"number": 3.0}]}}),
+        lambda r: r["capabilities"][next(iter(r["capabilities"]))].update(cost={"formula": {"alias": "X"}}),
     ):
         broken = json.loads(json.dumps(reading))
         damage(broken)

@@ -4,7 +4,7 @@
       "assetInformation": {
         "assetKind": "Instance",
         "assetType": "https://smartproductionlab.aau.dk/Resource/Fixture",
-        "globalAssetId": "https://smartproductionlab.aau.dk/aas/fixtures/d16-formula-syntax"
+        "globalAssetId": "https://smartproductionlab.aau.dk/aas/fixtures/d41-structure-kind-symbol"
       },
       "derivedFrom": {
         "keys": [
@@ -15,15 +15,15 @@
         ],
         "type": "ModelReference"
       },
-      "id": "https://smartproductionlab.aau.dk/aas/fixtures/d16-formula-syntax",
-      "idShort": "d16_formula_syntax",
+      "id": "https://smartproductionlab.aau.dk/aas/fixtures/d41-structure-kind-symbol",
+      "idShort": "d41_structure_kind_symbol",
       "modelType": "AssetAdministrationShell",
       "submodels": [
         {
           "keys": [
             {
               "type": "Submodel",
-              "value": "https://smartproductionlab.aau.dk/aas/fixtures/d16-formula-syntax/submodels/CapabilityDescription"
+              "value": "https://smartproductionlab.aau.dk/aas/fixtures/d41-structure-kind-symbol/submodels/CapabilityDescription"
             }
           ],
           "type": "ModelReference"
@@ -39,7 +39,7 @@
           "text": "Definition of the Submodel CapabilityDescription identified by its semanticId. The Submodel idShort can be picked freely."
         }
       ],
-      "id": "https://smartproductionlab.aau.dk/aas/fixtures/d16-formula-syntax/submodels/CapabilityDescription",
+      "id": "https://smartproductionlab.aau.dk/aas/fixtures/d41-structure-kind-symbol/submodels/CapabilityDescription",
       "idShort": "CapabilityDescription",
       "modelType": "Submodel",
       "semanticId": {
@@ -240,7 +240,7 @@
                               "displayName": [
                                 {
                                   "language": "en",
-                                  "text": "Content at least a sum"
+                                  "text": "Content at least a power"
                                 }
                               ],
                               "idShort": "Term_00",
@@ -288,7 +288,7 @@
                                     "keys": [
                                       {
                                         "type": "Submodel",
-                                        "value": "https://smartproductionlab.aau.dk/aas/fixtures/d16-formula-syntax/submodels/CapabilityDescription"
+                                        "value": "https://smartproductionlab.aau.dk/aas/fixtures/d41-structure-kind-symbol/submodels/CapabilityDescription"
                                       },
                                       {
                                         "type": "SubmodelElementCollection",
@@ -330,38 +330,81 @@
                                   "valueType": "xs:string"
                                 },
                                 {
-                                  "idShort": "Formula",
-                                  "modelType": "Property",
-                                  "semanticId": {
-                                    "keys": [
-                                      {
-                                        "type": "GlobalReference",
-                                        "value": "https://smartproductionlab.aau.dk/execution/Term/Formula/1/0"
-                                      }
-                                    ],
-                                    "type": "ExternalReference"
-                                  },
-                                  "value": "2 +* 3",
-                                  "valueType": "xs:string"
-                                },
-                                {
                                   "description": [
                                     {
                                       "language": "en",
-                                      "text": "The names the formula uses, each the element it stands for."
+                                      "text": "An arithmetic operand: one node of a tree."
                                     }
                                   ],
-                                  "idShort": "Uses",
+                                  "idShort": "Expression",
                                   "modelType": "SubmodelElementCollection",
                                   "semanticId": {
                                     "keys": [
                                       {
                                         "type": "GlobalReference",
-                                        "value": "https://smartproductionlab.aau.dk/execution/Term/Uses/1/0"
+                                        "value": "https://smartproductionlab.aau.dk/execution/Expression/1/0"
                                       }
                                     ],
                                     "type": "ExternalReference"
-                                  }
+                                  },
+                                  "value": [
+                                    {
+                                      "idShort": "Term_00",
+                                      "modelType": "SubmodelElementCollection",
+                                      "semanticId": {
+                                        "keys": [
+                                          {
+                                            "type": "GlobalReference",
+                                            "value": "https://smartproductionlab.aau.dk/execution/Apply/1/0"
+                                          }
+                                        ],
+                                        "type": "ExternalReference"
+                                      },
+                                      "supplementalSemanticIds": [
+                                        {
+                                          "keys": [
+                                            {
+                                              "type": "GlobalReference",
+                                              "value": "http://www.openmath.org/cd/arith1#power"
+                                            }
+                                          ],
+                                          "type": "ExternalReference"
+                                        }
+                                      ],
+                                      "value": [
+                                        {
+                                          "idShort": "Term_00",
+                                          "modelType": "Property",
+                                          "semanticId": {
+                                            "keys": [
+                                              {
+                                                "type": "GlobalReference",
+                                                "value": "https://smartproductionlab.aau.dk/execution/Term/Value/1/0"
+                                              }
+                                            ],
+                                            "type": "ExternalReference"
+                                          },
+                                          "value": "2.0",
+                                          "valueType": "xs:double"
+                                        },
+                                        {
+                                          "idShort": "Term_01",
+                                          "modelType": "Property",
+                                          "semanticId": {
+                                            "keys": [
+                                              {
+                                                "type": "GlobalReference",
+                                                "value": "https://smartproductionlab.aau.dk/execution/Term/Value/1/0"
+                                              }
+                                            ],
+                                            "type": "ExternalReference"
+                                          },
+                                          "value": "3.0",
+                                          "valueType": "xs:double"
+                                        }
+                                      ]
+                                    }
+                                  ]
                                 }
                               ]
                             }

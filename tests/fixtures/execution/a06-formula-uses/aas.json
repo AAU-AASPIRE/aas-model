@@ -446,89 +446,38 @@
                                   "valueType": "xs:string"
                                 },
                                 {
-                                  "idShort": "Formula",
-                                  "modelType": "Property",
-                                  "semanticId": {
-                                    "keys": [
-                                      {
-                                        "type": "GlobalReference",
-                                        "value": "https://smartproductionlab.aau.dk/execution/Term/Formula/1/0"
-                                      }
-                                    ],
-                                    "type": "ExternalReference"
-                                  },
-                                  "value": "NestPosition - RimHeight + 2 * pi",
-                                  "valueType": "xs:string"
-                                },
-                                {
                                   "description": [
                                     {
                                       "language": "en",
-                                      "text": "The names the formula uses, each the element it stands for."
+                                      "text": "An arithmetic operand: one node of a tree."
                                     }
                                   ],
-                                  "idShort": "Uses",
+                                  "displayName": [
+                                    {
+                                      "language": "en",
+                                      "text": "NestPosition − RimHeight + 2 · π"
+                                    }
+                                  ],
+                                  "idShort": "Expression",
                                   "modelType": "SubmodelElementCollection",
                                   "semanticId": {
                                     "keys": [
                                       {
                                         "type": "GlobalReference",
-                                        "value": "https://smartproductionlab.aau.dk/execution/Term/Uses/1/0"
+                                        "value": "https://smartproductionlab.aau.dk/execution/Expression/1/0"
                                       }
                                     ],
                                     "type": "ExternalReference"
                                   },
                                   "value": [
                                     {
-                                      "idShort": "NestPosition",
-                                      "modelType": "ReferenceElement",
+                                      "idShort": "Term_00",
+                                      "modelType": "SubmodelElementCollection",
                                       "semanticId": {
                                         "keys": [
                                           {
                                             "type": "GlobalReference",
-                                            "value": "https://smartproductionlab.aau.dk/execution/Term/Use/1/0"
-                                          }
-                                        ],
-                                        "type": "ExternalReference"
-                                      },
-                                      "value": {
-                                        "keys": [
-                                          {
-                                            "type": "Submodel",
-                                            "value": "https://smartproductionlab.aau.dk/aas/fixtures/a06-formula-uses/submodels/CapabilityDescription"
-                                          },
-                                          {
-                                            "type": "SubmodelElementCollection",
-                                            "value": "AuxiliaryCapabilities"
-                                          },
-                                          {
-                                            "type": "SubmodelElementCollection",
-                                            "value": "Dosing"
-                                          },
-                                          {
-                                            "type": "SubmodelElementCollection",
-                                            "value": "PropertySet"
-                                          },
-                                          {
-                                            "type": "SubmodelElementCollection",
-                                            "value": "NestPosition"
-                                          },
-                                          {
-                                            "type": "Property",
-                                            "value": "Value"
-                                          }
-                                        ],
-                                        "type": "ModelReference"
-                                      }
-                                    },
-                                    {
-                                      "idShort": "RimHeight",
-                                      "modelType": "ReferenceElement",
-                                      "semanticId": {
-                                        "keys": [
-                                          {
-                                            "type": "GlobalReference",
-                                            "value": "https://smartproductionlab.aau.dk/execution/Term/Use/1/0"
+                                            "value": "https://smartproductionlab.aau.dk/execution/Apply/1/0"
                                           }
                                         ],
                                         "type": "ExternalReference"
@@ -538,41 +487,200 @@
                                           "keys": [
                                             {
                                               "type": "GlobalReference",
-                                              "value": "https://smartproductionlab.aau.dk/semantics/RimHeight"
+                                              "value": "http://www.openmath.org/cd/arith1#plus"
                                             }
                                           ],
                                           "type": "ExternalReference"
                                         }
                                       ],
-                                      "value": {
-                                        "keys": [
-                                          {
-                                            "type": "Submodel",
-                                            "value": "https://smartproductionlab.aau.dk/aas/fixtures/a06-formula-uses/submodels/CapabilityDescription"
+                                      "value": [
+                                        {
+                                          "idShort": "Term_00",
+                                          "modelType": "SubmodelElementCollection",
+                                          "semanticId": {
+                                            "keys": [
+                                              {
+                                                "type": "GlobalReference",
+                                                "value": "https://smartproductionlab.aau.dk/execution/Apply/1/0"
+                                              }
+                                            ],
+                                            "type": "ExternalReference"
                                           },
-                                          {
-                                            "type": "SubmodelElementCollection",
-                                            "value": "AuxiliaryCapabilities"
+                                          "supplementalSemanticIds": [
+                                            {
+                                              "keys": [
+                                                {
+                                                  "type": "GlobalReference",
+                                                  "value": "http://www.openmath.org/cd/arith1#minus"
+                                                }
+                                              ],
+                                              "type": "ExternalReference"
+                                            }
+                                          ],
+                                          "value": [
+                                            {
+                                              "idShort": "Term_00",
+                                              "modelType": "ReferenceElement",
+                                              "semanticId": {
+                                                "keys": [
+                                                  {
+                                                    "type": "GlobalReference",
+                                                    "value": "https://smartproductionlab.aau.dk/execution/Term/ValueReference/1/0"
+                                                  }
+                                                ],
+                                                "type": "ExternalReference"
+                                              },
+                                              "value": {
+                                                "keys": [
+                                                  {
+                                                    "type": "Submodel",
+                                                    "value": "https://smartproductionlab.aau.dk/aas/fixtures/a06-formula-uses/submodels/CapabilityDescription"
+                                                  },
+                                                  {
+                                                    "type": "SubmodelElementCollection",
+                                                    "value": "AuxiliaryCapabilities"
+                                                  },
+                                                  {
+                                                    "type": "SubmodelElementCollection",
+                                                    "value": "Dosing"
+                                                  },
+                                                  {
+                                                    "type": "SubmodelElementCollection",
+                                                    "value": "PropertySet"
+                                                  },
+                                                  {
+                                                    "type": "SubmodelElementCollection",
+                                                    "value": "NestPosition"
+                                                  },
+                                                  {
+                                                    "type": "Property",
+                                                    "value": "Value"
+                                                  }
+                                                ],
+                                                "type": "ModelReference"
+                                              }
+                                            },
+                                            {
+                                              "idShort": "Term_01",
+                                              "modelType": "ReferenceElement",
+                                              "semanticId": {
+                                                "keys": [
+                                                  {
+                                                    "type": "GlobalReference",
+                                                    "value": "https://smartproductionlab.aau.dk/execution/Term/ValueReference/1/0"
+                                                  }
+                                                ],
+                                                "type": "ExternalReference"
+                                              },
+                                              "supplementalSemanticIds": [
+                                                {
+                                                  "keys": [
+                                                    {
+                                                      "type": "GlobalReference",
+                                                      "value": "https://smartproductionlab.aau.dk/semantics/RimHeight"
+                                                    }
+                                                  ],
+                                                  "type": "ExternalReference"
+                                                }
+                                              ],
+                                              "value": {
+                                                "keys": [
+                                                  {
+                                                    "type": "Submodel",
+                                                    "value": "https://smartproductionlab.aau.dk/aas/fixtures/a06-formula-uses/submodels/CapabilityDescription"
+                                                  },
+                                                  {
+                                                    "type": "SubmodelElementCollection",
+                                                    "value": "AuxiliaryCapabilities"
+                                                  },
+                                                  {
+                                                    "type": "SubmodelElementCollection",
+                                                    "value": "Dosing"
+                                                  },
+                                                  {
+                                                    "type": "SubmodelElementCollection",
+                                                    "value": "CapabilityRelations"
+                                                  },
+                                                  {
+                                                    "type": "SubmodelElementList",
+                                                    "value": "Subjects"
+                                                  },
+                                                  {
+                                                    "type": "ReferenceElement",
+                                                    "value": "1"
+                                                  }
+                                                ],
+                                                "type": "ModelReference"
+                                              }
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "idShort": "Term_01",
+                                          "modelType": "SubmodelElementCollection",
+                                          "semanticId": {
+                                            "keys": [
+                                              {
+                                                "type": "GlobalReference",
+                                                "value": "https://smartproductionlab.aau.dk/execution/Apply/1/0"
+                                              }
+                                            ],
+                                            "type": "ExternalReference"
                                           },
-                                          {
-                                            "type": "SubmodelElementCollection",
-                                            "value": "Dosing"
-                                          },
-                                          {
-                                            "type": "SubmodelElementCollection",
-                                            "value": "CapabilityRelations"
-                                          },
-                                          {
-                                            "type": "SubmodelElementList",
-                                            "value": "Subjects"
-                                          },
-                                          {
-                                            "type": "ReferenceElement",
-                                            "value": "1"
-                                          }
-                                        ],
-                                        "type": "ModelReference"
-                                      }
+                                          "supplementalSemanticIds": [
+                                            {
+                                              "keys": [
+                                                {
+                                                  "type": "GlobalReference",
+                                                  "value": "http://www.openmath.org/cd/arith1#times"
+                                                }
+                                              ],
+                                              "type": "ExternalReference"
+                                            }
+                                          ],
+                                          "value": [
+                                            {
+                                              "idShort": "Term_00",
+                                              "modelType": "Property",
+                                              "semanticId": {
+                                                "keys": [
+                                                  {
+                                                    "type": "GlobalReference",
+                                                    "value": "https://smartproductionlab.aau.dk/execution/Term/Value/1/0"
+                                                  }
+                                                ],
+                                                "type": "ExternalReference"
+                                              },
+                                              "value": "2.0",
+                                              "valueType": "xs:double"
+                                            },
+                                            {
+                                              "idShort": "Term_01",
+                                              "modelType": "SubmodelElementCollection",
+                                              "semanticId": {
+                                                "keys": [
+                                                  {
+                                                    "type": "GlobalReference",
+                                                    "value": "https://smartproductionlab.aau.dk/execution/Symbol/1/0"
+                                                  }
+                                                ],
+                                                "type": "ExternalReference"
+                                              },
+                                              "supplementalSemanticIds": [
+                                                {
+                                                  "keys": [
+                                                    {
+                                                      "type": "GlobalReference",
+                                                      "value": "http://www.openmath.org/cd/nums1#pi"
+                                                    }
+                                                  ],
+                                                  "type": "ExternalReference"
+                                                }
+                                              ]
+                                            }
+                                          ]
+                                        }
+                                      ]
                                     }
                                   ]
                                 }

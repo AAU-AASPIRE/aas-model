@@ -17,15 +17,14 @@
             "operand": {
               "formula": {
                 "+": [
-                  {"-": [{"alias": "NestPosition"}, {"alias": "RimHeight"}]},
+                  {
+                    "-": [
+                      {"element": "CapabilityDescription/AuxiliaryCapabilities/Dosing/PropertySet/NestPosition/Value"},
+                      {"state": {"subject": 1, "property": "lab:RimHeight"}}
+                    ]
+                  },
                   {"*": [{"number": 2.0}, {"pi": true}]}
                 ]
-              },
-              "uses": {
-                "NestPosition": {
-                  "element": "CapabilityDescription/AuxiliaryCapabilities/Dosing/PropertySet/NestPosition/Value"
-                },
-                "RimHeight": {"state": {"subject": 1, "property": "lab:RimHeight"}}
               }
             }
           }

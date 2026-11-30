@@ -20,10 +20,11 @@
         }
       ],
       "duration": {
-        "formula": {"/": [{"alias": "Volume"}, {"alias": "FlowRate"}]},
-        "uses": {
-          "Volume": {"parameter": {"operation": "Skills/Dispense/Start/Start", "variable": "Volume"}},
-          "FlowRate": {"element": "CapabilityDescription/AuxiliaryCapabilities/Dosing/PropertySet/FlowRate/Value"}
+        "formula": {
+          "/": [
+            {"parameter": {"operation": "Skills/Dispense/Start/Start", "variable": "Volume"}},
+            {"element": "CapabilityDescription/AuxiliaryCapabilities/Dosing/PropertySet/FlowRate/Value"}
+          ]
         }
       },
       "features": ["durative", "numeric"]

@@ -3,7 +3,7 @@
     {
       "code": "metric.unknown",
       "severity": "error",
-      "path": "Goal/Metric/Uses/Bogus"
+      "path": "Goal/Metric/Expression/Term_00"
     }
   ]
 }
