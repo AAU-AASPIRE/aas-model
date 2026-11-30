@@ -257,7 +257,7 @@ Name       ::= [A-Za-z_] [A-Za-z0-9_]*     /* an idShort in this formula's Argum
 Whitespace between tokens is ignored; `min`, `max` and `pi` are the names of OpenMath's `minmax1#min`, `minmax1#max` and
 `nums1#pi` and are reserved (no Argument may be called so). The formula must parse [`formula.syntax`], every name in it must be
 an Argument [`formula.alias`], and every Argument should be used [`formula.unused`, warning]. The parse is the reading's AST
-(15): `+` and `*` flat (`a + b + c` is one node of three), `-` and `/` of exactly two, unary minus `neg`, `min` and `max` of two
+(15): `+`, `-`, `*` and `/` binary and left-associative (`a + b + c` is `(a + b) + c`), unary minus `neg`, `min` and `max` of two
 or more, numbers as floats. Numbers are in the unit of the property the term is about (its concept description); literals carry no
 units, and the author converts (`1000 * ContentVolume` for mL to mm³).
 
@@ -744,9 +744,9 @@ these paths unique across its AASs (a reader of a whole line keys by AAS id and 
   "property": IRI}}` or `{"state": {"variable": "v0", "property": IRI}}` (a subject's or a quantifier variable's
   property, in Arguments only); `{"formula": AST, "arguments": {"Name": operand}}` (draft 5: the key is `arguments`, the idShorts of the
   Arguments, one entry for each, each an operand and none a formula) with AST `{"number": x}`, `{"pi": true}`, `{"alias": "X"}` (a
-  name of the formula, a key of `arguments`), `{"neg": AST}`, `{"+": [AST, ...]}` and `{"*": [AST, ...]}` flat (every operand of
-  a chain listed, two or more), `{"-": [AST, AST]}` and `{"/": [AST, AST]}` of exactly two, left-associative as parsed, brackets
-  not in the tree.
+  name of the formula, a key of `arguments`), `{"neg": AST}`, `{"+": [AST, AST]}`, `{"-": [AST, AST]}`, `{"*": [AST, AST]}` and
+  `{"/": [AST, AST]}` of exactly two, left-associative as parsed, `{"min": [AST, ...]}` and `{"max": [AST, ...]}` of two or more,
+  brackets not in the tree.
 - **Duration:** an operand, or `null` where none is stated (5.7's rule 2 is an evaluator's, not the reader's).
 - **Cost** (draft 2): `"cost": operand`, **absent where none is stated** (the new keys of draft 2 are absent where they do not
   apply, so that a reading of draft 1 is still one of draft 2).
