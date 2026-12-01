@@ -22,7 +22,7 @@ from aas_pydantic import Key
 from aas_model.constants import BASE_URL, SKILL_CONDITIONS, SKILL_TIMEOUT
 from aas_model.submodel_templates.arso import skills as arso
 from aas_model.submodel_templates.execution import (
-    ExecutionDuration_t, InvariantTerms_t, PostTerms_t, PreTerms_t, SelfSubject, Subjects, Subjects_t, TermFormula_t, TermValue_t,
+    ExecutionDuration_t, InvariantTerms_t, PostTerms_t, PreTerms_t, Subjects_t, TermFormula_t, TermValue_t,
 )
 
 SKILL = f"{BASE_URL}/skill"                 # a skill's commands and kinds (iec61499-mgmt-py, commands.ttl)
@@ -56,8 +56,7 @@ class SkillConditions(SubmodelElementCollection):
     id_short: str = "Conditions"
     semantic_id: str = SKILL_CONDITIONS
     description: str = "What holds when the skill starts, all the while it runs and when it has succeeded."
-    Subjects: Subjects_t = Subjects(value=[SelfSubject(description="The resource whose skill it is.",
-                                                       display_name={"en": "This resource"})])
+    Subjects: Optional[Subjects_t] = None           # item 0: SelfSubject, the resource whose skill it is
     Pre: Optional[PreTerms_t] = None
     Invariant: Optional[InvariantTerms_t] = None
     Post: Optional[PostTerms_t] = None
