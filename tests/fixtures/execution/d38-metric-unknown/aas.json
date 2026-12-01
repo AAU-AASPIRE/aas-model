@@ -382,86 +382,82 @@
           },
           "value": [
             {
-              "idShort": "Direction",
-              "modelType": "Property",
-              "semanticId": {
-                "keys": [
-                  {
-                    "type": "GlobalReference",
-                    "value": "https://smartproductionlab.aau.dk/goal/Metric/Direction/1/0"
-                  }
-                ],
-                "type": "ExternalReference"
-              },
-              "value": "minimize",
-              "valueType": "xs:string"
-            },
-            {
               "displayName": [
                 {
                   "language": "en",
-                  "text": "Formula"
+                  "text": "Minimize"
                 }
               ],
-              "idShort": "Formula",
-              "modelType": "Property",
+              "idShort": "Minimize",
+              "modelType": "SubmodelElementCollection",
               "semanticId": {
                 "keys": [
                   {
                     "type": "GlobalReference",
-                    "value": "https://smartproductionlab.aau.dk/execution/Term/Formula/1/0"
+                    "value": "https://smartproductionlab.aau.dk/execution/Metric/Objective/1/0"
                   }
                 ],
                 "type": "ExternalReference"
               },
-              "value": "$0",
-              "valueType": "xs:string"
-            },
-            {
-              "description": [
+              "supplementalSemanticIds": [
                 {
-                  "language": "en",
-                  "text": "What the formula's $0, $1, ... stand for, in order."
+                  "keys": [
+                    {
+                      "type": "GlobalReference",
+                      "value": "https://smartproductionlab.aau.dk/cd/exec-metric#minimize"
+                    }
+                  ],
+                  "type": "ExternalReference"
                 }
               ],
-              "displayName": [
-                {
-                  "language": "en",
-                  "text": "Arguments"
-                }
-              ],
-              "idShort": "Arguments",
-              "modelType": "SubmodelElementList",
-              "orderRelevant": true,
-              "semanticId": {
-                "keys": [
-                  {
-                    "type": "GlobalReference",
-                    "value": "https://smartproductionlab.aau.dk/execution/Term/Arguments/1/0"
-                  }
-                ],
-                "type": "ExternalReference"
-              },
-              "semanticIdListElement": {
-                "keys": [
-                  {
-                    "type": "GlobalReference",
-                    "value": "https://smartproductionlab.aau.dk/execution/Term/Argument/1/0"
-                  }
-                ],
-                "type": "ExternalReference"
-              },
-              "typeValueListElement": "ReferenceElement",
               "value": [
                 {
                   "displayName": [
                     {
                       "language": "en",
-                      "text": "Bogus"
+                      "text": "Formula"
                     }
                   ],
-                  "modelType": "ReferenceElement",
+                  "idShort": "Formula",
+                  "modelType": "Property",
                   "semanticId": {
+                    "keys": [
+                      {
+                        "type": "GlobalReference",
+                        "value": "https://smartproductionlab.aau.dk/execution/Term/Formula/1/0"
+                      }
+                    ],
+                    "type": "ExternalReference"
+                  },
+                  "value": "$0",
+                  "valueType": "xs:string"
+                },
+                {
+                  "description": [
+                    {
+                      "language": "en",
+                      "text": "What the formula's $0, $1, ... stand for, in order."
+                    }
+                  ],
+                  "displayName": [
+                    {
+                      "language": "en",
+                      "text": "Arguments"
+                    }
+                  ],
+                  "idShort": "Arguments",
+                  "modelType": "SubmodelElementList",
+                  "orderRelevant": true,
+                  "semanticId": {
+                    "keys": [
+                      {
+                        "type": "GlobalReference",
+                        "value": "https://smartproductionlab.aau.dk/execution/Term/Arguments/1/0"
+                      }
+                    ],
+                    "type": "ExternalReference"
+                  },
+                  "semanticIdListElement": {
                     "keys": [
                       {
                         "type": "GlobalReference",
@@ -470,15 +466,36 @@
                     ],
                     "type": "ExternalReference"
                   },
-                  "value": {
-                    "keys": [
-                      {
-                        "type": "GlobalReference",
-                        "value": "https://smartproductionlab.aau.dk/execution/Metric/Bogus/1/0"
+                  "typeValueListElement": "ReferenceElement",
+                  "value": [
+                    {
+                      "displayName": [
+                        {
+                          "language": "en",
+                          "text": "Bogus"
+                        }
+                      ],
+                      "modelType": "ReferenceElement",
+                      "semanticId": {
+                        "keys": [
+                          {
+                            "type": "GlobalReference",
+                            "value": "https://smartproductionlab.aau.dk/execution/Term/Argument/1/0"
+                          }
+                        ],
+                        "type": "ExternalReference"
+                      },
+                      "value": {
+                        "keys": [
+                          {
+                            "type": "GlobalReference",
+                            "value": "https://smartproductionlab.aau.dk/execution/Metric/Bogus/1/0"
+                          }
+                        ],
+                        "type": "ExternalReference"
                       }
-                    ],
-                    "type": "ExternalReference"
-                  }
+                    }
+                  ]
                 }
               ]
             }

@@ -10,8 +10,8 @@ Three small AASs, apart from the example line's (whose tests and files stay as t
 - **StopperingPressAAS**, a resource: a stoppering capability whose **Duration** is `max(2, Stroke / Speed)` and whose
   **Cost** is `Stroke / Speed + 1`, and the station's state `Free`, **derived**: no unit is held by it.
 - **OpenTimeBatch0001AAS**, a batch of the vial: a **Goal** with a trajectory **constraint** (always: not spoiled), a
-  **preference** (the fill is in tolerance, weight 100) and a **metric** (minimize time + 10 x cost + the
-  preference's penalty).
+  **preference** (the fill is in tolerance) and a **metric** (minimize time + 10 x cost + 100 x the preference's
+  violations).
 
 Every call returns a newly authored instance.
 """
@@ -25,8 +25,8 @@ from aas_model.constants import BASE_URL, LAB, METRIC_TOTAL_COST, METRIC_TOTAL_T
 from aas_model.product_template import Product, ProductNameplate
 from aas_model.resource_template.modules.asset import ArsoResource
 from aas_model.submodel_templates.batch import (
-    AlwaysConstraint, BatchInformation, BatchProductType, BatchQuantity, ConstraintCondition, Goal, GoalCondition,
-    GoalConstraints, GoalMetric, GoalPreferences, MetricDirection, Preference, PreferenceCondition, PreferenceWeight,
+    AlwaysConstraint, BatchInformation, BatchProductType, BatchQuantity, Goal, GoalCondition, GoalConstraints, GoalMetric,
+    GoalPreferences, MetricMinimize, Preference,
 )
 from aas_model.submodel_templates.capability_description import (
     OFFERED_CAPABILITIES, ModuleCapabilityContainer, ModuleCapabilityDescription, ModuleCapabilityRelations,
@@ -34,7 +34,7 @@ from aas_model.submodel_templates.capability_description import (
 )
 from aas_model.submodel_templates.execution import (
     Body, condition, ConditionSet, effect, EffectSet, EndTerms, ExecutionCost, ExecutionDuration, Exists,
-    FormulaOperand, formula_fields, Not, PreTerms, QuantifiedVariable, SelfSubject, StateRelation, Subjects,
+    FormulaOperand, formula_fields, individual, Not, PreTerms, QuantifiedVariable, SelfSubject, StateRelation, Subjects,
     TermValue, UnitSubject,
 )
 from aas_model.submodel_templates.knowledge import (
@@ -242,18 +242,17 @@ def open_time_batch() -> Batch:
             # Hard, over the whole plan: the unit is never spoiled.
             Constraints=GoalConstraints(constraint={"Constraint_00": AlwaysConstraint(
                 description="Never spoiled",
-                Condition=ConstraintCondition(term={"Term_00": _is_false("Not spoiled", _lab("Spoiled"), the_unit)}))}),
-            # Soft: the fill is in tolerance, 100 if it is not.
+                term={"Term_00": _is_false("Not spoiled", _lab("Spoiled"), the_unit)})}),
+            # Soft: the fill is in tolerance (the metric says what a violation costs).
             Preferences=GoalPreferences(preference={"InTolerance": Preference(
                 display_name={"en": "Fill in tolerance"},
-                Condition=PreferenceCondition(term={"Term_00": condition(_lab("FillResult"), the_unit, "eq",
-                                                                         TermValue(value=_lab("InTolerance"), value_type="xs:anyURI"),
-                                                                         description="Fill in tolerance")}),
-                Weight=PreferenceWeight(value="100.0"))}),
-            # What the plan is judged by: its time, ten per unit of cost, and the preference's penalty.
-            Metric=GoalMetric(Direction=MetricDirection(value="minimize"), **formula_fields(FormulaOperand.of(
-                "Time + 10 * Cost + Penalty", Time=metric(METRIC_TOTAL_TIME), Cost=metric(METRIC_TOTAL_COST),
-                Penalty=preference))),
+                term={"Term_00": condition(_lab("FillResult"), the_unit, "eq", individual(_lab("InTolerance")),
+                                           description="Fill in tolerance")})}),
+            # What the plan is judged by: its time, ten per unit of cost, and 100 per unit out of tolerance (the
+            # preference's violation count).
+            Metric=GoalMetric(Minimize=MetricMinimize(**formula_fields(FormulaOperand.of(
+                "Time + 10 * Cost + 100 * Violations", Time=metric(METRIC_TOTAL_TIME), Cost=metric(METRIC_TOTAL_COST),
+                Violations=preference)))),
         ),
     )
 

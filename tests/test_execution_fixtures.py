@@ -115,7 +115,7 @@ def test_duration_cost_and_metric_carry_a_semantic_id_of_their_own():
 
 
 def test_the_codes_and_features_are_read_from_the_specification():
-    assert len(_finding_codes()) == 40 and _finding_codes()["level.incomplete"] == "warning"
+    assert len(_finding_codes()) == 39 and _finding_codes()["level.incomplete"] == "warning"
     assert len(_features()) == 19 and {"non-deterministic", "action-costs", "trajectory-constraints", "preferences", "metric",
                                        "processes", "events", "derived"} <= _features()
 
@@ -347,17 +347,16 @@ def _goal(goal: dict, features: set):
     _check([c["id"] for c in constraints] == sorted(c["id"] for c in constraints), "constraints are in idShort order")
     for preference in goal.get("preferences", []):
         where = f"goal/preferences/{preference.get('id')}"
-        _check({"id", "condition"} <= set(preference) <= {"id", "condition", "weight"}, f"{where}: a preference")
-        _check("weight" not in preference or (isinstance(preference["weight"], float) and preference["weight"] >= 0),
-               f"{where}: a weight is a float, not negative")
+        _check(set(preference) == {"id", "condition"}, f"{where}: a preference has no weight (draft 9: the metric's formula has the coefficients)")
         terms.terms(preference["condition"], "condition", f"{where}/condition")
     if "metric" in goal:
         metric = goal["metric"]
         _check(set(metric) == {"direction", "operand"} and metric["direction"] in ("minimize", "maximize"), "goal/metric: a metric")
-        _check("formula" in metric["operand"], "goal/metric: a formula")
-        _operand(metric["operand"], "goal/metric", len(goal["subjects"]), set(), metric=True)
+        operand = metric["operand"]
+        _check("formula" in operand or set(operand) == {"metric"}, "goal/metric: a formula, or total-time or total-cost alone")
+        _operand(operand, "goal/metric", len(goal["subjects"]), set(), metric=True)
         names = {p["id"] for p in goal.get("preferences", [])}
-        for use in metric["operand"]["arguments"]:
+        for use in operand.get("arguments", []):
             _check("violations" not in use or use["violations"] in names, "goal/metric: a preference of the goal")
     if "features" in goal:
         _check(goal["features"], "goal/features: absent where empty")

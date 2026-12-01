@@ -17,10 +17,10 @@ other readers later are tested against the same files. The contract is section 1
   During, Duration; since draft 2 `min`/`max` in formulas (a15) and a Cost, as a value and as a formula (a16, a17).
 - **B, connectives** (b01 to b07): implicit and explicit And, Or, Not, Exists, ForAll (condition and effect), When, OneOf.
 - **C**: every kind of subject (c01), Knowledge of the three kinds (c02), a batch's Goal (c03), a specialization that
-  is a complete superset (c04); since draft 2 a Goal's trajectory constraints, preferences and metrics (c05 to c08), a
+  is a complete superset (c04); since draft 2 a Goal's trajectory constraints, preferences and metrics (c05 to c08, and c12, since draft 9 a metric of one reference), a
   Process (c09) and an Event (c10) of a product type's Knowledge, and a Derivation (c11).
-- **D, invalid** (d01 to d46, with a gap: d40 and d41, the `structure.kind` fixtures of draft 3's Apply, are gone): one model per code of section 11's table, named `d<nn>-<code, dots as dashes>[-<variant>]` (d39 is a second one for
-  `formula.linear`, `min`/`max` over a changing state in an Invariant; d42 is `structure.kind` for a relation whose operator symbol is none of its kind's; d43, draft 6's `fluent.not-boolean` (a bare Fluent on a number), is gone since draft 8, which has no bare Fluent; since draft 6 d44 is a second `structure.operand`, a unary operator with an operand, and d45 a second `operand.type`, a Fluent operand of another type; since draft 7 d17 is `formula.argument` and d46 `formula.argument-name`), each breaking that one rule; `expected.json` is `{"findings": [one finding]}`. `level.derived` has none: it is checked
+- **D, invalid** (d01 to d47, with gaps: d40 and d41, the `structure.kind` fixtures of draft 3's Apply, are gone, and d37, draft 2's `preference.weight`, since draft 9): one model per code of section 11's table, named `d<nn>-<code, dots as dashes>[-<variant>]` (d39 is a second one for
+  `formula.linear`, `min`/`max` over a changing state in an Invariant; d42 is `structure.kind` for a relation whose operator symbol is none of its kind's; d43, draft 6's `fluent.not-boolean` (a bare Fluent on a number), is gone since draft 8, which has no bare Fluent; since draft 6 d44 is a second `structure.operand`, a unary operator with an operand, and d45 a second `operand.type`, a Fluent operand of another type; since draft 7 d17 is `formula.argument` and d46 `formula.argument-name`; since draft 9 d47 is a third `operand.type`, an `xs:anyURI` Value on a reference-valued property), each breaking that one rule; `expected.json` is `{"findings": [one finding]}`. `level.derived` has none: it is checked
   from Phase 5 (modplan's compose), and needs a derived capability and its parts.
 
 The reading's keys that draft 2 adds (a capability's `cost`, a goal's `constraints`, `preferences`, `metric` and `features`, a
@@ -36,6 +36,7 @@ the structure rules, the relation or effect for its operator (draft 6: the opera
 Since draft 8 a boolean condition is always `eq`: `Equals(Fluent, True)` in the `aas.json` and `{"condition": {"op": "eq", "args":
 [{"fluent": …}, {"boolean": true}]}}` in the reading (draft 6 had a bare Fluent, `{"fluent": …}` as a term; the checker refuses one now); a
 `Not` is `Not` of that relation, and `= false` is `eq` with `false` (known false, where `Not(… = true)` also holds for an unknown value).
+Since draft 9 a vocabulary individual (`lab:InTolerance`) is a `ValueReference` with an ExternalReference to its IRI (a02, b06, b07, c06, c07, d06), read as `{"iri": …}` as before; a preference has no weight and no `Condition` wrapper, a constraint holds its terms directly, and a metric holds its Objective (`Minimize`/`Maximize`) wrapping the formula (c07, c08) or one reference (c12); the reading's keys are unchanged, but a preference has no `weight` and a metric's operand may be `{"metric": "total-time"}` alone.
 Display names in an `aas.json` are each node's own name (`Equals`, `Held`, `Unit`, `True`; 5.9); they are not in the reading.
 
 ## Rebuild and test

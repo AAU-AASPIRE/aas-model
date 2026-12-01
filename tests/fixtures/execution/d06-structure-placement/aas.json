@@ -441,18 +441,25 @@
                                             }
                                           ],
                                           "idShort": "Term_01",
-                                          "modelType": "Property",
+                                          "modelType": "ReferenceElement",
                                           "semanticId": {
                                             "keys": [
                                               {
                                                 "type": "GlobalReference",
-                                                "value": "https://smartproductionlab.aau.dk/execution/Term/Value/1/0"
+                                                "value": "https://smartproductionlab.aau.dk/execution/Term/ValueReference/1/0"
                                               }
                                             ],
                                             "type": "ExternalReference"
                                           },
-                                          "value": "https://smartproductionlab.aau.dk/semantics/InTolerance",
-                                          "valueType": "xs:anyURI"
+                                          "value": {
+                                            "keys": [
+                                              {
+                                                "type": "GlobalReference",
+                                                "value": "https://smartproductionlab.aau.dk/semantics/InTolerance"
+                                              }
+                                            ],
+                                            "type": "ExternalReference"
+                                          }
                                         }
                                       ]
                                     }
@@ -618,18 +625,25 @@
                                             }
                                           ],
                                           "idShort": "Term_01",
-                                          "modelType": "Property",
+                                          "modelType": "ReferenceElement",
                                           "semanticId": {
                                             "keys": [
                                               {
                                                 "type": "GlobalReference",
-                                                "value": "https://smartproductionlab.aau.dk/execution/Term/Value/1/0"
+                                                "value": "https://smartproductionlab.aau.dk/execution/Term/ValueReference/1/0"
                                               }
                                             ],
                                             "type": "ExternalReference"
                                           },
-                                          "value": "https://smartproductionlab.aau.dk/semantics/OutOfTolerance",
-                                          "valueType": "xs:anyURI"
+                                          "value": {
+                                            "keys": [
+                                              {
+                                                "type": "GlobalReference",
+                                                "value": "https://smartproductionlab.aau.dk/semantics/OutOfTolerance"
+                                              }
+                                            ],
+                                            "type": "ExternalReference"
+                                          }
                                         }
                                       ]
                                     }

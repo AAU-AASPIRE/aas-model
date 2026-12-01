@@ -23,7 +23,7 @@ from aas_model.submodel_templates.execution import (
     CONDITION_OPERATORS, EFFECT_OPERATORS, SYMBOL_NAMES, UNARY_OPERATORS,
     And, Body, ConditionSet, EffectSet, EndTerms, Exists, Fluent, ForAll, FormulaOperand, Not, OneOfEffects, Or, Outcome, PreTerms,
     QuantifiedVariable, StateEffect, StateRelation, TermValue, When, WhenCondition, WhenThen, condition, effect, fluent,
-    generate_display_names, operator_name,
+    generate_display_names, individual, operator_name,
 )
 
 OPERATIONAL = ("stopperingStation", "cappingStation", "dispensingStation", "loadingStation", "unloadingStation",
@@ -290,7 +290,7 @@ def test_every_node_is_named_after_itself_and_the_authors_words_are_kept_as_the_
         "Term_04": condition(f"{LAB}Position", keys(1), "geq", fluent(f"{LAB}Position", keys(0))),
         "Term_05": condition(f"{LAB}Position", keys(1), "unchanged"),
         "Term_06": And(term={}), "Term_07": Or(term={}),
-        "Term_08": condition(f"{LAB}Result", keys(0), "neq", TermValue(value=f"{LAB}InTolerance", value_type="xs:anyURI")),
+        "Term_08": condition(f"{LAB}Result", keys(0), "neq", individual(f"{LAB}InTolerance")),
         "Term_09": condition(f"{LAB}Position", keys(1), "leq", FormulaOperand("Limit * 2", {"Limit": keys(0)})),
         "Term_10": Exists(Variable=QuantifiedVariable.over(PRODUCT_ASSET_TYPE, display_name={"en": "Any unit"}), Body=Body(term={
             "Term_00": condition(f"{LAB}Stoppered", ModelReference(key=(

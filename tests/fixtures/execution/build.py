@@ -41,9 +41,9 @@ from aas_model.resource_template.modules.asset import ArsoResource  # noqa: E402
 from aas_model.submodel_templates import Aimc, AimcMappingConfiguration, AimcMappingConfigurations  # noqa: E402
 from aas_model.submodel_templates.arso import skills as s  # noqa: E402
 from aas_model.submodel_templates.batch import (  # noqa: E402
-    AlwaysConstraint, AtMostOnceConstraint, BatchInformation, BatchProductType, BatchQuantity, ConstraintCondition,
+    AlwaysConstraint, AtMostOnceConstraint, BatchInformation, BatchProductType, BatchQuantity,
     ConstraintTime, ConstraintTrigger, ConstraintWitness, Goal, GoalCondition, GoalConstraints, GoalMetric,
-    GoalPreferences, MetricDirection, Preference, PreferenceCondition, PreferenceWeight, SometimeAfterConstraint,
+    GoalPreferences, MetricMaximize, MetricMinimize, Preference, SometimeAfterConstraint,
     SometimeBeforeConstraint, SometimeConstraint, WithinConstraint,
 )
 from aas_model.submodel_templates.capability_description import (  # noqa: E402
@@ -58,7 +58,7 @@ from aas_model.submodel_templates.execution import (  # noqa: E402
     ExecutionDuration, ExecutionSubject, Exists, ForAll, Fluent, FormulaOperand,
     InvariantTerms, Not, OneOfEffects, Or, Outcome, PlaceSubject, PostTerms, PreTerms, QuantifiedVariable,
     RequirementSubject, SelfSubject, StartTerms, StateRelation, Subjects, TermFormula, TermValue, TermValueReference,
-    Translation, UnitSubject, When, WhenCondition, WhenThen, IndexedFormula, formula_fields,
+    Translation, UnitSubject, When, WhenCondition, WhenThen, IndexedFormula, formula_fields, individual,
 )
 from aas_model.submodel_templates.execution import condition as exec_condition  # noqa: E402
 from aas_model.submodel_templates.execution import effect as exec_effect, fluent as exec_fluent  # noqa: E402
@@ -252,7 +252,13 @@ def boolean(x: bool) -> TermValue:
     return TermValue(value="true" if x else "false", value_type="xs:boolean")
 
 
-def iri(x: str) -> TermValue:
+def iri(x: str) -> TermValueReference:
+    """A vocabulary individual (draft 9): a ValueReference holding an ExternalReference to the IRI."""
+    return individual(x)
+
+
+def iri_literal(x: str) -> TermValue:
+    """What draft 9 no longer allows as an operand: a Property of valueType xs:anyURI (fixture d47 only)."""
     return TermValue(value=x, value_type="xs:anyURI")
 
 
@@ -264,7 +270,7 @@ def _operand(operand) -> dict:
         return {}
     if isinstance(operand, TermValue):
         return {"Value": operand}
-    if isinstance(operand, ModelReference):
+    if isinstance(operand, (ModelReference, ExternalReference)):
         return {"ValueReference": TermValueReference(value=operand)}
     return formula_fields(operand)
 
@@ -741,15 +747,15 @@ def condition_set(cls, **named):
 
 
 def always(name, *items):
-    return AlwaysConstraint(description=name, Condition=ConstraintCondition(term=terms(items)))
+    return AlwaysConstraint(description=name, term=terms(items))
 
 
 def sometime(name, *items):
-    return SometimeConstraint(description=name, Condition=ConstraintCondition(term=terms(items)))
+    return SometimeConstraint(description=name, term=terms(items))
 
 
 def at_most_once(name, *items):
-    return AtMostOnceConstraint(description=name, Condition=ConstraintCondition(term=terms(items)))
+    return AtMostOnceConstraint(description=name, term=terms(items))
 
 
 def sometime_before(name, trigger, witness):
@@ -763,17 +769,15 @@ def sometime_after(name, trigger, witness):
 
 
 def within(name, seconds, *items):
-    return WithinConstraint(description=name, Time=ConstraintTime(value=repr(float(seconds))),
-                            Condition=ConstraintCondition(term=terms(items)))
+    return WithinConstraint(description=name, Time=ConstraintTime(value=repr(float(seconds))), term=terms(items))
 
 
 def constraints(*items) -> GoalConstraints:
     return GoalConstraints(constraint={f"Constraint_{i:02d}": item for i, item in enumerate(items)})
 
 
-def preference(name, weight, *items) -> Preference:
-    return Preference(display_name={"en": name}, Condition=PreferenceCondition(term=terms(items)),
-                      Weight=PreferenceWeight(value=repr(float(weight))) if weight is not None else None)
+def preference(name, *items) -> Preference:
+    return Preference(display_name={"en": name}, term=terms(items))
 
 
 def preferences(**named: Preference) -> GoalPreferences:
@@ -785,7 +789,15 @@ def total(iri_: str) -> ExternalReference:
 
 
 def metric(direction: str, text: str, table: dict) -> GoalMetric:
-    return GoalMetric(Direction=MetricDirection(value=direction), **formula_fields(FormulaOperand(text, table)))
+    """A Metric: the Objective Minimize or Maximize (draft 9) wrapping the formula and its Arguments."""
+    objective = {"minimize": MetricMinimize, "maximize": MetricMaximize}[direction]
+    return GoalMetric(**{objective.model_fields["id_short"].default: objective(**formula_fields(FormulaOperand(text, table)))})
+
+
+def metric_of(direction: str, reference) -> GoalMetric:
+    """A Metric whose objective wraps one reference (total time alone), with no formula."""
+    objective = {"minimize": MetricMinimize, "maximize": MetricMaximize}[direction]
+    return GoalMetric(**{objective.model_fields["id_short"].default: objective(ValueReference=TermValueReference(value=reference))})
 
 
 def preference_ref(batch: str, name: str) -> ModelReference:
@@ -812,8 +824,8 @@ def c05(name):
 def c06(name):
     def parts(the_unit, batch):
         return dict(condition=[holds("Weighed", WEIGHED, the_unit)], Preferences=preferences(
-            InTolerance=preference("Fill in tolerance", 5, condition("In tolerance", FILL_RESULT, the_unit, "eq", iri(IN_TOLERANCE))),
-            Capped=preference("Unit capped", 1, holds("Capped", CAPPED, the_unit))))
+            InTolerance=preference("Fill in tolerance", condition("In tolerance", FILL_RESULT, the_unit, "eq", iri(IN_TOLERANCE))),
+            Capped=preference("Unit capped", holds("Capped", CAPPED, the_unit))))
     return goal_environment(name, parts)
 
 
@@ -823,10 +835,10 @@ def c07(name):
         return dict(
             condition=[holds("Weighed", WEIGHED, the_unit)],
             Preferences=preferences(InTolerance=preference(
-                "Fill in tolerance", 5, condition("In tolerance", FILL_RESULT, the_unit, "eq", iri(IN_TOLERANCE)))),
-            Metric=metric("minimize", "Time + 2 * Cost + Penalty", {
+                "Fill in tolerance", condition("In tolerance", FILL_RESULT, the_unit, "eq", iri(IN_TOLERANCE)))),
+            Metric=metric("minimize", "Time + 2 * Cost + 5 * Violations", {
                 "Time": total(METRIC_TOTAL_TIME), "Cost": total(METRIC_TOTAL_COST),
-                "Penalty": preference_ref(batch, "InTolerance")}))
+                "Violations": preference_ref(batch, "InTolerance")}))
     return goal_environment(name, parts)
 
 
@@ -835,6 +847,14 @@ def c08(name):
     def parts(the_unit, batch):
         return dict(condition=[holds("Weighed", WEIGHED, the_unit)],
                     Metric=metric("maximize", "Content", {"Content": (the_unit, CV)}))
+    return goal_environment(name, parts)
+
+
+@fixture("c12-goal-metric-reference")
+def c12(name):
+    """The objective wraps one reference, no formula: minimize the plan's total time."""
+    def parts(the_unit, batch):
+        return dict(condition=[holds("Weighed", WEIGHED, the_unit)], Metric=metric_of("minimize", total(METRIC_TOTAL_TIME)))
     return goal_environment(name, parts)
 
 
@@ -1015,6 +1035,13 @@ def d10(name):
 def d11(name):
     return dosing(name, lambda cap: cap.build([unit()], pre=[
         condition("Unit weighed", WEIGHED, cap.subject(0), "eq", number(0.0))]))
+
+
+@fixture("d47-operand-type-anyuri")
+def d47(name):
+    """A reference-valued property compared with an xs:anyURI Property: draft 9 allows only a reference to the individual."""
+    return dosing(name, lambda cap: cap.build([unit()], pre=[
+        condition("Fill in tolerance", FILL_RESULT, cap.subject(0), "eq", iri_literal(IN_TOLERANCE))]))
 
 
 @fixture("d12-operator-cardinality")
@@ -1214,15 +1241,6 @@ def d36(name):
     def parts(the_unit, batch):
         return dict(condition=[holds("Stoppered", STOPPERED, the_unit)], Constraints=constraints(
             within("Stoppered at once", 0, holds("Stoppered", STOPPERED, the_unit))))
-    return goal_environment(name, parts)
-
-
-@fixture("d37-preference-weight")
-def d37(name):
-    def parts(the_unit, batch):
-        return dict(condition=[holds("Weighed", WEIGHED, the_unit)], Preferences=preferences(
-            InTolerance=preference("Fill in tolerance", None,
-                                   condition("In tolerance", FILL_RESULT, the_unit, "eq", iri(IN_TOLERANCE)))))
     return goal_environment(name, parts)
 
 

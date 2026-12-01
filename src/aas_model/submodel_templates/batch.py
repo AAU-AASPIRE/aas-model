@@ -6,12 +6,14 @@ A custom (non-IDTA) set of submodels, as the MES writes them::
     BatchInformation          ProductType (the product type AAS), Quantity (how many units)
     Goal
     ├── Subjects              SML, as a capability's: who the goal is about; a UnitSubject is the unit
-    ├── Condition             terms, all of which are to hold at the end (an implicit And), as a ConditionSet's
-    ├── Constraints           optional: trajectory constraints over the whole plan (Always, Sometime, AtMostOnce,
-    │                         SometimeBefore, SometimeAfter, Within), PDDL3
-    ├── Preferences           optional: soft goals, each a named SMC with condition terms and a Weight
-    └── Metric                optional: Direction (minimize, maximize) and a Formula over total-time, total-cost,
-                              the violation count of a preference, and state
+    ├── Condition             the goal's phase-like container (like Pre): terms, all of which are to hold at the end (an implicit And)
+    ├── Constraints           optional: trajectory constraints over the whole plan, PDDL3: Always, Sometime and
+    │                         AtMostOnce hold their terms directly (an implicit And); Within its Time beside its terms;
+    │                         SometimeBefore and SometimeAfter a named Trigger and Witness
+    ├── Preferences           optional: soft goals, each a named SMC holding its condition terms directly (no weight)
+    └── Metric                optional: one Minimize or Maximize (an Objective SMC) wrapping its operand: a Formula over
+                              total-time, total-cost, the violation count of a preference (a Preference reference),
+                              and state, or one reference (total time alone)
 
 Units are not listed: products are modelled at batch level only. A behaviour tree describes the flow of one unit
 (D31); each of its instances mints the IRI of the unit it makes (``urn:uuid:<uuid>``, so that the uuid alone, which
@@ -31,14 +33,15 @@ from pydantic import model_validator
 
 from aas_model.constants import (
     BATCH_PRODUCT_TYPE, BATCH_QUANTITY, GOAL_CONDITION, GOAL_CONSTRAINT_ALWAYS, GOAL_CONSTRAINT_AT_MOST_ONCE,
-    GOAL_CONSTRAINT_CONDITION, GOAL_CONSTRAINT_SOMETIME, GOAL_CONSTRAINT_SOMETIME_AFTER,
+    GOAL_CONSTRAINT_SOMETIME, GOAL_CONSTRAINT_SOMETIME_AFTER,
     GOAL_CONSTRAINT_SOMETIME_BEFORE, GOAL_CONSTRAINT_TIME, GOAL_CONSTRAINT_TRIGGER, GOAL_CONSTRAINT_WITHIN,
-    GOAL_CONSTRAINT_WITNESS, GOAL_CONSTRAINTS, GOAL_METRIC, GOAL_METRIC_DIRECTION, GOAL_PREFERENCE,
-    GOAL_PREFERENCE_CONDITION, GOAL_PREFERENCE_WEIGHT, GOAL_PREFERENCES, SM_BATCH_INFORMATION, SM_GOAL,
-    EXEC_ALWAYS, EXEC_AT_MOST_ONCE, EXEC_SOMETIME, EXEC_SOMETIME_AFTER, EXEC_SOMETIME_BEFORE, EXEC_WITHIN,
+    GOAL_CONSTRAINT_WITNESS, GOAL_CONSTRAINTS, GOAL_METRIC, GOAL_PREFERENCE,
+    GOAL_PREFERENCES, METRIC_OBJECTIVE, SM_BATCH_INFORMATION, SM_GOAL,
+    EXEC_ALWAYS, EXEC_AT_MOST_ONCE, EXEC_MAXIMIZE, EXEC_MINIMIZE, EXEC_SOMETIME, EXEC_SOMETIME_AFTER, EXEC_SOMETIME_BEFORE, EXEC_WITHIN,
 )
 from aas_model.submodel_templates.execution import (
-    ConditionTerm, FormulaArguments_t, Subjects, TermFormula_t, generate_display_names, name_operands, symbol_label,
+    ConditionTerm, FormulaArguments_t, Subjects, TermFormula_t, TermValueReference_t, generate_display_names, name_operands,
+    symbol_label,
 )
 
 
@@ -83,15 +86,6 @@ Subjects_t: TypeAlias = Subjects  # the field shares the class's id_short
 
 # ── Trajectory constraints (PDDL3), over the whole plan ──────────────────────
 
-class ConstraintCondition(SubmodelElementCollection):
-    id_short: str = "Condition"
-    semantic_id: str = GOAL_CONSTRAINT_CONDITION
-    description: str = "Condition terms (an implicit And) the constraint is about."
-    term: Dict[str, ConditionTerm] = {}
-
-ConstraintCondition_t: TypeAlias = ConstraintCondition  # a field may share the class's id_short
-
-
 class ConstraintTrigger(SubmodelElementCollection):
     id_short: str = "Trigger"
     semantic_id: str = GOAL_CONSTRAINT_TRIGGER
@@ -120,29 +114,30 @@ ConstraintTime_t: TypeAlias = ConstraintTime  # a field may share the class's id
 
 
 class AlwaysConstraint(SubmodelElementCollection):
-    """``Condition`` holds in every state of the plan (PDDL3 ``always``)."""
+    """Its terms (an implicit And, as a phase's) hold in every state of the plan (PDDL3 ``always``)."""
     semantic_id: str = GOAL_CONSTRAINT_ALWAYS
     supplemental_semantic_ids: List[str] = [EXEC_ALWAYS]
-    Condition: ConstraintCondition_t = ConstraintCondition()
+    term: Dict[str, ConditionTerm] = {}
 
 
 class SometimeConstraint(SubmodelElementCollection):
-    """``Condition`` holds in at least one state of the plan (``sometime``)."""
+    """Its terms hold in at least one state of the plan (``sometime``)."""
     semantic_id: str = GOAL_CONSTRAINT_SOMETIME
     supplemental_semantic_ids: List[str] = [EXEC_SOMETIME]
-    Condition: ConstraintCondition_t = ConstraintCondition()
+    term: Dict[str, ConditionTerm] = {}
 
 
 class AtMostOnceConstraint(SubmodelElementCollection):
-    """``Condition`` holds in at most one contiguous stretch of the plan: once false after being true, it stays so
+    """Its terms hold in at most one contiguous stretch of the plan: once false after being true, they stay so
     (``at-most-once``)."""
     semantic_id: str = GOAL_CONSTRAINT_AT_MOST_ONCE
     supplemental_semantic_ids: List[str] = [EXEC_AT_MOST_ONCE]
-    Condition: ConstraintCondition_t = ConstraintCondition()
+    term: Dict[str, ConditionTerm] = {}
 
 
 class SometimeBeforeConstraint(SubmodelElementCollection):
-    """Whenever ``Trigger`` holds, ``Witness`` held in a state strictly before (``sometime-before``)."""
+    """Whenever ``Trigger`` holds, ``Witness`` held in a state strictly before (``sometime-before``): the two roles are named,
+    as their order matters."""
     semantic_id: str = GOAL_CONSTRAINT_SOMETIME_BEFORE
     supplemental_semantic_ids: List[str] = [EXEC_SOMETIME_BEFORE]
     Trigger: ConstraintTrigger_t = ConstraintTrigger()
@@ -158,11 +153,11 @@ class SometimeAfterConstraint(SubmodelElementCollection):
 
 
 class WithinConstraint(SubmodelElementCollection):
-    """``Condition`` holds in some state at or before ``Time`` seconds from the start (``within``)."""
+    """Its terms hold in some state at or before ``Time`` seconds from the start (``within``): the named ``Time`` beside the terms."""
     semantic_id: str = GOAL_CONSTRAINT_WITHIN
     supplemental_semantic_ids: List[str] = [EXEC_WITHIN]
     Time: ConstraintTime_t = ConstraintTime()
-    Condition: ConstraintCondition_t = ConstraintCondition()
+    term: Dict[str, ConditionTerm] = {}
 
 
 Constraint = Union[AlwaysConstraint, SometimeConstraint, AtMostOnceConstraint, SometimeBeforeConstraint,
@@ -172,7 +167,8 @@ Constraint = Union[AlwaysConstraint, SometimeConstraint, AtMostOnceConstraint, S
 class GoalConstraints(SubmodelElementCollection):
     """Hard constraints on the whole trajectory of the plan, beside the Condition that holds at its end. Each is
     an SMC whose semantic id is its kind; its display name is that kind's word (Always, Within, ...), generated, and what
-    it states in words is its description."""
+    it states in words is its description. Always, Sometime and AtMostOnce hold their terms directly (an implicit And),
+    Within its Time beside them, SometimeBefore and SometimeAfter a Trigger and a Witness."""
     id_short: str = "Constraints"
     semantic_id: str = GOAL_CONSTRAINTS
     description: str = "Constraints the whole plan must satisfy (PDDL3 trajectory constraints)."
@@ -183,30 +179,12 @@ GoalConstraints_t: TypeAlias = GoalConstraints  # a field may share the class's 
 
 # ── Preferences (soft goals) ─────────────────────────────────────────────────
 
-class PreferenceCondition(SubmodelElementCollection):
-    id_short: str = "Condition"
-    semantic_id: str = GOAL_PREFERENCE_CONDITION
-    description: str = "Condition terms (an implicit And) that should hold at the end."
-    term: Dict[str, ConditionTerm] = {}
-
-PreferenceCondition_t: TypeAlias = PreferenceCondition  # a field may share the class's id_short
-
-
-class PreferenceWeight(Property):
-    """What violating the preference adds to a metric that counts its violations (non-negative)."""
-    id_short: str = "Weight"
-    semantic_id: str = GOAL_PREFERENCE_WEIGHT
-    value_type: str = "xs:double"
-
-PreferenceWeight_t: TypeAlias = PreferenceWeight  # a field may share the class's id_short
-
-
 class Preference(SubmodelElementCollection):
-    """A soft goal: a named SMC (its idShort is the name a Metric refers to it by). It is satisfied when
-    ``Condition`` holds at the end; the plan may leave it violated, at ``Weight`` in the metric."""
+    """A soft goal: a named SMC (its idShort is the name a Metric refers to it by) holding its condition terms directly (an
+    implicit And). It is satisfied when they hold at the end; the plan may leave it violated. A Metric's Argument that
+    references it stands for its violation count (the number of units violating it); the weights are in the metric's formula."""
     semantic_id: str = GOAL_PREFERENCE
-    Condition: PreferenceCondition_t = PreferenceCondition()
-    Weight: Optional[PreferenceWeight_t] = None
+    term: Dict[str, ConditionTerm] = {}
 
 
 class GoalPreferences(SubmodelElementCollection):
@@ -220,27 +198,57 @@ GoalPreferences_t: TypeAlias = GoalPreferences  # a field may share the class's 
 
 # ── Metric ───────────────────────────────────────────────────────────────────
 
-class MetricDirection(Property):
-    """``minimize`` or ``maximize``."""
-    id_short: str = "Direction"
-    semantic_id: str = GOAL_METRIC_DIRECTION
-    value_type: str = "xs:string"
-    FORM_CHOICES = ("minimize", "maximize")
+class MetricObjective(SubmodelElementCollection):
+    """What is asked of the operand, as a relation wraps its terms: its symbol (exec-metric) says whether the plan is the better
+    the smaller or the larger the operand is. Its children are the operand: a ``Formula`` with its ``Arguments``, or one
+    ``ValueReference`` (total time alone). Its display name is the symbol's word (Minimize, Maximize), generated."""
+    semantic_id: str = METRIC_OBJECTIVE
+    Formula: Optional[TermFormula_t] = None
+    Arguments: Optional[FormulaArguments_t] = None
+    ValueReference: Optional[TermValueReference_t] = None
 
-MetricDirection_t: TypeAlias = MetricDirection  # a field may share the class's id_short
+    @model_validator(mode="after")
+    def one_operand(self):
+        if (self.ValueReference is None) == (self.Formula is None) or (self.Formula is None) != (self.Arguments is None):
+            raise ValueError("an objective has a Formula with its Arguments, or one ValueReference")
+        return self
+
+
+class MetricMinimize(MetricObjective):
+    id_short: str = "Minimize"
+    supplemental_semantic_ids: List[str] = [EXEC_MINIMIZE]
+
+MetricMinimize_t: TypeAlias = MetricMinimize  # a field may share the class's id_short
+
+
+class MetricMaximize(MetricObjective):
+    id_short: str = "Maximize"
+    supplemental_semantic_ids: List[str] = [EXEC_MAXIMIZE]
+
+MetricMaximize_t: TypeAlias = MetricMaximize  # a field may share the class's id_short
 
 
 class GoalMetric(SubmodelElementCollection):
-    """What a plan is judged by: ``Formula`` over its ``Arguments``, minimized or maximized. An Argument (``$0``, ``$1``, ... in the formula) stands for the makespan
+    """What a plan is judged by: exactly one ``Minimize`` or ``Maximize`` (an Objective) wrapping the operand: a ``Formula`` over
+    ``Arguments``, or a single ``ValueReference``. An Argument (``$0``, ``$1``, ... in the formula) stands for the makespan
     (an ExternalReference to ``METRIC_TOTAL_TIME``), the sum of the actions' Costs (``METRIC_TOTAL_COST``), the
-    violation count of a preference (a ModelReference to the Preference), or a subject's property in the final state
-    (a reference to an item of Subjects, with the property's meaning as supplemental semantic id)."""
+    violation count of a preference (a ModelReference to the Preference: the number of units that violate it), or a subject's
+    property in the final state (a reference to an item of Subjects, with the property's meaning as supplemental semantic id)."""
     id_short: str = "Metric"
     semantic_id: str = GOAL_METRIC
     description: str = "What a plan is judged by."
-    Direction: MetricDirection_t = MetricDirection()
-    Formula: TermFormula_t
-    Arguments: FormulaArguments_t
+    Minimize: Optional[MetricMinimize_t] = None
+    Maximize: Optional[MetricMaximize_t] = None
+
+    @model_validator(mode="after")
+    def one_objective(self):
+        if (self.Minimize is None) == (self.Maximize is None):
+            raise ValueError("a metric has exactly one of Minimize and Maximize")
+        return self
+
+    @property
+    def objective(self) -> MetricObjective:
+        return self.Minimize if self.Minimize is not None else self.Maximize
 
 GoalMetric_t: TypeAlias = GoalMetric  # a field may share the class's id_short
 
@@ -262,17 +270,23 @@ class Goal(Submodel):
         groups = {("Condition",): self.Condition.term}
         for id_short, constraint in (self.Constraints.constraint if self.Constraints else {}).items():
             constraint.display_name = {"en": symbol_label(constraint)}
-            for part in ("Condition", "Trigger", "Witness"):
+            for part in ("Trigger", "Witness"):
                 if getattr(constraint, part, None) is not None:
                     groups[("Constraints", id_short, part)] = getattr(constraint, part).term
+            if hasattr(constraint, "term"):
+                groups[("Constraints", id_short)] = constraint.term
         for id_short, preference in (self.Preferences.preference if self.Preferences else {}).items():
-            groups[("Preferences", id_short, "Condition")] = preference.Condition.term
+            groups[("Preferences", id_short)] = preference.term
         generate_display_names(self.Subjects, groups)
-        name_operands(self.Metric)
+        if self.Metric is not None:
+            objective = self.Metric.objective
+            objective.display_name = {"en": symbol_label(objective)}
+            name_operands(objective)
         return self
 
 
-for _model in (GoalCondition, ConstraintCondition, ConstraintTrigger, ConstraintWitness, AlwaysConstraint,
+for _model in (GoalCondition, ConstraintTrigger, ConstraintWitness, AlwaysConstraint,
                SometimeConstraint, AtMostOnceConstraint, SometimeBeforeConstraint, SometimeAfterConstraint,
-               WithinConstraint, GoalConstraints, PreferenceCondition, Preference, GoalPreferences, GoalMetric, Goal):
+               WithinConstraint, GoalConstraints, Preference, GoalPreferences, MetricObjective, MetricMinimize, MetricMaximize,
+               GoalMetric, Goal):
     _model.model_rebuild()

@@ -1,0 +1,12 @@
+{
+  "capabilities": {},
+  "goal": {
+    "aas": "https://smartproductionlab.aau.dk/aas/fixtures/c12-goal-metric-reference/batch",
+    "subjects": [{"name": "The unit", "standsFor": "https://smartproductionlab.aau.dk/Product"}],
+    "condition": [{"condition": {"op": "eq", "args": [{"fluent": {"subject": {"subject": 0}, "property": "lab:Weighed"}}, {"boolean": true}]}}],
+    "metric": {"direction": "minimize", "operand": {"metric": "total-time"}},
+    "features": ["metric"]
+  },
+  "knowledge": [],
+  "findings": []
+}

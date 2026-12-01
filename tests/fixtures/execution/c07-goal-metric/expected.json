@@ -7,7 +7,6 @@
     "preferences": [
       {
         "id": "InTolerance",
-        "weight": 5.0,
         "condition": [
           {
             "condition": {
@@ -21,7 +20,7 @@
     "metric": {
       "direction": "minimize",
       "operand": {
-        "formula": {"+": [{"+": [{"argument": 0}, {"*": [{"number": 2.0}, {"argument": 1}]}]}, {"argument": 2}]},
+        "formula": {"+": [{"+": [{"argument": 0}, {"*": [{"number": 2.0}, {"argument": 1}]}]}, {"*": [{"number": 5.0}, {"argument": 2}]}]},
         "arguments": [{"metric": "total-time"}, {"metric": "total-cost"}, {"violations": "InTolerance"}]
       }
     },

@@ -594,6 +594,8 @@ class _Ground:
         if _semantic_id(operand) != EXECUTION_TERM_VALUE_REFERENCE:
             return self._literal(operand)
         target = operand.value
+        if isinstance(target, model.ExternalReference):                           # a vocabulary individual (draft 9): its IRI
+            return target.key[-1].value
         if target.key[-2].value == "Subjects":
             return self._identity(subjects, grounding, target)
         resolved = target.resolve(self.store)
@@ -762,7 +764,7 @@ def test_a_fond_planner_finds_the_outcomes_a_filling_can_have():
                 and _operator(t) == "measured" and _is_unit(_subject(store, t))}
     assert measured == {f"{LAB}FillWeight"}
     (one_of,) = [t for _, t in _terms(filling, "EffectSet") if _semantic_id(t) == EXECUTION_ONE_OF]
-    results = {o.id_short: o.get_referable("Term_00").get_referable("Term_01").value for o in one_of.value}
+    results = {o.id_short: o.get_referable("Term_00").get_referable("Term_01").value.key[-1].value for o in one_of.value}   # draft 9: an ExternalReference
     assert results == {"InTolerance": f"{LAB}InTolerance", "OutOfTolerance": f"{LAB}OutOfTolerance"}
     subjects = filling.get_referable(["CapabilityRelations", "Subjects"]).value
     assert {s.value.key[0].value for s in subjects[2:]} == {f"{LAB}FillVolume", f"{LAB}FillWeight"}

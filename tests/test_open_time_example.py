@@ -14,8 +14,8 @@ from basyx.aas import model
 from aas_model import build_from_model
 from aas_model.submodel_templates.execution import SYMBOL_NAMES
 from aas_model.constants import (
-    BASE_URL, EXECUTION_COST, EXECUTION_DURATION, GOAL_CONSTRAINT_ALWAYS, GOAL_METRIC, GOAL_PREFERENCE, METRIC_TOTAL_COST,
-    METRIC_TOTAL_TIME, STATE_DERIVATION, STATE_EVENT, STATE_PROCESS,
+    BASE_URL, EXECUTION_COST, EXECUTION_DURATION, GOAL_CONSTRAINT_ALWAYS, GOAL_METRIC, GOAL_PREFERENCE, METRIC_OBJECTIVE,
+    METRIC_TOTAL_COST, METRIC_TOTAL_TIME, EXEC_MINIMIZE, STATE_DERIVATION, STATE_EVENT, STATE_PROCESS,
 )
 from aas_model.open_time_instances import BATCH_ID, OPEN_TIME_FACTORIES, PRODUCT_ID, STATION_ID
 
@@ -102,15 +102,21 @@ def test_the_batch_goal_has_a_constraint_a_preference_and_a_metric_over_what_it_
     goal = store.get_item(f"{BATCH_ID}/submodels/Goal")
     (constraint,) = goal.get_referable("Constraints").value
     assert _semantic_id(constraint) == GOAL_CONSTRAINT_ALWAYS
+    assert [t.id_short for t in constraint.value] == ["Term_00"]                    # the terms directly: no Condition wrapper
     (preference,) = goal.get_referable("Preferences").value
-    assert _semantic_id(preference) == GOAL_PREFERENCE and float(preference.get_referable("Weight").value) == 100.0
+    assert _semantic_id(preference) == GOAL_PREFERENCE and [t.id_short for t in preference.value] == ["Term_00"]
+    in_tolerance = preference.get_referable("Term_00").get_referable("Term_01")      # draft 9: an ExternalReference, no Property
+    assert in_tolerance.value.key[-1].value == f"{BASE_URL}/semantics/InTolerance" and in_tolerance.display_name["en"] == "InTolerance"
     metric = goal.get_referable("Metric")
-    assert _semantic_id(metric) == GOAL_METRIC and metric.get_referable("Direction").value == "minimize"
-    uses = {u.display_name["en"]: u.value for u in metric.get_referable("Arguments").value}
-    assert metric.get_referable("Formula").value == "$0 + 10 * $1 + $2"
+    assert _semantic_id(metric) == GOAL_METRIC
+    (objective,) = metric.value                                                   # exactly one of Minimize and Maximize
+    assert objective.id_short == "Minimize" and _semantic_id(objective) == METRIC_OBJECTIVE
+    assert objective.supplemental_semantic_id[0].key[0].value == EXEC_MINIMIZE and objective.display_name["en"] == "Minimize"
+    uses = {u.display_name["en"]: u.value for u in objective.get_referable("Arguments").value}
+    assert objective.get_referable("Formula").value == "$0 + 10 * $1 + 100 * $2"
     assert [k.value for k in uses["Time"].key] == [METRIC_TOTAL_TIME] and [k.value for k in uses["Cost"].key] == [METRIC_TOTAL_COST]
-    assert uses["Penalty"].resolve(store) is preference
-    assert set(uses) == {"Time", "Cost", "Penalty"}
+    assert uses["Violations"].resolve(store) is preference                       # its violation count; the weight is in the formula
+    assert set(uses) == {"Time", "Cost", "Violations"}
 
 
 def test_the_vocabulary_has_what_the_example_names():

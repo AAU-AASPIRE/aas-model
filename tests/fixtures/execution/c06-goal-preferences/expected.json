@@ -7,7 +7,6 @@
     "preferences": [
       {
         "id": "InTolerance",
-        "weight": 5.0,
         "condition": [
           {
             "condition": {
@@ -17,7 +16,7 @@
           }
         ]
       },
-      {"id": "Capped", "weight": 1.0, "condition": [{"condition": {"op": "eq", "args": [{"fluent": {"subject": {"subject": 0}, "property": "lab:Capped"}}, {"boolean": true}]}}]}
+      {"id": "Capped", "condition": [{"condition": {"op": "eq", "args": [{"fluent": {"subject": {"subject": 0}, "property": "lab:Capped"}}, {"boolean": true}]}}]}
     ],
     "features": ["preferences"]
   },

@@ -62,7 +62,7 @@ from aas_model.submodel_templates.control_component_instance import AcceptsRefer
 from aas_model.submodel_templates.execution import (
     CarrierSubject, condition, ConditionSet, DuringTerms, effect, EffectSet, EndTerms, ExecutionDuration,
     ExecutionSubject, FormulaOperand, formula_fields, InvariantTerms, OneOfEffects, Outcome, PreTerms,
-    RequirementSubject, SelfSubject, StateRelation, Subjects, TermValue, Translation, UnitSubject,
+    RequirementSubject, SelfSubject, StateRelation, Subjects, TermValue, Translation, UnitSubject, individual,
 )
 from aas_model.resource_template.translations import COMPLETED_REPLY, NO_INPUTS_CALL
 from aas_model.submodel_templates import Aimc, AimcMappingConfiguration, AimcMappingConfigurations
@@ -517,7 +517,7 @@ def filling_module() -> Module:
                 "Term_03": OneOfEffects(description="Fill classified", outcome={
                     result: Outcome(supplemental_semantic_ids=[f"{LAB}{result}"], term={"Term_00": effect(
                         f"{LAB}FillResult", fill_unit, "assign",
-                        TermValue(value=f"{LAB}{result}", value_type="xs:anyURI"), description=text)})
+                        individual(f"{LAB}{result}"), description=text)})
                     for result, text in (("InTolerance", "Fill in tolerance"), ("OutOfTolerance", "Fill out of tolerance"))
                 }),
             })),

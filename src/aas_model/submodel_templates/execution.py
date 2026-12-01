@@ -195,7 +195,8 @@ UNARY_OPERATORS = frozenset({"unchanged", "measured", "clear"})
 
 
 class TermValue(Property):
-    """A literal operand, in the unit of the property; its valueType is the property's."""
+    """A literal operand, in the unit of the property; its valueType is the property's: a number (``xs:double``), a boolean or a
+    string. Never ``xs:anyURI`` (draft 9): a vocabulary individual is a ``ValueReference`` to its IRI (``individual``)."""
     id_short: str = "Value"
     semantic_id: str = EXECUTION_TERM_VALUE
 
@@ -203,8 +204,9 @@ TermValue_t: TypeAlias = TermValue  # a field may share the class's id_short
 
 
 class TermValueReference(ReferenceElement):
-    """An operand that is an element: an Operation variable (a parameter), a property of the capability, a
-    subject."""
+    """An operand that is a reference: an element (a ModelReference to an Operation variable, a property of the capability, a
+    subject), or a vocabulary individual (draft 9: an ExternalReference with a GlobalReference key holding the IRI, its display
+    name the individual's local name: ``lab:InTolerance``, see ``individual``)."""
     id_short: str = "ValueReference"
     semantic_id: str = EXECUTION_TERM_VALUE_REFERENCE
 
@@ -354,16 +356,23 @@ def formula_fields(operand: Union[IndexedFormula, FormulaOperand], formula_key: 
 
 
 def operand_fields(operand) -> dict:
-    """The children of a relation or effect for an operand: a TermValue, a reference (to an element or a subject), a
-    FormulaOperand or a Fluent become ``Term_01`` (and ``Arguments``); None adds none."""
+    """The children of a relation or effect for an operand: a TermValue, a reference (to an element or a subject, or to an
+    individual's IRI), a FormulaOperand or a Fluent become ``Term_01`` (and ``Arguments``); None adds none."""
     if operand is None:
         return {}
-    if isinstance(operand, (TermValue, TermFormula, Fluent)):
+    if isinstance(operand, (TermValue, TermValueReference, TermFormula, Fluent)):
         return {"Term_01": operand}
-    if isinstance(operand, ModelReference):
+    if isinstance(operand, (ModelReference, ExternalReference)):
         return {"Term_01": TermValueReference(value=operand)}
     fields = formula_fields(operand)
     return {"Term_01": fields["Formula"], "Arguments": fields["Arguments"]}
+
+
+def individual(iri: str, **kwargs) -> TermValueReference:
+    """A vocabulary individual as an operand (``lab:InTolerance``): a ValueReference holding an ExternalReference to its IRI,
+    named by its local name."""
+    return TermValueReference(value=ExternalReference(key=(Key(type_="GlobalReference", value=iri),)),
+                              display_name={"en": _fit(local_name(iri))}, **kwargs)
 
 
 def fluent(meaning: Optional[str], subject: ModelReference, **kwargs) -> Fluent:
@@ -696,11 +705,11 @@ def _is_formula(operand) -> bool:
 
 
 def literal_text(literal) -> str:
-    """A literal's value as text: ``True``, ``False``, ``0.0``, the local name of an IRI."""
+    """A literal's value as text: ``True``, ``False``, ``0.0``."""
     value = str(literal.value)
     if literal.value_type == "xs:boolean":
         return "True" if value.lower() in ("true", "1") else "False"
-    return local_name(value) if literal.value_type == "xs:anyURI" else value
+    return value
 
 
 def _fit(name: str) -> str:
@@ -718,6 +727,9 @@ def name_operands(container) -> None:
         return
     if getattr(container, "Value", None) is not None:
         _name(container.Value, literal_text(container.Value))
+    reference = getattr(container, "ValueReference", None)
+    if reference is not None and isinstance(reference.value, ExternalReference):      # a Metric's total-time, total-cost
+        _name(reference, local_name(reference.value.key[-1].value))
     if getattr(container, "Formula", None) is not None:
         _name(container.Formula, "Formula")
     if getattr(container, "Arguments", None) is not None:
@@ -787,7 +799,9 @@ class _Namer:
         elif _is_formula(operand):
             _name(operand, "Formula")
         elif isinstance(operand, TermValueReference):
-            if operand.value is not None:
+            if isinstance(operand.value, ExternalReference):                  # an individual: its local name
+                _name(operand, local_name(operand.value.key[-1].value))
+            elif operand.value is not None:
                 _name(operand, self.reference_name(operand.value))
         elif isinstance(operand, TermValue):
             _name(operand, literal_text(operand))

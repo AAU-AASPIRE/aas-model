@@ -10,6 +10,10 @@ Written by `python scripts/export_examples.py` from `aas_model.resource_instance
 `aas_model.product_instances` and `aas_model.batch_instances`; do not edit them by hand.
 `tests/test_example_line.py` fails when they are not what the script writes.
 
+Since draft 9 the Always constraint and the Preference hold their terms directly (no `Condition` inside them), the Metric holds one
+`Minimize` (an Objective) around the formula, and `lab:InTolerance`, in the batch's preference and the module's OneOf, is a ValueReference with an
+ExternalReference to the IRI (display name `InTolerance`).
+
 Since draft 6 a term's display name is generated from it (`Position(Needle axis) ≥ FillPosition`, `Stoppered(The unit)`) and what the
 builders wrote as display names is the term's description; the one-line views below keep reading as they did (a condition that
 read `S0.Stoppered = true` is the bare Fluent `Stoppered(S0)`).
@@ -51,15 +55,17 @@ OpenTimeBatch0001AAS · ProductType Vial2mLOpenTime · Quantity 3
     Condition    S0.ContentVolume = Vial2mLOpenTime/RequiredCapabilities/Filling/PropertySet/FillVolume · S0.Stoppered   (hard, at the end; a bare Fluent)
     Constraints  Always  S0.Spoiled = false                                    "Never spoiled": the whole plan, so the unit is stoppered within 600 s
                                                                                (feature trajectory-constraints)
-    Preferences  InTolerance  weight 100:  S0.FillResult = lab:InTolerance     soft goal; 100 per unit that is out of tolerance (feature preferences)
-    Metric       minimize  Time + 10 * Cost + Penalty                          (feature metric)
-                   Time    = total-time (makespan, s)   Cost = total-cost (sum of the Costs)   Penalty = preference InTolerance
+    Preferences  InTolerance  S0.FillResult = lab:InTolerance                  soft goal, no weight: the terms are held directly (feature preferences)
+    Metric       Minimize  Time + 10 * Cost + 100 * Violations                  (feature metric; the Objective Minimize wraps Formula and Arguments)
+                   Time = total-time (makespan, s)   Cost = total-cost (sum of the Costs)
+                   Violations = preference InTolerance: its violation count, the number of units out of tolerance
 ```
 
 **How the pieces act together.** A unit that is open (not stoppered) has its `OpenTime` grow by the Process. If a plan leaves it
 open past `MaxOpenTime`, the Event sets `Spoiled`, which the Constraint forbids: so every plan must reach the press and stopper
 the unit within 600 s of opening it (the Process makes that a deadline the planner can compute, which a static condition
-cannot). The Preference is a soft goal: a plan may leave a fill out of tolerance, at a penalty of 100 in the Metric, which a
+cannot). The Preference is a soft goal: a plan may leave a fill out of tolerance, at 100 per violating unit in the Metric's formula (the
+preference itself has no weight, and `lab:InTolerance` is a reference to the individual, not a string), which a
 planner minimizes together with the makespan and the Costs; Stoppering's `Duration` and `Cost` are what `total-time` and
 `total-cost` add up. `Free` of the press is derived from the units' custody, so a line planner can ask for a free press
 without anything writing it.

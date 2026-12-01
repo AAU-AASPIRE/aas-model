@@ -1,3 +1,0 @@
-{
-  "findings": [{"code": "preference.weight", "severity": "error", "path": "Goal/Preferences/InTolerance"}]
-}

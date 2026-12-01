@@ -18,7 +18,8 @@ CD_NS = "{http://www.openmath.org/OpenMathCD}"
 ROLES = {"application", "binder", "constant", "attribution", "semantic-attribution", "error"}
 OWN = {"exec-conditions": {"unchanged"},
        "exec-effects": {"assign", "increase", "decrease", "measured", "clear", "add", "remove", "when", "oneOf"},
-       "exec-temporal": {"always", "sometime", "atMostOnce", "sometimeBefore", "sometimeAfter", "within"}}
+       "exec-temporal": {"always", "sometime", "atMostOnce", "sometimeBefore", "sometimeAfter", "within"},
+       "exec-metric": {"minimize", "maximize"}}
 
 
 def _definitions(cd: str) -> dict:
@@ -57,7 +58,7 @@ def test_the_label_table_covers_every_symbol_the_templates_use():
 
     symbols = {*CONDITION_OPERATORS.values(), *EFFECT_OPERATORS.values(), c.OM_AND, c.OM_OR, c.OM_NOT, c.OM_EXISTS, c.OM_FORALL,
                c.EXEC_WHEN, c.EXEC_ONE_OF, c.EXEC_ALWAYS, c.EXEC_SOMETIME, c.EXEC_AT_MOST_ONCE, c.EXEC_SOMETIME_BEFORE,
-               c.EXEC_SOMETIME_AFTER, c.EXEC_WITHIN}
+               c.EXEC_SOMETIME_AFTER, c.EXEC_WITHIN, c.EXEC_MINIMIZE, c.EXEC_MAXIMIZE}
     assert set(c.SYMBOL_LABELS) == symbols
     assert c.SYMBOL_LABELS[c.OM_GEQ] == "GreaterOrEqual" and c.SYMBOL_LABELS[c.EXEC_ONE_OF] == "OneOf"
     assert len(set(c.SYMBOL_LABELS.values())) == len(c.SYMBOL_LABELS)                  # a word names one symbol
@@ -103,3 +104,21 @@ def test_every_connective_and_constraint_of_the_fixtures_carries_its_symbol():
             elif isinstance(node, list):
                 stack.extend(node)
     assert seen == set(symbols.values())          # the fixtures use every connective and every constraint
+
+
+def test_every_objective_of_the_fixtures_carries_minimize_or_maximize_and_both_occur():
+    seen = []
+    for path in sorted((ROOT / "tests" / "fixtures" / "execution").glob("*/aas.json")):
+        stack = list(json.loads(path.read_text(encoding="utf-8"))["submodels"])
+        while stack:
+            node = stack.pop()
+            if isinstance(node, dict):
+                if _semantic(node) == c.METRIC_OBJECTIVE:
+                    carried = [k["value"] for r in node.get("supplementalSemanticIds", []) for k in r["keys"]]
+                    assert len(carried) == 1 and carried[0] in (c.EXEC_MINIMIZE, c.EXEC_MAXIMIZE), f"{path.parent.name}"
+                    assert node["idShort"] in ("Minimize", "Maximize")
+                    seen.append(carried[0])
+                stack.extend(node.values())
+            elif isinstance(node, list):
+                stack.extend(node)
+    assert set(seen) == {c.EXEC_MINIMIZE, c.EXEC_MAXIMIZE}
