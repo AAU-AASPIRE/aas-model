@@ -21,8 +21,8 @@
     "metric": {
       "direction": "minimize",
       "operand": {
-        "formula": {"+": [{"+": [{"alias": "Time"}, {"*": [{"number": 2.0}, {"alias": "Cost"}]}]}, {"alias": "Penalty"}]},
-        "arguments": {"Time": {"metric": "total-time"}, "Cost": {"metric": "total-cost"}, "Penalty": {"violations": "InTolerance"}}
+        "formula": {"+": [{"+": [{"argument": 0}, {"*": [{"number": 2.0}, {"argument": 1}]}]}, {"argument": 2}]},
+        "arguments": [{"metric": "total-time"}, {"metric": "total-cost"}, {"violations": "InTolerance"}]
       }
     },
     "features": ["metric", "preferences"]

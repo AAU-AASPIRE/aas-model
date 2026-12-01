@@ -35,8 +35,8 @@ from aas_model.submodel_templates.capability_description import (
 from aas_model.submodel_templates.execution import (
     Fluent,
     Body, condition, ConditionSet, effect, EffectSet, EndTerms, ExecutionCost, ExecutionDuration, Exists, fluent,
-    FormulaArgument, FormulaArguments, Not, PreTerms, QuantifiedVariable, SelfSubject, StateRelation, Subjects,
-    TermFormula, TermValue, UnitSubject,
+    FormulaOperand, formula_fields, Not, PreTerms, QuantifiedVariable, SelfSubject, StateRelation, Subjects,
+    TermValue, UnitSubject,
 )
 from aas_model.submodel_templates.knowledge import (
     Derivation, DerivationHolds, DynamicsCondition, DynamicsEffects, Event, Events, Knowledge, Process, Processes,
@@ -171,8 +171,8 @@ def stoppering_press() -> ArsoResource:
         return ModelReference(key=(*capability, Key(type_=SMC, value="PropertySet"), Key(type_=SMC, value=name),
                                    Key(type_="Property", value="Value")))
 
-    def arguments() -> FormulaArguments:
-        return FormulaArguments(argument={"Stroke": FormulaArgument(value=constant("Stroke")), "Speed": FormulaArgument(value=constant("Speed"))})
+    def stroke_per_speed(text: str) -> dict:
+        return formula_fields(FormulaOperand.of(text, Stroke=constant("Stroke"), Speed=constant("Speed")))
 
     press, vial = subject(0), subject(1)
     stoppering = ModuleCapabilityContainer(
@@ -194,9 +194,9 @@ def stoppering_press() -> ArsoResource:
             EffectSet=EffectSet(End=EndTerms(term={"Term_00": effect(_lab("Stoppered"), vial, "assign",
                                                                      _boolean(True), description="Unit stoppered")})),
             # The stroke takes Stroke / Speed, at least 2 s.
-            Duration=ExecutionDuration(Formula=TermFormula(value="max(2, Stroke / Speed)"), Arguments=arguments()),
+            Duration=ExecutionDuration(**stroke_per_speed("max(2, Stroke / Speed)")),
             # What a stoppering costs: the press time and one for the stopper.
-            Cost=ExecutionCost(Formula=TermFormula(value="Stroke / Speed + 1"), Arguments=arguments()),
+            Cost=ExecutionCost(**stroke_per_speed("Stroke / Speed + 1")),
         ))
     free = _ref(STATION_ID, "Variables", "Knowledge", "Free", "Derivation", "Subjects", "0", leaf="ReferenceElement")
     any_unit = _ref(STATION_ID, "Variables", "Knowledge", "Free", "Derivation", "Holds", "Term_00", "Term_00", "Variable",
@@ -225,8 +225,8 @@ def open_time_batch() -> Batch:
     the_unit = _ref(BATCH_ID, "Goal", "Subjects", "0", leaf="ReferenceElement")
     preference = _ref(BATCH_ID, "Goal", "Preferences", "InTolerance", leaf=SMC)
 
-    def metric(iri: str) -> FormulaArgument:
-        return FormulaArgument(value=ExternalReference(key=(Key(type_="GlobalReference", value=iri),)))
+    def metric(iri: str) -> ExternalReference:
+        return ExternalReference(key=(Key(type_="GlobalReference", value=iri),))
 
     return Batch(
         id_short="OpenTimeBatch0001AAS", id=BATCH_ID, display_name={"en": "Batch 0001 of open-time limited vials"},
@@ -252,10 +252,9 @@ def open_time_batch() -> Batch:
                                                                          description="Fill in tolerance")}),
                 Weight=PreferenceWeight(value="100.0"))}),
             # What the plan is judged by: its time, ten per unit of cost, and the preference's penalty.
-            Metric=GoalMetric(Direction=MetricDirection(value="minimize"),
-                              Formula=TermFormula(value="Time + 10 * Cost + Penalty"), Arguments=FormulaArguments(argument={
-                                  "Time": metric(METRIC_TOTAL_TIME), "Cost": metric(METRIC_TOTAL_COST),
-                                  "Penalty": FormulaArgument(value=preference)})),
+            Metric=GoalMetric(Direction=MetricDirection(value="minimize"), **formula_fields(FormulaOperand.of(
+                "Time + 10 * Cost + Penalty", Time=metric(METRIC_TOTAL_TIME), Cost=metric(METRIC_TOTAL_COST),
+                Penalty=preference))),
         ),
     )
 

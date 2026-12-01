@@ -61,8 +61,8 @@ from aas_model.submodel_templates.capability_description import (
 from aas_model.submodel_templates.control_component_instance import AcceptsReference, ParameterVariable
 from aas_model.submodel_templates.execution import (
     CarrierSubject, condition, ConditionSet, DuringTerms, effect, EffectSet, EndTerms, ExecutionDuration,
-    ExecutionSubject, FormulaArgument, FormulaArguments, InvariantTerms, OneOfEffects, Outcome, PreTerms,
-    RequirementSubject, SelfSubject, StateRelation, Subjects, TermFormula, TermValue, Translation, UnitSubject,
+    ExecutionSubject, FormulaOperand, formula_fields, InvariantTerms, OneOfEffects, Outcome, PreTerms,
+    RequirementSubject, SelfSubject, StateRelation, Subjects, TermValue, Translation, UnitSubject,
 )
 from aas_model.resource_template.translations import COMPLETED_REPLY, NO_INPUTS_CALL
 from aas_model.submodel_templates import Aimc, AimcMappingConfiguration, AimcMappingConfigurations
@@ -364,7 +364,7 @@ def filling_module() -> Module:
     # ── Capability Description ──────────────────────────────────────────────────────────────────────────────
     # Per component capability, what holds of it in this station: generalized by the component's own (in its AAS,
     # with what the component does anywhere), it adds the station's values and the conditions they set. A
-    # property of a subject in a formula is an Argument naming the subject, its meaning the property's.
+    # property of a subject in a formula is an Argument referencing the subject, its meaning the property's.
     axis = ExecutionSubject(display_name={"en": "Needle axis"},
                             value=ModelReference(key=(Key(type_="AssetAdministrationShell", value=LINEAR_AXIS),)))
     container = UnitSubject(display_name={"en": "Container in the nest"})
@@ -385,14 +385,12 @@ def filling_module() -> Module:
             Subjects=Subjects(value=[axis, container]),
             ConditionSet=ConditionSet(Invariant=InvariantTerms(term={"Term_00": condition(
                 f"{LAB}Position", _subject(POSITIONING, 0), "leq",
-                TermFormula(value="NestPosition - InnerBottomHeight - BottomClearance"),
-                description="Needle above the bottom",
-                Arguments=FormulaArguments(argument={
-                    "NestPosition": FormulaArgument(value=_property(POSITIONING, "NestPosition")),
-                    "InnerBottomHeight": FormulaArgument(value=_subject(POSITIONING, 1),
-                                                         supplemental_semantic_ids=[f"{LAB}InnerBottomHeight"]),
-                    "BottomClearance": FormulaArgument(value=_property(POSITIONING, "BottomClearance")),
-                }))})),
+                FormulaOperand.of(
+                    "NestPosition - InnerBottomHeight - BottomClearance",
+                    NestPosition=_property(POSITIONING, "NestPosition"),
+                    InnerBottomHeight=(_subject(POSITIONING, 1), f"{LAB}InnerBottomHeight"),
+                    BottomClearance=_property(POSITIONING, "BottomClearance")),
+                description="Needle above the bottom")})),
         ),
     )
 
@@ -401,7 +399,7 @@ def filling_module() -> Module:
     # needle's tip is in the liquid (OutletImmersion) follows from where the axis is, the container's geometry
     # and its content.
     dose_axis, dose_unit = _subject(DOSING, 0), _subject(DOSING, 1)
-    nest = FormulaArgument(value=_property(DOSING, "NestPosition"))
+    nest = _property(DOSING, "NestPosition")
     dosing = ModuleCapabilityContainer(
         Capability=Capability(supplemental_semantic_ids=[f"{LAB}Dosing"]),
         PropertySet={"PropertySet": StatedPropertySet(PropertyContainer={
@@ -421,25 +419,19 @@ def filling_module() -> Module:
                                                         _property(DOSING, "FillPosition"),
                                                         description="Needle at fill depth")}),
                 Invariant=InvariantTerms(term={"Term_00": condition(
-                    f"{LAB}Position", dose_axis, "geq", TermFormula(value="NestPosition - RimHeight + InsertDepth"),
-                    description="Needle inside the rim",
-                    Arguments=FormulaArguments(argument={
-                        "NestPosition": nest,
-                        "RimHeight": FormulaArgument(value=dose_unit, supplemental_semantic_ids=[f"{LAB}RimHeight"]),
-                        "InsertDepth": FormulaArgument(value=_property(DOSING, "InsertDepth")),
-                    }))}),
+                    f"{LAB}Position", dose_axis, "geq", FormulaOperand.of(
+                        "NestPosition - RimHeight + InsertDepth", NestPosition=nest,
+                        RimHeight=(dose_unit, f"{LAB}RimHeight"), InsertDepth=_property(DOSING, "InsertDepth")),
+                    description="Needle inside the rim")}),
             ),
             EffectSet=EffectSet(During=DuringTerms(term={"Term_00": effect(
                 f"{LAB}OutletImmersion", dose_unit, "assign",
-                TermFormula(value="Position - NestPosition + InnerBottomHeight"
-                                  " + 1000 * ContentVolume / (pi * InnerDiameter * InnerDiameter / 4)"),
-                description="Outlet immersion",
-                Arguments=FormulaArguments(argument={
-                    "Position": FormulaArgument(value=dose_axis, supplemental_semantic_ids=[f"{LAB}Position"]),
-                    "NestPosition": nest,
-                    **{name: FormulaArgument(value=dose_unit, supplemental_semantic_ids=[f"{LAB}{name}"])
-                       for name in ("InnerBottomHeight", "ContentVolume", "InnerDiameter")},
-                }))})),
+                FormulaOperand(
+                    "Position - NestPosition + InnerBottomHeight"
+                    " + 1000 * ContentVolume / (pi * InnerDiameter * InnerDiameter / 4)",
+                    {"Position": (dose_axis, f"{LAB}Position"), "NestPosition": nest,
+                     **{name: (dose_unit, f"{LAB}{name}") for name in ("InnerBottomHeight", "ContentVolume", "InnerDiameter")}}),
+                description="Outlet immersion")})),
         ),
     )
 
@@ -531,22 +523,19 @@ def filling_module() -> Module:
             })),
             # The steps one after the other: the needle down to the fill position and up again at the axis's speed,
             # the dose at the station's flow rate, the weighing.
-            Duration=ExecutionDuration(
-                Formula=TermFormula(value="2 * Position / Speed + Volume / FlowRate + Weighing"),
-                Arguments=FormulaArguments(argument={
-                    "Position": FormulaArgument(value=ModelReference(key=(
-                        *DISPENSING_STEPS, Key(type_=SMC, value="Step_0000"), Key(type_=SMC, value="Bindings"),
-                        Key(type_=SMC, value="Binding_0000"), Key(type_="Property", value="Value")))),
-                    "Speed": FormulaArgument(value=_property(AXIS_POSITIONING, "Speed")),
-                    "Volume": FormulaArgument(value=ModelReference(
-                        key=(*DISPENSING_START, Key(type_="Property", value="Volume")))),
-                    "FlowRate": FormulaArgument(value=ModelReference(key=(
-                        *DISPENSING_STEPS, Key(type_=SMC, value="Step_0001"), Key(type_=SMC, value="Bindings"),
-                        Key(type_=SMC, value="Binding_0001"), Key(type_="Property", value="Value")))),
-                    "Weighing": FormulaArgument(value=ModelReference(key=(
-                        *SCALE_WEIGHING, Key(type_=SMC, value="CapabilityRelations"),
-                        Key(type_=SMC, value="Duration"), Key(type_="Property", value="Value")))),
-                }),
+            Duration=ExecutionDuration(**formula_fields(FormulaOperand.of(
+                "2 * Position / Speed + Volume / FlowRate + Weighing",
+                Position=ModelReference(key=(
+                    *DISPENSING_STEPS, Key(type_=SMC, value="Step_0000"), Key(type_=SMC, value="Bindings"),
+                    Key(type_=SMC, value="Binding_0000"), Key(type_="Property", value="Value"))),
+                Speed=_property(AXIS_POSITIONING, "Speed"),
+                Volume=ModelReference(key=(*DISPENSING_START, Key(type_="Property", value="Volume"))),
+                FlowRate=ModelReference(key=(
+                    *DISPENSING_STEPS, Key(type_=SMC, value="Step_0001"), Key(type_=SMC, value="Bindings"),
+                    Key(type_=SMC, value="Binding_0001"), Key(type_="Property", value="Value"))),
+                Weighing=ModelReference(key=(
+                    *SCALE_WEIGHING, Key(type_=SMC, value="CapabilityRelations"),
+                    Key(type_=SMC, value="Duration"), Key(type_="Property", value="Value"))))),
             ),
             Translation=Translation.lua(FILLING_CALL, FILLING_REPLY),
         ),

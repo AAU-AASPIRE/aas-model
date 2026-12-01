@@ -552,6 +552,12 @@
                       },
                       "value": [
                         {
+                          "displayName": [
+                            {
+                              "language": "en",
+                              "text": "max(1, 2 · Volume)"
+                            }
+                          ],
                           "idShort": "Formula",
                           "modelType": "Property",
                           "semanticId": {
@@ -563,18 +569,19 @@
                             ],
                             "type": "ExternalReference"
                           },
-                          "value": "max(1, 2 * Volume)",
+                          "value": "max(1, 2 * $0)",
                           "valueType": "xs:string"
                         },
                         {
                           "description": [
                             {
                               "language": "en",
-                              "text": "The names the formula uses, each the element it stands for."
+                              "text": "What the formula's $0, $1, ... stand for, in order."
                             }
                           ],
                           "idShort": "Arguments",
-                          "modelType": "SubmodelElementCollection",
+                          "modelType": "SubmodelElementList",
+                          "orderRelevant": true,
                           "semanticId": {
                             "keys": [
                               {
@@ -584,9 +591,24 @@
                             ],
                             "type": "ExternalReference"
                           },
+                          "semanticIdListElement": {
+                            "keys": [
+                              {
+                                "type": "GlobalReference",
+                                "value": "https://smartproductionlab.aau.dk/execution/Term/Argument/1/0"
+                              }
+                            ],
+                            "type": "ExternalReference"
+                          },
+                          "typeValueListElement": "ReferenceElement",
                           "value": [
                             {
-                              "idShort": "Volume",
+                              "displayName": [
+                                {
+                                  "language": "en",
+                                  "text": "Volume"
+                                }
+                              ],
                               "modelType": "ReferenceElement",
                               "semanticId": {
                                 "keys": [

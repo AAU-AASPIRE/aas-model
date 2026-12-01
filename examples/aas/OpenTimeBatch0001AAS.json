@@ -866,6 +866,12 @@
               "valueType": "xs:string"
             },
             {
+              "displayName": [
+                {
+                  "language": "en",
+                  "text": "Time + 10 · Cost + Penalty"
+                }
+              ],
               "idShort": "Formula",
               "modelType": "Property",
               "semanticId": {
@@ -877,18 +883,19 @@
                 ],
                 "type": "ExternalReference"
               },
-              "value": "Time + 10 * Cost + Penalty",
+              "value": "$0 + 10 * $1 + $2",
               "valueType": "xs:string"
             },
             {
               "description": [
                 {
                   "language": "en",
-                  "text": "The names the formula uses, each the element it stands for."
+                  "text": "What the formula's $0, $1, ... stand for, in order."
                 }
               ],
               "idShort": "Arguments",
-              "modelType": "SubmodelElementCollection",
+              "modelType": "SubmodelElementList",
+              "orderRelevant": true,
               "semanticId": {
                 "keys": [
                   {
@@ -898,9 +905,24 @@
                 ],
                 "type": "ExternalReference"
               },
+              "semanticIdListElement": {
+                "keys": [
+                  {
+                    "type": "GlobalReference",
+                    "value": "https://smartproductionlab.aau.dk/execution/Term/Argument/1/0"
+                  }
+                ],
+                "type": "ExternalReference"
+              },
+              "typeValueListElement": "ReferenceElement",
               "value": [
                 {
-                  "idShort": "Time",
+                  "displayName": [
+                    {
+                      "language": "en",
+                      "text": "Time"
+                    }
+                  ],
                   "modelType": "ReferenceElement",
                   "semanticId": {
                     "keys": [
@@ -922,7 +944,12 @@
                   }
                 },
                 {
-                  "idShort": "Cost",
+                  "displayName": [
+                    {
+                      "language": "en",
+                      "text": "Cost"
+                    }
+                  ],
                   "modelType": "ReferenceElement",
                   "semanticId": {
                     "keys": [
@@ -944,7 +971,12 @@
                   }
                 },
                 {
-                  "idShort": "Penalty",
+                  "displayName": [
+                    {
+                      "language": "en",
+                      "text": "Penalty"
+                    }
+                  ],
                   "modelType": "ReferenceElement",
                   "semanticId": {
                     "keys": [

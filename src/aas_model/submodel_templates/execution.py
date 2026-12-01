@@ -305,7 +305,7 @@ FORMULA_RESERVED = frozenset({"pi", "min", "max"})       # the names of nums1#pi
 
 class IndexedFormula(NamedTuple):
     """An arithmetic operand as stored: text over ``$0``, ``$1``, ... and the arguments in order, each a (display name,
-    reference) pair, the reference alone, or a (display name, reference, meaning of the subject's property) triple."""
+    reference) pair, or a (display name, reference, meaning of the subject's property) triple."""
     text: str
     arguments: list
 
@@ -695,6 +695,11 @@ def operator_name(term) -> Optional[str]:
     return next((SYMBOL_NAMES[i] for i in term.supplemental_semantic_ids if i in SYMBOL_NAMES), None)
 
 
+def _is_formula(operand) -> bool:
+    """A Formula, also where a Property read back from JSON came up as a TermValue (the operand union does not tell them apart)."""
+    return isinstance(operand, TermFormula) or (isinstance(operand, TermValue) and operand.semantic_id == EXECUTION_TERM_FORMULA)
+
+
 def _number_text(text: str) -> str:
     try:
         return f"{float(text):g}"
@@ -764,7 +769,7 @@ class _Namer:
         operand = term.Term_01
         if isinstance(operand, Fluent):
             return self.fluent_name(operand)
-        if isinstance(operand, TermFormula):
+        if _is_formula(operand):
             return formula_view(operand.value, [(a.display_name or {}).get("en", "?") for a in term.Arguments.value]
                                 if term.Arguments is not None else [])
         if isinstance(operand, TermValueReference):
@@ -814,7 +819,7 @@ class _Namer:
                 term.Term_00.display_name = {"en": _fit(self.fluent_name(term.Term_00))}
                 if isinstance(term.Term_01, Fluent):
                     term.Term_01.display_name = {"en": _fit(self.fluent_name(term.Term_01))}
-                elif isinstance(term.Term_01, TermFormula):
+                elif _is_formula(term.Term_01):
                     term.Term_01.display_name = {"en": _fit(self.operand_name(term))}
 
 

@@ -16,12 +16,12 @@
               {"fluent": {"subject": {"subject": 0}, "property": "lab:Position"}},
               {
                 "formula": {
-                  "+": [{"-": [{"alias": "NestPosition"}, {"alias": "RimHeight"}]}, {"*": [{"number": 2.0}, {"pi": true}]}]
+                  "+": [{"-": [{"argument": 0}, {"argument": 1}]}, {"*": [{"number": 2.0}, {"pi": true}]}]
                 },
-                "arguments": {
-                  "NestPosition": {"element": "CapabilityDescription/AuxiliaryCapabilities/Dosing/PropertySet/NestPosition/Value"},
-                  "RimHeight": {"state": {"subject": 1, "property": "lab:RimHeight"}}
-                }
+                "arguments": [
+                  {"element": "CapabilityDescription/AuxiliaryCapabilities/Dosing/PropertySet/NestPosition/Value"},
+                  {"state": {"subject": 1, "property": "lab:RimHeight"}}
+                ]
               }
             ]
           }

@@ -362,7 +362,7 @@
                               "displayName": [
                                 {
                                   "language": "en",
-                                  "text": "Position(This axis) ≥ NestPosition - RimHeight + 2 * pi"
+                                  "text": "Position(This axis) ≥ NestPosition - RimHeight + 2 · pi"
                                 }
                               ],
                               "idShort": "Term_00",
@@ -469,6 +469,12 @@
                                   ]
                                 },
                                 {
+                                  "displayName": [
+                                    {
+                                      "language": "en",
+                                      "text": "NestPosition - RimHeight + 2 · pi"
+                                    }
+                                  ],
                                   "idShort": "Term_01",
                                   "modelType": "Property",
                                   "semanticId": {
@@ -480,18 +486,19 @@
                                     ],
                                     "type": "ExternalReference"
                                   },
-                                  "value": "NestPosition - RimHeight + 2 * pi",
+                                  "value": "$0 - $1 + 2 * pi",
                                   "valueType": "xs:string"
                                 },
                                 {
                                   "description": [
                                     {
                                       "language": "en",
-                                      "text": "The names the formula uses, each the element it stands for."
+                                      "text": "What the formula's $0, $1, ... stand for, in order."
                                     }
                                   ],
                                   "idShort": "Arguments",
-                                  "modelType": "SubmodelElementCollection",
+                                  "modelType": "SubmodelElementList",
+                                  "orderRelevant": true,
                                   "semanticId": {
                                     "keys": [
                                       {
@@ -501,9 +508,24 @@
                                     ],
                                     "type": "ExternalReference"
                                   },
+                                  "semanticIdListElement": {
+                                    "keys": [
+                                      {
+                                        "type": "GlobalReference",
+                                        "value": "https://smartproductionlab.aau.dk/execution/Term/Argument/1/0"
+                                      }
+                                    ],
+                                    "type": "ExternalReference"
+                                  },
+                                  "typeValueListElement": "ReferenceElement",
                                   "value": [
                                     {
-                                      "idShort": "NestPosition",
+                                      "displayName": [
+                                        {
+                                          "language": "en",
+                                          "text": "NestPosition"
+                                        }
+                                      ],
                                       "modelType": "ReferenceElement",
                                       "semanticId": {
                                         "keys": [
@@ -545,7 +567,12 @@
                                       }
                                     },
                                     {
-                                      "idShort": "RimHeight",
+                                      "displayName": [
+                                        {
+                                          "language": "en",
+                                          "text": "RimHeight"
+                                        }
+                                      ],
                                       "modelType": "ReferenceElement",
                                       "semanticId": {
                                         "keys": [

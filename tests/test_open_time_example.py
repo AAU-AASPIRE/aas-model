@@ -85,10 +85,10 @@ def test_the_press_has_a_derived_free_with_its_derivation_a_cost_and_a_min_max_d
     store = _store()
     press = store.get_item(f"{STATION_ID}/submodels/CapabilityDescription").get_referable(
         ["OfferedCapabilities", "Stoppering", "CapabilityRelations"])
-    assert press.get_referable("Duration").get_referable("Formula").value == "max(2, Stroke / Speed)"
+    assert press.get_referable("Duration").get_referable("Formula").value == "max(2, $0 / $1)"
     assert _semantic_id(press.get_referable("Duration")) == EXECUTION_DURATION
     assert _semantic_id(press.get_referable("Cost")) == EXECUTION_COST
-    assert set(u.id_short for u in press.get_referable("Cost").get_referable("Arguments").value) == {"Stroke", "Speed"}
+    assert [u.display_name["en"] for u in press.get_referable("Cost").get_referable("Arguments").value] == ["Stroke", "Speed"]
     free = store.get_item(f"{STATION_ID}/submodels/Variables").get_referable(["Knowledge", "Free"])
     derivation = free.get_referable("Derivation")
     assert _semantic_id(derivation) == STATE_DERIVATION
@@ -105,7 +105,8 @@ def test_the_batch_goal_has_a_constraint_a_preference_and_a_metric_over_what_it_
     assert _semantic_id(preference) == GOAL_PREFERENCE and float(preference.get_referable("Weight").value) == 100.0
     metric = goal.get_referable("Metric")
     assert _semantic_id(metric) == GOAL_METRIC and metric.get_referable("Direction").value == "minimize"
-    uses = {u.id_short: u.value for u in metric.get_referable("Arguments").value}
+    uses = {u.display_name["en"]: u.value for u in metric.get_referable("Arguments").value}
+    assert metric.get_referable("Formula").value == "$0 + 10 * $1 + $2"
     assert [k.value for k in uses["Time"].key] == [METRIC_TOTAL_TIME] and [k.value for k in uses["Cost"].key] == [METRIC_TOTAL_COST]
     assert uses["Penalty"].resolve(store) is preference
     assert set(uses) == {"Time", "Cost", "Penalty"}

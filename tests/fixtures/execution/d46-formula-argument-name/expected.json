@@ -1,0 +1,9 @@
+{
+  "findings": [
+    {
+      "code": "formula.argument-name",
+      "severity": "error",
+      "path": "CapabilityDescription/AuxiliaryCapabilities/Dosing/CapabilityRelations/ConditionSet/Pre/Term_00/Arguments/0"
+    }
+  ]
+}

@@ -253,7 +253,9 @@ def test_a_relation_may_compare_two_fluents_and_a_formula_names_its_arguments():
     restored = StateRelation.model_validate_json(pair.model_dump_json())
     assert type(restored.Term_01) is Fluent and restored.Term_01.supplemental_semantic_ids == [f"{LAB}Position"]
     pair = condition(f"{LAB}Position", subject, "geq", FormulaOperand("Limit * 2", {"Limit": other}))
-    assert pair.Term_01.value == "Limit * 2" and set(pair.Arguments.argument) == {"Limit"}
+    assert pair.Term_01.value == "$0 * 2" and pair.Term_01.display_name == {"en": "Limit · 2"}
+    assert [a.display_name["en"] for a in pair.Arguments.value] == ["Limit"]
+    assert FormulaOperand.of("max(Limit, 1) + pi * 2e3", Limit=other).indexed().text == "max($0, 1) + pi * 2e3"
 
 
 def test_display_names_are_generated_and_the_authors_words_are_kept_as_the_description():

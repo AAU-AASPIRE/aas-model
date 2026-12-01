@@ -14,11 +14,11 @@
             "args": [
               {"fluent": {"subject": {"subject": 0}, "property": "lab:Position"}},
               {
-                "formula": {"-": [{"min": [{"alias": "NestPosition"}, {"number": 80.0}]}, {"alias": "RimHeight"}]},
-                "arguments": {
-                  "NestPosition": {"element": "CapabilityDescription/AuxiliaryCapabilities/Dosing/PropertySet/NestPosition/Value"},
-                  "RimHeight": {"state": {"subject": 1, "property": "lab:RimHeight"}}
-                }
+                "formula": {"-": [{"min": [{"argument": 0}, {"number": 80.0}]}, {"argument": 1}]},
+                "arguments": [
+                  {"element": "CapabilityDescription/AuxiliaryCapabilities/Dosing/PropertySet/NestPosition/Value"},
+                  {"state": {"subject": 1, "property": "lab:RimHeight"}}
+                ]
               }
             ]
           }
@@ -30,11 +30,11 @@
       "during": [],
       "end": [],
       "duration": {
-        "formula": {"max": [{"number": 2.0}, {"/": [{"alias": "Volume"}, {"alias": "FlowRate"}]}, {"number": 0.5}]},
-        "arguments": {
-          "Volume": {"parameter": {"operation": "Skills/Dispense/Start/Start", "variable": "Volume"}},
-          "FlowRate": {"element": "CapabilityDescription/AuxiliaryCapabilities/Dosing/PropertySet/FlowRate/Value"}
-        }
+        "formula": {"max": [{"number": 2.0}, {"/": [{"argument": 0}, {"argument": 1}]}, {"number": 0.5}]},
+        "arguments": [
+          {"parameter": {"operation": "Skills/Dispense/Start/Start", "variable": "Volume"}},
+          {"element": "CapabilityDescription/AuxiliaryCapabilities/Dosing/PropertySet/FlowRate/Value"}
+        ]
       },
       "features": ["durative", "numeric"]
     }

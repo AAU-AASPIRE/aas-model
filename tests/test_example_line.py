@@ -161,7 +161,8 @@ def test_conditions_and_effects_are_term_trees_in_the_capability_relations():
     assert _operator(rim) == "geq" and rim.display_name["en"] == (
         "Position(Needle axis) ≥ NestPosition - RimHeight + InsertDepth")
     assert _subject(store, rim).display_name["en"] == "Needle axis"
-    rim_height = rim.get_referable(["Arguments", "RimHeight"])
+    rim_height = rim.get_referable("Arguments").value[1]
+    assert rim_height.display_name["en"] == "RimHeight" and rim.get_referable("Term_01").value == "$0 - $1 + $2"
     assert rim_height.value.resolve(store).display_name["en"] == "Container in the nest"
     assert _meaning(rim_height) == f"{LAB}RimHeight"
 
@@ -169,7 +170,7 @@ def test_conditions_and_effects_are_term_trees_in_the_capability_relations():
     assert _semantic_id(during) == EXECUTION_DURING
     immersion = during.get_referable("Term_00")
     assert _semantic_id(immersion) == EXECUTION_EFFECT and _term_meaning(immersion) == f"{LAB}OutletImmersion"
-    assert {use.id_short: _meaning(use) for use in immersion.get_referable("Arguments").value} == {
+    assert {use.display_name["en"]: _meaning(use) for use in immersion.get_referable("Arguments").value} == {
         "Position": f"{LAB}Position", "NestPosition": None, "InnerBottomHeight": f"{LAB}InnerBottomHeight",
         "ContentVolume": f"{LAB}ContentVolume", "InnerDiameter": f"{LAB}InnerDiameter"}
     weighing = description.get_referable(["AuxiliaryCapabilities", "Weighing"])
@@ -490,10 +491,10 @@ def _evaluate(store, term, unit: dict) -> float:
     if _semantic_id(operand) != EXECUTION_TERM_FORMULA:
         return float(operand.value)
     values = {}
-    for use in term.get_referable("Arguments").value:
+    for index, use in enumerate(term.get_referable("Arguments").value):
         used = use.value.resolve(store)
-        values[use.id_short] = unit[_meaning(use)] if isinstance(used, model.ReferenceElement) else float(used.value)
-    return eval(operand.value, {"__builtins__": {}}, {"pi": math.pi, **values})
+        values[f"a{index}"] = unit[_meaning(use)] if isinstance(used, model.ReferenceElement) else float(used.value)
+    return eval(operand.value.replace("$", "a"), {"__builtins__": {}}, {"pi": math.pi, **values})
 
 
 SATISFIABLE = {"eq": lambda low, high, b: low <= b <= high, "lt": lambda low, high, b: low < b,
@@ -725,10 +726,14 @@ def test_every_capability_of_the_line_says_how_long_it_takes():
     from aas_model.resource_instances.modules.filling_module import MODULE
     duration = _submodel(store, MODULE, "CapabilityDescription").get_referable(
         ["OfferedCapabilities", "Filling", "CapabilityRelations", "Duration"])
-    values = {use.id_short: float(use.value.resolve(store).value) for use in duration.get_referable("Arguments").value}
+    arguments = duration.get_referable("Arguments").value
+    values = {use.display_name["en"]: float(use.value.resolve(store).value) for use in arguments}
     values["Volume"] = 2.0                                            # the call's parameter
     assert values["Position"] == 40.0 and values["Speed"] == 12.5 and values["Weighing"] == 0.2
-    assert eval(duration.get_referable("Formula").value, {"__builtins__": {}}, values) == pytest.approx(8.6)
+    assert [use.display_name["en"] for use in arguments] == ["Position", "Speed", "Volume", "FlowRate", "Weighing"]
+    assert duration.get_referable("Formula").display_name["en"] == "2 · Position / Speed + Volume / FlowRate + Weighing"
+    numbers = {f"a{i}": values[use.display_name["en"]] for i, use in enumerate(arguments)}
+    assert eval(duration.get_referable("Formula").value.replace("$", "a"), {"__builtins__": {}}, numbers) == pytest.approx(8.6)
 
 
 def test_a_fond_planner_finds_the_outcomes_a_filling_can_have():

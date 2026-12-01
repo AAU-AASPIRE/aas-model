@@ -7,8 +7,8 @@
     "metric": {
       "direction": "maximize",
       "operand": {
-        "formula": {"alias": "Content"},
-        "arguments": {"Content": {"state": {"subject": 0, "property": "lab:ContentVolume"}}}
+        "formula": {"argument": 0},
+        "arguments": [{"state": {"subject": 0, "property": "lab:ContentVolume"}}]
       }
     },
     "features": ["metric", "numeric"]

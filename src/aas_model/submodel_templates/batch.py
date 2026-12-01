@@ -230,7 +230,7 @@ MetricDirection_t: TypeAlias = MetricDirection  # a field may share the class's 
 
 
 class GoalMetric(SubmodelElementCollection):
-    """What a plan is judged by: ``Formula`` over its ``Arguments``, minimized or maximized. An Argument stands for the makespan
+    """What a plan is judged by: ``Formula`` over its ``Arguments``, minimized or maximized. An Argument (``$0``, ``$1``, ... in the formula) stands for the makespan
     (an ExternalReference to ``METRIC_TOTAL_TIME``), the sum of the actions' Costs (``METRIC_TOTAL_COST``), the
     violation count of a preference (a ModelReference to the Preference), or a subject's property in the final state
     (a reference to an item of Subjects, with the property's meaning as supplemental semantic id)."""

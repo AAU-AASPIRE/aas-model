@@ -58,7 +58,7 @@ from aas_model.submodel_templates.execution import (  # noqa: E402
     ExecutionDuration, ExecutionSubject, Exists, ForAll, Fluent, FormulaOperand,
     InvariantTerms, Not, OneOfEffects, Or, Outcome, PlaceSubject, PostTerms, PreTerms, QuantifiedVariable,
     RequirementSubject, SelfSubject, StartTerms, StateRelation, Subjects, TermFormula, TermValue, TermValueReference,
-    Translation, UnitSubject, When, WhenCondition, WhenThen, formula_arguments,
+    Translation, UnitSubject, When, WhenCondition, WhenThen, IndexedFormula, formula_fields,
 )
 from aas_model.submodel_templates.execution import condition as exec_condition  # noqa: E402
 from aas_model.submodel_templates.execution import effect as exec_effect, fluent as exec_fluent  # noqa: E402
@@ -256,8 +256,7 @@ def iri(x: str) -> TermValue:
     return TermValue(value=x, value_type="xs:anyURI")
 
 
-Formula = FormulaOperand                   # an arithmetic operand: its text and what each name stands for
-arguments = formula_arguments
+Formula = FormulaOperand                   # an arithmetic operand: its text and what each name stands for (the i-th becomes $i)
 
 
 def _operand(operand) -> dict:
@@ -267,7 +266,7 @@ def _operand(operand) -> dict:
         return {"Value": operand}
     if isinstance(operand, ModelReference):
         return {"ValueReference": TermValueReference(value=operand)}
-    return {"Formula": TermFormula(value=operand.text), "Arguments": arguments(operand.arguments)}
+    return formula_fields(operand)
 
 
 # What the fixtures' authors say in words about a term is its description; its display name is generated.
@@ -786,7 +785,7 @@ def total(iri_: str) -> ExternalReference:
 
 
 def metric(direction: str, text: str, table: dict) -> GoalMetric:
-    return GoalMetric(Direction=MetricDirection(value=direction), Formula=TermFormula(value=text), Arguments=arguments(table))
+    return GoalMetric(Direction=MetricDirection(value=direction), **formula_fields(FormulaOperand(text, table)))
 
 
 def preference_ref(batch: str, name: str) -> ModelReference:
@@ -1050,12 +1049,13 @@ def d16(name):
         condition("Content at least a sum", CV, cap.subject(0), "geq", Formula("2 +* 3", {}))]))
 
 
-@fixture("d17-formula-alias")
+@fixture("d17-formula-argument")
 def d17(name):
+    """The text uses ``$1``, and there is one argument."""
     return dosing(name, lambda cap: cap.build(
         [unit()], properties={"FillVolume": (2.0, lab("FillVolume"))}, pre=[
             condition("Content at least the volume", CV, cap.subject(0), "geq",
-                      Formula("Volume + Other", {"Volume": cap.prop("FillVolume")}))]))
+                      IndexedFormula("$0 + $1", [("Volume", cap.prop("FillVolume"))]))]))
 
 
 @fixture("d18-formula-unused")
@@ -1064,6 +1064,17 @@ def d18(name):
         [unit()], properties={"FillVolume": (2.0, lab("FillVolume"))}, pre=[
             condition("Content at least the volume", CV, cap.subject(0), "geq",
                       Formula("Volume", {"Volume": cap.prop("FillVolume"), "Spare": cap.prop("FillVolume")}))]))
+
+
+@fixture("d46-formula-argument-name")
+def d46(name):
+    """An argument without a display name."""
+    def build(cap):
+        term = condition("Content at least the volume", CV, cap.subject(0), "geq",
+                         Formula("Volume", {"Volume": cap.prop("FillVolume")}))
+        term.Arguments.value[0].display_name = None
+        cap.build([unit()], properties={"FillVolume": (2.0, lab("FillVolume"))}, pre=[term])
+    return dosing(name, build)
 
 
 @fixture("d19-formula-linear")

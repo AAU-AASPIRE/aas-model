@@ -1,5 +1,16 @@
 # The execution model: specification
 
+> **Draft 7, 1 Dec 2026** makes a formula's arguments positional, in the style of Subjects. `Arguments` is a **SubmodelElementList**
+> (semanticIdListElement `exec:Term/Argument`) of ReferenceElements without idShort, each with an English displayName saying what it is
+> (`Position`, `Inner bottom height`), and the formula's text refers to them by index: `$0`, `$1`, ... (0-based, the list's index, as a
+> term references `Subjects/<i>`). Names in the text are gone; `pi`, `min` and `max` stay. Why: it is consistent with Subjects (a list, a
+> displayName authored and required, a reference by index); an idShort of an Argument no longer has to be a valid idShort or avoid the
+> reserved `pi`, `min`, `max`; and two formulas merged at the levels of a specialization (section 10) cannot collide by name. The
+> displayName of the `Formula` Property is a **generated readable view** with the arguments' names put in (`2 · Position / Speed + Volume /
+> FlowRate + Weighing`), by the rule of 5.9; no consumer reads it. `formula.alias` is renamed `formula.argument` (an index with no
+> argument) and `formula.argument-name` is new. Sections 2, 5.1, 5.5, 5.9, 6, 8.3, 11, 15 and 16 change; formulas in relations and
+> effects (`Term_01` with its sibling `Arguments`), a Duration, a Cost, a Metric and an Initial (as 5.1 lets it be a formula) all use the list.
+>
 > **Draft 6, 30 Nov 2026** moves the operator out of the atom and makes the state variable a term of its own. A **Fluent**
 > (`exec:Fluent`) is one property of one subject and nothing else: the `Subject` and, as its supplemental semanticId, the
 > property's meaning. A condition is a **relation** (`exec:Relation`) and an effect an **effect** (`exec:Effect`): nodes whose
@@ -68,8 +79,7 @@ matching only), and how the tree is built (Phases 6 and 7).
   `…/variables/Knowledge/1/0`; goals `…/goal/Condition/1/0`.
 - **Meaning** (which property, which outcome, what a requirement is) is a supplemental semanticId from the lab
   vocabulary (`lab:` = `https://smartproductionlab.aau.dk/semantics/`, AAU-AASPIRE/ontologies). Nothing is
-  matched by idShort or display name: an idShort like `Term_00` only orders, and a display name is for people, with one
-  exception: the idShorts in `Arguments` are the names a formula uses (5.5).
+  matched by idShort or display name: an idShort like `Term_00` only orders, and a display name is for people.
 - **Symbol** (what an operation is: an operator, a connective, a trajectory constraint) is an
   OpenMath symbol IRI `<CDBase>/<cd>#<name>`: with CDBase `http://www.openmath.org/cd` for OpenMath's own dictionaries
   (`relation1#geq`), with CDBase `https://smartproductionlab.aau.dk/cd` for the lab's (`exec-effects#assign`). The rule
@@ -171,11 +181,12 @@ id would move that rule into the symbol's prefix.
 In a relation or effect the `Formula` Property is itself `Term_01` (its `Arguments` beside it); in a Duration, a Cost, a Metric
 and an Initial the operand keeps the names `Value`, `Formula` and `Arguments`, as there is nothing to order.
 
-An `Argument` is a ReferenceElement whose idShort is the name the formula uses; its value is any of the references above, or a **subject's
+An `Argument` is an item of the formula's `Arguments` list (a ReferenceElement without idShort, with an English display name that says what it is,
+and that the formula's text names by its index `$i`); its value is any of the references above, or a **subject's
 property**: a reference to a Subjects item (or quantifier Variable) with the property's meaning as the Argument's
 supplemental semanticId (`RimHeight → Subjects/1`, `lab:RimHeight`). That reads the subject's state variable (or, for
 a unit, a constant of its product type: section 7). It is the pair a Fluent holds, in the one element a ReferenceElement is; an
-Argument stays a ReferenceElement (a name and a reference, no children).
+Argument stays a ReferenceElement (a reference, no children).
 
 A reference never points at a state variable's declaration; state is read through a subject and a meaning.
 
@@ -268,29 +279,32 @@ with a word.
 ### 5.5 Formulas
 
 A computed operand is a **`Formula`** (`exec:Term/Formula`), a Property of `xs:string` holding infix text (in a relation or
-effect it is `Term_01`), beside an **`Arguments`** SMC (`exec:Term/Arguments`) of ReferenceElements (`exec:Term/Argument`). The idShort of each Argument is a name the
-formula uses, and its value is what the name stands for (the forms of 5.1: a parameter, a property of the capability, an Operation
-variable, a subject's property with its meaning as supplemental semanticId; in a Metric also the references of 8.3). **A name binds
-only to the formula's own Arguments**: never to an idShort elsewhere, never to an enclosing formula's, never by display name. The
-formula is the only text in the model besides identifiers (W3C EBNF):
+effect it is `Term_01`), beside an **`Arguments`** SML (`exec:Term/Arguments`, as Subjects is one) of ReferenceElements (`exec:Term/Argument`) without idShort. The formula
+refers to an Argument by its **index** in the list, `$0` for the first, and its value is what the index stands for (the forms of 5.1: a
+parameter, a property of the capability, an Operation variable, a subject's property with its meaning as supplemental semanticId; in a
+Metric also the references of 8.3). The display name of each Argument (English, required [`formula.argument-name`]) says what it is, and
+nothing binds by it: **an index binds only to the formula's own Arguments**, as a `Subjects/<i>` reference binds to the capability's
+Subjects. Why indexes and not names (draft 7): it is the style of Subjects; there is no idShort to validate and no reserved word to
+avoid (`pi`, `min`, `max` were not allowed as names); and merging the formulas of two levels of a specialization cannot make two names
+collide. The formula is the only text in the model besides identifiers (W3C EBNF):
 
 ```ebnf
 Formula    ::= Term ( ( "+" | "-" ) Term )*
 Term       ::= Factor ( ( "*" | "/" ) Factor )*
-Factor     ::= Number | "pi" | Name | Function | "(" Formula ")" | "-" Factor
+Factor     ::= Number | "pi" | Alias | Function | "(" Formula ")" | "-" Factor
 Function   ::= ( "min" | "max" ) "(" Formula ( "," Formula )+ ")"     /* two or more arguments */
 Number     ::= Digit+ ( "." Digit+ )? ( [eE] [+-]? Digit+ )?
-Name       ::= [A-Za-z_] [A-Za-z0-9_]*     /* an idShort in this formula's Arguments; "pi", "min" and "max" are not names */
+Alias      ::= "$" Digit+                  /* the 0-based index of an item of this formula's Arguments */
 ```
 
 Whitespace between tokens is ignored; `min`, `max` and `pi` are the names of OpenMath's `minmax1#min`, `minmax1#max` and
-`nums1#pi` and are reserved (no Argument may be called so). The formula must parse [`formula.syntax`], every name in it must be
-an Argument [`formula.alias`], and every Argument should be used [`formula.unused`, warning]. The parse is the reading's AST
+`nums1#pi`. The formula must parse [`formula.syntax`], every index in it must be an Argument [`formula.argument`], every Argument must have an
+English display name [`formula.argument-name`], and every Argument should be used [`formula.unused`, warning]. The parse is the reading's AST
 (15): `+`, `-`, `*` and `/` binary and left-associative (`a + b + c` is `(a + b) + c`), unary minus `neg`, `min` and `max` of two
 or more, numbers as floats. Numbers are in the unit of the property the term is about (its concept description); literals carry no
 units, and the author converts (`1000 * ContentVolume` for mL to mm³).
 
-**Linearity** is a rule on the parsed formula. It is linear in every name whose Argument is a state variable some effect in the
+**Linearity** is a rule on the parsed formula. It is linear in every index whose Argument is a state variable some effect in the
 domain changes [`formula.linear`]: two such names multiplied, or one divided by another's value, are refused (a `*` node with two
 or more of them, or a `/` whose divisor reads one); constants and parameters may multiply and divide freely. `min` and `max`
 (draft 2: `max(2, Stroke / Speed)`) are piecewise linear, so a planner that handles a changing state only through linear terms
@@ -298,6 +312,9 @@ cannot take them over one: a `min` or `max` over a changing state counts as **no
 time (an Invariant, a Process's condition, an Event's condition) [`formula.linear`]. Over constants and parameters it is allowed
 anywhere, and over a changing state where the value is read at one instant (a Pre, a Post, an effect's operand, a Duration, a
 Cost, a goal's condition and metric).
+
+**The readable view.** The displayName of the `Formula` Property is the text with each `$i` replaced by the display name of the i-th Argument and
+each ` * ` shown as ` · ` (5.9): `2 · Position / Speed + Volume / FlowRate + Weighing`. Generated, never authored, read by no consumer.
 
 **Views.** A renderer may show a formula as MathML (Presentation, for people; or Content, for tools that want a tree), built from
 the parse: a view, for example a plugin of the web UI later, never stored and never read by a consumer. The one-line view of an
@@ -358,6 +375,7 @@ says in words about a term is its **description** (`Unit stoppered`, `Needle ins
 
 | Term | Display name | Example |
 |---|---|---|
+| Formula | the text with each `$i` replaced by the English display name of the i-th Argument (authored, like a subject's), ` * ` shown as ` · ` (5.5) | `2 · Position / Speed + Volume / FlowRate + Weighing` |
 | Fluent | `<property>(<subject>)`: the local name of the meaning's IRI (after the last `/`, `#` or `:`) and the English display name of the subject (a quantifier's Variable has its own) | `Stoppered(Unit)` |
 | relation `eq` `neq` `lt` `leq` `gt` `geq` | `<Fluent> <sign> <operand>`, the sign `=` `≠` `<` `≤` `>` `≥` | `Position(Needle axis) ≥ FillPosition`, `ContentVolume(Unit) = 0`, `Stoppered(Unit) = false` |
 | relation `in` `notin` | `<operand> ∈ <Fluent>`, `<operand> ∉ <Fluent>` | `Unit ∈ Carrying(Tray)` |
@@ -371,9 +389,9 @@ says in words about a term is its **description** (`Unit stoppered`, `Needle ins
 
 The **operand** reads: a `Value`: a number as its shortest decimal (`0`, `2.5`), a boolean `true` or `false`, a reference as the local
 name of its IRI (`InTolerance`), a string as it is; a `ValueReference`: the display name of the subject it names, else the idShort of
-the element it names (its parent's where that is `Value`: `FillPosition`); a `Formula`: its text; a Fluent: its own name. A name
-longer than 128 characters (an AAS name type) ends in `…`. A Subjects item's or a Variable's display name is authored and required
-(4, 5.3), a constraint's and a preference's too (8.1, 8.2: named collections, not terms).
+the element it names (its parent's where that is `Value`: `FillPosition`); a `Formula`: its readable view; a Fluent: its own name. A name
+longer than 128 characters (an AAS name type) ends in `…`. A Subjects item's, a Variable's and a formula Argument's display name is authored and required
+(4, 5.3, 5.5), a constraint's and a preference's too (8.1, 8.2: named collections, not terms).
 
 ## 6. Example (the module's Dosing, as aas-model has it)
 
@@ -383,8 +401,8 @@ Dosing  (FillingModule, AuxiliaryCapabilities)        RealizedBy Pump/Skills/Dis
   S1 Container in the nest → …/Product                            (run-time: a unit)
   Pre        S0.Position ≥ PropertySet/FillPosition                                      "Needle at fill depth"
   Invariant  S0.Position ≥ NestPosition − RimHeight + InsertDepth                        "Needle inside the rim"
-               Arguments NestPosition → PropertySet/NestPosition · RimHeight → S1 · lab:RimHeight
-               InsertDepth → PropertySet/InsertDepth
+               Arguments  $0 "NestPosition" → PropertySet/NestPosition · $1 "RimHeight" → S1 · lab:RimHeight
+               $2 "InsertDepth" → PropertySet/InsertDepth     (text: $0 - $1 + $2)
   During     S1.OutletImmersion := Position − NestPosition + InnerBottomHeight
                                    + 1000 · ContentVolume / (pi · InnerDiameter² / 4)    "Outlet immersion"
 ```
@@ -513,7 +531,7 @@ costs the Weight, **per violating unit**, in the Metric.
 `Metric` (`…/goal/Metric/1/0`) says what a plan is judged by: `Direction` (`minimize` or `maximize`) and a `Formula` with `Arguments`
 (5.5; `min` and `max` allowed). An Argument stands for one of:
 
-| Argument | Reference | Value |
+| Argument (its display name says which) | Reference | Value |
 |---|---|---|
 | `total-time` | ExternalReference to `exec:Metric/TotalTime/1/0` | the plan's makespan, seconds |
 | `total-cost` | ExternalReference to `exec:Metric/TotalCost/1/0` | the sum of its actions' Costs (5.8) |
@@ -583,7 +601,8 @@ path of the element. Fixture group D holds one invalid model per code.
 | `operator.during` | error | During only `exec-effects#assign` | 5.4 |
 | `operator.equal-measured` | warning | no `relation1#eq` on a measured property | 5.4 |
 | `formula.syntax` | error | the formula parses | 5.5 |
-| `formula.alias` | error | every name in the formula is an Argument of its own `Arguments` | 5.5 |
+| `formula.argument` | error | every index `$i` in the formula is an item of its own `Arguments` | 5.5 |
+| `formula.argument-name` | error | every Argument has an English display name | 5.5 |
 | `formula.unused` | warning | every Argument is used by the formula | 5.5 |
 | `formula.linear` | error | the parsed formula is linear in the states that change; no `min`/`max` over one where it is watched over time | 5.5 |
 | `effect.conflict` | error | no two assigns of one variable in one phase | 5.6 |
@@ -811,9 +830,9 @@ these paths unique across its AASs (a reader of a whole line keys by AAS id and 
   `Skills/Dispense/Start/Start`, the command's collection, then its Operation); `{"element": "<idShort path>"}` (a constant of the same AAS, its path from the
   submodel's idShort; of another AAS `{"element": "<submodel id>#<idShortPath>"}`, the form of section 13); `{"state": {"subject": i,
   "property": IRI}}` or `{"state": {"variable": "v0", "property": IRI}}` (a subject's or a quantifier variable's
-  property, in Arguments only); `{"formula": AST, "arguments": {"Name": operand}}` (draft 5: the key is `arguments`, the idShorts of the
-  Arguments, one entry for each, each an operand and none a formula) with AST `{"number": x}`, `{"pi": true}`, `{"alias": "X"}` (a
-  name of the formula, a key of `arguments`), `{"neg": AST}`, `{"+": [AST, AST]}`, `{"-": [AST, AST]}`, `{"*": [AST, AST]}` and
+  property, in Arguments only); `{"formula": AST, "arguments": [operand, ...]}` (draft 7: the list of the Arguments in order, each an operand and none a
+  formula; their display names are not in the reading) with AST `{"number": x}`, `{"pi": true}`, `{"argument": i}` (the index `$i` of the text, an
+  index of `arguments`), `{"neg": AST}`, `{"+": [AST, AST]}`, `{"-": [AST, AST]}`, `{"*": [AST, AST]}` and
   `{"/": [AST, AST]}` of exactly two, left-associative as parsed, `{"min": [AST, ...]}` and `{"max": [AST, ...]}` of two or more,
   brackets not in the tree.
 - **Duration:** an operand, or `null` where none is stated (5.7's rule 2 is an evaluator's, not the reader's).
@@ -840,7 +859,7 @@ these paths unique across its AASs (a reader of a whole line keys by AAS id and 
   "sometimeAfter" | "within", …}` with `"condition": [terms]` (always, sometime, atMostOnce, within), `"trigger": [terms]` and
   `"witness": [terms]` (sometimeBefore, sometimeAfter) and `"time": 600.0` (within; a float, seconds). `preferences` is
   `[{"id": idShort, "weight": 5.0, "condition": [terms]}]` (`weight` absent where the model has none). `metric` is
-  `{"direction": "minimize" | "maximize", "operand": {"formula": AST, "arguments": {…}}}`, whose arguments are operands, or
+  `{"direction": "minimize" | "maximize", "operand": {"formula": AST, "arguments": […]}}`, whose arguments are operands, or
   `{"metric": "total-time"}`, `{"metric": "total-cost"}`, `{"violations": "<Preference id>"}` (its penalty, 8.3) and the state
   operand `{"state": {"subject": i, "property": IRI}}` of 5.1.
 - **Dynamics** (draft 2): `"dynamics": {"<path>": {"aas": id, "kind": "process" | "event", "subjects": […], "condition": [terms],
@@ -856,8 +875,8 @@ these paths unique across its AASs (a reader of a whole line keys by AAS id and 
   reported at the operand `Term_01`, `structure.operand` at the relation or effect, `fluent.not-boolean` at the bare Fluent. What breaks a kind's shape and has
   no code of its own (a missing `Variable`, `Body`, `Condition` or `Then`; a relation or effect whose operator symbol is missing or not in the
   kind's list (5.4; reported at the node); a Fluent with a child besides its `Subject`; a connective or constraint without its own symbol; an `Or` or a `OneOf` with fewer than two members; an unknown term semanticId) is `structure.kind`; a missing
-  `Subject` is `reference.subject`; `formula.alias` is reported once per formula, at its `Formula` (`Term_01` in a relation or effect), `formula.unused` at the unused `Arguments/<name>`, `formula.syntax` and `formula.linear` at the `Formula`, `metric.unknown` at the Argument.
-- **Whose findings.** The reader reports the `structure.*`, `reference.*` and `formula.syntax`, `formula.alias` and `formula.unused` codes as it reads, and never raises; the other codes are the validator's, over the reading. A valid fixture has none; an invalid fixture (group D) states exactly its one finding and
+  `Subject` is `reference.subject`; `formula.argument` is reported once per formula, at its `Formula` (`Term_01` in a relation or effect), `formula.unused` at the unused `Arguments/<i>`, `formula.argument-name` at `Arguments/<i>`, `formula.syntax` and `formula.linear` at the `Formula`, `metric.unknown` at the Argument.
+- **Whose findings.** The reader reports the `structure.*`, `reference.*` and `formula.syntax`, `formula.argument`, `formula.argument-name` and `formula.unused` codes as it reads, and never raises; the other codes are the validator's, over the reading. A valid fixture has none; an invalid fixture (group D) states exactly its one finding and
   may leave the rest of the reading out.
 
 ## 16. Where aas-model differs, and what Phase 1 changes
@@ -880,6 +899,13 @@ these paths unique across its AASs (a reader of a whole line keys by AAS id and 
   not lost, because a name binds only to its own formula's Arguments and the check is `formula.alias` and `formula.unused`. The reading's
   `uses` is renamed `arguments` (15). Fixtures d16 to d18 are back (`formula.syntax`, `formula.alias`, `formula.unused`); d40 and d41
   (arity and unknown arithmetic symbol) are gone, as nothing is left for them to check; d42 stays.
+- **Draft 7 supersedes draft 5's named Arguments** (a Subjects-style list): `FormulaArguments` is a SubmodelElementList (`type_value_list_element`
+  ReferenceElement, `semantic_id_list_element` `exec:Term/Argument`) of `FormulaArgument`s without idShort, each with a display name; the text
+  uses `$i`; `FormulaOperand.of("2 * Position / Speed", Position=ref, ...)` writes the indexes and the names for authoring. The grammar's Name
+  is gone (Alias is `"$" Digit+`). The reading's `arguments` is a list and the AST leaf `{"alias": "X"}` is `{"argument": i}`; the names are not in
+  the reading (display names are for people, 5.9). `formula.alias` is `formula.argument`; fixture d17 is renamed `d17-formula-argument`, d46
+  (`formula.argument-name`) is new, and a06, a12, a14, a15, a17, c07, c08 and d18 move. **Cost:** an Argument's meaning is no longer visible in
+  the text (`$1`), only in its display name; the generated view of the Formula restores it for people.
 - **`structure.rate`** now also admits a Process's effects (7.1).
 - **Draft 4 supersedes draft 3's operator words** with symbol IRIs (5.4): aas-model's `ConditionOperator` and `EffectOperator` are Properties of
   valueType `xs:anyURI` whose allowed values are the IRIs (`ConditionOperator.of("geq")` builds one from its name), And, Or, Not, Exists,

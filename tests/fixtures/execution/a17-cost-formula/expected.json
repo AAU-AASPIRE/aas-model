@@ -22,8 +22,8 @@
       ],
       "duration": null,
       "cost": {
-        "formula": {"max": [{"number": 1.0}, {"*": [{"number": 2.0}, {"alias": "Volume"}]}]},
-        "arguments": {"Volume": {"parameter": {"operation": "Skills/Dispense/Start/Start", "variable": "Volume"}}}
+        "formula": {"max": [{"number": 1.0}, {"*": [{"number": 2.0}, {"argument": 0}]}]},
+        "arguments": [{"parameter": {"operation": "Skills/Dispense/Start/Start", "variable": "Volume"}}]
       },
       "features": ["action-costs", "numeric"]
     }

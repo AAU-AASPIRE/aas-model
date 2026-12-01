@@ -95,7 +95,7 @@ def test_the_groups_are_there():
 
 
 def test_the_codes_and_features_are_read_from_the_specification():
-    assert len(_finding_codes()) == 40 and _finding_codes()["level.incomplete"] == "warning"
+    assert len(_finding_codes()) == 41 and _finding_codes()["level.incomplete"] == "warning"
     assert len(_features()) == 19 and {"non-deterministic", "action-costs", "trajectory-constraints", "preferences", "metric",
                                        "processes", "events", "derived"} <= _features()
 
@@ -163,25 +163,25 @@ def _one_key(value, allowed: set, where: str) -> tuple:
     return next(iter(value.items()))
 
 
-def _ast(value, aliases: set, where: str):
-    key, body = _one_key(value, {"number", "pi", "alias", "neg"} | OPERATORS_OF_AST | FUNCTIONS_OF_AST, where)
+def _ast(value, used: set, where: str):
+    key, body = _one_key(value, {"number", "pi", "argument", "neg"} | OPERATORS_OF_AST | FUNCTIONS_OF_AST, where)
     if key in FUNCTIONS_OF_AST:
         _check(isinstance(body, list) and len(body) >= 2, f"{where}: {key} has two arguments or more")
         for part in body:
-            _ast(part, aliases, where)
+            _ast(part, used, where)
     elif key == "number":
         _check(isinstance(body, float), f"{where}: a number is a float")
     elif key == "pi":
         _check(body is True, f"{where}: pi is true")
-    elif key == "alias":
-        _check(isinstance(body, str), f"{where}: an alias is a name")
-        aliases.add(body)
+    elif key == "argument":
+        _check(isinstance(body, int) and not isinstance(body, bool) and body >= 0, f"{where}: an argument is an index")
+        used.add(body)
     elif key == "neg":
-        _ast(body, aliases, where)
+        _ast(body, used, where)
     else:
         _check(isinstance(body, list) and len(body) == 2, f"{where}: {key} has two operands")
         for part in body:
-            _ast(part, aliases, where)
+            _ast(part, used, where)
 
 
 def _operand(value, where: str, subjects: int, variables: set, uses: bool = False, metric: bool = False,
@@ -190,13 +190,13 @@ def _operand(value, where: str, subjects: int, variables: set, uses: bool = Fals
                                  "state", "formula", "metric", "violations", "fluent"}, where) if "formula" not in value else ("formula", None)
     if key == "formula":
         _check(set(value) == {"formula", "arguments"}, f"{where}: a formula has its arguments")
-        aliases: set = set()
-        _ast(value["formula"], aliases, where)
-        _check(isinstance(value["arguments"], dict) and set(value["arguments"]) == aliases,
-               f"{where}: arguments {sorted(value['arguments'])} are not the aliases {sorted(aliases)}")
-        for alias, use in value["arguments"].items():
+        used: set = set()
+        _ast(value["formula"], used, where)
+        _check(isinstance(value["arguments"], list) and used == set(range(len(value["arguments"]))),
+               f"{where}: the {len(value['arguments'])} arguments are not the indexes {sorted(used)} the formula uses")
+        for index, use in enumerate(value["arguments"]):
             _check("formula" not in use, f"{where}: an argument is no formula")
-            _operand(use, f"{where}/{alias}", subjects, variables, uses=True, metric=metric)
+            _operand(use, f"{where}/{index}", subjects, variables, uses=True, metric=metric)
         return
     {"fluent": lambda: (_check(fluent, f"{where}: a fluent operand is for a relation's or effect's second argument"),
                         _fluent(value, where, subjects, variables)),
@@ -339,7 +339,7 @@ def _goal(goal: dict, features: set):
         _check("formula" in metric["operand"], "goal/metric: a formula")
         _operand(metric["operand"], "goal/metric", len(goal["subjects"]), set(), metric=True)
         names = {p["id"] for p in goal.get("preferences", [])}
-        for use in metric["operand"]["arguments"].values():
+        for use in metric["operand"]["arguments"]:
             _check("violations" not in use or use["violations"] in names, "goal/metric: a preference of the goal")
     if "features" in goal:
         _check(goal["features"], "goal/features: absent where empty")

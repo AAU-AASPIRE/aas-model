@@ -584,6 +584,12 @@
                                   ]
                                 },
                                 {
+                                  "displayName": [
+                                    {
+                                      "language": "en",
+                                      "text": "min(NestPosition, 80) - RimHeight"
+                                    }
+                                  ],
                                   "idShort": "Term_01",
                                   "modelType": "Property",
                                   "semanticId": {
@@ -595,18 +601,19 @@
                                     ],
                                     "type": "ExternalReference"
                                   },
-                                  "value": "min(NestPosition, 80) - RimHeight",
+                                  "value": "min($0, 80) - $1",
                                   "valueType": "xs:string"
                                 },
                                 {
                                   "description": [
                                     {
                                       "language": "en",
-                                      "text": "The names the formula uses, each the element it stands for."
+                                      "text": "What the formula's $0, $1, ... stand for, in order."
                                     }
                                   ],
                                   "idShort": "Arguments",
-                                  "modelType": "SubmodelElementCollection",
+                                  "modelType": "SubmodelElementList",
+                                  "orderRelevant": true,
                                   "semanticId": {
                                     "keys": [
                                       {
@@ -616,9 +623,24 @@
                                     ],
                                     "type": "ExternalReference"
                                   },
+                                  "semanticIdListElement": {
+                                    "keys": [
+                                      {
+                                        "type": "GlobalReference",
+                                        "value": "https://smartproductionlab.aau.dk/execution/Term/Argument/1/0"
+                                      }
+                                    ],
+                                    "type": "ExternalReference"
+                                  },
+                                  "typeValueListElement": "ReferenceElement",
                                   "value": [
                                     {
-                                      "idShort": "NestPosition",
+                                      "displayName": [
+                                        {
+                                          "language": "en",
+                                          "text": "NestPosition"
+                                        }
+                                      ],
                                       "modelType": "ReferenceElement",
                                       "semanticId": {
                                         "keys": [
@@ -660,7 +682,12 @@
                                       }
                                     },
                                     {
-                                      "idShort": "RimHeight",
+                                      "displayName": [
+                                        {
+                                          "language": "en",
+                                          "text": "RimHeight"
+                                        }
+                                      ],
                                       "modelType": "ReferenceElement",
                                       "semanticId": {
                                         "keys": [
@@ -740,6 +767,12 @@
                       },
                       "value": [
                         {
+                          "displayName": [
+                            {
+                              "language": "en",
+                              "text": "max(2, Volume / FlowRate, 0.5)"
+                            }
+                          ],
                           "idShort": "Formula",
                           "modelType": "Property",
                           "semanticId": {
@@ -751,18 +784,19 @@
                             ],
                             "type": "ExternalReference"
                           },
-                          "value": "max(2, Volume / FlowRate, 0.5)",
+                          "value": "max(2, $0 / $1, 0.5)",
                           "valueType": "xs:string"
                         },
                         {
                           "description": [
                             {
                               "language": "en",
-                              "text": "The names the formula uses, each the element it stands for."
+                              "text": "What the formula's $0, $1, ... stand for, in order."
                             }
                           ],
                           "idShort": "Arguments",
-                          "modelType": "SubmodelElementCollection",
+                          "modelType": "SubmodelElementList",
+                          "orderRelevant": true,
                           "semanticId": {
                             "keys": [
                               {
@@ -772,9 +806,24 @@
                             ],
                             "type": "ExternalReference"
                           },
+                          "semanticIdListElement": {
+                            "keys": [
+                              {
+                                "type": "GlobalReference",
+                                "value": "https://smartproductionlab.aau.dk/execution/Term/Argument/1/0"
+                              }
+                            ],
+                            "type": "ExternalReference"
+                          },
+                          "typeValueListElement": "ReferenceElement",
                           "value": [
                             {
-                              "idShort": "Volume",
+                              "displayName": [
+                                {
+                                  "language": "en",
+                                  "text": "Volume"
+                                }
+                              ],
                               "modelType": "ReferenceElement",
                               "semanticId": {
                                 "keys": [
@@ -812,7 +861,12 @@
                               }
                             },
                             {
-                              "idShort": "FlowRate",
+                              "displayName": [
+                                {
+                                  "language": "en",
+                                  "text": "FlowRate"
+                                }
+                              ],
                               "modelType": "ReferenceElement",
                               "semanticId": {
                                 "keys": [
