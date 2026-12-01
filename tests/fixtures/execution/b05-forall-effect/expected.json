@@ -5,7 +5,7 @@
       "meaning": "lab:Releasing",
       "subjects": [
         {"name": "This module", "fixed": "https://smartproductionlab.aau.dk/aas/fixtures/b05-forall-effect"},
-        {"name": "Collecting shuttle", "standsFor": "https://smartproductionlab.aau.dk/Resource/Component/Shuttle"}
+        {"name": "Collecting shuttle", "standsFor": "https://smartproductionlab.aau.dk/aas/types/Shuttle"}
       ],
       "pre": [],
       "invariant": [],
@@ -15,7 +15,7 @@
       "end": [
         {
           "forall": {
-            "variable": {"id": "v0", "name": "Every unit in the module", "standsFor": "https://smartproductionlab.aau.dk/Product"},
+            "variable": {"id": "v0", "name": "Every unit in the module", "standsFor": "https://smartproductionlab.aau.dk/aas/types/LiquidProduct"},
             "body": [
               {
                 "effect": {

@@ -5,7 +5,7 @@
       "meaning": "lab:Dosing",
       "subjects": [
         {"name": "This axis", "fixed": "https://smartproductionlab.aau.dk/aas/fixtures/a15-min-max"},
-        {"name": "Container in the nest", "standsFor": "https://smartproductionlab.aau.dk/Product"}
+        {"name": "Container in the nest", "standsFor": "https://smartproductionlab.aau.dk/aas/types/LiquidProduct"}
       ],
       "pre": [
         {
@@ -17,7 +17,7 @@
                 "formula": {"-": [{"min": [{"argument": 0}, {"number": 80.0}]}, {"argument": 1}]},
                 "arguments": [
                   {"element": "CapabilityDescription/AuxiliaryCapabilities/Dosing/PropertySet/NestPosition/Value"},
-                  {"state": {"subject": 1, "property": "lab:RimHeight"}}
+                  {"state": {"subject": 1, "property": "lab:RimHeight", "element": "Variables/Knowledge/RimHeight"}}
                 ]
               }
             ]

@@ -34,7 +34,7 @@ from basyx.aas.adapter.json import json_serialization  # noqa: E402
 from aas_model import build_from_model  # noqa: E402
 from aas_model.batch_template import Batch  # noqa: E402
 from aas_model.constants import (  # noqa: E402
-    BASE_URL, EXEC_ONE_OF, LAB, METRIC_TOTAL_COST, METRIC_TOTAL_TIME, PRODUCT_ASSET_TYPE, RESOURCE_TYPE,
+    BASE_URL, EXEC_ONE_OF, LAB, METRIC_TOTAL_COST, METRIC_TOTAL_TIME, PRODUCT_ASSET_TYPE, RESOURCE_TYPE, TYPE_AAS,
 )
 from aas_model.resource_template.modules import ModuleSkill  # noqa: E402
 from aas_model.resource_template.modules.asset import ArsoResource  # noqa: E402
@@ -52,13 +52,16 @@ from aas_model.submodel_templates.capability_description import (  # noqa: E402
     ModuleConstraintSet, RealizedBySkill, StatedProperty, StatedPropertySet,
 )
 from aas_model.submodel_templates.control_component_instance import ParameterVariable  # noqa: E402
-from aas_model.submodel_templates.coordinates import CoordinateX, CoordinateY, Coordinates, RelativeCoordinate  # noqa: E402
+from aas_model.submodel_templates.coordinates import (  # noqa: E402
+    CoordinateRelativeTo, CoordinateX, CoordinateY, CoordinateZ, Coordinates, RelativeCoordinate,
+)
 from aas_model.submodel_templates.execution import (  # noqa: E402
     And, Body, CarrierSubject, ConditionSet, DuringTerms, EffectBody, EffectForAll, EffectSet, EndTerms, ExecutionCost,
     ExecutionDuration, ExecutionSubject, Exists, ForAll, Fluent, FormulaOperand,
     InvariantTerms, Not, OneOfEffects, Or, Outcome, PlaceSubject, PostTerms, PreTerms, QuantifiedVariable,
     RequirementSubject, SelfSubject, StartTerms, StateRelation, Subjects, TermFormula, TermValue, TermValueReference,
     Translation, UnitSubject, When, WhenCondition, WhenThen, IndexedFormula, formula_fields, individual,
+    SubjectElement, THIS_AAS, type_element,
 )
 from aas_model.submodel_templates.execution import condition as exec_condition  # noqa: E402
 from aas_model.submodel_templates.execution import effect as exec_effect, fluent as exec_fluent  # noqa: E402
@@ -227,7 +230,23 @@ def fixed(reference: ModelReference, text: str | None) -> ExecutionSubject:
 
 
 def unit(text: str | None = "Unit") -> UnitSubject:
-    return UnitSubject(**_named(text))
+    """A unit of a liquid product (draft 10: it stands for the LiquidProduct type, which declares every state of a unit
+    the fixtures' capabilities read)."""
+    return UnitSubject.of_type("LiquidProduct", **_named(text))
+
+
+liquid = unit
+
+
+def of_unit(subject: ModelReference, name: str) -> SubjectElement:
+    """An Argument reading a unit's state variable through its type (draft 10): Variables/Knowledge/<name> of
+    LiquidProduct, its meaning lab:<name>."""
+    return SubjectElement(subject, type_element("LiquidProduct", "Variables", "Knowledge", name), lab(name))
+
+
+def of_own(aas: str, subject: ModelReference, name: str, meaning: str) -> SubjectElement:
+    """An Argument reading a fixed subject's state variable, an element of its own AAS (Variables/Knowledge/<name>)."""
+    return SubjectElement(subject, element(aas, "Variables", f"Knowledge/{name}", leaf=SMC), meaning)
 
 
 def carrier(text: str) -> CarrierSubject:
@@ -306,7 +325,7 @@ def negation(name: str, *items) -> Not:
     return Not(description=name, term=terms(items))
 
 
-def variable(text: str, meaning: str = PRODUCT_ASSET_TYPE) -> QuantifiedVariable:
+def variable(text: str, meaning: str = f"{TYPE_AAS}LiquidProduct") -> QuantifiedVariable:
     return QuantifiedVariable.over(meaning, display_name={"en": text})
 
 
@@ -482,10 +501,10 @@ def a05(name):
 def a06(name):
     cap = Cap(aas_id(name), "Dosing", lab("Dosing"))
     axis, container = cap.subject(0), cap.subject(1)
-    cap.build([this("This axis"), unit("Container in the nest")], properties={"NestPosition": (70.0, lab("NestPosition"))},
+    cap.build([this("This axis"), liquid("Container in the nest")], properties={"NestPosition": (70.0, lab("NestPosition"))},
               invariant=[condition("Needle inside the rim", POSITION, axis, "geq", Formula(
                   "NestPosition - RimHeight + 2 * pi",
-                  {"NestPosition": cap.prop("NestPosition"), "RimHeight": (container, lab("RimHeight"))}))])
+                  {"NestPosition": cap.prop("NestPosition"), "RimHeight": of_unit(container, "RimHeight")}))])
     return one(name, cap, variables=knowledge(POSITION))
 
 
@@ -543,11 +562,11 @@ def a11(name):
 def a12(name):
     cap = Cap(aas_id(name), "Dosing", lab("Dosing"))
     axis, container = cap.subject(0), cap.subject(1)
-    cap.build([this("This axis"), unit("Container in the nest")], properties={"NestPosition": (70.0, lab("NestPosition"))},
+    cap.build([this("This axis"), liquid("Container in the nest")], properties={"NestPosition": (70.0, lab("NestPosition"))},
               during=[effect("Outlet immersion", lab("OutletImmersion"), container, "assign", Formula(
                   "Position - NestPosition + InnerBottomHeight",
-                  {"Position": (axis, POSITION), "NestPosition": cap.prop("NestPosition"),
-                   "InnerBottomHeight": (container, lab("InnerBottomHeight"))}))])
+                  {"Position": of_own(aas_id(name), axis, "Position", POSITION), "NestPosition": cap.prop("NestPosition"),
+                   "InnerBottomHeight": of_unit(container, "InnerBottomHeight")}))])
     return one(name, cap, variables=knowledge(POSITION))
 
 
@@ -576,11 +595,11 @@ def a15(name):
     a = aas_id(name)
     cap = Cap(a, "Dosing", lab("Dosing"))
     axis, container = cap.subject(0), cap.subject(1)
-    cap.build([this("This axis"), unit("Container in the nest")], skill="Dispense",
+    cap.build([this("This axis"), liquid("Container in the nest")], skill="Dispense",
               properties={"NestPosition": (70.0, lab("NestPosition")), "FlowRate": (1.0, lab("FlowRate"))},
               pre=[condition("Needle inside the rim", POSITION, axis, "geq", Formula(
                   "min(NestPosition, 80) - RimHeight",
-                  {"NestPosition": cap.prop("NestPosition"), "RimHeight": (container, lab("RimHeight"))}))],
+                  {"NestPosition": cap.prop("NestPosition"), "RimHeight": of_unit(container, "RimHeight")}))],
               duration=duration(Formula("max(2, Volume / FlowRate, 0.5)", {
                   "Volume": parameter(a, "Dispense", "Volume"), "FlowRate": cap.prop("FlowRate")})))
     return one(name, cap, variables=knowledge(POSITION), skills=skills(("Dispense", [("Volume", lab("Volume"))])))
@@ -603,6 +622,32 @@ def a17(name):
               end=[effect("Unit holds the dosed volume", CV, cap.subject(0), "increase",
                           parameter(a, "Dispense", "Volume"))])
     return one(name, cap, skills=skills(("Dispense", [("Volume", lab("Volume"))])))
+
+
+@fixture("a18-subject-element")
+def a18(name):
+    """Draft 10: a formula reads its subjects' elements through their types (RelationshipElement Arguments): the unit's
+    inner bottom (state: in the LiquidProduct type's Knowledge), the shuttle's mount (static: a coordinate of the
+    Shuttle type, its absolute Z), the axis's own origin (an element of this AAS, its absolute Z); the formula says
+    what its result is (lab:Position, mm) and is named after it."""
+    a = aas_id(name)
+    cap = Cap(a, "Positioning", lab("Positioning"))
+    axis, vial, shuttle = cap.subject(0), cap.subject(1), cap.subject(2)
+    cap.build([this("This axis"), unit("Container under the needle"), carrier("Shuttle holding it")],
+              properties={"BottomClearance": (1.0, lab("BottomClearance"))},
+              invariant=[condition("Needle above the bottom", POSITION, axis, "leq", Formula(
+                  "AxisOrigin - Mount - InnerBottomHeight - BottomClearance", {
+                      "AxisOrigin": SubjectElement(THIS_AAS, element(a, "Variables", "Measurements/Coordinates/AxisOrigin", SMC),
+                                                   lab("AbsoluteZ")),
+                      "Mount": SubjectElement(shuttle, type_element(
+                          "Shuttle", "Variables", "Measurements", "Coordinates", "Mount"), lab("AbsoluteZ")),
+                      "InnerBottomHeight": of_unit(vial, "InnerBottomHeight"),
+                      "BottomClearance": cap.prop("BottomClearance"),
+                  }).typed(POSITION, "mm", "Lowest needle position")),
+                  condition("Container on the shuttle", HELD_BY, vial, "eq", shuttle)])
+    origin = RelativeCoordinate(id_short="AxisOrigin", supplemental_semantic_ids=[lab("AxisOrigin")], Z=CoordinateZ(value="70.0"))
+    return one(name, cap, variables=knowledge(POSITION, measurements=MeasurementsGroup(value={
+        "Coordinates": Coordinates(coordinate={"AxisOrigin": origin})})))
 
 
 # Group B: connectives ----------------------------------------------------------------------------------------
@@ -729,14 +774,14 @@ def c03(name):
 
 # Goals with constraints, preferences and a metric (c05 to c08) ---------------------------------------------
 
-def goal_environment(name: str, parts) -> list:
+def goal_environment(name: str, parts, the_unit_is=unit) -> list:
     """A product type and a batch of it; ``parts(the_unit, batch)`` gives the Goal's condition (a list of terms) and
     the optional Constraints, Preferences and Metric."""
     product, batch = aas_id(name, "product"), aas_id(name, "batch")
     the_unit = ModelReference(key=(sm_key(batch, "Goal"), Key(type_=SML, value="Subjects"),
                                    Key(type_="ReferenceElement", value="0")))
     given = parts(the_unit, batch)
-    goal = Goal(Subjects=Subjects(value=[unit("The unit")]), Condition=GoalCondition(term=terms(given.pop("condition"))),
+    goal = Goal(Subjects=Subjects(value=[the_unit_is("The unit")]), Condition=GoalCondition(term=terms(given.pop("condition"))),
                 **given)
     return [make_aas(product, FixtureProduct), make_aas(batch, Batch, batch_information=BatchInformation(
         ProductType=BatchProductType(value=aas_ref(product)), Quantity=BatchQuantity(value="3")), goal=goal)]
@@ -846,8 +891,8 @@ def c07(name):
 def c08(name):
     def parts(the_unit, batch):
         return dict(condition=[holds("Weighed", WEIGHED, the_unit)],
-                    Metric=metric("maximize", "Content", {"Content": (the_unit, CV)}))
-    return goal_environment(name, parts)
+                    Metric=metric("maximize", "Content", {"Content": of_unit(the_unit, "ContentVolume")}))
+    return goal_environment(name, parts, liquid)
 
 
 @fixture("c12-goal-metric-reference")
@@ -1044,6 +1089,30 @@ def d47(name):
         condition("Fill in tolerance", FILL_RESULT, cap.subject(0), "eq", iri_literal(IN_TOLERANCE))]))
 
 
+@fixture("d48-reference-type-element")
+def d48(name):
+    """An Argument reads an element its subject's type does not make mandatory (LiquidProduct has no Weight)."""
+    return dosing(name, lambda cap: cap.build([unit()], pre=[
+        condition("Content at least the weight", CV, cap.subject(0), "geq", Formula("Weight", {"Weight": SubjectElement(
+            cap.subject(0), type_element("LiquidProduct", "Variables", "Knowledge", "Weight"), lab("Weight"))}))]))
+
+
+@fixture("d49-reference-meaning")
+def d49(name):
+    """An Argument's meaning is not that of the element it reads (the rim height read as the inner diameter)."""
+    return dosing(name, lambda cap: cap.build([unit()], pre=[
+        condition("Content at most the diameter", CV, cap.subject(0), "leq", Formula("Diameter", {"Diameter": SubjectElement(
+            cap.subject(0), type_element("LiquidProduct", "Variables", "Knowledge", "RimHeight"), lab("InnerDiameter"))}))]))
+
+
+@fixture("d50-declaration-type")
+def d50(name):
+    """A capability reads a property of a run-time subject that its type does not declare: a unit of any product (the
+    Product type declares only HeldBy) and its content."""
+    return dosing(name, lambda cap: cap.build([UnitSubject(display_name={"en": "Unit"})], pre=[
+        condition("Unit empty", CV, cap.subject(0), "eq", number(0.0))]))
+
+
 @fixture("d12-operator-cardinality")
 def d12(name):
     return dosing(name, lambda cap: cap.build([unit()], pre=[
@@ -1099,7 +1168,7 @@ def d46(name):
     def build(cap):
         term = condition("Content at least the volume", CV, cap.subject(0), "geq",
                          Formula("Volume", {"Volume": cap.prop("FillVolume")}))
-        term.Arguments.value[0].display_name = None
+        term.Term_01.Arguments.value[0].display_name = None
         cap.build([unit()], properties={"FillVolume": (2.0, lab("FillVolume"))}, pre=[term])
     return dosing(name, build)
 
@@ -1108,8 +1177,9 @@ def d46(name):
 def d19(name):
     def build(cap):
         vial = cap.subject(0)
-        cap.build([unit()], pre=[condition("Diameter within the product", lab("InnerDiameter"), vial, "leq", Formula(
-            "ContentVolume * FillWeight", {"ContentVolume": (vial, CV), "FillWeight": (vial, FILL_WEIGHT)}))],
+        cap.build([liquid()], pre=[condition("Diameter within the product", lab("InnerDiameter"), vial, "leq", Formula(
+            "ContentVolume * FillWeight", {"ContentVolume": of_unit(vial, "ContentVolume"),
+                                           "FillWeight": of_unit(vial, "FillWeight")}))],
                   end=[effect("Unit gains a volume", CV, vial, "increase", number(1.0)),
                        effect("Unit's weight set", FILL_WEIGHT, vial, "assign", number(2.0))])
     return dosing(name, build)
@@ -1256,8 +1326,8 @@ def d38(name):
 def d39(name):
     def build(cap):
         vial = cap.subject(0)
-        cap.build([unit()], invariant=[condition("Diameter within the content", lab("InnerDiameter"), vial, "leq", Formula(
-            "max(ContentVolume, 1)", {"ContentVolume": (vial, CV)}))],
+        cap.build([liquid()], invariant=[condition("Diameter within the content", lab("InnerDiameter"), vial, "leq", Formula(
+            "max(ContentVolume, 1)", {"ContentVolume": of_unit(vial, "ContentVolume")}))],
                   end=[effect("Unit gains a volume", CV, vial, "increase", number(1.0))])
     return dosing(name, build)
 

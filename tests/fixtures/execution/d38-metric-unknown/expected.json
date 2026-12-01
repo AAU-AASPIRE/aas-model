@@ -1,3 +1,3 @@
 {
-  "findings": [{"code": "metric.unknown", "severity": "error", "path": "Goal/Metric/Minimize/Arguments/0"}]
+  "findings": [{"code": "metric.unknown", "severity": "error", "path": "Goal/Metric/Minimize/Formula/Arguments/0"}]
 }

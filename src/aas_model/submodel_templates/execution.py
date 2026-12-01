@@ -64,7 +64,7 @@ beside it says what the action costs, in the unit of the goal's metric (the same
   is the IRI of a symbol as the node's supplemental semantic id (``CONDITION_OPERATORS``, ``EFFECT_OPERATORS``; OpenMath's
   relation1 and set1, the lab's exec-conditions and exec-effects: docs/cd/). Children are positional: ``Term_00`` the Fluent,
   ``Term_01`` the operand (none for ``unchanged``, ``measured``, ``clear``): a ``Value`` (a literal), a ``ValueReference`` (a
-  parameter, a property of the capability, a subject), a ``Formula`` (with its sibling ``Arguments``, below) or another
+  parameter, a property of the capability, a subject), a ``Formula`` (its ``Text`` and ``Arguments``, below) or another
   Fluent. An End effect may carry a ``Rate``: the change runs continuously at that rate until the end.
 - ``And``, ``Or``, ``Not``, ``Exists``, ``ForAll`` combine conditions (each carries its symbol, logic1 or quant1, as a supplemental
   semantic id; ``When`` and ``OneOf`` the lab's exec-effects); ``And``, ``ForAll``, ``When`` and
@@ -90,8 +90,8 @@ import re
 from typing import ClassVar, Dict, Iterator, List, NamedTuple, Optional, Tuple, TypeAlias, Union
 
 from aas_pydantic import (
-    Blob, ExternalReference, Key, ModelReference, Property, ReferenceElement, SubmodelElementCollection,
-    SubmodelElementList,
+    Blob, ExternalReference, Key, ModelReference, Property, Qualifier, ReferenceElement, RelationshipElement,
+    SubmodelElementCollection, SubmodelElementList,
 )
 
 from aas_model.constants import (
@@ -99,9 +99,9 @@ from aas_model.constants import (
     EXECUTION_END, EXECUTION_EXISTS, EXECUTION_FLUENT, EXECUTION_FOR_ALL, EXECUTION_RELATION, EXECUTION_FORMULA_ARGUMENT, EXECUTION_FORMULA_ARGUMENTS, EXECUTION_INVARIANT,
     EXECUTION_NOT, EXECUTION_ONE_OF, EXECUTION_OR, EXECUTION_OUTCOME, EXECUTION_POST, EXECUTION_PRE,
     EXECUTION_QUANTIFIED_VARIABLE, EXECUTION_RATE, EXECUTION_START, EXECUTION_SUBJECT, EXECUTION_SUBJECTS,
-    EXECUTION_TERM_FORMULA, EXECUTION_TERM_SUBJECT, EXECUTION_TERM_VALUE,
+    EXECUTION_TERM_FORMULA, EXECUTION_FORMULA_TEXT, EXECUTION_TERM_SUBJECT, EXECUTION_TERM_VALUE,
     EXECUTION_TERM_VALUE_REFERENCE, EXECUTION_WHEN, EXECUTION_WHEN_CONDITION, EXECUTION_WHEN_THEN, LAB,
-    PRODUCT_ASSET_TYPE, SHUTTLE_ASSET_TYPE, EXECUTION_DURATION, EXECUTION_SUBJECT_REQUIREMENT, EXECUTION_TRANSLATION,
+    TYPE_AAS, EXECUTION_DURATION, EXECUTION_SUBJECT_REQUIREMENT, EXECUTION_TRANSLATION,
     EXECUTION_TRANSLATION_CALL, EXECUTION_TRANSLATION_REPLY, EXECUTION_COST, SYMBOL_LABELS,
     EXEC_ADD, EXEC_ASSIGN, EXEC_CLEAR, EXEC_DECREASE, EXEC_INCREASE, EXEC_MEASURED, EXEC_ONE_OF, EXEC_REMOVE,
     EXEC_UNCHANGED, EXEC_WHEN, OM_AND, OM_EQ, OM_EXISTS, OM_FORALL, OM_GEQ, OM_GT, OM_IN, OM_LEQ, OM_LT, OM_NEQ,
@@ -123,18 +123,29 @@ class SelfSubject(ExecutionSubject):
     value: ModelReference = ModelReference(key=(Key(type_="AssetAdministrationShell", value="{aas_id}"),))
 
 
+def type_reference(name: str) -> ExternalReference:
+    """What a run-time subject stands for (draft 10, D39): the Type AAS of its kind, by id (``<TYPE_AAS><name>``). An AAS
+    derived from that type, or from one below it, can be bound to it."""
+    return ExternalReference(key=(Key(type_="GlobalReference", value=f"{TYPE_AAS}{name}"),))
+
+
 class UnitSubject(ExecutionSubject):
-    """A unit of a product, known only at run time: what it stands for is the asset type of products; which unit it
-    is, is the IRI its behaviour tree instance minted."""
+    """A unit of a product, known only at run time: what it stands for is a product type (the Product type, or the type
+    of a kind below it whose elements a term reads: ``UnitSubject.of_type("LiquidProduct")``); which unit it is, is the
+    IRI its behaviour tree instance minted."""
     description: str = "A unit of a product."
-    value: ExternalReference = ExternalReference(key=(Key(type_="GlobalReference", value=PRODUCT_ASSET_TYPE),))
+    value: ExternalReference = type_reference("Product")
+
+    @classmethod
+    def of_type(cls, name: str, **kwargs) -> "UnitSubject":
+        return cls(value=type_reference(name), **kwargs)
 
 
 class CarrierSubject(ExecutionSubject):
-    """A carrier, known only at run time (the shuttle that brings or takes a unit): what it stands for is the asset
-    type of shuttles; which shuttle it is, the behaviour tree binds as the planner chose."""
+    """A carrier, known only at run time (the shuttle that brings or takes a unit): what it stands for is the Shuttle
+    type; which shuttle it is, the behaviour tree binds as the planner chose."""
     description: str = "A carrier."
-    value: ExternalReference = ExternalReference(key=(Key(type_="GlobalReference", value=SHUTTLE_ASSET_TYPE),))
+    value: ExternalReference = type_reference("Shuttle")
 
 
 class PlaceSubject(ExecutionSubject):
@@ -213,35 +224,54 @@ class TermValueReference(ReferenceElement):
 TermValueReference_t: TypeAlias = TermValueReference  # a field may share the class's id_short
 
 
-class TermFormula(Property):
-    """An arithmetic operand: infix text over numbers, ``pi``, + - * /, brackets, ``min(...)``, ``max(...)`` and ``$i``, the
-    i-th (from 0) item of the sibling Arguments. Its display name is "Formula"."""
-    id_short: str = "Formula"
-    semantic_id: str = EXECUTION_TERM_FORMULA
-    value_type: str = "xs:string"
-
-TermFormula_t: TypeAlias = TermFormula  # a field may share the class's id_short
+# This AAS itself, as the ``first`` of an Argument that reads one of its own elements (resolved when it is built).
+THIS_AAS = ModelReference(key=(Key(type_="AssetAdministrationShell", value="{aas_id}"),))
 
 
-class FormulaArgument(ReferenceElement):
-    """One argument of the formula, by position (``$i``), and what it stands for: an element (a property of the capability, an
-    Operation variable; in a Metric also a metric or a Preference), or a property of a subject, referenced as the item of Subjects with the property's
-    meaning as supplemental semantic id (the unit's ``lab:InnerBottomHeight``). Its display name says what it is
-    ("Inner bottom height")."""
+class FormulaArgument(RelationshipElement):
+    """One argument of the formula, by position (``$i``) (draft 10): ``first`` whose value it is, ``second`` the element
+    read. A subject's element: ``first`` the item of Subjects (or a quantifier's Variable), ``second`` the element in the
+    subject's type, mandatory there (``Variables/Knowledge/InnerBottomHeight`` of the LiquidProduct type; a coordinate,
+    its absolute pose by the meaning), its meaning as supplemental semantic id. One of this AAS's own (a property of the
+    capability, an Operation variable, a step's binding; in a Metric a preference or a total): ``first`` this AAS
+    (``THIS_AAS``), ``second`` the element or IRI. Its display name says what it is ("Inner bottom height")."""
     semantic_id: str = EXECUTION_FORMULA_ARGUMENT
 
 
 class FormulaArguments(SubmodelElementList):
-    """The arguments of the formula in order, as Subjects lists the subjects: the formula's ``$0`` is the first item."""
+    """The arguments of the formula in order, as Subjects lists the subjects: the formula's ``$0`` is the first item.
+    Every item is a RelationshipElement (AASd-108: a list's items are of one model type)."""
     id_short: str = "Arguments"
     semantic_id: str = EXECUTION_FORMULA_ARGUMENTS
     description: str = "What the formula's $0, $1, ... stand for, in order."
-    type_value_list_element: str = "ReferenceElement"
+    type_value_list_element: str = "RelationshipElement"
     semantic_id_list_element: str = EXECUTION_FORMULA_ARGUMENT
     item_type: ClassVar = FormulaArgument
     value: List[FormulaArgument] = []
 
 FormulaArguments_t: TypeAlias = FormulaArguments  # a field may share the class's id_short
+
+
+class FormulaText(Property):
+    """The formula: infix text over numbers, ``pi``, + - * /, brackets, ``min(...)``, ``max(...)`` and ``$i``, the i-th (from
+    0) item of the formula's Arguments."""
+    id_short: str = "Text"
+    semantic_id: str = EXECUTION_FORMULA_TEXT
+    value_type: str = "xs:string"
+
+FormulaText_t: TypeAlias = FormulaText  # a field may share the class's id_short
+
+
+class TermFormula(SubmodelElementCollection):
+    """An arithmetic operand (draft 10: a typed quantity): its ``Text`` and its ``Arguments``; what the result is, its
+    meaning as supplemental semantic id (``lab:Position``), its unit a ``Unit`` qualifier (``mm``), and its display name
+    the quantity's, authored ("Lowest needle position"; "Formula" where the author gave none)."""
+    id_short: str = "Formula"
+    semantic_id: str = EXECUTION_TERM_FORMULA
+    Text: FormulaText_t = FormulaText()
+    Arguments: Optional[FormulaArguments_t] = None
+
+TermFormula_t: TypeAlias = TermFormula  # a field may share the class's id_short
 
 
 class Rate(ReferenceElement):
@@ -271,12 +301,11 @@ class StateRelation(SubmodelElementCollection):
     """A condition on a Fluent: its operator is the supplemental semantic id (a symbol of OpenMath's relation1 or set1,
     or the lab's ``unchanged``), its children are positional: ``Term_00`` the Fluent and, unless the operator is
     unary (``unchanged``), ``Term_01`` the operand: a ``Value``, a ``ValueReference``, a ``Formula`` (with its
-    sibling ``Arguments``) or another Fluent. For ``in`` and ``notin`` the Fluent is the set and the operand the
+    ``Text`` and ``Arguments``) or another Fluent. For ``in`` and ``notin`` the Fluent is the set and the operand the
     element."""
     semantic_id: str = EXECUTION_RELATION
     Term_00: Fluent = Fluent()
     Term_01: Optional[Operand] = None
-    Arguments: Optional[FormulaArguments_t] = None
 
     @classmethod
     def of(cls, op: str, fluent: Fluent, operand=None, **kwargs) -> "StateRelation":
@@ -291,7 +320,6 @@ class StateEffect(SubmodelElementCollection):
     semantic_id: str = EXECUTION_EFFECT
     Term_00: Fluent = Fluent()
     Term_01: Optional[Operand] = None
-    Arguments: Optional[FormulaArguments_t] = None
     Rate: Optional[Rate_t] = None
 
     @classmethod
@@ -304,23 +332,55 @@ _FORMULA_NAME = re.compile(r"(?<![0-9A-Za-z_.$])[A-Za-z_][A-Za-z0-9_]*")
 FORMULA_RESERVED = frozenset({"pi", "min", "max"})       # the names of nums1#pi, minmax1#min and minmax1#max
 
 
+def type_element(type_name: str, *path: str, leaf: str = "SubmodelElementCollection") -> ModelReference:
+    """An element of a Type AAS by its idShortPath (``type_element("LiquidProduct", "Variables", "Knowledge",
+    "InnerBottomHeight")``): the first segment is the submodel; the last key's type is ``leaf`` (a StateVariable and a
+    coordinate are collections)."""
+    submodel, *inner = path
+    keys = [Key(type_="Submodel", value=f"{TYPE_AAS}{type_name}/submodels/{submodel}")]
+    keys += [Key(type_="SubmodelElementCollection", value=name) for name in inner[:-1]]
+    if inner:
+        keys.append(Key(type_=leaf, value=inner[-1]))
+    return ModelReference(key=tuple(keys))
+
+
+class SubjectElement(NamedTuple):
+    """An Argument that reads an element of a subject (draft 10, D39): ``subject`` a reference to the item of Subjects (or a
+    quantifier's Variable; ``THIS_AAS`` for an element of the capability's own AAS read with a meaning, such as a
+    coordinate's absolute Z), ``element`` the element in the subject's type (``type_element``) or in this AAS, ``meaning``
+    what is read: the element's own meaning, or for a coordinate the component of its absolute pose (``lab:AbsoluteZ``)."""
+    subject: ModelReference
+    element: ModelReference
+    meaning: str
+
+
 class IndexedFormula(NamedTuple):
-    """An arithmetic operand as stored: text over ``$0``, ``$1``, ... and the arguments in order, each a (display name,
-    reference) pair, or a (display name, reference, meaning of the subject's property) triple."""
+    """An arithmetic operand as stored: text over ``$0``, ``$1``, ..., the arguments in order (each a (display name,
+    reference) pair or a (display name, SubjectElement) pair), and what the result is: its meaning, unit and name."""
     text: str
     arguments: list
+    meaning: Optional[str] = None
+    unit: Optional[str] = None
+    name: Optional[str] = None
 
 
 class FormulaOperand(NamedTuple):
-    """An arithmetic operand as an author writes it: its text over names, and what each name stands for (a reference,
-    or a reference and the meaning of the subject's property it reads). The i-th name of ``arguments`` becomes
-    ``$i`` and its display name. ``FormulaOperand.of("2 * Position / Speed", Position=ref, Speed=ref)`` is the same."""
+    """An arithmetic operand as an author writes it: its text over names, and what each name stands for (a reference to
+    an element of this AAS, or a ``SubjectElement``). The i-th name of ``arguments`` becomes ``$i`` and its display
+    name. ``FormulaOperand.of("2 * Position / Speed", Position=ref, Speed=ref)`` is the same; ``.typed(meaning, unit,
+    name)`` says what the result is (draft 10)."""
     text: str
     arguments: dict
+    meaning: Optional[str] = None
+    unit: Optional[str] = None
+    name: Optional[str] = None
 
     @classmethod
     def of(cls, text: str, **arguments) -> "FormulaOperand":
         return cls(text, arguments)
+
+    def typed(self, meaning: Optional[str] = None, unit: Optional[str] = None, name: Optional[str] = None) -> "FormulaOperand":
+        return self._replace(meaning=meaning, unit=unit, name=name)
 
     def indexed(self) -> IndexedFormula:
         names = list(self.arguments)
@@ -333,39 +393,58 @@ class FormulaOperand(NamedTuple):
                 raise ValueError(f"{name!r} in {self.text!r} is no argument ({names})")
             return f"${names.index(name)}"
 
-        return IndexedFormula(_FORMULA_NAME.sub(index, self.text), [
-            (name, *(ref if isinstance(ref, tuple) else (ref,))) for name, ref in self.arguments.items()])
+        for name, ref in self.arguments.items():
+            if isinstance(ref, tuple) and not isinstance(ref, SubjectElement):
+                raise ValueError(f"{name!r}: a subject's property is read through its type (draft 10): a SubjectElement")
+        return IndexedFormula(_FORMULA_NAME.sub(index, self.text), list(self.arguments.items()),
+                              self.meaning, self.unit, self.name)
+
+
+def formula_argument(name: str, ref) -> FormulaArgument:
+    """One Argument: a SubjectElement, or a reference to an element (or an IRI) of this AAS."""
+    if isinstance(ref, SubjectElement):
+        return FormulaArgument(display_name={"en": _fit(name)}, first=ref.subject, second=ref.element,
+                               supplemental_semantic_ids=[ref.meaning])
+    return FormulaArgument(display_name={"en": _fit(name)}, first=THIS_AAS, second=ref)
 
 
 def formula_arguments(operand: Union[IndexedFormula, FormulaOperand]) -> FormulaArguments:
     """``Arguments`` of a formula operand: one FormulaArgument for each, with its display name."""
     if isinstance(operand, FormulaOperand):
         operand = operand.indexed()
-    items = []
-    for name, ref, *meaning in operand.arguments:
-        items.append(FormulaArgument(display_name={"en": _fit(name)}, value=ref,
-                                     supplemental_semantic_ids=list(meaning)))
-    return FormulaArguments(value=items)
+    return FormulaArguments(value=[formula_argument(name, ref) for name, ref in operand.arguments])
+
+
+def formula_term(operand: Union[IndexedFormula, FormulaOperand]) -> TermFormula:
+    """The Formula SMC of a formula operand: its Text, Arguments, and what the result is."""
+    if isinstance(operand, FormulaOperand):
+        operand = operand.indexed()
+    kwargs = {}
+    if operand.meaning:
+        kwargs["supplemental_semantic_ids"] = [operand.meaning]
+    if operand.unit:
+        kwargs["qualifiers"] = [Qualifier(type_="Unit", value=operand.unit, kind="ConceptQualifier")]
+    if operand.name:
+        kwargs["display_name"] = {"en": _fit(operand.name)}
+    return TermFormula(Text=FormulaText(value=operand.text),
+                       Arguments=formula_arguments(operand) if operand.arguments else None, **kwargs)
 
 
 def formula_fields(operand: Union[IndexedFormula, FormulaOperand], formula_key: str = "Formula") -> dict:
-    """``{"Formula": TermFormula, "Arguments": FormulaArguments}`` of a formula operand."""
-    if isinstance(operand, FormulaOperand):
-        operand = operand.indexed()
-    return {formula_key: TermFormula(value=operand.text), "Arguments": formula_arguments(operand)}
+    """``{"Formula": TermFormula}`` of a formula operand (a Duration, a Cost, a Metric's objective)."""
+    return {formula_key: formula_term(operand)}
 
 
 def operand_fields(operand) -> dict:
     """The children of a relation or effect for an operand: a TermValue, a reference (to an element or a subject, or to an
-    individual's IRI), a FormulaOperand or a Fluent become ``Term_01`` (and ``Arguments``); None adds none."""
+    individual's IRI), a FormulaOperand or a Fluent become ``Term_01``; None adds none."""
     if operand is None:
         return {}
     if isinstance(operand, (TermValue, TermValueReference, TermFormula, Fluent)):
         return {"Term_01": operand}
     if isinstance(operand, (ModelReference, ExternalReference)):
         return {"Term_01": TermValueReference(value=operand)}
-    fields = formula_fields(operand)
-    return {"Term_01": fields["Formula"], "Arguments": fields["Arguments"]}
+    return {"Term_01": formula_term(operand)}
 
 
 def individual(iri: str, **kwargs) -> TermValueReference:
@@ -524,15 +603,14 @@ EffectTerm = Union[StateEffect, EffectAnd, EffectForAll, When, OneOfEffects]
 # ── Duration ─────────────────────────────────────────────────────────────────
 
 class ExecutionDuration(SubmodelElementCollection):
-    """How long the action takes, in seconds: a nominal ``Value``, or a ``Formula`` over its ``Arguments`` (the
-    capability's properties, the call's parameters). Stated where no Rate of an End effect says it; a learned
+    """How long the action takes, in seconds: a nominal ``Value``, or a ``Formula`` (its ``Text`` over its ``Arguments``:
+    the capability's properties, the call's parameters). Stated where no Rate of an End effect says it; a learned
     duration from the TSDB replaces a nominal one later (D11)."""
     id_short: str = "Duration"
     semantic_id: str = EXECUTION_DURATION
     description: str = "How long the action takes, in seconds."
     Value: Optional[TermValue_t] = None
     Formula: Optional[TermFormula_t] = None
-    Arguments: Optional[FormulaArguments_t] = None
 
 ExecutionDuration_t: TypeAlias = ExecutionDuration  # a field may share the class's id_short
 
@@ -546,7 +624,6 @@ class ExecutionCost(SubmodelElementCollection):
     description: str = "What the action costs, in the unit of the metric."
     Value: Optional[TermValue_t] = None
     Formula: Optional[TermFormula_t] = None
-    Arguments: Optional[FormulaArguments_t] = None
 
 ExecutionCost_t: TypeAlias = ExecutionCost  # a field may share the class's id_short
 
@@ -670,7 +747,7 @@ EffectSet_t: TypeAlias = EffectSet  # a field may share the class's id_short
 
 
 # ── Resolve forward references (the term tree is recursive) ──
-for _model in (Translation, Subjects, Fluent, StateRelation, StateEffect, And, Or, Not, Body, Exists, ForAll, EffectAnd, EffectBody,
+for _model in (Translation, Subjects, TermFormula, Fluent, StateRelation, StateEffect, And, Or, Not, Body, Exists, ForAll, EffectAnd, EffectBody,
                EffectForAll, WhenCondition, WhenThen, When, Outcome, OneOfEffects, PreTerms, InvariantTerms, PostTerms,
                ConditionSet, StartTerms, DuringTerms, EndTerms, EffectSet):
     _model.model_rebuild()
@@ -700,8 +777,17 @@ def symbol_label(node) -> Optional[str]:
 
 
 def _is_formula(operand) -> bool:
-    """A Formula, also where a Property read back from JSON came up as a TermValue (the operand union does not tell them apart)."""
-    return isinstance(operand, TermFormula) or (isinstance(operand, TermValue) and operand.semantic_id == EXECUTION_TERM_FORMULA)
+    return isinstance(operand, TermFormula)
+
+
+def name_formula(formula: TermFormula) -> None:
+    """A formula keeps the name of its quantity its author gave (draft 10), else "Formula"; its Text and Arguments are named
+    by their role, each Argument keeps its author's name."""
+    if not (formula.display_name or {}).get("en"):
+        _name(formula, "Formula")
+    _name(formula.Text, "Text")
+    if formula.Arguments is not None:
+        _name(formula.Arguments, "Arguments")
 
 
 def literal_text(literal) -> str:
@@ -722,7 +808,7 @@ def _name(element, text: str) -> None:
 
 
 def name_operands(container) -> None:
-    """Name the operand elements of a Duration, a Cost or a Metric (``Value``, ``Formula``, ``Arguments``); the Arguments' own names stay."""
+    """Name the operand elements of a Duration, a Cost or a Metric (``Value``, ``Formula``); the Arguments' own names stay."""
     if container is None:
         return
     if getattr(container, "Value", None) is not None:
@@ -731,9 +817,7 @@ def name_operands(container) -> None:
     if reference is not None and isinstance(reference.value, ExternalReference):      # a Metric's total-time, total-cost
         _name(reference, local_name(reference.value.key[-1].value))
     if getattr(container, "Formula", None) is not None:
-        _name(container.Formula, "Formula")
-    if getattr(container, "Arguments", None) is not None:
-        _name(container.Arguments, "Arguments")
+        name_formula(container.Formula)
 
 
 class _Namer:
@@ -797,7 +881,7 @@ class _Namer:
         if isinstance(operand, Fluent):
             self.name_fluent(operand)
         elif _is_formula(operand):
-            _name(operand, "Formula")
+            name_formula(operand)
         elif isinstance(operand, TermValueReference):
             if isinstance(operand.value, ExternalReference):                  # an individual: its local name
                 _name(operand, local_name(operand.value.key[-1].value))
@@ -805,8 +889,6 @@ class _Namer:
                 _name(operand, self.reference_name(operand.value))
         elif isinstance(operand, TermValue):
             _name(operand, literal_text(operand))
-        if term.Arguments is not None:
-            _name(term.Arguments, "Arguments")
 
     def name_term(self, term) -> None:
         if isinstance(term, (StateRelation, StateEffect)):

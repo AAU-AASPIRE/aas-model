@@ -381,7 +381,7 @@
                             "keys": [
                               {
                                 "type": "GlobalReference",
-                                "value": "https://smartproductionlab.aau.dk/Product"
+                                "value": "https://smartproductionlab.aau.dk/aas/types/Product"
                               }
                             ],
                             "type": "ExternalReference"
@@ -962,7 +962,7 @@
                             }
                           ],
                           "idShort": "Formula",
-                          "modelType": "Property",
+                          "modelType": "SubmodelElementCollection",
                           "semanticId": {
                             "keys": [
                               {
@@ -972,101 +972,54 @@
                             ],
                             "type": "ExternalReference"
                           },
-                          "value": "max(2, $0 / $1)",
-                          "valueType": "xs:string"
-                        },
-                        {
-                          "description": [
-                            {
-                              "language": "en",
-                              "text": "What the formula's $0, $1, ... stand for, in order."
-                            }
-                          ],
-                          "displayName": [
-                            {
-                              "language": "en",
-                              "text": "Arguments"
-                            }
-                          ],
-                          "idShort": "Arguments",
-                          "modelType": "SubmodelElementList",
-                          "orderRelevant": true,
-                          "semanticId": {
-                            "keys": [
-                              {
-                                "type": "GlobalReference",
-                                "value": "https://smartproductionlab.aau.dk/execution/Term/Arguments/1/0"
-                              }
-                            ],
-                            "type": "ExternalReference"
-                          },
-                          "semanticIdListElement": {
-                            "keys": [
-                              {
-                                "type": "GlobalReference",
-                                "value": "https://smartproductionlab.aau.dk/execution/Term/Argument/1/0"
-                              }
-                            ],
-                            "type": "ExternalReference"
-                          },
-                          "typeValueListElement": "ReferenceElement",
                           "value": [
                             {
                               "displayName": [
                                 {
                                   "language": "en",
-                                  "text": "Stroke"
+                                  "text": "Text"
                                 }
                               ],
-                              "modelType": "ReferenceElement",
+                              "idShort": "Text",
+                              "modelType": "Property",
                               "semanticId": {
                                 "keys": [
                                   {
                                     "type": "GlobalReference",
-                                    "value": "https://smartproductionlab.aau.dk/execution/Term/Argument/1/0"
+                                    "value": "https://smartproductionlab.aau.dk/execution/Term/Formula/Text/1/0"
                                   }
                                 ],
                                 "type": "ExternalReference"
                               },
-                              "value": {
-                                "keys": [
-                                  {
-                                    "type": "Submodel",
-                                    "value": "https://smartproductionlab.aau.dk/aas/StopperingPressAAS/submodels/CapabilityDescription"
-                                  },
-                                  {
-                                    "type": "SubmodelElementCollection",
-                                    "value": "OfferedCapabilities"
-                                  },
-                                  {
-                                    "type": "SubmodelElementCollection",
-                                    "value": "Stoppering"
-                                  },
-                                  {
-                                    "type": "SubmodelElementCollection",
-                                    "value": "PropertySet"
-                                  },
-                                  {
-                                    "type": "SubmodelElementCollection",
-                                    "value": "Stroke"
-                                  },
-                                  {
-                                    "type": "Property",
-                                    "value": "Value"
-                                  }
-                                ],
-                                "type": "ModelReference"
-                              }
+                              "value": "max(2, $0 / $1)",
+                              "valueType": "xs:string"
                             },
                             {
+                              "description": [
+                                {
+                                  "language": "en",
+                                  "text": "What the formula's $0, $1, ... stand for, in order."
+                                }
+                              ],
                               "displayName": [
                                 {
                                   "language": "en",
-                                  "text": "Speed"
+                                  "text": "Arguments"
                                 }
                               ],
-                              "modelType": "ReferenceElement",
+                              "idShort": "Arguments",
+                              "modelType": "SubmodelElementList",
+                              "orderRelevant": true,
                               "semanticId": {
+                                "keys": [
+                                  {
+                                    "type": "GlobalReference",
+                                    "value": "https://smartproductionlab.aau.dk/execution/Term/Arguments/1/0"
+                                  }
+                                ],
+                                "type": "ExternalReference"
+                              },
+                              "semanticIdListElement": {
                                 "keys": [
                                   {
                                     "type": "GlobalReference",
@@ -1075,35 +1028,121 @@
                                 ],
                                 "type": "ExternalReference"
                               },
-                              "value": {
-                                "keys": [
-                                  {
-                                    "type": "Submodel",
-                                    "value": "https://smartproductionlab.aau.dk/aas/StopperingPressAAS/submodels/CapabilityDescription"
+                              "typeValueListElement": "RelationshipElement",
+                              "value": [
+                                {
+                                  "displayName": [
+                                    {
+                                      "language": "en",
+                                      "text": "Stroke"
+                                    }
+                                  ],
+                                  "first": {
+                                    "keys": [
+                                      {
+                                        "type": "AssetAdministrationShell",
+                                        "value": "https://smartproductionlab.aau.dk/aas/StopperingPressAAS"
+                                      }
+                                    ],
+                                    "type": "ModelReference"
                                   },
-                                  {
-                                    "type": "SubmodelElementCollection",
-                                    "value": "OfferedCapabilities"
+                                  "modelType": "RelationshipElement",
+                                  "second": {
+                                    "keys": [
+                                      {
+                                        "type": "Submodel",
+                                        "value": "https://smartproductionlab.aau.dk/aas/StopperingPressAAS/submodels/CapabilityDescription"
+                                      },
+                                      {
+                                        "type": "SubmodelElementCollection",
+                                        "value": "OfferedCapabilities"
+                                      },
+                                      {
+                                        "type": "SubmodelElementCollection",
+                                        "value": "Stoppering"
+                                      },
+                                      {
+                                        "type": "SubmodelElementCollection",
+                                        "value": "PropertySet"
+                                      },
+                                      {
+                                        "type": "SubmodelElementCollection",
+                                        "value": "Stroke"
+                                      },
+                                      {
+                                        "type": "Property",
+                                        "value": "Value"
+                                      }
+                                    ],
+                                    "type": "ModelReference"
                                   },
-                                  {
-                                    "type": "SubmodelElementCollection",
-                                    "value": "Stoppering"
-                                  },
-                                  {
-                                    "type": "SubmodelElementCollection",
-                                    "value": "PropertySet"
-                                  },
-                                  {
-                                    "type": "SubmodelElementCollection",
-                                    "value": "Speed"
-                                  },
-                                  {
-                                    "type": "Property",
-                                    "value": "Value"
+                                  "semanticId": {
+                                    "keys": [
+                                      {
+                                        "type": "GlobalReference",
+                                        "value": "https://smartproductionlab.aau.dk/execution/Term/Argument/1/0"
+                                      }
+                                    ],
+                                    "type": "ExternalReference"
                                   }
-                                ],
-                                "type": "ModelReference"
-                              }
+                                },
+                                {
+                                  "displayName": [
+                                    {
+                                      "language": "en",
+                                      "text": "Speed"
+                                    }
+                                  ],
+                                  "first": {
+                                    "keys": [
+                                      {
+                                        "type": "AssetAdministrationShell",
+                                        "value": "https://smartproductionlab.aau.dk/aas/StopperingPressAAS"
+                                      }
+                                    ],
+                                    "type": "ModelReference"
+                                  },
+                                  "modelType": "RelationshipElement",
+                                  "second": {
+                                    "keys": [
+                                      {
+                                        "type": "Submodel",
+                                        "value": "https://smartproductionlab.aau.dk/aas/StopperingPressAAS/submodels/CapabilityDescription"
+                                      },
+                                      {
+                                        "type": "SubmodelElementCollection",
+                                        "value": "OfferedCapabilities"
+                                      },
+                                      {
+                                        "type": "SubmodelElementCollection",
+                                        "value": "Stoppering"
+                                      },
+                                      {
+                                        "type": "SubmodelElementCollection",
+                                        "value": "PropertySet"
+                                      },
+                                      {
+                                        "type": "SubmodelElementCollection",
+                                        "value": "Speed"
+                                      },
+                                      {
+                                        "type": "Property",
+                                        "value": "Value"
+                                      }
+                                    ],
+                                    "type": "ModelReference"
+                                  },
+                                  "semanticId": {
+                                    "keys": [
+                                      {
+                                        "type": "GlobalReference",
+                                        "value": "https://smartproductionlab.aau.dk/execution/Term/Argument/1/0"
+                                      }
+                                    ],
+                                    "type": "ExternalReference"
+                                  }
+                                }
+                              ]
                             }
                           ]
                         }
@@ -1136,7 +1175,7 @@
                             }
                           ],
                           "idShort": "Formula",
-                          "modelType": "Property",
+                          "modelType": "SubmodelElementCollection",
                           "semanticId": {
                             "keys": [
                               {
@@ -1146,101 +1185,54 @@
                             ],
                             "type": "ExternalReference"
                           },
-                          "value": "$0 / $1 + 1",
-                          "valueType": "xs:string"
-                        },
-                        {
-                          "description": [
-                            {
-                              "language": "en",
-                              "text": "What the formula's $0, $1, ... stand for, in order."
-                            }
-                          ],
-                          "displayName": [
-                            {
-                              "language": "en",
-                              "text": "Arguments"
-                            }
-                          ],
-                          "idShort": "Arguments",
-                          "modelType": "SubmodelElementList",
-                          "orderRelevant": true,
-                          "semanticId": {
-                            "keys": [
-                              {
-                                "type": "GlobalReference",
-                                "value": "https://smartproductionlab.aau.dk/execution/Term/Arguments/1/0"
-                              }
-                            ],
-                            "type": "ExternalReference"
-                          },
-                          "semanticIdListElement": {
-                            "keys": [
-                              {
-                                "type": "GlobalReference",
-                                "value": "https://smartproductionlab.aau.dk/execution/Term/Argument/1/0"
-                              }
-                            ],
-                            "type": "ExternalReference"
-                          },
-                          "typeValueListElement": "ReferenceElement",
                           "value": [
                             {
                               "displayName": [
                                 {
                                   "language": "en",
-                                  "text": "Stroke"
+                                  "text": "Text"
                                 }
                               ],
-                              "modelType": "ReferenceElement",
+                              "idShort": "Text",
+                              "modelType": "Property",
                               "semanticId": {
                                 "keys": [
                                   {
                                     "type": "GlobalReference",
-                                    "value": "https://smartproductionlab.aau.dk/execution/Term/Argument/1/0"
+                                    "value": "https://smartproductionlab.aau.dk/execution/Term/Formula/Text/1/0"
                                   }
                                 ],
                                 "type": "ExternalReference"
                               },
-                              "value": {
-                                "keys": [
-                                  {
-                                    "type": "Submodel",
-                                    "value": "https://smartproductionlab.aau.dk/aas/StopperingPressAAS/submodels/CapabilityDescription"
-                                  },
-                                  {
-                                    "type": "SubmodelElementCollection",
-                                    "value": "OfferedCapabilities"
-                                  },
-                                  {
-                                    "type": "SubmodelElementCollection",
-                                    "value": "Stoppering"
-                                  },
-                                  {
-                                    "type": "SubmodelElementCollection",
-                                    "value": "PropertySet"
-                                  },
-                                  {
-                                    "type": "SubmodelElementCollection",
-                                    "value": "Stroke"
-                                  },
-                                  {
-                                    "type": "Property",
-                                    "value": "Value"
-                                  }
-                                ],
-                                "type": "ModelReference"
-                              }
+                              "value": "$0 / $1 + 1",
+                              "valueType": "xs:string"
                             },
                             {
+                              "description": [
+                                {
+                                  "language": "en",
+                                  "text": "What the formula's $0, $1, ... stand for, in order."
+                                }
+                              ],
                               "displayName": [
                                 {
                                   "language": "en",
-                                  "text": "Speed"
+                                  "text": "Arguments"
                                 }
                               ],
-                              "modelType": "ReferenceElement",
+                              "idShort": "Arguments",
+                              "modelType": "SubmodelElementList",
+                              "orderRelevant": true,
                               "semanticId": {
+                                "keys": [
+                                  {
+                                    "type": "GlobalReference",
+                                    "value": "https://smartproductionlab.aau.dk/execution/Term/Arguments/1/0"
+                                  }
+                                ],
+                                "type": "ExternalReference"
+                              },
+                              "semanticIdListElement": {
                                 "keys": [
                                   {
                                     "type": "GlobalReference",
@@ -1249,35 +1241,121 @@
                                 ],
                                 "type": "ExternalReference"
                               },
-                              "value": {
-                                "keys": [
-                                  {
-                                    "type": "Submodel",
-                                    "value": "https://smartproductionlab.aau.dk/aas/StopperingPressAAS/submodels/CapabilityDescription"
+                              "typeValueListElement": "RelationshipElement",
+                              "value": [
+                                {
+                                  "displayName": [
+                                    {
+                                      "language": "en",
+                                      "text": "Stroke"
+                                    }
+                                  ],
+                                  "first": {
+                                    "keys": [
+                                      {
+                                        "type": "AssetAdministrationShell",
+                                        "value": "https://smartproductionlab.aau.dk/aas/StopperingPressAAS"
+                                      }
+                                    ],
+                                    "type": "ModelReference"
                                   },
-                                  {
-                                    "type": "SubmodelElementCollection",
-                                    "value": "OfferedCapabilities"
+                                  "modelType": "RelationshipElement",
+                                  "second": {
+                                    "keys": [
+                                      {
+                                        "type": "Submodel",
+                                        "value": "https://smartproductionlab.aau.dk/aas/StopperingPressAAS/submodels/CapabilityDescription"
+                                      },
+                                      {
+                                        "type": "SubmodelElementCollection",
+                                        "value": "OfferedCapabilities"
+                                      },
+                                      {
+                                        "type": "SubmodelElementCollection",
+                                        "value": "Stoppering"
+                                      },
+                                      {
+                                        "type": "SubmodelElementCollection",
+                                        "value": "PropertySet"
+                                      },
+                                      {
+                                        "type": "SubmodelElementCollection",
+                                        "value": "Stroke"
+                                      },
+                                      {
+                                        "type": "Property",
+                                        "value": "Value"
+                                      }
+                                    ],
+                                    "type": "ModelReference"
                                   },
-                                  {
-                                    "type": "SubmodelElementCollection",
-                                    "value": "Stoppering"
-                                  },
-                                  {
-                                    "type": "SubmodelElementCollection",
-                                    "value": "PropertySet"
-                                  },
-                                  {
-                                    "type": "SubmodelElementCollection",
-                                    "value": "Speed"
-                                  },
-                                  {
-                                    "type": "Property",
-                                    "value": "Value"
+                                  "semanticId": {
+                                    "keys": [
+                                      {
+                                        "type": "GlobalReference",
+                                        "value": "https://smartproductionlab.aau.dk/execution/Term/Argument/1/0"
+                                      }
+                                    ],
+                                    "type": "ExternalReference"
                                   }
-                                ],
-                                "type": "ModelReference"
-                              }
+                                },
+                                {
+                                  "displayName": [
+                                    {
+                                      "language": "en",
+                                      "text": "Speed"
+                                    }
+                                  ],
+                                  "first": {
+                                    "keys": [
+                                      {
+                                        "type": "AssetAdministrationShell",
+                                        "value": "https://smartproductionlab.aau.dk/aas/StopperingPressAAS"
+                                      }
+                                    ],
+                                    "type": "ModelReference"
+                                  },
+                                  "modelType": "RelationshipElement",
+                                  "second": {
+                                    "keys": [
+                                      {
+                                        "type": "Submodel",
+                                        "value": "https://smartproductionlab.aau.dk/aas/StopperingPressAAS/submodels/CapabilityDescription"
+                                      },
+                                      {
+                                        "type": "SubmodelElementCollection",
+                                        "value": "OfferedCapabilities"
+                                      },
+                                      {
+                                        "type": "SubmodelElementCollection",
+                                        "value": "Stoppering"
+                                      },
+                                      {
+                                        "type": "SubmodelElementCollection",
+                                        "value": "PropertySet"
+                                      },
+                                      {
+                                        "type": "SubmodelElementCollection",
+                                        "value": "Speed"
+                                      },
+                                      {
+                                        "type": "Property",
+                                        "value": "Value"
+                                      }
+                                    ],
+                                    "type": "ModelReference"
+                                  },
+                                  "semanticId": {
+                                    "keys": [
+                                      {
+                                        "type": "GlobalReference",
+                                        "value": "https://smartproductionlab.aau.dk/execution/Term/Argument/1/0"
+                                      }
+                                    ],
+                                    "type": "ExternalReference"
+                                  }
+                                }
+                              ]
                             }
                           ]
                         }
@@ -1615,7 +1693,7 @@
                                     "keys": [
                                       {
                                         "type": "GlobalReference",
-                                        "value": "https://smartproductionlab.aau.dk/Product"
+                                        "value": "https://smartproductionlab.aau.dk/aas/types/Product"
                                       }
                                     ],
                                     "type": "ExternalReference"

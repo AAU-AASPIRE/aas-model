@@ -3,7 +3,7 @@
     "CapabilityDescription/OfferedCapabilities/Filling": {
       "aas": "https://smartproductionlab.aau.dk/aas/fixtures/b01-implicit-and",
       "meaning": "lab:Filling",
-      "subjects": [{"name": "Unit being filled", "standsFor": "https://smartproductionlab.aau.dk/Product"}],
+      "subjects": [{"name": "Unit being filled", "standsFor": "https://smartproductionlab.aau.dk/aas/types/LiquidProduct"}],
       "pre": [
         {
           "condition": {

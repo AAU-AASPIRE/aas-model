@@ -139,6 +139,8 @@ EXECUTION_TERM_VALUE = f"{BASE_URL}/execution/Term/Value/1/0"
 EXECUTION_TERM_VALUE_REFERENCE = f"{BASE_URL}/execution/Term/ValueReference/1/0"
 # An arithmetic operand is text: a Formula (infix) beside the Arguments (ReferenceElements) its names stand for.
 EXECUTION_TERM_FORMULA = f"{BASE_URL}/execution/Term/Formula/1/0"
+# Draft 10: a Formula is an SMC (its result's meaning as supplemental semantic id, its unit a qualifier) holding its Text and Arguments.
+EXECUTION_FORMULA_TEXT = f"{BASE_URL}/execution/Term/Formula/Text/1/0"
 EXECUTION_FORMULA_ARGUMENTS = f"{BASE_URL}/execution/Term/Arguments/1/0"
 EXECUTION_FORMULA_ARGUMENT = f"{BASE_URL}/execution/Term/Argument/1/0"
 OPENMATH = "http://www.openmath.org/cd/"

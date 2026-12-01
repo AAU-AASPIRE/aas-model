@@ -1,5 +1,26 @@
 # The execution model: specification
 
+> **Draft 10, 1 Dec 2026** makes conditions address what they read through the subjects' types (plan D39; the Type AASs of
+> `aas_model.types`, `examples/aas/types/`). (1) **A run-time subject stands for a Type AAS**: its value is an ExternalReference whose
+> `GlobalReference` key is the id of the Type AAS of its kind (`…/aas/types/LiquidProduct`, `…/aas/types/Shuttle`), no longer an asset type
+> or the products' `…/Product`; an AAS derived from that type, or from a type below it, can be bound to it (4). A place still stands for a point
+> kind (`lab:TransferPoint`) and a requirement for a meaning, as they are no AASs. (2) **An Argument is a RelationshipElement**: `first` whose
+> value it is, `second` the element read. A subject's element is read through its type: `first` the Subjects item (or a quantifier's
+> Variable), `second` the element in the subject's Type AAS, which must be mandatory there [`reference.type-element`], the meaning beside it as
+> supplemental semanticId, which must be the element's [`reference.meaning`]; an element of the capability's own AAS has `first` the AAS
+> itself. Every Argument has this form because a list's items are of one model type (AASd-108). An element the type declares in
+> `Variables/Knowledge` is read from the state store; any other (a coordinate, read as its absolute pose by the meaning `lab:AbsoluteZ`) from
+> the AASs (5.1). (3) **A Formula is a typed quantity**: an SMC holding its `Text` and its `Arguments`, its result's meaning as supplemental
+> semanticId, its unit a `Unit` qualifier, and a display name naming the quantity ("Lowest needle position"); the sibling `Arguments` of a
+> relation, effect, Duration, Cost and Objective is gone (5.5). (4) A Fluent stays a subject and a meaning; on a capability's run-time subject
+> its meaning should be declared by the subject's type [`declaration.type`, warning] (7). (5) **Geometry and state belong to subjects**: a
+> capability's PropertySet holds its own characteristics and parameters, not copies of another asset's facts (the filling module's
+> NestPosition is gone: the needle is measured against the mount of the shuttle holding the vial and the vial's inner bottom); **custody
+> stays at the carrier** (the vial stays `HeldBy` its shuttle while the module fills it), and which item of a collection (a nest, a slot) a
+> capability means is bound by a condition (open question 28). Sections 4, 5.1, 5.5, 5.9, 6, 7, 7.1, 8.3, 11, 14, 15 and 16 change. The
+> reading changes in its subjects' `standsFor`, its Arguments (`state` and `static` carry the `element` read; an element read with a
+> meaning carries `property`) and a formula's `meaning` and `unit`; fixtures a18 and d48 to d50 are new, and the codes are 42.
+>
 > **Draft 9, 1 Dec 2026** makes individuals references, takes the wrapper collections out of the goal and gives the metric an
 > objective. (1) **Vocabulary individuals are references.** The value of a reference-valued property in a term (`lab:InTolerance`, the
 > value a `FillResult` takes) is a `ValueReference` (a ReferenceElement) holding an **ExternalReference with one `GlobalReference` key** to
@@ -165,13 +186,19 @@ them.
 | Kind | Value | Bound by | Example |
 |---|---|---|---|
 | **Fixed** | ModelReference to an AAS (Self, a component) or to an element of the capability's own AAS (a module's own transfer point) | the model | `This module → FillingModuleAAS` |
-| **Run-time** | ExternalReference to the semantic id of what it stands for: the products' asset type, the shuttles' asset type, a place kind (`lab:TransferPoint`) | the planner (which one), the behaviour tree (binds it; a unit is the IRI its instance minted, D35) | `Unit being filled → …/Product` |
+| **Run-time** | ExternalReference to what it stands for: the id of the **Type AAS** of its kind (draft 10: `…/aas/types/LiquidProduct` for a unit whose container's geometry a term reads, `…/aas/types/Product` for any unit, `…/aas/types/Shuttle` for a carrier), or a point kind for a place (`lab:TransferPoint`) | the planner (which one), the behaviour tree (binds it; a unit is the IRI its instance minted, D35) | `Unit being filled → …/aas/types/LiquidProduct` |
 | **Requirement** | ExternalReference to a meaning (`lab:FillVolume`); the item carries the supplemental semanticId `exec:Subject/Requirement` | the tree builder: the element of the batch's product type with that meaning (D19) | `Required fill volume → lab:FillVolume` |
 
-- What a run-time subject stands for is matched by prefix where the identifier is hierarchical (an asset type
-  `…/Resource/Component/Shuttle/Planar` is a `…/Resource/Component/Shuttle`), by `rdfs:subClassOf*` and
-  `owl:equivalentClass` (either way) where it is a vocabulary class (D7; vocabulary 0.11 makes `lab:Occupying` the
-  same class as `lab:Receiving`).
+- What a run-time subject stands for is matched along `derivedFrom` where it is a Type AAS (draft 10): an AAS can be bound to
+  it if it is derived from that type or from a type below it (a planar shuttle, derived from the PlanarShuttle type, which is
+  derived from the Shuttle type, for `…/aas/types/Shuttle`); the types' tree is the ontology's kinds (`Vocabulary/types.ttl`), and
+  a planner's types are this tree. Where it is a vocabulary class (a point kind), by `rdfs:subClassOf*` and `owl:equivalentClass`
+  (either way) (D7; vocabulary 0.11 makes `lab:Occupying` the same class as `lab:Receiving`).
+- **What a term may read of a subject** is what its type makes mandatory (D39): an Argument's element must be mandatory in the
+  subject's type [`reference.type-element`], and a Fluent's meaning should be declared there [`declaration.type`, warning]. So
+  addressing is checked when the AAS is authored, never a search by meaning at run time. Who a run-time subject is, is bound by
+  conditions on state: the shuttle holding a unit is `HeldBy(unit) = shuttle`, **custody staying at the carrier**; which item of a
+  collection (a nest, a slot) a capability means is bound the same way, custody then pointing at the element (open question 28).
 - A subject is bound to the narrowest element a script or term needs, never a whole AAS where one element will do.
 - Subjects hold the action's **parameters** only. A quantifier's variable is not a subject (section 5.3).
 
@@ -189,8 +216,8 @@ Three kinds make up what a condition or an effect says about the state:
 | Kind | semanticId | Supplemental semanticId | Children | Where |
 |---|---|---|---|---|
 | **Fluent** | `exec:Fluent` | the property's **meaning**: exactly one, a vocabulary property [`structure.meaning`] | `Subject` (`exec:Term/Subject`): ModelReference to an item of the capability's (or goal's) Subjects, or to the `Variable` of an enclosing quantifier [`reference.subject`]. Nothing else [`structure.kind`] | the first child of a relation or effect; the operand of a relation or effect; never a term of its own (a boolean condition is `Equals(Fluent, True)`, 5.6) |
-| **Relation** | `exec:Relation` | the **operator symbol** of a condition (5.4) [`structure.kind`] | `Term_00` a Fluent; `Term_01` the operand, except for `unchanged`; with a `Formula` operand, a sibling `Arguments` | conditions |
-| **Effect** | `exec:Effect` | the **operator symbol** of an effect (5.4) [`structure.kind`] | `Term_00` a Fluent; `Term_01` the operand, except for `measured` and `clear` and for a Process's effects; `Arguments` with a `Formula`; `Rate` (`exec:Effect/Rate`) | effects |
+| **Relation** | `exec:Relation` | the **operator symbol** of a condition (5.4) [`structure.kind`] | `Term_00` a Fluent; `Term_01` the operand, except for `unchanged` (a `Formula` holds its own Arguments, draft 10) | conditions |
+| **Effect** | `exec:Effect` | the **operator symbol** of an effect (5.4) [`structure.kind`] | `Term_00` a Fluent; `Term_01` the operand, except for `measured` and `clear` and for a Process's effects; `Rate` (`exec:Effect/Rate`) | effects |
 
 The semanticId says the structure and the supplemental semanticId the meaning, as everywhere (section 2): a Fluent's is a
 vocabulary property, a relation's or effect's an operator symbol, told apart by the prefix (a symbol begins with one of the two
@@ -214,25 +241,33 @@ id would move that rule into the symbol's prefix.
 | `ValueReference` to a Subjects item | ModelReference ending in `Subjects/<i>` | the subject's bound identity (`HeldBy := This module`) |
 | `ValueReference` to an Operation variable | ModelReference passing through an Operation (`Skills/Dispensing/Start/Start/Volume`) | the value the call sent (input) or the device answered (output); known when the call is made or answered |
 | `ValueReference` to another element | ModelReference to a Property or Range of an AAS: a PropertySet `Value`, a step binding of a composite skill, another capability's `Duration/Value` | a constant, read with the model |
-| `Formula` + `Arguments` | section 5.5 | a number |
+| `Formula` | an SMC holding its `Text` and its `Arguments` (draft 10; section 5.5) | a number |
 | **Fluent** | a Fluent (`Position(S0) ≥ Position(S2)`, `HeldBy(S1) := Location(S0)`) | the value of that property of that subject **in the state the term is evaluated in** (before the phase, for an effect). Its value type must be the first Fluent's, and it must be single-valued (the operand of `in`, `notin`, `add` and `remove` is one element) [`operand.type`]. Unknown: a relation does not hold (5.6); an effect is a run-time error of the action, as an `increase` of an unknown value is |
 
 **Kinds that name themselves.** `Duration` (`exec:Duration`), `Cost` (`exec:Cost`) and a goal's `Metric` (`…/goal/Metric/1/0`) are SMCs with a semanticId
-of their own, and so are their children (`exec:Term/Value`, `exec:Term/Formula`, `exec:Term/Arguments`; the Metric's one `Minimize` or `Maximize`, `exec:Metric/Objective`), as an
-`Initial` is (`…/state/StateVariable/Initial/1/0`; one that is a formula would carry `exec:Term/Formula` and its `Arguments`): a viewer that
+of their own, and so are their children (`exec:Term/Value`, `exec:Term/Formula` with its `exec:Term/Formula/Text` and `exec:Term/Arguments`; the Metric's one `Minimize` or
+`Maximize`, `exec:Metric/Objective`), as an `Initial` is (`…/state/StateVariable/Initial/1/0`; one that is a formula would carry a `Formula`): a viewer that
 shows semanticIds shows what each is. Nothing is matched by idShort.
 
-In a relation or effect the `Formula` Property is itself `Term_01` (its `Arguments` beside it); in a Duration, a Cost, a Metric's Objective
-and an Initial the operand keeps the names `Value`, `Formula` and `Arguments` (an Objective also `ValueReference`), as there is nothing to order.
+In a relation or effect the `Formula` is itself `Term_01`; in a Duration, a Cost, a Metric's Objective and an Initial the operand keeps the names
+`Value` and `Formula` (an Objective also `ValueReference`), as there is nothing to order. A Formula holds its own `Arguments` (draft 10; until draft 9 a sibling).
 
-An `Argument` is an item of the formula's `Arguments` list (a ReferenceElement without idShort, with an English display name that says what it is,
-and that the formula's text names by its index `$i`); its value is any of the references above, or a **subject's
-property**: a reference to a Subjects item (or quantifier Variable) with the property's meaning as the Argument's
-supplemental semanticId (`RimHeight → Subjects/1`, `lab:RimHeight`). That reads the subject's state variable (or, for
-a unit, a constant of its product type: section 7). It is the pair a Fluent holds, in the one element a ReferenceElement is; an
-Argument stays a ReferenceElement (a reference, no children).
+An `Argument` is an item of the formula's `Arguments` list: a **RelationshipElement** (`exec:Term/Argument`) without idShort, with an English display
+name that says what it is and that the formula's text names by its index `$i` (draft 10). `first` says **whose** value it is, `second` **what** is read:
 
-A reference never points at a state variable's declaration; state is read through a subject and a meaning.
+| Argument | `first` | `second` | Supplemental semanticId | Read from |
+|---|---|---|---|---|
+| an element of this AAS (a PropertySet value, an Operation variable, a step's binding, another capability's `Duration/Value`; in a Metric a Preference) | this AAS (ModelReference to its shell) | the element | none | the AAS, with the model (an Operation variable: when the call is made or answered) |
+| an element of this AAS read as a quantity of it (a coordinate's absolute Z) | this AAS | the element (a Coordinate) | what is read (`lab:AbsoluteZ`: the Z composed along `RelativeTo`) | the AASs |
+| a **subject's element** | the Subjects item, or a quantifier's `Variable` | the element in the subject's **Type AAS** (`…/aas/types/LiquidProduct/submodels/Variables` · `Knowledge/InnerBottomHeight`), mandatory there [`reference.type-element`]; for a fixed subject, the element in its own AAS | the element's meaning, or for a coordinate the component of its absolute pose; it must agree with the element [`reference.meaning`] | the **state store** where the element is in the type's `Variables/Knowledge` (`state`); otherwise the bound AAS (`static`: the shuttle's `Coordinates/Mount`) |
+| a metric total (8.3) | this AAS | ExternalReference to `exec:Metric/TotalTime` or `TotalCost` | none | the plan |
+
+Why one RelationshipElement for all (draft 10, D39): a subject's element is a pair, the subject and an element of its type, and a
+RelationshipElement is the AAS's pair of references; the list's items must all be of one model type (AASd-108), so the Arguments that read
+the capability's own elements take the same form, with `first` the AAS itself. Why through the type: the element's existence and its place are
+then checked when the model is authored (it is mandatory in the type, and every AAS bound to the subject conforms to the type), where a
+meaning alone (draft 9's `Subjects/1 · lab:RimHeight`) promised neither. The meaning stays on the Argument so that a consumer reads one capability
+without fetching the types (D32); the validator checks that it is the element's.
 
 **Rate** references an Operation variable or a constant: the change runs continuously at that rate (per second, in
 the property's unit) from start to end.
@@ -324,11 +359,16 @@ with a word.
 
 ### 5.5 Formulas
 
-A computed operand is a **`Formula`** (`exec:Term/Formula`), a Property of `xs:string` holding infix text (in a relation or
-effect it is `Term_01`), beside an **`Arguments`** SML (`exec:Term/Arguments`, as Subjects is one) of ReferenceElements (`exec:Term/Argument`) without idShort. The formula
-refers to an Argument by its **index** in the list, `$0` for the first, and its value is what the index stands for (the forms of 5.1: a
-parameter, a property of the capability, an Operation variable, a subject's property with its meaning as supplemental semanticId; in a
-Metric also the references of 8.3). The display name of each Argument (English, required [`formula.argument-name`]) says what it is, and
+A computed operand is a **`Formula`** (`exec:Term/Formula`), an SMC (draft 10; in a relation or effect it is `Term_01`) holding its **`Text`**
+(`exec:Term/Formula/Text`, a Property of `xs:string`: the infix text) and its **`Arguments`** (`exec:Term/Arguments`, an SML as Subjects is) of RelationshipElements
+(`exec:Term/Argument`) without idShort. The text refers to an Argument by its **index** in the list, `$0` for the first, and its value is what the
+index stands for (5.1: an element of this AAS, a subject's element through its type; in a Metric also the references of 8.3).
+
+**A Formula is a typed quantity** (draft 10). Its supplemental semanticId is the **meaning** of its result (`lab:Position`: the needle's lowest
+allowed position) and its `Unit` qualifier (kind `ConceptQualifier`, as the lab's other values carry one) the unit the result is in (`mm`); its
+display name names the quantity ("Lowest needle position"), written by its author (5.9). They are for people and checks: the result must suit what
+it is compared with or assigned to, which a validator may check against the Fluent's meaning and unit; no consumer computes with them. A formula
+should say both [no code yet]; a Duration's is in seconds and a Cost's in the metric's unit (5.7, 5.8) without saying so. The display name of each Argument (English, required [`formula.argument-name`]) says what it is, and
 nothing binds by it: **an index binds only to the formula's own Arguments**, as a `Subjects/<i>` reference binds to the capability's
 Subjects. Why indexes and not names (draft 7): it is the style of Subjects; there is no idShort to validate and no reserved word to
 avoid (`pi`, `min`, `max` were not allowed as names); and merging the formulas of two levels of a specialization cannot make two names
@@ -432,9 +472,9 @@ A name longer than 128 characters (an AAS name type) ends in `…`.
 | reference: a Fluent's `Subject`, an operand (`ValueReference`), a `Rate`, a quantifier's Variable referenced as a subject | the displayName of the referenced item: a Subjects item's, a Variable's; for a PropertySet value its property's idShort (or label); for an Operation variable its idShort | `Unit`, `FillPosition`, `FlowRate` |
 | literal `Value` (a Property) | its value as text: `True`, `False`, a number as stored (`0.0`) | `True`, `0.0` |
 | `ValueReference` to an individual | the local name of its IRI | `InTolerance` |
-| `Formula` | `Formula`; its `Arguments` list `Arguments`, each Argument named after what it references by its author (a name already authored stays) | `Formula` |
+| `Formula` | the quantity's name, **authored** (draft 10: "Lowest needle position"; `Formula` where the author gave none); its `Text` `Text`, its `Arguments` list `Arguments`, each Argument named by its author (a name already authored stays) | `Lowest needle position` |
 | a structural child without a name of its own | its role: `Variable` (where the author gave none), `Body`, `Then`, `Condition` (of a `When`), `Arguments`; a Metric's `ValueReference` the local name of its IRI (`TotalTime`) | `Then` |
-| named already | a Subjects item, a quantifier's Variable, an Argument and a Preference keep the author's name (required, 4, 5.3, 5.5); containers named by their idShort (`Pre`, `End`, `Duration`, `Cost`, `Subjects`, ...) have none | `Unit` |
+| named already | a Subjects item, a quantifier's Variable, an Argument, a Formula and a Preference keep the author's name (required, 4, 5.3, 5.5); containers named by their idShort (`Pre`, `End`, `Duration`, `Cost`, `Subjects`, ...) have none | `Unit` |
 
 A relation and its parts, as a viewer shows them (`displayName`, kind):
 
@@ -454,18 +494,26 @@ these words.
 
 ```
 Dosing  (FillingModule, AuxiliaryCapabilities)        RealizedBy Pump/Skills/Dispense · GeneralizedBy Pump's Dosing
-  S0 Needle axis           → FillingLinearAxisAAS                 (fixed)
-  S1 Container in the nest → …/Product                            (run-time: a unit)
+  S0 Needle axis                → FillingLinearAxisAAS                     (fixed)
+  S1 Container under the needle → …/aas/types/LiquidProduct                (run-time: a unit)
+  S2 Shuttle holding it         → …/aas/types/Shuttle                      (run-time: a carrier)
   Pre        S0.Position ≥ PropertySet/FillPosition                                      "Needle at fill depth"
-  Invariant  S0.Position ≥ NestPosition − RimHeight + InsertDepth                        "Needle inside the rim"
-               Arguments  $0 "NestPosition" → PropertySet/NestPosition · $1 "RimHeight" → S1 · lab:RimHeight
-               $2 "InsertDepth" → PropertySet/InsertDepth     (text: $0 - $1 + $2)
-  During     S1.OutletImmersion := Position − NestPosition + InnerBottomHeight
+  Invariant  S0.Position ≥ AxisOrigin − Mount − RimHeight + InsertDepth                  "Needle inside the rim"
+               Formula "Highest needle position in the container" (lab:Position, mm), text $0 - $1 - $2 + $3
+               $0 "AxisOrigin"  (this AAS)  Coordinates/LinearAxisOrigin         · lab:AbsoluteZ   static
+               $1 "Mount"       S2 → Shuttle type   Coordinates/Mount             · lab:AbsoluteZ   static
+               $2 "RimHeight"   S1 → LiquidProduct type   Knowledge/RimHeight     · lab:RimHeight   state
+               $3 "InsertDepth" (this AAS)  PropertySet/InsertDepth
+             S1.HeldBy = S2                                                              "Container on the shuttle"
+             S2.Location = Coordinates/TransferPoint                                     "Shuttle under the needle"
+  During     S1.OutletImmersion := Position − AxisOrigin + Mount + InnerBottomHeight
                                    + 1000 · ContentVolume / (pi · InnerDiameter² / 4)    "Outlet immersion"
 ```
 
-The quoted texts are the terms' descriptions; the display names are the nodes' own (5.9): the first Invariant is a `GreaterOrEqual`
-relation over a `Position` Fluent (its `Subject` named `Needle axis`) and a `Formula`. The slice written out completely is in section 14.
+The needle's tip is `Position` mm below the axis's origin (its limit switch), whose absolute Z the module's own coordinate gives; the
+container stands on the mount of the shuttle that holds it (custody stays at the shuttle). The quoted texts are the terms' descriptions; the
+display names are the nodes' own (5.9): the first Invariant is a `GreaterOrEqual` relation over a `Position` Fluent (its `Subject` named
+`Needle axis`) and a Formula named after its quantity. The slice written out completely is in section 14.
 
 ## 7. State declarations (`Variables/Knowledge`)
 
@@ -483,12 +531,14 @@ and where they are kept:
 - **Kinds** (D36). A variable is **observed** if exactly one AIMC mapping of the same AAS sinks into it, **derived**
   if its meaning is `lab:derived` in the vocabulary (no mapping, no `Initial`), and **asserted** otherwise. Two
   mappings sinking into one variable, or a mapping sinking into a derived one, is an error [`declaration.kind`].
-- **Resolution.** Every (subject, property) a Fluent or Argument names must resolve to a declaration
-  [`declaration.missing`]: for a fixed subject, a StateVariable of its AAS's Knowledge whose Subject is that AAS or
-  element; for a unit, the product type's Knowledge (checked when the batch is known); for a run-time resource
-  subject, the Knowledge of each AAS it may be bound to (checked when the planner grounds it). An Argument may also read a
-  **constant** of a unit (`RimHeight`, `InnerDiameter`): a Property of the product type with that meaning, outside the
-  Knowledge.
+- **Resolution.** Every (subject, property) a Fluent names must resolve to a declaration [`declaration.missing`]: for a
+  fixed subject, a StateVariable of its AAS's Knowledge whose Subject is that AAS or element; for a unit, the product type's
+  Knowledge (checked when the batch is known); for a run-time resource subject, the Knowledge of each AAS it may be bound to
+  (checked when the planner grounds it). On a **capability's** run-time subject the meaning should also be declared by the
+  subject's type, as a mandatory element of its `Variables/Knowledge` [`declaration.type`, warning] (draft 10): a capability does
+  not know the product, so it relies on what every AAS of the type holds; a goal and a product type's dynamics know their product
+  and are checked against it alone. An Argument reads an element through the subject's type (5.1) [`reference.type-element`]:
+  one in the type's `Variables/Knowledge` is state, read from the store; any other is read from the AAS bound to the subject.
 - An effect must target a declared state variable [`effect.target`]; a `BasicConstraint` in a ConstraintSet must
   not name a state property [`constraint.state`] (D5).
 - What is stored follows D26: a result is declared, and so stored, only where a term or a goal reads it as a number.
@@ -501,7 +551,7 @@ The Knowledge says so with two optional collections, `Processes` (`…/state/Pro
 
 | Child | Content |
 |---|---|
-| `Subjects` | an SML as in section 4. **Item 0 is the Knowledge's own subject**: the resource (a fixed Self, or an element of it) in a resource's Knowledge, the unit (a run-time `…/Product` subject standing for each of the product type's units) in a product type's. Further items are fixed or run-time subjects the terms need. A product type's Knowledge holds the dynamics of its units |
+| `Subjects` | an SML as in section 4. **Item 0 is the Knowledge's own subject**: the resource (a fixed Self, or an element of it) in a resource's Knowledge, the unit (a run-time subject standing for a product type, `…/aas/types/Product` or one below it, for each of the product type's units) in a product type's. Further items are fixed or run-time subjects the terms need. A product type's Knowledge holds the dynamics of its units |
 | `Condition` (`…/state/Dynamics/Condition/1/0`) | condition terms, an implicit And (5.2; `unchanged` is not allowed) |
 | `Effects` (`…/state/Dynamics/Effects/1/0`) | effect terms; a Process's and an Event's differ as below |
 
@@ -592,7 +642,7 @@ code `preference.weight` are gone): what a violation costs is the metric's to sa
 `Metric` (`…/goal/Metric/1/0`) says what a plan is judged by. It holds **exactly one** child, an **Objective**: `Minimize` or `Maximize` (an SMC, semanticId
 `exec:Metric/Objective` = `…/execution/Metric/Objective/1/0`, the symbol `exec-metric#minimize` or `exec-metric#maximize` (`docs/cd/exec-metric.ocd`) as its
 supplemental semanticId, display name `Minimize` or `Maximize`), as a relation holds its terms. Neither or both is `structure.kind`. The Objective's
-children are the **operand**, in the names of a Duration's: a `Formula` with `Arguments` (5.5; `min` and `max` allowed), or one `ValueReference` (a single
+children are the **operand**, in the names of a Duration's: a `Formula` with its `Text` and `Arguments` (5.5; `min` and `max` allowed), or one `ValueReference` (a single
 Argument's value with no arithmetic: `minimize total-time`). An Argument (or the ValueReference) stands for one of:
 
 | Argument (its display name says which) | Reference | Value |
@@ -600,7 +650,7 @@ Argument's value with no arithmetic: `minimize total-time`). An Argument (or the
 | `total-time` | ExternalReference to `exec:Metric/TotalTime/1/0` | the plan's makespan, seconds |
 | `total-cost` | ExternalReference to `exec:Metric/TotalCost/1/0` | the sum of its actions' Costs (5.8) |
 | a preference | ModelReference to a Preference of this Goal | its **violation count**: the number of units that violate it (draft 9; it was weight times that number) |
-| state | a reference to a Subjects item, the property's meaning as supplemental semantic id | the property's value in the final state; summed over the units where the subject is a unit |
+| state | an Argument whose `first` is a Subjects item and `second` the element in its type (5.1), the meaning as supplemental semantic id | the property's value in the final state; summed over the units where the subject is a unit |
 
 An Argument that is none of these (an unknown external reference, a preference that is not in this Goal) is an error
 [`metric.unknown`]. A goal with Preferences and **no Metric** is read as *minimize the total number of violations* (the sum of the violation counts of its
@@ -652,7 +702,7 @@ path of the element. Fixture group D holds one invalid model per code.
 |---|---|---|---|
 | `structure.kind` | error | a term's semanticId is a known kind; its children are the kind's (a Fluent has its Subject and nothing else); a connective or trajectory constraint carries its own symbol; a relation or effect carries one symbol of its kind's list (5.4); a Metric has exactly one Objective (`Minimize` or `Maximize`, with its symbol) | 5, 5.1, 5.2, 5.4, 8.1, 8.3 |
 | `structure.meaning` | error | a Fluent has exactly one supplemental semanticId, a vocabulary property | 5.1 |
-| `structure.operand` | error | a relation or effect has its Fluent (`Term_00`) and exactly one operand (`Term_01`: a Value, a ValueReference, a Formula with its Arguments, or a Fluent), none for `unchanged`, `measured`, `clear` and for a Process's effects | 5.1 |
+| `structure.operand` | error | a relation or effect has its Fluent (`Term_00`) and exactly one operand (`Term_01`: a Value, a ValueReference, a Formula, or a Fluent), none for `unchanged`, `measured`, `clear` and for a Process's effects | 5.1 |
 | `structure.rate` | error | Rate only on End effects and on a Process's effects | 5.1, 7.1 |
 | `structure.not-arity` | error | Not has exactly one term | 5.2 |
 | `structure.placement` | error | condition kinds (relation) in conditions, effect kinds in effects; a Fluent only as the child of a relation or effect; OneOf at End, not nested | 5.2 |
@@ -660,6 +710,8 @@ path of the element. Fixture group D holds one invalid model per code.
 | `reference.unresolved` | error | every reference resolves | 5.1 |
 | `reference.subject` | error | a Fluent's Subject is an item of Subjects or an enclosing quantifier's Variable | 5.1 |
 | `reference.scope` | error | a quantifier's Variable is used only inside it | 5.3 |
+| `reference.type-element` | error | an Argument that reads a run-time subject's element names an element of the subject's Type AAS that the type makes mandatory (`SMT/Cardinality` One or OneToMany, as everything above it) | 4, 5.1 |
+| `reference.meaning` | error | an Argument that reads a subject's element carries that element's meaning (a coordinate: a component of its absolute pose, `lab:AbsoluteX`, `Y` or `Z`) | 5.1 |
 | `operand.type` | error | a literal's valueType matches the first Fluent's property's value type (`xs:double`, `xs:boolean`, `xs:string`; a reference-valued property has no literal, so an `xs:anyURI` Value is a finding); a reference-valued property is compared with an individual (an ExternalReference) or a Subjects reference, and only that; a Fluent operand has that value type and is single-valued | 5.1 |
 | `operator.cardinality` | error | the operator symbol suits the first Fluent's property's cardinality and value type (`set1#in` on a set, `relation1#lt` on a number) | 5.4 |
 | `operator.unchanged` | error | `exec-conditions#unchanged` only in Invariant | 5.4 |
@@ -675,6 +727,7 @@ path of the element. Fixture group D holds one invalid model per code.
 | `declaration.vocabulary` | error | value type and cardinality come from the vocabulary and agree with it | 7 |
 | `declaration.kind` | error | at most one mapping sinks into a variable; none into a derived one | 7 |
 | `declaration.missing` | error | every (subject, property) resolves to a declaration | 7 |
+| `declaration.type` | warning | a Fluent on a capability's run-time subject names a meaning its Type AAS declares as a mandatory element of its `Variables/Knowledge` | 4, 7 |
 | `constraint.state` | error | no BasicConstraint names a state property | 7 |
 | `dynamics.rate-missing` | error | a Process's effect has a Rate | 7.1 |
 | `dynamics.operator` | error | a Process's effects are `increase` or `decrease` only | 7.1 |
@@ -759,26 +812,27 @@ scale. The slice uses the filling module, the one with components, specializatio
 
 ```
 Batch Vial2mLBatch0001 · ProductType Vial2mL · Quantity 3
-Goal       [S0 The unit → …/Product]
+Goal       [S0 The unit → …/aas/types/Product]
            S0.ContentVolume = Vial2mL/RequiredCapabilities/Filling/PropertySet/FillVolume · S0.Weighed = true
 
 Shuttle1.MoveToPosition         [S0 This shuttle (fixed) · S1 Target place → lab:TransferPoint]
   End        S0.Location := S1                          derived: the tree waits until the store shows it
   Duration   3.0
 
-FillingModule.Occupying         [S0 This module · S1 Transfer point (fixed, its own) · S2 Delivering shuttle → Shuttle
-                                 · S3 Unit received → Product]
+FillingModule.Occupying         [S0 This module · S1 Transfer point (fixed, its own) · S2 Delivering shuttle → Shuttle type
+                                 · S3 Unit received → Product type]
   Pre        S2.Location = S1 · S3.HeldBy = S2
-  End        S3.HeldBy := S0                            asserted: the tree writes it
-             S0.OccupiedBy := S3                        asserted here (no queue reported, open question 24);
-                                                        observed at a station with a queue
+  End        S0.OccupiedBy := S3                        asserted here (no queue reported, open question 24);
+                                                        observed at a station with a queue; custody stays at
+                                                        the shuttle (draft 10)
   Duration   2.0
 
-FillingModule.Filling           [S0 This module · S1 Unit being filled → Product
+FillingModule.Filling           [S0 This module · S1 Unit being filled → LiquidProduct type
                                  · S2 Required fill volume (requirement, lab:FillVolume)
-                                 · S3 Required fill weight (requirement, lab:FillWeight)]
+                                 · S3 Required fill weight (requirement, lab:FillWeight)
+                                 · S4 Shuttle holding it → Shuttle type]
   Pre        S1.ContentVolume = 0.0
-  Invariant  S1.HeldBy = S0
+  Invariant  S1.HeldBy = S4 · S4.Location = Coordinates/TransferPoint · S0.OccupiedBy = S1
   End        S1.ContentVolume += Dispensing.Volume  rate (the dosing step's FlowRate)
              S1.Weighed := true · S1.FillWeight measured
              OneOf lab:FillResult   InTolerance:    S1.FillResult := lab:InTolerance
@@ -788,14 +842,15 @@ FillingModule.Filling           [S0 This module · S1 Unit being filled → Prod
                reply: ErrorID ≠ 0 → error · Weight within subjects[4].value → InTolerance, else OutOfTolerance
 
 FillingModule.Releasing         [S0 This module · S1 Transfer point · S2 Collecting shuttle · S3 Unit released]
-  Pre        S2.Location = S1 · S3.HeldBy = S0 · S0.OccupiedBy = S3
-  End        S3.HeldBy := S2 · S0.OccupiedBy clear
+  Pre        S2.Location = S1 · S3.HeldBy = S2 · S0.OccupiedBy = S3
+  End        S0.OccupiedBy clear
   Duration   2.0
 ```
 
 **A plan** for one unit u, from `u.HeldBy = Shuttle1`, `u.ContentVolume = 0` (its initial value):
-MoveToPosition(Shuttle1, TP) → Occupying(Module, TP, Shuttle1, u) → Filling(Module, u, FillVolume, FillWeight)
-→ Releasing(Module, TP, Shuttle1, u). Each Pre is established by the effects before it; the goal holds after Filling
+MoveToPosition(Shuttle1, TP) → Occupying(Module, TP, Shuttle1, u) → Filling(Module, u, FillVolume, FillWeight, Shuttle1)
+→ Releasing(Module, TP, Shuttle1, u). The vial stays on Shuttle1 throughout (draft 10): the module serves it, and its needle is measured
+against Shuttle1's mount. Each Pre is established by the effects before it; the goal holds after Filling
 in both outcomes (the plan does not branch, since the goal does not read FillResult). Features used: numeric,
 durative, continuous, non-deterministic.
 
@@ -807,7 +862,7 @@ retract, weigh; Phase 5 makes modplan compose write it):
 | End `ContentVolume += Volume` rate FlowRate | the pump's Dosing End effect, with the step's bound FlowRate |
 | End `Weighed := true` | Dosing sets false, Weighing sets true afterwards: the later one wins |
 | End `FillWeight measured` | the scale's Weighing |
-| Invariant `HeldBy = S0` | composition rule: the unit stays at the module throughout (plan 4.2.5) |
+| Invariant `HeldBy = S4`, `S4.Location = TransferPoint`, `OccupiedBy = S1` | composition rule: the unit stays on the shuttle under the needle, served by the module, throughout (plan 4.2.5; draft 10: custody at the carrier) |
 | Duration | the steps in sequence: two needle moves (`Position / Speed` each), dosing (`Volume / FlowRate`), weighing |
 | the needle's Pre and Invariants | internal: established and kept by the steps; the needle starts and ends at rest |
 | OneOf FillResult | **not derived**: generated at line level from the product's required FillWeight (D23) |
@@ -840,7 +895,7 @@ these paths unique across its AASs (a reader of a whole line keys by AAS id and 
       "meaning": "lab:Dosing",
       "subjects": [
         {"name": "This module", "fixed": "https://smartproductionlab.aau.dk/aas/FixtureAAS"},
-        {"name": "Unit", "standsFor": "https://smartproductionlab.aau.dk/Product"},
+        {"name": "Unit", "standsFor": "https://smartproductionlab.aau.dk/aas/types/LiquidProduct"},
         {"name": "Required fill volume", "requirement": "lab:FillVolume"}
       ],
       "pre": [], "invariant": [], "post": [], "start": [], "during": [], "end": [],
@@ -893,10 +948,14 @@ these paths unique across its AASs (a reader of a whole line keys by AAS id and 
   `{"subject": i}` or `{"variable": "v0"}` (an identity); `{"parameter": {"operation": "<idShort path>", "variable":
   "<idShort>"}}` (an Operation variable, its path from the Skills submodel's idShort through the Operation:
   `Skills/Dispense/Start/Start`, the command's collection, then its Operation); `{"element": "<idShort path>"}` (a constant of the same AAS, its path from the
-  submodel's idShort; of another AAS `{"element": "<submodel id>#<idShortPath>"}`, the form of section 13); `{"state": {"subject": i,
-  "property": IRI}}` or `{"state": {"variable": "v0", "property": IRI}}` (a subject's or a quantifier variable's
-  property, in Arguments only); `{"formula": AST, "arguments": [operand, ...]}` (draft 7: the list of the Arguments in order, each an operand and none a
-  formula; their display names are not in the reading) with AST `{"number": x}`, `{"pi": true}`, `{"argument": i}` (the index `$i` of the text, an
+  submodel's idShort; of another AAS `{"element": "<submodel id>#<idShortPath>"}`, the form of section 13), and in Arguments with the meaning it is
+  read as `{"element": "<idShort path>", "property": IRI}` (draft 10: a coordinate's absolute Z); `{"state": {"subject": i, "property": IRI,
+  "element": "<idShort path>"}}` or `{"state": {"variable": "v0", …}}` (a subject's or a quantifier variable's state variable, read from the store,
+  in Arguments only; `element` is its path in the subject's Type AAS, from the submodel's idShort, or for a fixed subject in its AAS: draft 10) and
+  `{"static": {"subject": i, "property": IRI, "element": "<idShort path>"}}` (a subject's element that is no state, read from the bound AAS: the
+  shuttle's `Variables/Measurements/Coordinates/Mount`); `{"formula": AST, "arguments": [operand, ...]}` (draft 7: the list of the Arguments in order,
+  each an operand and none a formula; their display names are not in the reading), with `"meaning": IRI` and `"unit": "…"` where the Formula says what
+  its result is (draft 10; its name is not in the reading) with AST `{"number": x}`, `{"pi": true}`, `{"argument": i}` (the index `$i` of the text, an
   index of `arguments`), `{"neg": AST}`, `{"+": [AST, AST]}`, `{"-": [AST, AST]}`, `{"*": [AST, AST]}` and
   `{"/": [AST, AST]}` of exactly two, left-associative as parsed, `{"min": [AST, ...]}` and `{"max": [AST, ...]}` of two or more,
   brackets not in the tree.
@@ -927,7 +986,7 @@ these paths unique across its AASs (a reader of a whole line keys by AAS id and 
   list the terms (the AAS has no `Condition` wrapper, draft 9). `metric` is
   `{"direction": "minimize" | "maximize", "operand": OPERAND}`, with `direction` the name of the Objective's symbol (`exec-metric#minimize`) and OPERAND `{"formula": AST, "arguments": […]}`, whose arguments are operands, or,
   for an Objective with one ValueReference, the operand alone (`{"metric": "total-time"}`). Its operands are `{"metric": "total-time"}`, `{"metric": "total-cost"}`, `{"violations": "<Preference id>"}` (its **violation count**, 8.3) and the state
-  operand `{"state": {"subject": i, "property": IRI}}` of 5.1. A goal with preferences and no metric has no `metric` key: the implicit *minimize the total violations* is a reader's rule (8.3), not part of the reading.
+  operand `{"state": {"subject": i, "property": IRI, "element": …}}` of 5.1. A goal with preferences and no metric has no `metric` key: the implicit *minimize the total violations* is a reader's rule (8.3), not part of the reading.
 - **Dynamics** (draft 2): `"dynamics": {"<path>": {"aas": id, "kind": "process" | "event", "subjects": […], "condition": [terms],
   "effects": [terms], "features": […]}}`, absent where the environment has none, keyed by the idShort path from the Variables
   submodel (`Variables/Knowledge/Processes/OpenClock`; `<AAS id>#<path>` where two AASs share one), terms as a capability's
@@ -941,8 +1000,8 @@ these paths unique across its AASs (a reader of a whole line keys by AAS id and 
   reported at the operand `Term_01`, `structure.operand` at the relation or effect. What breaks a kind's shape and has
   no code of its own (a missing `Variable`, `Body`, `Condition` or `Then`; a relation or effect whose operator symbol is missing or not in the
   kind's list (5.4; reported at the node); a Fluent with a child besides its `Subject`; a connective or constraint without its own symbol; an `Or` or a `OneOf` with fewer than two members; an unknown term semanticId) is `structure.kind`; a missing
-  `Subject` is `reference.subject`; `formula.argument` is reported once per formula, at its `Formula` (`Term_01` in a relation or effect), `formula.unused` at the unused `Arguments/<i>`, `formula.argument-name` at `Arguments/<i>`, `formula.syntax` and `formula.linear` at the `Formula`, `metric.unknown` at the Argument (`Goal/Metric/Minimize/Arguments/0`, or `Goal/Metric/Minimize/ValueReference` for a single reference).
-- **Whose findings.** The reader reports the `structure.*`, `reference.*` and `formula.syntax`, `formula.argument`, `formula.argument-name` and `formula.unused` codes as it reads, and never raises; the other codes are the validator's, over the reading. A valid fixture has none; an invalid fixture (group D) states exactly its one finding and
+  `Subject` is `reference.subject`; `formula.argument` is reported once per formula, at its `Formula` (`Term_01` in a relation or effect), `formula.unused` at the unused `Formula/Arguments/<i>` (`Term_01/Arguments/<i>` in a relation or effect: draft 10, the Arguments are inside the Formula), `formula.argument-name`, `reference.type-element` and `reference.meaning` at the Argument there, `formula.syntax` and `formula.linear` at the `Formula`, `metric.unknown` at the Argument (`Goal/Metric/Minimize/Formula/Arguments/0`, or `Goal/Metric/Minimize/ValueReference` for a single reference), `declaration.type` at the Fluent.
+- **Whose findings.** The reader reports the `structure.*`, `reference.*` (but `reference.type-element` and `reference.meaning`, which need the Type AASs and are the validator's) and `formula.syntax`, `formula.argument`, `formula.argument-name` and `formula.unused` codes as it reads, and never raises; the other codes are the validator's, over the reading. A valid fixture has none; an invalid fixture (group D) states exactly its one finding and
   may leave the rest of the reading out.
 
 ## 16. Where aas-model differs, and what Phase 1 changes
@@ -1027,6 +1086,26 @@ these paths unique across its AASs (a reader of a whole line keys by AAS id and 
   `EXEC_MINIMIZE`, `EXEC_MAXIMIZE`, `docs/cd/exec-metric.ocd`, labels `Minimize`/`Maximize`); fixture c12 (a metric of one ValueReference) is new. A draft 8 goal is not a draft 9 goal (`structure.kind`).
   The codes are 39 (40 less `preference.weight`).
 
+- **Draft 10 supersedes draft 9's run-time subjects, Arguments and Formula Property** (plan D39). (1) `UnitSubject` stands for the Product type
+  (`…/aas/types/Product`) or the type of a kind below it (`UnitSubject.of_type("LiquidProduct")`), `CarrierSubject` for the Shuttle type
+  (`type_reference`); `PRODUCT_ASSET_TYPE` and `SHUTTLE_ASSET_TYPE` are no subjects' values any more, a quantifier's Variable ranges over a type
+  the same way, and `PlaceSubject` and `RequirementSubject` are unchanged. (2) `FormulaArgument` is a RelationshipElement; `FormulaArguments` lists
+  RelationshipElements; `SubjectElement(subject, element, meaning)` and `type_element(type, *path)` write a subject's element, a reference writes
+  one of this AAS (`first` = `THIS_AAS`); draft 9's (subject, meaning) pair is refused. (3) `TermFormula` is an SMC (`Text`: `FormulaText`,
+  `exec:Term/Formula/Text`; `Arguments`), and the `Arguments` fields of `StateRelation`, `StateEffect`, `ExecutionDuration`, `ExecutionCost` and
+  `MetricObjective` are gone; `FormulaOperand(...).typed(meaning, unit, name)` says what the result is. (4) The filling module measures its needle
+  against the vial's inner bottom and rim through the LiquidProduct type, the mount of the shuttle holding the vial through the Shuttle type and
+  its own `LinearAxisOrigin` coordinate; `NestPosition` is gone, Occupying and Releasing no longer move custody, Filling holds the shuttle as
+  its fifth subject. LiquidProduct declares the state a capability reads of a unit (OutletImmersion, Weighed, FillWeight, FillResult, Stoppered,
+  Capped, Inspected besides its geometry and content). The reading changes in `standsFor`, the `state` Arguments (they gain `element`), the new
+  `static` and `element`-with-`property` Arguments and a formula's `meaning` and `unit`; every fixture with a unit or a carrier moves (a unit
+  of a fixture stands for LiquidProduct), the paths of d18, d38 and d46 move into the Formula, a18 (a subject's elements and a typed formula) and
+  d48 to d50 (`reference.type-element`, `reference.meaning`, `declaration.type`) are new. **Why** (with the user, 1 Dec): addressing is checked
+  when authored (an element is mandatory in the type, every AAS bound to the subject conforms to the type), PDDL types come from the types'
+  tree, and custody stays where the vial is. **Cost:** every Argument is a RelationshipElement, also where it reads the capability's own
+  element (AASd-108 forbids a list of mixed model types), a reader needs the Type AASs to check addressing (not to read), and a Formula is one
+  level deeper. The codes are 42.
+
 ## 17. Left open (for later phases)
 
 | Question | What remains | Needed by |
@@ -1039,6 +1118,8 @@ these paths unique across its AASs (a reader of a whole line keys by AAS id and 
 | 8 | a Reply naming neither outcome nor error: node or controller failure | Phase 7 |
 | 21 | type-level terms in RDF | Phase 13 |
 | 24 | custody: `OccupiedBy` or `Occupancy`/`Capacity`; modules without a queue | before Phases 6 and 7 |
+| 28 | several of a kind: custody at an element (a nest, a slot), and how the store names it | when a carrier holds more than one unit |
+| — | draft 10: the shuttles' mount height (0 until measured); whether a validator checks a formula's meaning and unit against what it is compared with; a planner's types from the Type AASs' tree; the readers and the validator on draft 10 (modplan, modreg, the line planner) | the ports (phase 13) |
 | — | draft 2's choices on the ARSO owners' table: a Process's Rate being a constant of the AAS (`lab:OpenRate`) rather than a literal, the order in which simultaneous events apply (7.1), a preference over the trajectory (8.2), PDDL3's `always-within`, `hold-during` and `hold-after` (8.1), and how a planner without derived predicates expands a Derivation | Phase 3 (the line planner's PDDL compiler) |
 | — | draft 4: the lab's content dictionaries (`exec-conditions`, `exec-effects`, `exec-temporal`) are experimental and served nowhere: `https://smartproductionlab.aau.dk/cd/<cd>.ocd` should resolve to the files of `docs/cd/` (the site's job); whether to propose the update and trajectory symbols to the OpenMath society | when the site publishes them |
 | — | this spec's terms (Subjects, ConditionSet, EffectSet, Duration, Translation, the term kinds) in ARSO's capabilities module: `ARSO/Modules/capabilities.ttl` (0.14) describes only 02020's structure | Phase 0 agreement |

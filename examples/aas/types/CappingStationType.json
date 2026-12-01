@@ -722,7 +722,7 @@
                             "keys": [
                               {
                                 "type": "GlobalReference",
-                                "value": "https://smartproductionlab.aau.dk/Resource/Component/Shuttle"
+                                "value": "https://smartproductionlab.aau.dk/aas/types/Shuttle"
                               }
                             ],
                             "type": "ExternalReference"
@@ -755,7 +755,7 @@
                             "keys": [
                               {
                                 "type": "GlobalReference",
-                                "value": "https://smartproductionlab.aau.dk/Product"
+                                "value": "https://smartproductionlab.aau.dk/aas/types/Product"
                               }
                             ],
                             "type": "ExternalReference"
@@ -2383,7 +2383,7 @@
                             "keys": [
                               {
                                 "type": "GlobalReference",
-                                "value": "https://smartproductionlab.aau.dk/Resource/Component/Shuttle"
+                                "value": "https://smartproductionlab.aau.dk/aas/types/Shuttle"
                               }
                             ],
                             "type": "ExternalReference"
@@ -2416,7 +2416,7 @@
                             "keys": [
                               {
                                 "type": "GlobalReference",
-                                "value": "https://smartproductionlab.aau.dk/Product"
+                                "value": "https://smartproductionlab.aau.dk/aas/types/Product"
                               }
                             ],
                             "type": "ExternalReference"

@@ -3,7 +3,7 @@
     "CapabilityDescription/AuxiliaryCapabilities/Dosing": {
       "aas": "https://smartproductionlab.aau.dk/aas/fixtures/a11-end-rate",
       "meaning": "lab:Dosing",
-      "subjects": [{"name": "Unit dosed into", "standsFor": "https://smartproductionlab.aau.dk/Product"}],
+      "subjects": [{"name": "Unit dosed into", "standsFor": "https://smartproductionlab.aau.dk/aas/types/LiquidProduct"}],
       "pre": [],
       "invariant": [],
       "post": [],

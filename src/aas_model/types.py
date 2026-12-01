@@ -173,8 +173,7 @@ TYPES: Dict[str, TypeSpec] = {spec.name: spec for spec in (
     TypeSpec("Product", PRODUCT_ASSET_TYPE, None, _product(Product),
              ("Nameplate", "HierarchicalStructures", "ProcessParameters", "Variables/Knowledge/HeldBy")),
     TypeSpec("LiquidProduct", LIQUID_PRODUCT_TYPE, "Product", _product(LiquidProduct),
-             tuple(f"Variables/Knowledge/{name}"
-                   for name in ("InnerDiameter", "InnerBottomHeight", "RimHeight", "ContentVolume"))),
+             tuple(f"Variables/Knowledge/{name}" for name in LiquidProduct.knowledge() if name != "HeldBy")),
     TypeSpec("Part", PART_ASSET_TYPE, None, lambda **ids: Part(**ids), ("Nameplate",)),
     TypeSpec("Process", PROCESS_ASSET_TYPE, None, _process, ("ProcessInformation", "Bindings", "Validation")),
 )}

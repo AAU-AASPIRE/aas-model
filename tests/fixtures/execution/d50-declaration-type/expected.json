@@ -1,0 +1,9 @@
+{
+  "findings": [
+    {
+      "code": "declaration.type",
+      "severity": "warning",
+      "path": "CapabilityDescription/AuxiliaryCapabilities/Dosing/CapabilityRelations/ConditionSet/Pre/Term_00/Term_00"
+    }
+  ]
+}

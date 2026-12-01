@@ -7,7 +7,7 @@
       "pre": [
         {
           "forall": {
-            "variable": {"id": "v0", "name": "Every unit", "standsFor": "https://smartproductionlab.aau.dk/Product"},
+            "variable": {"id": "v0", "name": "Every unit", "standsFor": "https://smartproductionlab.aau.dk/aas/types/LiquidProduct"},
             "body": [{"condition": {"op": "eq", "args": [{"fluent": {"subject": {"variable": "v0"}, "property": "lab:Weighed"}}, {"boolean": true}]}}]
           }
         }

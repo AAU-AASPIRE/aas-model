@@ -5,7 +5,7 @@
       "meaning": "lab:Weighing",
       "subjects": [
         {"name": "This device", "fixed": "https://smartproductionlab.aau.dk/aas/fixtures/a10-measured-and-clear"},
-        {"name": "Unit on the scale", "standsFor": "https://smartproductionlab.aau.dk/Product"}
+        {"name": "Unit on the scale", "standsFor": "https://smartproductionlab.aau.dk/aas/types/LiquidProduct"}
       ],
       "pre": [],
       "invariant": [],

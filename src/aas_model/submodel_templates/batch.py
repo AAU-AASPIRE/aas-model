@@ -40,7 +40,7 @@ from aas_model.constants import (
     EXEC_ALWAYS, EXEC_AT_MOST_ONCE, EXEC_MAXIMIZE, EXEC_MINIMIZE, EXEC_SOMETIME, EXEC_SOMETIME_AFTER, EXEC_SOMETIME_BEFORE, EXEC_WITHIN,
 )
 from aas_model.submodel_templates.execution import (
-    ConditionTerm, FormulaArguments_t, Subjects, TermFormula_t, TermValueReference_t, generate_display_names, name_operands,
+    ConditionTerm, Subjects, TermFormula_t, TermValueReference_t, generate_display_names, name_operands,
     symbol_label,
 )
 
@@ -200,17 +200,16 @@ GoalPreferences_t: TypeAlias = GoalPreferences  # a field may share the class's 
 
 class MetricObjective(SubmodelElementCollection):
     """What is asked of the operand, as a relation wraps its terms: its symbol (exec-metric) says whether the plan is the better
-    the smaller or the larger the operand is. Its children are the operand: a ``Formula`` with its ``Arguments``, or one
+    the smaller or the larger the operand is. Its children are the operand: a ``Formula`` (its Text and Arguments), or one
     ``ValueReference`` (total time alone). Its display name is the symbol's word (Minimize, Maximize), generated."""
     semantic_id: str = METRIC_OBJECTIVE
     Formula: Optional[TermFormula_t] = None
-    Arguments: Optional[FormulaArguments_t] = None
     ValueReference: Optional[TermValueReference_t] = None
 
     @model_validator(mode="after")
     def one_operand(self):
-        if (self.ValueReference is None) == (self.Formula is None) or (self.Formula is None) != (self.Arguments is None):
-            raise ValueError("an objective has a Formula with its Arguments, or one ValueReference")
+        if (self.ValueReference is None) == (self.Formula is None):
+            raise ValueError("an objective has a Formula or one ValueReference")
         return self
 
 

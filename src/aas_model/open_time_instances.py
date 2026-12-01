@@ -49,7 +49,7 @@ STATION_ID = f"{BASE_URL}/aas/StopperingPressAAS"
 BATCH_ID = f"{BASE_URL}/aas/OpenTimeBatch0001AAS"
 IDTA_CAPABILITY = "https://admin-shell.io/idta/CapabilityDescription/Capability/1/0"
 REQUIRED = "https://admin-shell.io/idta/CapabilityDescription/CapabilityRoleQualifier/Required/1/0"
-PRODUCT_ASSET = f"{BASE_URL}/Product"
+PRODUCT_ASSET = f"{BASE_URL}/aas/types/Product"           # what "any unit" ranges over: the Product type (draft 10)
 # A press without module control: a Resource of its own (ontologies Vocabulary/types.ttl), not a module.
 STOPPERING_PRESS_TYPE = f"{RESOURCE_TYPE}/StopperingPress"
 

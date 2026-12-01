@@ -13,7 +13,7 @@ from aas_model.submodel_templates.execution import SYMBOL_NAMES
 from aas_model.constants import (
     EXECUTION_AND, EXECUTION_DURING, EXECUTION_EFFECT, EXECUTION_FLUENT, EXECUTION_ONE_OF, EXECUTION_RELATION,
     EXECUTION_SUBJECT, EXECUTION_TERM_FORMULA, EXECUTION_TERM_VALUE_REFERENCE, LAB,
-    PRODUCT_ASSET_TYPE, STATE_VARIABLE,
+    STATE_VARIABLE, TYPE_AAS,
 )
 from aas_model.batch_instances import BATCH_FACTORIES
 from aas_model.product_instances import PRODUCT_FACTORIES
@@ -23,10 +23,16 @@ FACTORIES = {**MODULE_FACTORIES, **PRODUCT_FACTORIES, **BATCH_FACTORIES}
 
 
 def _store() -> model.DictIdentifiableStore:
-    """Every AAS of the example built into one store, so references across them resolve."""
+    """Every AAS of the example and the Type AASs built into one store, so references across them resolve (draft 10: an
+    Argument reads a subject's element in its type)."""
+    from aas_model.types import TYPES, build_type
+
     store = model.DictIdentifiableStore()
     for factory in FACTORIES.values():
         for identifiable in build_from_model(factory()):
+            store.add(identifiable)
+    for name in TYPES:
+        for identifiable in build_type(name):
             store.add(identifiable)
     return store
 
@@ -101,9 +107,29 @@ def _subject(store, term):
     return _fluent(term).get_referable("Subject").value.resolve(store)
 
 
+PRODUCT_TYPES = {f"{TYPE_AAS}Product", f"{TYPE_AAS}LiquidProduct"}
+
+
 def _is_unit(subject) -> bool:
-    """A subject that stands for a unit of a product: an external reference to the products' asset type."""
-    return isinstance(subject.value, model.ExternalReference) and subject.value.key[0].value == PRODUCT_ASSET_TYPE
+    """A subject that stands for a unit of a product: an external reference to a product type (draft 10)."""
+    return isinstance(subject.value, model.ExternalReference) and subject.value.key[0].value in PRODUCT_TYPES
+
+
+def _absolute_z(store, coordinate) -> float:
+    """A coordinate's Z in the root's frame, composed along its RelativeTo chain (the line's poses have no roll or
+    pitch, so the Zs add up)."""
+    z = 0.0
+    while coordinate is not None:
+        z += float(coordinate.get_referable("Z").value)
+        relative = next((e for e in coordinate.value if e.id_short == "RelativeTo"), None)
+        coordinate = relative.value.resolve(store) if relative is not None and relative.value is not None else None
+    return z
+
+
+def _formula(term):
+    """A relation's or effect's Formula operand: its Text and its Arguments (draft 10: inside the Formula)."""
+    formula = _operand(term)
+    return formula.get_referable("Text").value, list(formula.get_referable("Arguments").value)
 
 
 def _asset(store, subject):
@@ -161,21 +187,31 @@ def test_conditions_and_effects_are_term_trees_in_the_capability_relations():
     assert _operator(rim) == "geq" and rim.display_name["en"] == "GreaterOrEqual"          # its operator as a word
     assert rim.get_referable("Term_00").display_name["en"] == "Position"                  # the Fluent: its property's label
     assert rim.get_referable(["Term_00", "Subject"]).display_name["en"] == "Needle axis"  # a reference: what it references
-    assert rim.get_referable("Term_01").display_name["en"] == "Formula"
-    assert rim.get_referable("Arguments").display_name["en"] == "Arguments"
+    # Draft 10: a typed formula, named after its quantity, its Arguments inside it, each first whose and second what.
+    formula = rim.get_referable("Term_01")
+    assert formula.display_name["en"] == "Highest needle position in the container" and _meaning(formula) == f"{LAB}Position"
+    assert [(q.type, q.value) for q in formula.qualifier] == [("Unit", "mm")]
+    assert formula.get_referable("Arguments").display_name["en"] == "Arguments"
     assert _subject(store, rim).display_name["en"] == "Needle axis"
-    rim_height = rim.get_referable("Arguments").value[1]
-    assert rim_height.display_name["en"] == "RimHeight" and rim.get_referable("Term_01").value == "$0 - $1 + $2"
-    assert rim_height.value.resolve(store).display_name["en"] == "Container in the nest"
-    assert _meaning(rim_height) == f"{LAB}RimHeight"
+    text, arguments = _formula(rim)
+    assert text == "$0 - $1 - $2 + $3"
+    assert [a.display_name["en"] for a in arguments] == ["AxisOrigin", "Mount", "RimHeight", "InsertDepth"]
+    origin, mount, rim_height, _ = arguments
+    assert rim_height.first.resolve(store).display_name["en"] == "Container under the needle"
+    assert rim_height.second.resolve(store).id_short == "RimHeight" and _meaning(rim_height) == f"{LAB}RimHeight"
+    assert rim_height.second.key[0].value == f"{TYPE_AAS}LiquidProduct/submodels/Variables"   # through its type
+    assert mount.first.resolve(store).display_name["en"] == "Shuttle holding it" and _meaning(mount) == f"{LAB}AbsoluteZ"
+    assert mount.second.resolve(store).id_short == "Mount" and mount.second.key[0].value.startswith(f"{TYPE_AAS}Shuttle/")
+    assert origin.second.resolve(store).id_short == "LinearAxisOrigin" and _meaning(origin) == f"{LAB}AbsoluteZ"
 
     during = relations.get_referable(["EffectSet", "During"])
     assert _semantic_id(during) == EXECUTION_DURING
     immersion = during.get_referable("Term_00")
     assert _semantic_id(immersion) == EXECUTION_EFFECT and _term_meaning(immersion) == f"{LAB}OutletImmersion"
-    assert {use.display_name["en"]: _meaning(use) for use in immersion.get_referable("Arguments").value} == {
-        "Position": f"{LAB}Position", "NestPosition": None, "InnerBottomHeight": f"{LAB}InnerBottomHeight",
-        "ContentVolume": f"{LAB}ContentVolume", "InnerDiameter": f"{LAB}InnerDiameter"}
+    assert {use.display_name["en"]: _meaning(use) for use in _formula(immersion)[1]} == {
+        "Position": f"{LAB}Position", "AxisOrigin": f"{LAB}AbsoluteZ", "Mount": f"{LAB}AbsoluteZ",
+        "InnerBottomHeight": f"{LAB}InnerBottomHeight", "ContentVolume": f"{LAB}ContentVolume",
+        "InnerDiameter": f"{LAB}InnerDiameter"}
     weighing = description.get_referable(["AuxiliaryCapabilities", "Weighing"])
     assert sorted((when, _operator(t)) for when, t in _terms(weighing, "ConditionSet")) == [
         ("Invariant", "unchanged"), ("Pre", "eq")]
@@ -189,10 +225,13 @@ def test_subjects_are_an_aas_or_the_semantic_id_of_what_they_stand_for():
         ["AuxiliaryCapabilities", "Dosing", "CapabilityRelations", "Subjects"])
     assert isinstance(subjects, model.SubmodelElementList)
     assert subjects.semantic_id_list_element.key[0].value == EXECUTION_SUBJECT
-    axis, unit = subjects.value
-    assert [s.display_name["en"] for s in subjects.value] == ["Needle axis", "Container in the nest"]
+    axis, unit, shuttle = subjects.value
+    assert [s.display_name["en"] for s in subjects.value] == ["Needle axis", "Container under the needle",
+                                                              "Shuttle holding it"]
     assert _asset(store, axis).id == LINEAR_AXIS                                       # one particular asset
     assert _is_unit(unit) and _asset(store, unit) is None                              # known only at run time
+    assert unit.value.key[0].value == f"{TYPE_AAS}LiquidProduct"                       # draft 10: the Type AAS of its kind
+    assert shuttle.value.key[0].value == f"{TYPE_AAS}Shuttle" and _asset(store, shuttle) is None
     own = _submodel(store, LINEAR_AXIS, "CapabilityDescription").get_referable(
         ["AuxiliaryCapabilities", "Positioning", "CapabilityRelations", "Subjects"]).value[0]
     assert _asset(store, own).id == LINEAR_AXIS                                        # Self: its own AAS
@@ -245,7 +284,8 @@ def test_every_state_variable_is_typed_and_a_resources_names_its_subject():
         store.add(identifiable)
     checked = 0
     for submodel in store:
-        if not isinstance(submodel, model.Submodel) or submodel.id_short != "Variables" or not _has(submodel, "Knowledge"):
+        if not isinstance(submodel, model.Submodel) or submodel.id_short != "Variables" or not _has(submodel, "Knowledge") \
+                or submodel.id.startswith(TYPE_AAS):          # a Type AAS declares, its instances name their subjects
             continue
         for variable in submodel.get_referable("Knowledge").value:
             if _semantic_id(variable) != STATE_VARIABLE:
@@ -308,7 +348,7 @@ def test_every_term_has_a_generated_display_name_and_says_what_it_states_in_its_
                     assert term.description and term.display_name["en"] in SYMBOL_LABELS.values()
                     assert term.get_referable("Term_00").display_name["en"] == _term_meaning(term).rsplit("/", 1)[-1]
                 terms += 1
-    assert terms == 26
+    assert terms == 30
 
 
 def test_display_names_are_generated_from_the_terms():
@@ -345,7 +385,8 @@ def test_the_offered_filling_is_derived_and_bound_to_its_skill():
     assert {when for when, _ in effects.values()} == {"End"}
     rate = effects[f"{LAB}ContentVolume"][1].get_referable("Rate").value.resolve(store)
     assert rate.value == "1.0"                                        # the step's constant flow rate
-    assert sorted(when for when, _ in _terms(filling, "ConditionSet")) == ["Invariant", "Pre"]
+    # Pre: empty; Invariant: on the shuttle under the needle, served by the module (draft 10: custody at the shuttle).
+    assert sorted(when for when, _ in _terms(filling, "ConditionSet")) == ["Invariant", "Invariant", "Invariant", "Pre"]
     parts = relations.get_referable(["ComposedOfSet", "ComposedOf"])
     assert {part.second.resolve(store).parent.id_short for part in parts.value
             if isinstance(part, model.RelationshipElement)} == {"Positioning", "Dosing", "Weighing"}
@@ -360,10 +401,13 @@ def _unit_properties(store, element) -> set:
             found.add(_meaning(element))
         for child in element.value:
             found |= _unit_properties(store, child)
-    elif isinstance(element, model.ReferenceElement) and element.id_short != "Subject" \
-            and isinstance(element.value, model.ModelReference) and _meaning(element):
-        target = element.value.resolve(store)
-        if _semantic_id(target) == EXECUTION_SUBJECT and _is_unit(target):
+    elif isinstance(element, model.SubmodelElementList):
+        for child in element.value:
+            found |= _unit_properties(store, child)
+    elif isinstance(element, model.RelationshipElement) and isinstance(element.first, model.ModelReference) \
+            and _meaning(element):                                       # an Argument reading a subject's element
+        target = element.first.resolve(store)
+        if isinstance(target, model.ReferenceElement) and _semantic_id(target) == EXECUTION_SUBJECT and _is_unit(target):
             found.add(_meaning(element))
     return found
 
@@ -497,11 +541,17 @@ def _evaluate(store, term, unit: dict) -> float:
         return float(operand.value.resolve(store).value)
     if _semantic_id(operand) != EXECUTION_TERM_FORMULA:
         return float(operand.value)
+    text, arguments = _formula(term)
     values = {}
-    for index, use in enumerate(term.get_referable("Arguments").value):
-        used = use.value.resolve(store)
-        values[f"a{index}"] = unit[_meaning(use)] if isinstance(used, model.ReferenceElement) else float(used.value)
-    return eval(operand.value.replace("$", "a"), {"__builtins__": {}}, {"pi": math.pi, **values})
+    for index, use in enumerate(arguments):
+        used = use.second.resolve(store)
+        if _meaning(use) == f"{LAB}AbsoluteZ":                 # a coordinate: its absolute Z (a shuttle's mount: its type's)
+            values[f"a{index}"] = _absolute_z(store, used)
+        elif _semantic_id(used) == STATE_VARIABLE:            # a unit's state, through its type: the vial's value
+            values[f"a{index}"] = unit[_meaning(use)]
+        else:
+            values[f"a{index}"] = float(used.value)
+    return eval(text.replace("$", "a"), {"__builtins__": {}}, {"pi": math.pi, **values})
 
 
 SATISFIABLE = {"eq": lambda low, high, b: low <= b <= high, "lt": lambda low, high, b: low < b,
@@ -601,6 +651,8 @@ class _Ground:
         resolved = target.resolve(self.store)
         if resolved.id_short in parameters:
             return parameters[resolved.id_short]
+        if not isinstance(resolved, (model.Property, model.Range)):          # an element as a value: a place
+            return _reference_key(target)
         return self._literal(resolved)
 
     def apply(self, container, grounding: list, parameters: dict | None = None, outcome: str | None = None) -> None:
@@ -641,8 +693,8 @@ class _Ground:
 def test_a_shuttle_brings_a_vial_the_module_takes_it_and_fills_it():
     """The line's predicates chain: each step's preconditions are what the steps before made true, matched by the
     properties' semantic ids and the subjects' identities. MoveToPosition puts the shuttle at the filling module's
-    transfer point; Occupying needs exactly that and the vial on the shuttle, and hands it to the module; Filling
-    needs the vial held by the module."""
+    transfer point; Occupying needs exactly that and the vial on the shuttle, and has the module serve it; Filling
+    needs the vial on that shuttle under the needle, served by the module (draft 10: custody stays at the shuttle)."""
     from aas_model.resource_instances import RESOURCE_FACTORIES
     from aas_model.batch_instances.vial_2ml_batch import AAS_ID as BATCH
     from aas_model.resource_instances.modules.filling_module import MODULE, TRANSFER_POINT
@@ -668,10 +720,11 @@ def test_a_shuttle_brings_a_vial_the_module_takes_it_and_fills_it():
         line.apply(occupying, [MODULE, "elsewhere", shuttle.id, vial])      # a fixed subject given otherwise
     line.apply(move, [shuttle.id, place])                                   # the shuttle drives to the module
     assert state[(shuttle.id, f"{LAB}Location")] == place
-    line.apply(occupying, handover)                                         # the module takes the vial
-    assert state[(vial, f"{LAB}HeldBy")] == MODULE and state[(MODULE, f"{LAB}OccupiedBy")] == vial
-    # Filling's subjects include what the vial requires (bound when the tree is built); the reply chose the outcome.
-    filling = [MODULE, vial, "vial:RequiredFillVolume", "vial:RequiredFillWeight"]
+    line.apply(occupying, handover)                                         # the module serves the vial
+    assert state[(vial, f"{LAB}HeldBy")] == shuttle.id and state[(MODULE, f"{LAB}OccupiedBy")] == vial
+    # Filling's subjects include what the vial requires (bound when the tree is built) and the shuttle holding it; the
+    # reply chose the outcome.
+    filling = [MODULE, vial, "vial:RequiredFillVolume", "vial:RequiredFillWeight", shuttle.id]
     line.apply(module.get_referable(["OfferedCapabilities", "Filling"]), filling, {"Volume": 2.0}, "InTolerance")
     assert state[(vial, f"{LAB}ContentVolume")] == 2.0 and state[(vial, f"{LAB}FillWeight")] == "known"
     assert state[(vial, f"{LAB}FillResult")] == f"{LAB}InTolerance"
@@ -736,14 +789,14 @@ def test_every_capability_of_the_line_says_how_long_it_takes():
     from aas_model.resource_instances.modules.filling_module import MODULE
     duration = _submodel(store, MODULE, "CapabilityDescription").get_referable(
         ["OfferedCapabilities", "Filling", "CapabilityRelations", "Duration"])
-    arguments = duration.get_referable("Arguments").value
-    values = {use.display_name["en"]: float(use.value.resolve(store).value) for use in arguments}
+    arguments = duration.get_referable(["Formula", "Arguments"]).value
+    values = {use.display_name["en"]: float(use.second.resolve(store).value) for use in arguments}
     values["Volume"] = 2.0                                            # the call's parameter
     assert values["Position"] == 40.0 and values["Speed"] == 12.5 and values["Weighing"] == 0.2
     assert [use.display_name["en"] for use in arguments] == ["Position", "Speed", "Volume", "FlowRate", "Weighing"]
     assert duration.get_referable("Formula").display_name["en"] == "Formula"
     numbers = {f"a{i}": values[use.display_name["en"]] for i, use in enumerate(arguments)}
-    assert eval(duration.get_referable("Formula").value.replace("$", "a"), {"__builtins__": {}}, numbers) == pytest.approx(8.6)
+    assert eval(duration.get_referable(["Formula", "Text"]).value.replace("$", "a"), {"__builtins__": {}}, numbers) == pytest.approx(8.6)
 
 
 def test_a_fond_planner_finds_the_outcomes_a_filling_can_have():
@@ -767,7 +820,7 @@ def test_a_fond_planner_finds_the_outcomes_a_filling_can_have():
     results = {o.id_short: o.get_referable("Term_00").get_referable("Term_01").value.key[-1].value for o in one_of.value}   # draft 9: an ExternalReference
     assert results == {"InTolerance": f"{LAB}InTolerance", "OutOfTolerance": f"{LAB}OutOfTolerance"}
     subjects = filling.get_referable(["CapabilityRelations", "Subjects"]).value
-    assert {s.value.key[0].value for s in subjects[2:]} == {f"{LAB}FillVolume", f"{LAB}FillWeight"}
+    assert {s.value.key[0].value for s in subjects[2:4]} == {f"{LAB}FillVolume", f"{LAB}FillWeight"}
     required = _submodel(store, VIAL, "CapabilityDescription").get_referable(["RequiredCapabilities", "Filling"])
     assert _meaning(required.get_referable("Capability")) == _meaning(filling.get_referable("Capability"))
     bounds = {_meaning(entry.get_referable("Value")): entry.get_referable("Value")

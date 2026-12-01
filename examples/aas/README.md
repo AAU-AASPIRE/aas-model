@@ -46,7 +46,7 @@ Vial2mLOpenTimeAAS · ProductType · Knowledge of each unit         (item 0 of a
                then   S0.Spoiled := true
 
 StopperingPressAAS
-  Stoppering  (OfferedCapabilities)  [S0 This press · S1 Unit being stoppered → Product]
+  Stoppering  (OfferedCapabilities)  [S0 This press · S1 Unit being stoppered → …/aas/types/Product]
     Stroke = 12 mm · Speed = 6 mm/s
     Pre       S1.HeldBy = S0 · S1.Stoppered = false
     End       S1.Stoppered := true
@@ -57,7 +57,7 @@ StopperingPressAAS
                 Holds   Not Exists any unit: unit.HeldBy = S0                  true exactly when no unit is held here
 
 OpenTimeBatch0001AAS · ProductType Vial2mLOpenTime · Quantity 3
-  Goal       [S0 The unit → …/Product]
+  Goal       [S0 The unit → …/aas/types/Product]
     Condition    S0.ContentVolume = Vial2mLOpenTime/RequiredCapabilities/Filling/PropertySet/FillVolume · S0.Stoppered   (hard, at the end; a bare Fluent)
     Constraints  Always  S0.Spoiled = false                                    "Never spoiled": the whole plan, so the unit is stoppered within 600 s
                                                                                (feature trajectory-constraints)
@@ -75,3 +75,11 @@ preference itself has no weight, and `lab:InTolerance` is a reference to the ind
 planner minimizes together with the makespan and the Costs; Stoppering's `Duration` and `Cost` are what `total-time` and
 `total-cost` add up. `Free` of the press is derived from the units' custody, so a line planner can ask for a free press
 without anything writing it.
+
+## Draft 10
+
+The filling module's needle is measured against the subjects' elements, read through their types (`types/`): the vial's inner bottom and rim
+(LiquidProduct), the mount of the shuttle that holds it (Shuttle, its absolute Z) and the module's own `LinearAxisOrigin`; `NestPosition` is gone,
+and the vial stays on its shuttle while the module serves it (Occupying and Releasing no longer move custody). A run-time subject stands for a
+Type AAS, every Argument is a RelationshipElement (`first` whose, `second` what), and a Formula is an SMC named after its quantity
+(`docs/execution-model.md`, draft 10).

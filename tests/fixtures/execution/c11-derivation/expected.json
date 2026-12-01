@@ -16,7 +16,7 @@
           {
             "not": {
               "exists": {
-                "variable": {"id": "v0", "name": "Any unit", "standsFor": "https://smartproductionlab.aau.dk/Product"},
+                "variable": {"id": "v0", "name": "Any unit", "standsFor": "https://smartproductionlab.aau.dk/aas/types/LiquidProduct"},
                 "body": [
                   {
                     "condition": {

@@ -5,8 +5,8 @@
       "meaning": "lab:Releasing",
       "subjects": [
         {"name": "This tray", "fixed": "https://smartproductionlab.aau.dk/aas/fixtures/a07-set-valued"},
-        {"name": "Unit leaving", "standsFor": "https://smartproductionlab.aau.dk/Product"},
-        {"name": "Unit arriving", "standsFor": "https://smartproductionlab.aau.dk/Product"}
+        {"name": "Unit leaving", "standsFor": "https://smartproductionlab.aau.dk/aas/types/LiquidProduct"},
+        {"name": "Unit arriving", "standsFor": "https://smartproductionlab.aau.dk/aas/types/LiquidProduct"}
       ],
       "pre": [
         {

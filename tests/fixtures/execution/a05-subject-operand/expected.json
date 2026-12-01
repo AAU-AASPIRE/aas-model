@@ -5,7 +5,7 @@
       "meaning": "lab:Occupying",
       "subjects": [
         {"name": "This module", "fixed": "https://smartproductionlab.aau.dk/aas/fixtures/a05-subject-operand"},
-        {"name": "Unit received", "standsFor": "https://smartproductionlab.aau.dk/Product"}
+        {"name": "Unit received", "standsFor": "https://smartproductionlab.aau.dk/aas/types/LiquidProduct"}
       ],
       "pre": [],
       "invariant": [],

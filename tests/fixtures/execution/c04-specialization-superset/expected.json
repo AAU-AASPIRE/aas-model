@@ -12,7 +12,7 @@
           "name": "Needle axis",
           "fixed": "https://smartproductionlab.aau.dk/aas/fixtures/c04-specialization-superset/component"
         },
-        {"name": "Unit moved", "standsFor": "https://smartproductionlab.aau.dk/Product"}
+        {"name": "Unit moved", "standsFor": "https://smartproductionlab.aau.dk/aas/types/LiquidProduct"}
       ],
       "pre": [
         {
@@ -48,7 +48,7 @@
           "name": "This axis",
           "fixed": "https://smartproductionlab.aau.dk/aas/fixtures/c04-specialization-superset/component"
         },
-        {"name": "Unit moved", "standsFor": "https://smartproductionlab.aau.dk/Product"}
+        {"name": "Unit moved", "standsFor": "https://smartproductionlab.aau.dk/aas/types/LiquidProduct"}
       ],
       "pre": [
         {

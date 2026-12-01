@@ -3,7 +3,7 @@
     "CapabilityDescription/OfferedCapabilities/Inspection": {
       "aas": "https://smartproductionlab.aau.dk/aas/fixtures/b02-and-or-not",
       "meaning": "lab:Inspection",
-      "subjects": [{"name": "Unit inspected", "standsFor": "https://smartproductionlab.aau.dk/Product"}],
+      "subjects": [{"name": "Unit inspected", "standsFor": "https://smartproductionlab.aau.dk/aas/types/LiquidProduct"}],
       "pre": [
         {
           "or": [

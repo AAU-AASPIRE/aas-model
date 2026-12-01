@@ -326,7 +326,7 @@
                             "keys": [
                               {
                                 "type": "GlobalReference",
-                                "value": "https://smartproductionlab.aau.dk/Product"
+                                "value": "https://smartproductionlab.aau.dk/aas/types/LiquidProduct"
                               }
                             ],
                             "type": "ExternalReference"
@@ -571,7 +571,7 @@
                             }
                           ],
                           "idShort": "Formula",
-                          "modelType": "Property",
+                          "modelType": "SubmodelElementCollection",
                           "semanticId": {
                             "keys": [
                               {
@@ -581,54 +581,54 @@
                             ],
                             "type": "ExternalReference"
                           },
-                          "value": "max(1, 2 * $0)",
-                          "valueType": "xs:string"
-                        },
-                        {
-                          "description": [
-                            {
-                              "language": "en",
-                              "text": "What the formula's $0, $1, ... stand for, in order."
-                            }
-                          ],
-                          "displayName": [
-                            {
-                              "language": "en",
-                              "text": "Arguments"
-                            }
-                          ],
-                          "idShort": "Arguments",
-                          "modelType": "SubmodelElementList",
-                          "orderRelevant": true,
-                          "semanticId": {
-                            "keys": [
-                              {
-                                "type": "GlobalReference",
-                                "value": "https://smartproductionlab.aau.dk/execution/Term/Arguments/1/0"
-                              }
-                            ],
-                            "type": "ExternalReference"
-                          },
-                          "semanticIdListElement": {
-                            "keys": [
-                              {
-                                "type": "GlobalReference",
-                                "value": "https://smartproductionlab.aau.dk/execution/Term/Argument/1/0"
-                              }
-                            ],
-                            "type": "ExternalReference"
-                          },
-                          "typeValueListElement": "ReferenceElement",
                           "value": [
                             {
                               "displayName": [
                                 {
                                   "language": "en",
-                                  "text": "Volume"
+                                  "text": "Text"
                                 }
                               ],
-                              "modelType": "ReferenceElement",
+                              "idShort": "Text",
+                              "modelType": "Property",
                               "semanticId": {
+                                "keys": [
+                                  {
+                                    "type": "GlobalReference",
+                                    "value": "https://smartproductionlab.aau.dk/execution/Term/Formula/Text/1/0"
+                                  }
+                                ],
+                                "type": "ExternalReference"
+                              },
+                              "value": "max(1, 2 * $0)",
+                              "valueType": "xs:string"
+                            },
+                            {
+                              "description": [
+                                {
+                                  "language": "en",
+                                  "text": "What the formula's $0, $1, ... stand for, in order."
+                                }
+                              ],
+                              "displayName": [
+                                {
+                                  "language": "en",
+                                  "text": "Arguments"
+                                }
+                              ],
+                              "idShort": "Arguments",
+                              "modelType": "SubmodelElementList",
+                              "orderRelevant": true,
+                              "semanticId": {
+                                "keys": [
+                                  {
+                                    "type": "GlobalReference",
+                                    "value": "https://smartproductionlab.aau.dk/execution/Term/Arguments/1/0"
+                                  }
+                                ],
+                                "type": "ExternalReference"
+                              },
+                              "semanticIdListElement": {
                                 "keys": [
                                   {
                                     "type": "GlobalReference",
@@ -637,31 +637,61 @@
                                 ],
                                 "type": "ExternalReference"
                               },
-                              "value": {
-                                "keys": [
-                                  {
-                                    "type": "Submodel",
-                                    "value": "https://smartproductionlab.aau.dk/aas/fixtures/a17-cost-formula/submodels/Skills"
+                              "typeValueListElement": "RelationshipElement",
+                              "value": [
+                                {
+                                  "displayName": [
+                                    {
+                                      "language": "en",
+                                      "text": "Volume"
+                                    }
+                                  ],
+                                  "first": {
+                                    "keys": [
+                                      {
+                                        "type": "AssetAdministrationShell",
+                                        "value": "https://smartproductionlab.aau.dk/aas/fixtures/a17-cost-formula"
+                                      }
+                                    ],
+                                    "type": "ModelReference"
                                   },
-                                  {
-                                    "type": "SubmodelElementCollection",
-                                    "value": "Dispense"
+                                  "modelType": "RelationshipElement",
+                                  "second": {
+                                    "keys": [
+                                      {
+                                        "type": "Submodel",
+                                        "value": "https://smartproductionlab.aau.dk/aas/fixtures/a17-cost-formula/submodels/Skills"
+                                      },
+                                      {
+                                        "type": "SubmodelElementCollection",
+                                        "value": "Dispense"
+                                      },
+                                      {
+                                        "type": "SubmodelElementCollection",
+                                        "value": "Start"
+                                      },
+                                      {
+                                        "type": "Operation",
+                                        "value": "Start"
+                                      },
+                                      {
+                                        "type": "Property",
+                                        "value": "Volume"
+                                      }
+                                    ],
+                                    "type": "ModelReference"
                                   },
-                                  {
-                                    "type": "SubmodelElementCollection",
-                                    "value": "Start"
-                                  },
-                                  {
-                                    "type": "Operation",
-                                    "value": "Start"
-                                  },
-                                  {
-                                    "type": "Property",
-                                    "value": "Volume"
+                                  "semanticId": {
+                                    "keys": [
+                                      {
+                                        "type": "GlobalReference",
+                                        "value": "https://smartproductionlab.aau.dk/execution/Term/Argument/1/0"
+                                      }
+                                    ],
+                                    "type": "ExternalReference"
                                   }
-                                ],
-                                "type": "ModelReference"
-                              }
+                                }
+                              ]
                             }
                           ]
                         }

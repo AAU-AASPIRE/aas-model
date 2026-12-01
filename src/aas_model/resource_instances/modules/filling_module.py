@@ -13,16 +13,19 @@ Who says what:
   unit's weight known.
 - **The module** states, per component capability, what holds in this station (its own
   ``AuxiliaryCapabilities``): each generalized by the component's (``CapabilityGeneralizedBy``, into the
-  component's AAS), with the station's values (fill and nest positions, insert depth, clearance) and the
+  component's AAS), with the station's values (fill position, insert depth, clearance) and the
   conditions they set: where the needle has to be, how deep it is in the liquid while dosing,
   and that nothing moves it while the scale weighs. These relate the components to one another and to the
-  container in the nest, which is why they are the module's. Each is a specialization of the component's: carried
+  container under the needle, which stands on the shuttle's mount, which is why they are the module's. Since draft
+  10 the needle is measured against the subjects' elements, read through their types (D39): the container's inner
+  bottom and rim (LiquidProduct), the face it stands on (the Shuttle type's Mount, its absolute Z), and the module's
+  own LinearAxisOrigin. Each is a specialization of the component's: carried
   out by the same primitive, it inherits the component's properties, conditions and effects, narrows their values
   and adds conditions, never widens or contradicts them (``tests/test_example_line.py`` checks this).
-- **Module control**: the module takes the unit off a shuttle at its transfer point (Occupying, realized by Occupy)
-  and puts it back on one (Releasing, by Release). Custody (HeldBy) moves between the shuttle and the module, so a
-  shuttle's move to the transfer point, Occupying and Filling chain: each one's preconditions are what the one
-  before made true.
+- **Module control**: the module starts serving the unit on a shuttle at its transfer point (Occupying, realized by
+  Occupy) and stops (Releasing, by Release). Custody (HeldBy) stays at the shuttle: the container stands on its mount
+  under the needle (D39). A shuttle's move to the transfer point, Occupying and Filling chain: each one's
+  preconditions are what the one before made true.
 - **What the module offers**, Filling, realized by Dispensing and composed of the module's three capabilities,
   with conditions and effects **derived** from theirs and the composite's steps: the net effect, and as
   preconditions what no step provides. modplan's compose is to write it; here it is written out by hand.
@@ -37,7 +40,7 @@ IDTA 02020 relations between capabilities (ComposedOf, GeneralizedBy) relate ele
 submodels (§1.8.1); nothing in it keeps them to one submodel, so the module's capabilities name the components'
 across their AASs.
 
-Values follow the module spec, where the fill and nest positions are placeholders until the station is
+Values follow the module spec, where the fill position and the axis origin are placeholders until the station is
 measured.
 """
 
@@ -62,7 +65,8 @@ from aas_model.submodel_templates.control_component_instance import AcceptsRefer
 from aas_model.submodel_templates.execution import (
     CarrierSubject, condition, ConditionSet, DuringTerms, effect, EffectSet, EndTerms, ExecutionDuration,
     ExecutionSubject, FormulaOperand, formula_fields, InvariantTerms, OneOfEffects, Outcome, PreTerms,
-    RequirementSubject, SelfSubject, StateRelation, Subjects, TermValue, Translation, UnitSubject, individual,
+    RequirementSubject, SelfSubject, StateRelation, SubjectElement, Subjects, TermValue, THIS_AAS, Translation,
+    UnitSubject, individual, type_element,
 )
 from aas_model.resource_template.translations import COMPLETED_REPLY, NO_INPUTS_CALL
 from aas_model.submodel_templates import Aimc, AimcMappingConfiguration, AimcMappingConfigurations
@@ -73,7 +77,7 @@ from aas_model.submodel_templates.time_series import (
     TimeSeriesSegments,
 )
 from aas_model.submodel_templates.coordinates import (
-    CoordinateRelativeTo, Coordinates, CoordinateX, CoordinateY, CoordinateYaw, RelativeCoordinate,
+    CoordinateRelativeTo, Coordinates, CoordinateX, CoordinateY, CoordinateYaw, CoordinateZ, RelativeCoordinate,
 )
 from aas_model.submodel_templates.variables import MeasurementsGroup, Variables
 
@@ -175,6 +179,9 @@ end
 COORDINATES = (MODULE_VARIABLES, Key(type_=SMC, value="Measurements"), Key(type_=SMC, value="Coordinates"))
 MODULE_BASE = (*COORDINATES, Key(type_=SMC, value="ModuleBase"))
 TRANSFER_POINT = (*COORDINATES, Key(type_=SMC, value="TransferPoint"))
+# Where the needle's axis is fixed, at its zero (the limit switch): the needle's tip is Position mm below it.
+AXIS_ORIGIN = (*COORDINATES, Key(type_=SMC, value="LinearAxisOrigin"))
+AXIS_KNOWLEDGE = (Key(type_="Submodel", value=f"{LINEAR_AXIS}/submodels/Variables"), Key(type_=SMC, value="Knowledge"))
 AXIS_POSITION_FIELD = (MODULE_VARIABLES, Key(type_=SMC, value="Measurements"), Key(type_=SMC, value="LinearAxis"),
                        Key(type_=SMC, value="Metadata"), Key(type_=SMC, value="Record"),
                        Key(type_="Property", value="Position"))
@@ -294,7 +301,7 @@ def filling_pump() -> Component:
                     CapabilityRealizedBy={"RealizedBy": RealizedBySkill(
                         first=ModelReference(key=(*PUMP_DOSING, CAPABILITY)), second=ModelReference(key=DISPENSE))},
                     Subjects=Subjects(value=[SelfSubject(display_name={"en": "This pump"}),
-                                             UnitSubject(display_name={"en": "Unit dosed into"})]),
+                                             UnitSubject.of_type("LiquidProduct", display_name={"en": "Unit dosed into"})]),
                     EffectSet=EffectSet(End=EndTerms(term={
                         "Term_00": effect(
                             f"{LAB}ContentVolume", _subject(PUMP_DOSING, 1), "increase",
@@ -342,7 +349,7 @@ def filling_scale() -> Component:
                     CapabilityRealizedBy={"RealizedBy": RealizedBySkill(
                         first=ModelReference(key=(*SCALE_WEIGHING, CAPABILITY)), second=ModelReference(key=WEIGH))},
                     Subjects=Subjects(value=[SelfSubject(display_name={"en": "This scale"}),
-                                             UnitSubject(display_name={"en": "Unit on the scale"})]),
+                                             UnitSubject.of_type("LiquidProduct", display_name={"en": "Unit on the scale"})]),
                     EffectSet=EffectSet(End=EndTerms(term={
                         "Term_00": effect(f"{LAB}Weighed", _subject(SCALE_WEIGHING, 1), "assign",
                                           TermValue(value="true", value_type="xs:boolean"),
@@ -367,13 +374,37 @@ def filling_module() -> Module:
     # property of a subject in a formula is an Argument referencing the subject, its meaning the property's.
     axis = ExecutionSubject(display_name={"en": "Needle axis"},
                             value=ModelReference(key=(Key(type_="AssetAdministrationShell", value=LINEAR_AXIS),)))
-    container = UnitSubject(display_name={"en": "Container in the nest"})
+    container = UnitSubject.of_type("LiquidProduct", display_name={"en": "Container under the needle"})
+    shuttle = CarrierSubject(display_name={"en": "Shuttle holding it"})
 
-    # Positioning: the needle's tip stays BottomClearance above the inner bottom of the container in the nest.
+    # Draft 10 (D39): what the needle is measured against is no copy in the PropertySet (the old NestPosition) but the
+    # elements of the subjects: the vial's inner bottom and rim through its type (LiquidProduct), the face it stands on
+    # through the type of the shuttle that holds it (its Mount, its absolute Z), and the axis's zero, the module's own
+    # coordinate. Custody stays at the shuttle: the vial stands on it under the needle.
+    def origin_z() -> SubjectElement:
+        return SubjectElement(THIS_AAS, ModelReference(key=AXIS_ORIGIN), f"{LAB}AbsoluteZ")
+
+    def mount_z(capability: tuple) -> SubjectElement:
+        return SubjectElement(_subject(capability, 2), type_element(
+            "Shuttle", "Variables", "Measurements", "Coordinates", "Mount"), f"{LAB}AbsoluteZ")
+
+    def vial(capability: tuple, name: str) -> SubjectElement:
+        return SubjectElement(_subject(capability, 1), type_element(
+            "LiquidProduct", "Variables", "Knowledge", name), f"{LAB}{name}")
+
+    def on_the_shuttle(capability: tuple) -> dict:
+        return {
+            "Term_01": condition(f"{LAB}HeldBy", _subject(capability, 1), "eq", _subject(capability, 2),
+                                 description="Container on the shuttle"),
+            "Term_02": condition(f"{LAB}Location", _subject(capability, 2), "eq", ModelReference(key=TRANSFER_POINT),
+                                 description="Shuttle under the needle"),
+        }
+
+    # Positioning: the needle's tip stays BottomClearance above the inner bottom of the container under it: its tip,
+    # Position below the axis's zero, is no lower than the face the container stands on plus its inner bottom height.
     positioning = ModuleCapabilityContainer(
         Capability=Capability(supplemental_semantic_ids=[f"{LAB}Positioning"]),
         PropertySet={"PropertySet": StatedPropertySet(PropertyContainer={
-            "NestPosition": _station_value("70.0", f"{LAB}NestPosition"),
             "BottomClearance": _station_value("1.0", f"{LAB}BottomClearance"),
         })},
         CapabilityRelations=ModuleCapabilityRelations(
@@ -382,29 +413,30 @@ def filling_module() -> Module:
             GeneralizedBySet={"GeneralizedBySet": GeneralizedBySet(CapabilityGeneralizedBy={
                 "GeneralizedBy": CapabilityGeneralizedBy(first=ModelReference(key=(*POSITIONING, CAPABILITY)),
                                                          second=ModelReference(key=(*AXIS_POSITIONING, CAPABILITY)))})},
-            Subjects=Subjects(value=[axis, container]),
-            ConditionSet=ConditionSet(Invariant=InvariantTerms(term={"Term_00": condition(
-                f"{LAB}Position", _subject(POSITIONING, 0), "leq",
-                FormulaOperand.of(
-                    "NestPosition - InnerBottomHeight - BottomClearance",
-                    NestPosition=_property(POSITIONING, "NestPosition"),
-                    InnerBottomHeight=(_subject(POSITIONING, 1), f"{LAB}InnerBottomHeight"),
-                    BottomClearance=_property(POSITIONING, "BottomClearance")),
-                description="Needle above the bottom")})),
+            Subjects=Subjects(value=[axis, container, shuttle]),
+            ConditionSet=ConditionSet(Invariant=InvariantTerms(term={
+                "Term_00": condition(
+                    f"{LAB}Position", _subject(POSITIONING, 0), "leq",
+                    FormulaOperand.of(
+                        "AxisOrigin - Mount - InnerBottomHeight - BottomClearance",
+                        AxisOrigin=origin_z(), Mount=mount_z(POSITIONING),
+                        InnerBottomHeight=vial(POSITIONING, "InnerBottomHeight"),
+                        BottomClearance=_property(POSITIONING, "BottomClearance"),
+                    ).typed(f"{LAB}Position", "mm", "Lowest needle position"),
+                    description="Needle above the bottom"),
+                **on_the_shuttle(POSITIONING),
+            })),
         ),
     )
 
-    # Dosing: the pump doses through the needle on the axis, so a dose starts with the needle at the fill
-    # position or deeper, and the needle stays InsertDepth below the rim meanwhile. While it doses, how deep the
-    # needle's tip is in the liquid (OutletImmersion) follows from where the axis is, the container's geometry
-    # and its content.
+    # Dosing: the pump doses through the needle on the axis, so a dose starts with the needle at the fill position
+    # or deeper, and the needle stays InsertDepth below the rim meanwhile. While it doses, how deep the needle's tip
+    # is in the liquid (OutletImmersion) follows from where the axis is, the container's geometry and its content.
     dose_axis, dose_unit = _subject(DOSING, 0), _subject(DOSING, 1)
-    nest = _property(DOSING, "NestPosition")
     dosing = ModuleCapabilityContainer(
         Capability=Capability(supplemental_semantic_ids=[f"{LAB}Dosing"]),
         PropertySet={"PropertySet": StatedPropertySet(PropertyContainer={
             "FillPosition": _station_value("40.0", f"{LAB}FillPosition"),
-            "NestPosition": _station_value("70.0", f"{LAB}NestPosition"),
             "InsertDepth": _station_value("5.0", f"{LAB}InsertDepth"),
         })},
         CapabilityRelations=ModuleCapabilityRelations(
@@ -413,24 +445,31 @@ def filling_module() -> Module:
             GeneralizedBySet={"GeneralizedBySet": GeneralizedBySet(CapabilityGeneralizedBy={
                 "GeneralizedBy": CapabilityGeneralizedBy(first=ModelReference(key=(*DOSING, CAPABILITY)),
                                                          second=ModelReference(key=(*PUMP_DOSING, CAPABILITY)))})},
-            Subjects=Subjects(value=[axis, container]),
+            Subjects=Subjects(value=[axis, container, shuttle]),
             ConditionSet=ConditionSet(
                 Pre=PreTerms(term={"Term_00": condition(f"{LAB}Position", dose_axis, "geq",
                                                         _property(DOSING, "FillPosition"),
                                                         description="Needle at fill depth")}),
-                Invariant=InvariantTerms(term={"Term_00": condition(
-                    f"{LAB}Position", dose_axis, "geq", FormulaOperand.of(
-                        "NestPosition - RimHeight + InsertDepth", NestPosition=nest,
-                        RimHeight=(dose_unit, f"{LAB}RimHeight"), InsertDepth=_property(DOSING, "InsertDepth")),
-                    description="Needle inside the rim")}),
+                Invariant=InvariantTerms(term={
+                    "Term_00": condition(
+                        f"{LAB}Position", dose_axis, "geq", FormulaOperand.of(
+                            "AxisOrigin - Mount - RimHeight + InsertDepth", AxisOrigin=origin_z(), Mount=mount_z(DOSING),
+                            RimHeight=vial(DOSING, "RimHeight"), InsertDepth=_property(DOSING, "InsertDepth"),
+                        ).typed(f"{LAB}Position", "mm", "Highest needle position in the container"),
+                        description="Needle inside the rim"),
+                    **on_the_shuttle(DOSING),
+                }),
             ),
             EffectSet=EffectSet(During=DuringTerms(term={"Term_00": effect(
                 f"{LAB}OutletImmersion", dose_unit, "assign",
                 FormulaOperand(
-                    "Position - NestPosition + InnerBottomHeight"
+                    "Position - AxisOrigin + Mount + InnerBottomHeight"
                     " + 1000 * ContentVolume / (pi * InnerDiameter * InnerDiameter / 4)",
-                    {"Position": (dose_axis, f"{LAB}Position"), "NestPosition": nest,
-                     **{name: (dose_unit, f"{LAB}{name}") for name in ("InnerBottomHeight", "ContentVolume", "InnerDiameter")}}),
+                    {"Position": SubjectElement(dose_axis, ModelReference(key=(*AXIS_KNOWLEDGE, Key(
+                        type_=SMC, value="Position"))), f"{LAB}Position"),
+                     "AxisOrigin": origin_z(), "Mount": mount_z(DOSING),
+                     **{name: vial(DOSING, name) for name in ("InnerBottomHeight", "ContentVolume", "InnerDiameter")}},
+                ).typed(f"{LAB}OutletImmersion", "mm", "Outlet immersion"),
                 description="Outlet immersion")})),
         ),
     )
@@ -494,14 +533,21 @@ def filling_module() -> Module:
                 UnitSubject(display_name={"en": "Unit being filled"}),
                 RequirementSubject.of(f"{LAB}FillVolume", display_name={"en": "Required fill volume"}),
                 RequirementSubject.of(f"{LAB}FillWeight", display_name={"en": "Required fill weight"}),
+                CarrierSubject(display_name={"en": "Shuttle holding it"}),
             ]),
             ConditionSet=ConditionSet(
                 Pre=PreTerms(term={"Term_00": condition(f"{LAB}ContentVolume", fill_unit, "eq",
                                                         TermValue(value="0.0", value_type="xs:double"),
                                                         description="Unit empty")}),
-                Invariant=InvariantTerms(term={"Term_00": condition(f"{LAB}HeldBy", fill_unit, "eq",
-                                                                    _subject(FILLING, 0),
-                                                                    description="Unit held here")}),
+                # The unit stays on the shuttle under the needle, and the module serves it (D39: custody at the carrier).
+                Invariant=InvariantTerms(term={
+                    "Term_00": condition(f"{LAB}HeldBy", fill_unit, "eq", _subject(FILLING, 4),
+                                         description="Unit on the shuttle"),
+                    "Term_01": condition(f"{LAB}Location", _subject(FILLING, 4), "eq",
+                                         ModelReference(key=TRANSFER_POINT), description="Shuttle under the needle"),
+                    "Term_02": condition(f"{LAB}OccupiedBy", _subject(FILLING, 0), "eq", fill_unit,
+                                         description="Serves the unit"),
+                }),
             ),
             EffectSet=EffectSet(End=EndTerms(term={
                 "Term_00": effect(
@@ -541,8 +587,9 @@ def filling_module() -> Module:
         ),
     )
 
-    # Module control: the module takes the unit off the shuttle at its transfer point (Occupying), and puts it back
-    # on one (Releasing). Custody moves between the shuttle and the module; the module serves one unit at a time. The
+    # Module control: the module starts serving the unit on the shuttle at its transfer point (Occupying) and stops
+    # (Releasing). Custody stays at the shuttle (D39: the vial stands on it under the needle); the module serves one
+    # unit at a time. The
     # transfer point is the module's own coordinate, so its subject is fixed; who the shuttle and the unit are, the
     # behaviour tree binds as the planner chose. The module's Occupy and Release take and answer nothing.
     transfer_point = ExecutionSubject(display_name={"en": "Transfer point"},
@@ -577,9 +624,7 @@ def filling_module() -> Module:
                                  description="Unit on the shuttle"),
         },
         end={
-            "Term_00": effect(f"{LAB}HeldBy", _subject(OCCUPYING, 3), "assign", _subject(OCCUPYING, 0),
-                              description="Unit held here"),
-            "Term_01": effect(f"{LAB}OccupiedBy", _subject(OCCUPYING, 0), "assign", _subject(OCCUPYING, 3),
+            "Term_00": effect(f"{LAB}OccupiedBy", _subject(OCCUPYING, 0), "assign", _subject(OCCUPYING, 3),
                               description="Serves the unit"),
         },
     )
@@ -587,15 +632,13 @@ def filling_module() -> Module:
         RELEASING, RELEASE, "Collecting shuttle", "Unit released", meaning=f"{LAB}Releasing",
         pre={
             "Term_00": at_transfer_point(RELEASING),
-            "Term_01": condition(f"{LAB}HeldBy", _subject(RELEASING, 3), "eq", _subject(RELEASING, 0),
-                                 description="Unit held here"),
+            "Term_01": condition(f"{LAB}HeldBy", _subject(RELEASING, 3), "eq", _subject(RELEASING, 2),
+                                 description="Unit on the shuttle"),
             "Term_02": condition(f"{LAB}OccupiedBy", _subject(RELEASING, 0), "eq", _subject(RELEASING, 3),
                                  description="Serves the unit"),
         },
         end={
-            "Term_00": effect(f"{LAB}HeldBy", _subject(RELEASING, 3), "assign", _subject(RELEASING, 2),
-                              description="Unit on the shuttle"),
-            "Term_01": effect(f"{LAB}OccupiedBy", _subject(RELEASING, 0), "clear", description="Free again"),
+            "Term_00": effect(f"{LAB}OccupiedBy", _subject(RELEASING, 0), "clear", description="Free again"),
         },
     )
 
@@ -695,6 +738,14 @@ def filling_module() -> Module:
                     supplemental_semantic_ids=[f"{LAB}TransferPoint"],
                     RelativeTo=CoordinateRelativeTo(value=ModelReference(key=MODULE_BASE)),
                     Y=CoordinateY(value="60.0")),
+                # Where the needle's axis is fixed, at its zero (the limit switch), above the transfer point: the
+                # needle's tip is Position mm below it (a placeholder until the station is measured, as the old
+                # NestPosition of 70 mm was: the axis' zero 70 mm above the face the container stands on).
+                "LinearAxisOrigin": RelativeCoordinate(
+                    id_short="LinearAxisOrigin", display_name={"en": "Needle axis origin"},
+                    supplemental_semantic_ids=[f"{LAB}AxisOrigin"],
+                    RelativeTo=CoordinateRelativeTo(value=ModelReference(key=TRANSFER_POINT)),
+                    Z=CoordinateZ(value="70.0")),
             }),
             "LinearAxis": TimeSeriesCollection(
                 Metadata=TimeSeriesMetadata(Name=Name(value={"en": "Needle position"}), Record=TimeSeriesRecord(

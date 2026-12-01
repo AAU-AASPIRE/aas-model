@@ -231,7 +231,7 @@ class DispensingStation(Station):
                     CapabilityRelations=ModuleCapabilityRelations(
                         Subjects=Subjects(value=[
                             SelfSubject(display_name={"en": "This station"}),
-                            UnitSubject(display_name={"en": "Unit being filled"}),
+                            UnitSubject.of_type("LiquidProduct", display_name={"en": "Unit being filled"}),
                             RequirementSubject.of(f"{LAB}FillVolume", display_name={"en": "Required fill volume"}),
                         ]),
                         ConditionSet=ConditionSet(Pre=PreTerms(term={"Term_00": condition(

@@ -4,8 +4,8 @@
       "aas": "https://smartproductionlab.aau.dk/aas/fixtures/a09-increase-decrease",
       "meaning": "lab:Dosing",
       "subjects": [
-        {"name": "Unit dosed into", "standsFor": "https://smartproductionlab.aau.dk/Product"},
-        {"name": "Source container", "standsFor": "https://smartproductionlab.aau.dk/Product"}
+        {"name": "Unit dosed into", "standsFor": "https://smartproductionlab.aau.dk/aas/types/LiquidProduct"},
+        {"name": "Source container", "standsFor": "https://smartproductionlab.aau.dk/aas/types/LiquidProduct"}
       ],
       "pre": [],
       "invariant": [],

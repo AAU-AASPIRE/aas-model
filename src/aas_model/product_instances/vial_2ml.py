@@ -334,19 +334,9 @@ def vial_2ml() -> LiquidProduct:
         # weighs is unknown until it is weighed. The geometry never changes: no effect writes it.
         # The geometry and content are what LiquidProduct declares; the vial states its geometry's values.
         variables=Variables(id_short="Variables", Knowledge=Knowledge(variable={
+            # What LiquidProduct declares: its geometry, with the vial's values; its content, fill, closure and inspection
+            # (a unit starts empty, unweighed, open and not inspected; its fill weight and result unknown until it is
+            # weighed and classified).
             **_liquid_product_knowledge(InnerDiameter="14.0", InnerBottomHeight="0.7", RimHeight="35.0"),
-            "OutletImmersion": StateVariable(supplemental_semantic_ids=[f"{LAB}OutletImmersion"]),
-            "FillWeight": StateVariable(supplemental_semantic_ids=[f"{LAB}FillWeight"]),
-            # Whether the measured fill is within the requirement (lab:InTolerance / lab:OutOfTolerance): unknown
-            # until the unit is weighed and the result classified.
-            "FillResult": StateVariable(supplemental_semantic_ids=[f"{LAB}FillResult"]),
-            "Weighed": StateVariable(supplemental_semantic_ids=[f"{LAB}Weighed"],
-                                     Initial=StateVariableInitial(value="false", value_type="xs:boolean")),
-            "Stoppered": StateVariable(supplemental_semantic_ids=[f"{LAB}Stoppered"],
-                                       Initial=StateVariableInitial(value="false", value_type="xs:boolean")),
-            "Capped": StateVariable(supplemental_semantic_ids=[f"{LAB}Capped"],
-                                    Initial=StateVariableInitial(value="false", value_type="xs:boolean")),
-            "Inspected": StateVariable(supplemental_semantic_ids=[f"{LAB}Inspected"],
-                                       Initial=StateVariableInitial(value="false", value_type="xs:boolean")),
         })),
     )

@@ -115,7 +115,9 @@ def test_duration_cost_and_metric_carry_a_semantic_id_of_their_own():
 
 
 def test_the_codes_and_features_are_read_from_the_specification():
-    assert len(_finding_codes()) == 39 and _finding_codes()["level.incomplete"] == "warning"
+    # draft 10 adds reference.type-element, reference.meaning and declaration.type (a warning)
+    assert len(_finding_codes()) == 42 and _finding_codes()["level.incomplete"] == "warning"
+    assert _finding_codes()["declaration.type"] == "warning" and _finding_codes()["reference.type-element"] == "error"
     assert len(_features()) == 19 and {"non-deterministic", "action-costs", "trajectory-constraints", "preferences", "metric",
                                        "processes", "events", "derived"} <= _features()
 
@@ -206,10 +208,21 @@ def _ast(value, used: set, where: str):
 
 def _operand(value, where: str, subjects: int, variables: set, uses: bool = False, metric: bool = False,
              fluent: bool = False):
+    if uses and isinstance(value, dict) and set(value) == {"element", "property"}:
+        # draft 10: an element of this AAS read with a meaning (a coordinate's absolute Z)
+        _check(isinstance(value["element"], str) and value["element"], f"{where}: an element path")
+        _iri(value["property"], where)
+        return
     key, body = _one_key(value, {"number", "boolean", "string", "iri", "subject", "variable", "parameter", "element",
-                                 "state", "formula", "metric", "violations", "fluent"}, where) if "formula" not in value else ("formula", None)
+                                 "state", "static", "formula", "metric", "violations", "fluent"}, where) \
+        if "formula" not in value else ("formula", None)
     if key == "formula":
-        _check(set(value) == {"formula", "arguments"}, f"{where}: a formula has its arguments")
+        # draft 10: a formula may say what its result is (its meaning, its unit)
+        _check({"formula", "arguments"} <= set(value) <= {"formula", "arguments", "meaning", "unit"},
+               f"{where}: a formula has its arguments")
+        if "meaning" in value:
+            _iri(value["meaning"], where)
+        _check(isinstance(value.get("unit", ""), str), f"{where}: a unit")
         used: set = set()
         _ast(value["formula"], used, where)
         _check(isinstance(value["arguments"], list) and used == set(range(len(value["arguments"]))),
@@ -230,12 +243,20 @@ def _operand(value, where: str, subjects: int, variables: set, uses: bool = Fals
      "parameter": lambda: _check(isinstance(body, dict) and set(body) == {"operation", "variable"}
                                  and all(isinstance(x, str) for x in body.values()), f"{where}: a parameter"),
      "element": lambda: _check(isinstance(body, str) and body, f"{where}: an element path"),
-     "state": lambda: (_check(uses, f"{where}: a state operand is for formulas only"),
-                       _check(isinstance(body, dict) and set(body) == {"subject", "property"}
-                              and isinstance(body["subject"], int) and 0 <= body["subject"] < subjects,
-                              f"{where}: a state operand"), _iri(body["property"], where)),
+     "state": lambda: _subject_element(body, where, subjects, uses),
+     "static": lambda: _subject_element(body, where, subjects, uses),
      "metric": lambda: _check(metric and body in METRIC_USES["metric"], f"{where}: total-time or total-cost, in a metric"),
      "violations": lambda: _check(metric and isinstance(body, str) and body, f"{where}: a preference's name, in a metric")}[key]()
+
+
+def _subject_element(body, where: str, subjects: int, uses: bool):
+    """A subject's element an Argument reads (draft 10): its subject, its meaning, and its path in the subject's type (or,
+    for a fixed subject, in its AAS); ``state`` read from the store, ``static`` from the AASs."""
+    _check(uses, f"{where}: a state operand is for formulas only")
+    _check(isinstance(body, dict) and set(body) == {"subject", "property", "element"}
+           and isinstance(body["subject"], int) and 0 <= body["subject"] < subjects
+           and isinstance(body["element"], str) and body["element"], f"{where}: a state operand")
+    _iri(body["property"], where)
 
 
 def _reference(value, where: str, subjects: int, variables: set):

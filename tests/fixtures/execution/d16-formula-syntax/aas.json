@@ -190,7 +190,7 @@
                             "keys": [
                               {
                                 "type": "GlobalReference",
-                                "value": "https://smartproductionlab.aau.dk/Product"
+                                "value": "https://smartproductionlab.aau.dk/aas/types/LiquidProduct"
                               }
                             ],
                             "type": "ExternalReference"
@@ -366,7 +366,7 @@
                                     }
                                   ],
                                   "idShort": "Term_01",
-                                  "modelType": "Property",
+                                  "modelType": "SubmodelElementCollection",
                                   "semanticId": {
                                     "keys": [
                                       {
@@ -376,44 +376,29 @@
                                     ],
                                     "type": "ExternalReference"
                                   },
-                                  "value": "2 +* 3",
-                                  "valueType": "xs:string"
-                                },
-                                {
-                                  "description": [
+                                  "value": [
                                     {
-                                      "language": "en",
-                                      "text": "What the formula's $0, $1, ... stand for, in order."
+                                      "displayName": [
+                                        {
+                                          "language": "en",
+                                          "text": "Text"
+                                        }
+                                      ],
+                                      "idShort": "Text",
+                                      "modelType": "Property",
+                                      "semanticId": {
+                                        "keys": [
+                                          {
+                                            "type": "GlobalReference",
+                                            "value": "https://smartproductionlab.aau.dk/execution/Term/Formula/Text/1/0"
+                                          }
+                                        ],
+                                        "type": "ExternalReference"
+                                      },
+                                      "value": "2 +* 3",
+                                      "valueType": "xs:string"
                                     }
-                                  ],
-                                  "displayName": [
-                                    {
-                                      "language": "en",
-                                      "text": "Arguments"
-                                    }
-                                  ],
-                                  "idShort": "Arguments",
-                                  "modelType": "SubmodelElementList",
-                                  "orderRelevant": true,
-                                  "semanticId": {
-                                    "keys": [
-                                      {
-                                        "type": "GlobalReference",
-                                        "value": "https://smartproductionlab.aau.dk/execution/Term/Arguments/1/0"
-                                      }
-                                    ],
-                                    "type": "ExternalReference"
-                                  },
-                                  "semanticIdListElement": {
-                                    "keys": [
-                                      {
-                                        "type": "GlobalReference",
-                                        "value": "https://smartproductionlab.aau.dk/execution/Term/Argument/1/0"
-                                      }
-                                    ],
-                                    "type": "ExternalReference"
-                                  },
-                                  "typeValueListElement": "ReferenceElement"
+                                  ]
                                 }
                               ]
                             }

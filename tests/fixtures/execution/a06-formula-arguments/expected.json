@@ -5,7 +5,7 @@
       "meaning": "lab:Dosing",
       "subjects": [
         {"name": "This axis", "fixed": "https://smartproductionlab.aau.dk/aas/fixtures/a06-formula-arguments"},
-        {"name": "Container in the nest", "standsFor": "https://smartproductionlab.aau.dk/Product"}
+        {"name": "Container in the nest", "standsFor": "https://smartproductionlab.aau.dk/aas/types/LiquidProduct"}
       ],
       "pre": [],
       "invariant": [
@@ -20,7 +20,7 @@
                 },
                 "arguments": [
                   {"element": "CapabilityDescription/AuxiliaryCapabilities/Dosing/PropertySet/NestPosition/Value"},
-                  {"state": {"subject": 1, "property": "lab:RimHeight"}}
+                  {"state": {"subject": 1, "property": "lab:RimHeight", "element": "Variables/Knowledge/RimHeight"}}
                 ]
               }
             ]

@@ -86,10 +86,10 @@ def test_the_press_has_a_derived_free_with_its_derivation_a_cost_and_a_min_max_d
     store = _store()
     press = store.get_item(f"{STATION_ID}/submodels/CapabilityDescription").get_referable(
         ["OfferedCapabilities", "Stoppering", "CapabilityRelations"])
-    assert press.get_referable("Duration").get_referable("Formula").value == "max(2, $0 / $1)"
+    assert press.get_referable(["Duration", "Formula", "Text"]).value == "max(2, $0 / $1)"
     assert _semantic_id(press.get_referable("Duration")) == EXECUTION_DURATION
     assert _semantic_id(press.get_referable("Cost")) == EXECUTION_COST
-    assert [u.display_name["en"] for u in press.get_referable("Cost").get_referable("Arguments").value] == ["Stroke", "Speed"]
+    assert [u.display_name["en"] for u in press.get_referable(["Cost", "Formula", "Arguments"]).value] == ["Stroke", "Speed"]
     free = store.get_item(f"{STATION_ID}/submodels/Variables").get_referable(["Knowledge", "Free"])
     derivation = free.get_referable("Derivation")
     assert _semantic_id(derivation) == STATE_DERIVATION
@@ -112,8 +112,9 @@ def test_the_batch_goal_has_a_constraint_a_preference_and_a_metric_over_what_it_
     (objective,) = metric.value                                                   # exactly one of Minimize and Maximize
     assert objective.id_short == "Minimize" and _semantic_id(objective) == METRIC_OBJECTIVE
     assert objective.supplemental_semantic_id[0].key[0].value == EXEC_MINIMIZE and objective.display_name["en"] == "Minimize"
-    uses = {u.display_name["en"]: u.value for u in objective.get_referable("Arguments").value}
-    assert objective.get_referable("Formula").value == "$0 + 10 * $1 + 100 * $2"
+    # Draft 10: the Arguments are in the Formula, each a RelationshipElement whose second is what it reads.
+    uses = {u.display_name["en"]: u.second for u in objective.get_referable(["Formula", "Arguments"]).value}
+    assert objective.get_referable(["Formula", "Text"]).value == "$0 + 10 * $1 + 100 * $2"
     assert [k.value for k in uses["Time"].key] == [METRIC_TOTAL_TIME] and [k.value for k in uses["Cost"].key] == [METRIC_TOTAL_COST]
     assert uses["Violations"].resolve(store) is preference                       # its violation count; the weight is in the formula
     assert set(uses) == {"Time", "Cost", "Violations"}

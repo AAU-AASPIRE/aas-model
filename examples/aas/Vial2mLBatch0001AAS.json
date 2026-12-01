@@ -186,7 +186,7 @@
                 "keys": [
                   {
                     "type": "GlobalReference",
-                    "value": "https://smartproductionlab.aau.dk/Product"
+                    "value": "https://smartproductionlab.aau.dk/aas/types/Product"
                   }
                 ],
                 "type": "ExternalReference"

@@ -2,7 +2,7 @@
   "capabilities": {},
   "goal": {
     "aas": "https://smartproductionlab.aau.dk/aas/fixtures/c03-batch-goal/batch",
-    "subjects": [{"name": "The unit", "standsFor": "https://smartproductionlab.aau.dk/Product"}],
+    "subjects": [{"name": "The unit", "standsFor": "https://smartproductionlab.aau.dk/aas/types/LiquidProduct"}],
     "condition": [
       {
         "condition": {

@@ -134,13 +134,26 @@ class LiquidProduct(Product):
 
     @classmethod
     def knowledge(cls) -> Dict[str, StateVariable]:
-        """Its container's geometry, which no effect changes (the product type states it as the Initial values), and
-        how much it holds (empty when a unit starts), beside a product's."""
+        """Its container's geometry, which no effect changes (the product type states it as the Initial values), how much
+        it holds (empty when a unit starts) and, while it is filled, how deep the outlet is in it; what filling and
+        closing it leave known: whether it is weighed, its fill weight and how that compares with what the product
+        requires, whether it is stoppered, capped and inspected (a unit starts unweighed and open); beside a product's (draft 10:
+        what a term reads of a unit, its type declares)."""
+        def boolean(name: str) -> StateVariable:
+            return StateVariable(supplemental_semantic_ids=[f"{LAB}{name}"],
+                                 Initial=StateVariableInitial(value="false", value_type="xs:boolean"))
         return {
             **{name: StateVariable(supplemental_semantic_ids=[f"{LAB}{name}"])
                for name in ("InnerDiameter", "InnerBottomHeight", "RimHeight")},
             "ContentVolume": StateVariable(supplemental_semantic_ids=[f"{LAB}ContentVolume"],
                                            Initial=StateVariableInitial(value="0.0", value_type="xs:double")),
+            "OutletImmersion": StateVariable(supplemental_semantic_ids=[f"{LAB}OutletImmersion"]),
+            "Weighed": boolean("Weighed"),
+            "FillWeight": StateVariable(supplemental_semantic_ids=[f"{LAB}FillWeight"]),
+            "FillResult": StateVariable(supplemental_semantic_ids=[f"{LAB}FillResult"]),
+            "Stoppered": boolean("Stoppered"),
+            "Capped": boolean("Capped"),
+            "Inspected": boolean("Inspected"),
             **super().knowledge(),
         }
 

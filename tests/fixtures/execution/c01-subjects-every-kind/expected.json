@@ -10,8 +10,8 @@
           "name": "Own transfer point",
           "fixed": "https://smartproductionlab.aau.dk/aas/fixtures/c01-subjects-every-kind/submodels/Variables#Measurements/Coordinates/TransferPoint"
         },
-        {"name": "Unit being filled", "standsFor": "https://smartproductionlab.aau.dk/Product"},
-        {"name": "Delivering shuttle", "standsFor": "https://smartproductionlab.aau.dk/Resource/Component/Shuttle"},
+        {"name": "Unit being filled", "standsFor": "https://smartproductionlab.aau.dk/aas/types/LiquidProduct"},
+        {"name": "Delivering shuttle", "standsFor": "https://smartproductionlab.aau.dk/aas/types/Shuttle"},
         {"name": "Target place", "standsFor": "lab:TransferPoint"},
         {"name": "Required fill volume", "requirement": "lab:FillVolume"}
       ],

@@ -13,7 +13,7 @@ lupa = pytest.importorskip("lupa.lua52")
 
 from aas_model import build_from_model  # noqa: E402
 from aas_model.constants import (  # noqa: E402
-    EXECUTION_ONE_OF, EXECUTION_SUBJECT_REQUIREMENT, LAB, PRODUCT_ASSET_TYPE,
+    EXECUTION_ONE_OF, EXECUTION_SUBJECT_REQUIREMENT, LAB, PRODUCT_ASSET_TYPE, TYPE_AAS,
 )
 from aas_model.product_instances import PRODUCT_FACTORIES  # noqa: E402
 from aas_model.resource_instances import RESOURCE_FACTORIES  # noqa: E402
@@ -130,7 +130,8 @@ def _subjects(relations) -> list[dict]:
         meaning = reference.key[0].value
         entry = {"id": meaning, "state": {f"{LAB}OccupiedBy": UNIT, f"{LAB}AbsoluteX": PLACE_X,
                                          f"{LAB}AbsoluteY": PLACE_Y}}
-        if isinstance(reference, model.ExternalReference) and meaning == PRODUCT_ASSET_TYPE:
+        # A unit stands for a product type (draft 10: the Type AAS of its kind, the Product type or one below it).
+        if isinstance(reference, model.ExternalReference) and meaning in (f"{TYPE_AAS}Product", f"{TYPE_AAS}LiquidProduct"):
             entry["id"] = UNIT
         if any(k.value == EXECUTION_SUBJECT_REQUIREMENT for r in subject.supplemental_semantic_id for k in r.key):
             entry["value"] = _required(meaning)

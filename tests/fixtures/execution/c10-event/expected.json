@@ -35,7 +35,7 @@
     "Variables/Knowledge/Events/Spoil": {
       "aas": "https://smartproductionlab.aau.dk/aas/fixtures/c10-event",
       "kind": "event",
-      "subjects": [{"name": "Unit", "standsFor": "https://smartproductionlab.aau.dk/Product"}],
+      "subjects": [{"name": "Unit", "standsFor": "https://smartproductionlab.aau.dk/aas/types/LiquidProduct"}],
       "condition": [
         {
           "condition": {

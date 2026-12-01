@@ -19,7 +19,9 @@ from aas_model.constants import (
 from aas_model.resource_instances import RESOURCE_FACTORIES
 from aas_model.resource_template.operational import MODULE_CONTROL, OperationalCapabilityDescription
 from aas_model.submodel_templates.capability_description import ModuleCapabilityDescription
+from aas_model.constants import TYPE_AAS
 from aas_model.submodel_templates.execution import (
+    SubjectElement, TermFormula, THIS_AAS, type_element,
     CONDITION_OPERATORS, EFFECT_OPERATORS, SYMBOL_NAMES, UNARY_OPERATORS,
     And, Body, ConditionSet, EffectSet, EndTerms, Exists, Fluent, ForAll, FormulaOperand, Not, OneOfEffects, Or, Outcome, PreTerms,
     QuantifiedVariable, StateEffect, StateRelation, TermValue, When, WhenCondition, WhenThen, condition, effect, fluent,
@@ -118,7 +120,8 @@ def test_dispensing_binds_the_unit_and_the_volume_of_its_operation():
     relations = resource.capability_description.CapabilitySet["OfferedCapabilities"].CapabilityContainer[
         "Dispensing"].CapabilityRelations
     unit = relations.Subjects.value[1]
-    assert unit.value.type_ == "ExternalReference" and unit.value.key[0].value == PRODUCT_ASSET_TYPE
+    # Draft 10: a run-time subject stands for the Type AAS of its kind; the unit's content is LiquidProduct's.
+    assert unit.value.type_ == "ExternalReference" and unit.value.key[0].value == f"{TYPE_AAS}LiquidProduct"
     (pre,) = relations.ConditionSet.Pre.term.values()
     assert isinstance(pre, StateRelation) and pre.Term_00.supplemental_semantic_ids == [f"{LAB}ContentVolume"]
     assert (operator_name(pre), pre.Term_01.value) == ("eq", "0.0")
@@ -264,13 +267,28 @@ def test_a_relation_may_compare_two_fluents_and_a_formula_names_its_arguments():
                                   Key(type_="ReferenceElement", value="0")))
     other = ModelReference(key=(*subject.key[:-1], Key(type_="ReferenceElement", value="1")))
     pair = condition(f"{LAB}Position", subject, "geq", fluent(f"{LAB}Position", other))
-    assert type(pair.Term_01) is Fluent and pair.Arguments is None
+    assert type(pair.Term_01) is Fluent and "Arguments" not in StateRelation.model_fields     # a formula holds its own
     restored = StateRelation.model_validate_json(pair.model_dump_json())
     assert type(restored.Term_01) is Fluent and restored.Term_01.supplemental_semantic_ids == [f"{LAB}Position"]
-    pair = condition(f"{LAB}Position", subject, "geq", FormulaOperand("Limit * 2", {"Limit": other}))
-    assert pair.Term_01.value == "$0 * 2" and pair.Term_01.display_name is None      # named by the builder of the term (generate_display_names)
-    assert [a.display_name["en"] for a in pair.Arguments.value] == ["Limit"]
-    assert FormulaOperand.of("max(Limit, 1) + pi * 2e3", Limit=other).indexed().text == "max($0, 1) + pi * 2e3"
+    # Draft 10: a Formula is an SMC (its Text and Arguments); every Argument is a RelationshipElement, first whose value it is.
+    limit = ModelReference(key=(Key(type_="Submodel", value="urn:x"), Key(type_="Property", value="Limit")))
+    pair = condition(f"{LAB}Position", subject, "geq", FormulaOperand("Limit * 2 + Rim", {
+        "Limit": limit, "Rim": SubjectElement(other, type_element("LiquidProduct", "Variables", "Knowledge", "RimHeight"),
+                                             f"{LAB}RimHeight")}).typed(f"{LAB}Position", "mm", "Highest position"))
+    formula = pair.Term_01
+    assert type(formula) is TermFormula and formula.Text.value == "$0 * 2 + $1"
+    assert formula.display_name == {"en": "Highest position"} and formula.supplemental_semantic_ids == [f"{LAB}Position"]
+    assert [(q.type_, q.value) for q in formula.qualifiers] == [("Unit", "mm")]
+    own, rim = formula.Arguments.value
+    assert [a.display_name["en"] for a in (own, rim)] == ["Limit", "Rim"]
+    assert (own.first, own.second) == (THIS_AAS, limit)                       # an element of this AAS
+    assert rim.first == other and rim.supplemental_semantic_ids == [f"{LAB}RimHeight"]
+    assert [k.value for k in rim.second.key] == [f"{TYPE_AAS}LiquidProduct/submodels/Variables", "Knowledge", "RimHeight"]
+    restored = StateRelation.model_validate_json(pair.model_dump_json())
+    assert type(restored.Term_01) is TermFormula and restored.Term_01.Arguments.value[1].first == other
+    assert FormulaOperand.of("max(Limit, 1) + pi * 2e3", Limit=limit).indexed().text == "max($0, 1) + pi * 2e3"
+    with pytest.raises(ValueError, match="SubjectElement"):                  # draft 9's (subject, meaning) pair is gone
+        FormulaOperand.of("Rim", Rim=(other, f"{LAB}RimHeight")).indexed()
 
 
 def test_every_node_is_named_after_itself_and_the_authors_words_are_kept_as_the_description():
@@ -312,8 +330,9 @@ def test_every_node_is_named_after_itself_and_the_authors_words_are_kept_as_the_
     assert (second.Term_01.display_name["en"], second.Term_01.Subject.display_name["en"]) == ("Position", "Unit")
     assert terms["Term_02"].term["Term_00"].display_name["en"] == "Equals"
     formula = terms["Term_09"]                                  # no readable view: "Formula", its list "Arguments", the author's names
-    assert (formula.Term_01.display_name["en"], formula.Arguments.display_name["en"], formula.Arguments.value[0].display_name["en"]) == (
-        "Formula", "Arguments", "Limit")
+    assert (formula.Term_01.display_name["en"], formula.Term_01.Text.display_name["en"],
+            formula.Term_01.Arguments.display_name["en"], formula.Term_01.Arguments.value[0].display_name["en"]) == (
+        "Formula", "Text", "Arguments", "Limit")
     quantifier = terms["Term_10"]                               # structural children by their role; the Variable keeps its name
     assert (quantifier.Variable.display_name["en"], quantifier.Body.display_name["en"]) == ("Any unit", "Body")
     assert quantifier.Body.term["Term_00"].Term_00.Subject.display_name["en"] == "Any unit"     # a reference to the Variable
