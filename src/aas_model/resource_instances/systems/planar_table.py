@@ -1,11 +1,11 @@
 """Planar table instance."""
 
-from aas_model.constants import BASE_URL, BROKER, SITE, SYSTEM_TYPE
+from aas_model.constants import BASE_URL, BROKER, SITE
 from aas_pydantic.submodel_templates.hierarchical_structures import EntryNode, Node
 from aas_pydantic.submodel_templates.nameplate import ManufacturerName, ManufacturerProductDesignation
 from aas_model.resource_template import ResourceNameplate
 from aas_model.resource_template.operational import COMMAND_SCHEMA, COMMAND_SCHEMA_URL, MqttInterfaces
-from aas_model.resource_template.resources import CompositeResource
+from aas_model.resource_template.resources import PlanarTable
 from aas_model.resource_template.references import (
     MQTT_INTERFACE, action_member_ref, affordance_ref, operation_variable_ref, skill_ref,
 )
@@ -23,17 +23,16 @@ from aas_model.json_schema_aid import datapoint_from_schema
 from aas_model.submodel_templates.hierarchical_structures import ResourceHierarchicalStructures
 
 
-def planar_table() -> CompositeResource:
+def planar_table() -> PlanarTable:
     identity = "planarTableAAS"
     serial = "PM-S1-2024-001"
     resource_id = f"{BASE_URL}/aas/{identity}"
     children = (
         "planarTableShuttle1AAS", "planarTableShuttle2AAS", "planarTableShuttle3AAS",
     )
-    table = CompositeResource(
+    table = PlanarTable(
         id_short=identity,
         id=resource_id,
-        asset_type=f"{SYSTEM_TYPE}/PlanarTable",
         specific_asset_ids={"serialNumber": serial},
         nameplate=ResourceNameplate(
             URIOfTheProduct=resource_id,

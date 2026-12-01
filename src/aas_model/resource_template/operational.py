@@ -31,10 +31,10 @@ the current value.
 for failed calls); the skill's response mapping writes it. Halt answers
 nothing, so it has no log.
 
-The protocol-specific types in ``resources`` (MqttOperationalStation,
-OpcuaOperationalStation, PlanarShuttle) default to these classes; an instance
-of a protocol-neutral station type picks them for the protocol its asset
-speaks. Pydantic deep-copies defaults per constructed model.
+Protocol is no kind (D39): no resource type defaults to these classes. An
+instance picks them for the protocol its asset speaks, all four at once with
+``mqtt_contract()`` or ``opcua_contract()``. Pydantic deep-copies defaults per
+constructed model; the contracts are made anew per call.
 """
 
 from typing import Dict
@@ -473,3 +473,27 @@ class OperationalOpcuaMappings(Aimc):
             ],
         ) for name in LOGGED_SKILLS],
     ])
+
+
+# ── The contract per protocol: what an instance passes for the protocol its asset speaks ─────────────────────
+
+def mqtt_contract() -> dict:
+    """The stations' contract over MQTT, as the four submodels a station or shuttle instance passes: the interface
+    (Halt, Occupy and Release, the station state), the skills, the mappings, and the Variables with the state's series
+    and the call logs. New objects on every call."""
+    return {
+        "asset_interfaces_description": OperationalMqttInterfaces(id_short="AssetInterfacesDescription"),
+        "skills": OperationalMqttSkills(id_short="Skills"),
+        "asset_interfaces_mapping_configuration": OperationalMqttMappings(id_short="AssetInterfacesMappingConfiguration"),
+        "variables": OperationalVariables(),
+    }
+
+
+def opcua_contract() -> dict:
+    """The stations' contract over OPC UA (the Methods and variables of the Station Object), as ``mqtt_contract``."""
+    return {
+        "asset_interfaces_description": OperationalOpcuaInterfaces(id_short="AssetInterfacesDescription"),
+        "skills": OperationalOpcuaSkills(id_short="Skills"),
+        "asset_interfaces_mapping_configuration": OperationalOpcuaMappings(id_short="AssetInterfacesMappingConfiguration"),
+        "variables": OperationalVariables(),
+    }

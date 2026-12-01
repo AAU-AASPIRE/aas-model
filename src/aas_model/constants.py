@@ -66,6 +66,12 @@ COMPONENT_TYPE = f"{RESOURCE_TYPE}/Component"
 SYSTEM_TYPE = f"{RESOURCE_TYPE}/System"
 SOFTWARE_TYPE = f"{RESOURCE_TYPE}/Software"
 
+# The systems (ARSO's system AAS): resources made of resources. A production system has lines, a line its modules
+# and a planar table, the table its shuttles (their Hierarchical Structures; ontologies Vocabulary/types.ttl).
+PRODUCTION_SYSTEM_TYPE = f"{SYSTEM_TYPE}/ProductionSystem"
+PRODUCTION_LINE_TYPE = f"{SYSTEM_TYPE}/ProductionLine"
+PLANAR_TABLE_TYPE = f"{SYSTEM_TYPE}/PlanarTable"
+
 # What a unit of any product is (the asset type of a product type AAS): what a subject that is a unit stands for.
 PRODUCT_ASSET_TYPE = f"{BASE_URL}/Product"
 # What a shuttle is (the asset type of the shuttles begins with it): what a subject that is a carrier stands for.

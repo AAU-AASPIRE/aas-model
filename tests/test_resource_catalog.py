@@ -16,11 +16,10 @@ from aas_pydantic.submodel_templates.hierarchical_structures import (
     ArcheType, EntryNode, HierarchicalStructures,
 )
 from aas_model.resource_template import (
-    CompositeResource, HandlingStation, MqttOperationalStation, OpcuaOperationalStation, OperationalResource,
-    PhysicalResource, ProcessingStation, Shuttle, SoftwareResource, Station, TransportResource,
+    CompositeResource, Shuttle, SoftwareResource, Station, mqtt_contract, opcua_contract,
 )
 from aas_model.submodel_templates.aid import DmpAssetInterfacesDescription
-from aas_model.resource_template.resources import MqttSoftwareResource, PlanarShuttle
+from aas_model.resource_template.resources import PlanarShuttle
 from aas_pydantic import ExternalReference, Key, ModelReference
 from aas_pydantic.submodel_templates.capability_description import CapabilityRealizedBy
 from aas_pydantic.convert_pydantic_model import _make_basyx_reference
@@ -87,17 +86,16 @@ def _interfaces(resource):
     return {**aid.InterfaceTemplateForMQTT, **aid.InterfaceTemplateForOPCUA}
 
 
-@pytest.mark.parametrize("resource_type", [
-    Resource, Station, MqttOperationalStation, OpcuaOperationalStation, ProcessingStation,
-    HandlingStation, TransportResource, Shuttle, PlanarShuttle, SoftwareResource,
-    MqttSoftwareResource, CompositeResource,
+@pytest.mark.parametrize("resource_type, contract", [
+    (Resource, None), (Station, None), (Station, mqtt_contract), (Station, opcua_contract), (Shuttle, None),
+    (PlanarShuttle, None), (PlanarShuttle, mqtt_contract), (SoftwareResource, None), (CompositeResource, None),
 ])
-def test_resource_types_have_coherent_defaults_and_preserve_empty_imports(resource_type):
+def test_resource_types_have_coherent_defaults_and_preserve_empty_imports(resource_type, contract):
     kwargs = {"hierarchical_structures": HierarchicalStructures(
         id_short="HierarchicalStructures", ArcheType=ArcheType(value="OneDown"),
         EntryNode=EntryNode(id_short="EntryNode", global_asset_id="Example"),
     )} if resource_type is CompositeResource else {}
-    resource = resource_type(id_short="Example", **kwargs)
+    resource = resource_type(id_short="Example", **kwargs, **(contract() if contract else {}))
     assert isinstance(resource, Resource)
     resolved = resource.model_copy(deep=True)
     inject_ids(resolved)
@@ -167,7 +165,7 @@ def test_filling_line_and_table_topology_matches_catalog_identities():
         shuttle = RESOURCE_FACTORIES[f"planarShuttle{number}"]()
         assert shuttle.id_short in table.hierarchical_structures.EntryNode.Node
         assert set(shuttle.hierarchical_structures.EntryNode.Node) == {table.id_short}
-        assert isinstance(shuttle, TransportResource)
+        assert isinstance(shuttle, Shuttle)
 
 
 def test_system_type_requires_its_hierarchical_structure():
@@ -249,12 +247,12 @@ def test_static_location_does_not_advertise_a_nonexistent_live_interface():
     assert all(getattr(location, axis).interface_reference is None for axis in ("x", "y", "yaw"))
 
 
-@pytest.mark.parametrize("template,interface,state", [
-    (MqttOperationalStation, "interface_mqtt", {"StationState"}),
-    (OpcuaOperationalStation, "interface_opcua", {"State", "ProcessQueue"}),
+@pytest.mark.parametrize("contract,interface,state", [
+    (mqtt_contract, "interface_mqtt", {"StationState"}),
+    (opcua_contract, "interface_opcua", {"State", "ProcessQueue"}),
 ])
-def test_generic_templates_do_not_claim_instance_specific_operations_or_telemetry(template, interface, state):
-    resource = template(id_short="Generic")
+def test_generic_contracts_do_not_claim_instance_specific_operations_or_telemetry(contract, interface, state):
+    resource = Station(id_short="Generic", **contract())
     assert set(_interfaces(resource)) == {interface}
     interaction = _interfaces(resource)[interface].InteractionMetadata
     assert set(interaction.actions.property_name) == {"Halt", "Occupy", "Release"}
@@ -277,18 +275,20 @@ def test_non_station_resources_do_not_inherit_physical_location_or_station_skill
     assert ("Location" in resource.parameters.parameter) is (template is Station)
 
 
-def test_physical_and_operational_inheritance_is_declared_at_the_right_level():
-    physical = PhysicalResource(id_short="Pump")
-    operational = OperationalResource(id_short="Shuttle")
-    assert "Location" in physical.parameters.parameter
-    assert physical.skills.Skill == {}
-    assert operational.skills.Skill == {}
-    lab = MqttOperationalStation(id_short="Lab")
-    assert set(lab.skills.Skill) == {
-        "Halt", "Occupy", "Release",
-    }
+def test_module_control_and_location_are_declared_where_they_hold():
+    """A station and a shuttle are under module control and say where they are; the protocol (the skills, the
+    interface, the state's series) is the instance's."""
+    station, shuttle = Station(id_short="Station"), Shuttle(id_short="Shuttle")
+    assert "Location" in station.parameters.parameter and "Location" in shuttle.parameters.parameter
+    assert station.skills.Skill == {} and shuttle.skills.Skill == {}
+    assert set(station.variables.Knowledge.variable) == {"OccupiedBy"}
+    assert set(shuttle.variables.Knowledge.variable) == {"OccupiedBy", "Location", "X", "Y"}
+    assert set(shuttle.capability_description.CapabilitySet) == {"ModuleControl"}
+    lab = Station(id_short="Lab", **mqtt_contract())
+    assert set(lab.skills.Skill) == {"Halt", "Occupy", "Release"}
     assert set(lab.variables.State.value) == {"Station"}
-    assert isinstance(RESOURCE_FACTORIES["planarShuttle1"](), PhysicalResource)
+    assert isinstance(RESOURCE_FACTORIES["planarShuttle1"](), Shuttle)
+    assert "Location" not in SoftwareResource(id_short="Planner").parameters.parameter
 
 
 def test_dispensing_type_declares_capability_but_not_vendor_skill_or_weight():
@@ -339,14 +339,12 @@ def test_dispensing_observes_the_weight_at_a_fast_sampling_interval():
 
 
 def test_direct_typed_defaults_are_independent_across_resources():
-    from aas_model.resource_template.resources import MqttOperationalStation, StopperingStation
+    from aas_model.resource_template.resources import StopperingStation
 
-    assert MqttOperationalStation.model_fields["variables"].default_factory is None
-    assert MqttOperationalStation.model_fields["skills"].default_factory is None
     assert StopperingStation.model_fields["capability_description"].default_factory is None
 
-    first = MqttOperationalStation(id_short="First")
-    second = MqttOperationalStation(id_short="Second")
+    first = Station(id_short="First", **mqtt_contract())
+    second = Station(id_short="Second", **mqtt_contract())
     first.variables.State.value.clear()
     first.skills.Skill.clear()
     assert set(second.variables.State.value) == {"Station"}
@@ -401,8 +399,8 @@ def test_factory_authored_skills_resolve_their_invocations_and_empty_imports_sta
 
 
 @pytest.mark.parametrize("names, template, group", [
-    (("stopperingStation", "cappingStation", "dispensingStation"), ProcessingStation, "OfferedCapabilities"),
-    (("loadingStation", "unloadingStation"), HandlingStation, "OfferedCapabilities"),
+    (("stopperingStation", "cappingStation", "dispensingStation"), Station, "OfferedCapabilities"),
+    (("loadingStation", "unloadingStation"), Station, "OfferedCapabilities"),
 ])
 def test_related_stations_share_their_type_and_capability_group(names, template, group):
     for name in names:

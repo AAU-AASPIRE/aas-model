@@ -10,7 +10,13 @@ from pydantic import ValidationError
 from aas_model import Resource, ResourceTypeAAS, build_from_model, inject_ids
 from aas_model.constants import BASE_URL
 from aas_model.submodel_templates.parameters import Position
-from aas_model.resource_template import MqttOperationalStation as Station
+from aas_model.resource_template import Station as _Station, mqtt_contract
+
+
+def Station(**kwargs):
+    """A station over MQTT: the protocol is the instance's (D39)."""
+    return _Station(**mqtt_contract(), **kwargs)
+
 from aas_model.resource_instances import stoppering_station
 from aas_model.submodel_templates.control_component_instance import SkillOperation
 from aas_model.submodel_templates.skills import ModuleSkill

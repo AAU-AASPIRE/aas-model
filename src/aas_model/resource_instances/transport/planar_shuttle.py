@@ -11,7 +11,7 @@ from aas_pydantic.submodel_templates.time_series import Name
 
 from aas_model.constants import BASE_URL, BROKER, LAB, SCHEMA_BASE, SITE
 from aas_model.json_schema_aid import datapoint_from_schema, load_schema
-from aas_model.resource_template.operational import COMMAND_RESPONSE_SCHEMA, COMMAND_RESPONSE_SCHEMA_URL
+from aas_model.resource_template.operational import COMMAND_RESPONSE_SCHEMA, COMMAND_RESPONSE_SCHEMA_URL, mqtt_contract
 from aas_model.resource_template.references import (
     MQTT_INTERFACE, action_member_ref, affordance_ref, capability_ref, operation_variable_ref, series_segment_ref,
     skill_ref, state_variable_ref,
@@ -52,6 +52,7 @@ def _planar_shuttle(number: int, x: float) -> PlanarShuttle:
     resource = PlanarShuttle(
         id_short=identity,
         id=resource_id,
+        **mqtt_contract(),
         nameplate=ResourceNameplate(
             URIOfTheProduct=resource_id,
             ManufacturerName=ManufacturerName(value={"en": "Planar Motors"}),

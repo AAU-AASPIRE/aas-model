@@ -3,11 +3,11 @@
 from aas_model.constants import BASE_URL, SYSTEM_TYPE
 from aas_pydantic.submodel_templates.hierarchical_structures import EntryNode, Node
 from aas_model.resource_template.modules import lab_nameplate
-from aas_model.resource_template.resources import CompositeResource
+from aas_model.resource_template.resources import ProductionLine
 from aas_model.submodel_templates.hierarchical_structures import ResourceHierarchicalStructures
 
 
-def aau_filling_line() -> CompositeResource:
+def aau_filling_line() -> ProductionLine:
     identity = "aauFillingLineAAS"
     resource_id = f"{BASE_URL}/aas/{identity}"
     children = (
@@ -15,7 +15,7 @@ def aau_filling_line() -> CompositeResource:
         "DispensingStationAAS", "LoadingStationAAS",
         "UnloadingStationAAS", "InspectionStationAAS", "planarTableAAS",
     )
-    return CompositeResource(
+    return ProductionLine(
         id_short=identity,
         id=resource_id,
         asset_type=f"{SYSTEM_TYPE}/FillingLine",

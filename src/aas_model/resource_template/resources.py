@@ -1,8 +1,9 @@
-"""The lab's resource types: one AAS class per kind of resource, each with the submodels that apply to it.
+"""The lab's resource types: one AAS class per kind of resource (ontologies, Vocabulary/types.ttl), each with the
+submodels that apply to it.
 
 ``Resource`` declares the typed submodels without claiming a location, interface, skill or observation. Its
-subtypes add what holds for their kind: a physical resource has a Location parameter, a station speaks the
-PackML contract over its protocol (``operational``) and declares its capabilities (``capability_description``):
+subtypes add what holds for their kind: a station and a shuttle are under module control and state where they are,
+and a station declares its capabilities (``capability_description``):
 what each means (the lab vocabulary, as a supplemental semantic id) and, where its type alone says it, what it
 needs and changes (its Subjects, ConditionSet and EffectSet). An
 instance (``aas_model.resource_instances``) binds its own skills and observations. A full JSON export restores
@@ -22,7 +23,8 @@ from aas_pydantic.submodel_templates.nameplate import (
 )
 
 from aas_model.constants import (
-    BASE_URL, CSSX, LAB, MODULE_TYPE, RESOURCE_TYPE, SHUTTLE_ASSET_TYPE, SOFTWARE_TYPE, SYSTEM_TYPE,
+    BASE_URL, CSSX, LAB, MODULE_TYPE, PLANAR_TABLE_TYPE, PRODUCTION_LINE_TYPE, SHUTTLE_ASSET_TYPE, SOFTWARE_TYPE,
+    SYSTEM_TYPE,
 )
 from aas_model.submodel_templates import Aimc, AimcMappingConfigurations
 from aas_model.submodel_templates.capability_description import (
@@ -40,11 +42,7 @@ from aas_model.submodel_templates.skills import ModuleSkills
 from aas_model.submodel_templates.hierarchical_structures import ResourceHierarchicalStructures
 from aas_model.submodel_templates.parameters import Position, ResourceParameters
 from aas_model.submodel_templates.variables import Variables
-from aas_model.resource_template.operational import (
-    MqttInterfaces, OperationalCapabilityDescription, OperationalMqttInterfaces, OperationalMqttMappings,
-    OperationalMqttSkills, OperationalOpcuaInterfaces, OperationalOpcuaMappings, OperationalOpcuaSkills,
-    OperationalVariables,
-)
+from aas_model.resource_template.operational import OperationalCapabilityDescription
 from aas_model.resource_template.references import subject_ref
 
 
@@ -143,75 +141,30 @@ class Resource(AAS):
 ResourceTypeAAS = Resource
 
 
-# ── Physical resources ───────────────────────────────────────────────────────────────────────────────────────────────
-
-class PhysicalResource(Resource):
-    parameters: ResourceParameters = ResourceParameters(id_short="Parameters")
-
+# ── Who a resource serves ────────────────────────────────────────────────────────────────────────────────────────
 
 def occupied_by() -> StateVariable:
-    """Who an operational device serves: the head of its process queue. Observed: the station-state mapping sinks
-    it into Variables/Knowledge/OccupiedBy (D36)."""
+    """Who a resource under module control serves: the head of its process queue. Observed: the station-state mapping
+    sinks it into Variables/Knowledge/OccupiedBy (D36)."""
     return StateVariable.own(f"{LAB}OccupiedBy")
 
 
-class OperationalResource(PhysicalResource):
-    """Operational physical asset, without an assumed native protocol. Every one has module control (Occupy,
-    Release) and reports its process queue, so its Knowledge declares who it serves: the unit at the head of the
-    queue."""
+# ── Modules: the AP2030 stations ─────────────────────────────────────────────────────────────────────────────────────
+
+class Station(Resource):
+    """What the AP2030 stations share: they are modules (types.ttl: no Station kind), under module control (Occupy,
+    Release), so their Knowledge declares who they serve, and they state where they stand (Parameters/Location). The
+    protocol is the instance's (``operational.mqtt_contract``, ``opcua_contract``)."""
+
+    asset_type: str = MODULE_TYPE
+    parameters: ResourceParameters = ResourceParameters(id_short="Parameters")
 
     @classmethod
     def knowledge(cls) -> Dict[str, StateVariable]:
         return {"OccupiedBy": occupied_by()}
 
 
-# ── Stations ─────────────────────────────────────────────────────────────────────────────────────────────────────────
-
-class Station(OperationalResource):
-    """Physical workstation, independent of the native interface protocol."""
-
-    asset_type: str = MODULE_TYPE
-
-
-class MqttOperationalStation(Station):
-    """Station with the shared PackML contract over MQTT."""
-
-    asset_interfaces_description: DmpAssetInterfacesDescription = OperationalMqttInterfaces(
-        id_short="AssetInterfacesDescription",
-    )
-    skills: Optional[ModuleSkills] = OperationalMqttSkills(id_short="Skills")
-    asset_interfaces_mapping_configuration: Aimc = OperationalMqttMappings(
-        id_short="AssetInterfacesMappingConfiguration",
-    )
-    variables: Variables = OperationalVariables()
-
-
-class OpcuaOperationalStation(Station):
-    """Station with the shared PackML contract over OPC UA."""
-
-    asset_interfaces_description: DmpAssetInterfacesDescription = OperationalOpcuaInterfaces(
-        id_short="AssetInterfacesDescription",
-    )
-    skills: Optional[ModuleSkills] = OperationalOpcuaSkills(id_short="Skills")
-    asset_interfaces_mapping_configuration: Aimc = OperationalOpcuaMappings(
-        id_short="AssetInterfacesMappingConfiguration",
-    )
-    variables: Variables = OperationalVariables()
-
-
-class ProcessingStation(Station):
-    """A station that changes a product; concrete stations declare their skills."""
-
-    asset_type: str = MODULE_TYPE
-
-
-class HandlingStation(Station):
-    """A station that loads, unloads, or otherwise handles a product."""
-
-    asset_type: str = MODULE_TYPE
-
-
-class StopperingStation(ProcessingStation):
+class StopperingStation(Station):
     asset_type: str = f"{MODULE_TYPE}/StopperingStation"
     capability_description: ModuleCapabilityDescription = OperationalCapabilityDescription(
         id_short="CapabilityDescription",
@@ -225,7 +178,7 @@ class StopperingStation(ProcessingStation):
     )
 
 
-class CappingStation(ProcessingStation):
+class CappingStation(Station):
     asset_type: str = f"{MODULE_TYPE}/CappingStation"
     capability_description: ModuleCapabilityDescription = OperationalCapabilityDescription(
         id_short="CapabilityDescription",
@@ -239,7 +192,7 @@ class CappingStation(ProcessingStation):
     )
 
 
-class DispensingStation(ProcessingStation):
+class DispensingStation(Station):
     """Fills a unit (the lab's Filling): it needs the unit empty. What the unit ends holding, and how a call is built
     (the Translation), is the instance's, whose Operation it is; the volume is what the unit's product requires."""
     asset_type: str = f"{MODULE_TYPE}/DispensingStation"
@@ -267,7 +220,7 @@ class DispensingStation(ProcessingStation):
     )
 
 
-class LoadingStation(HandlingStation):
+class LoadingStation(Station):
     asset_type: str = f"{MODULE_TYPE}/LoadingStation"
     capability_description: ModuleCapabilityDescription = OperationalCapabilityDescription(
         id_short="CapabilityDescription",
@@ -281,7 +234,7 @@ class LoadingStation(HandlingStation):
     )
 
 
-class UnloadingStation(HandlingStation):
+class UnloadingStation(Station):
     asset_type: str = f"{MODULE_TYPE}/UnloadingStation"
     # Scrap has no meaning in the lab vocabulary yet.
     capability_description: ModuleCapabilityDescription = OperationalCapabilityDescription(
@@ -311,16 +264,29 @@ class InspectionStation(Station):
     )
 
 
-# ── Transport ────────────────────────────────────────────────────────────────────────────────────────────────────────
+# ── Shuttles ─────────────────────────────────────────────────────────────────────────────────────────────────────────
 
-class TransportResource(PhysicalResource):
-    """Protocol-neutral physical transport resource."""
-    asset_type: str = RESOURCE_TYPE
-
-
-class Shuttle(TransportResource):
-    """Protocol-neutral shuttle; payload and product tracking are specialized."""
+class Shuttle(Resource):
+    """A carrier: it holds one unit, under module control (Occupy, Release: module control, ``OperationalCapability
+    Description``), and is where its reported pose is. The protocol is the instance's."""
     asset_type: str = SHUTTLE_ASSET_TYPE
+    parameters: ResourceParameters = ResourceParameters(id_short="Parameters")
+    capability_description: ModuleCapabilityDescription = OperationalCapabilityDescription(
+        id_short="CapabilityDescription",
+    )
+
+    # Who the shuttle serves (the head of its process queue), and where it is: its reported position, sunk into the
+    # state store by the mapping that writes its Location series (observed, mm in the table's frame), and the
+    # place that position is at (Location: derived by query from the places' projected positions, never stored; D36).
+    # A move's effect on Location is not written; the behaviour tree waits until the reported position confirms it.
+    @classmethod
+    def knowledge(cls) -> Dict[str, StateVariable]:
+        return {
+            "OccupiedBy": occupied_by(),
+            "Location": StateVariable.own(f"{LAB}Location"),
+            # Observed: the Location mapping sinks the reported position here, beside its series row.
+            **{axis: StateVariable.own(f"{LAB}Absolute{axis}") for axis in ("X", "Y")},
+        }
 
 
 # MoveToPosition's call: the place's pose in the line's frame (its projected AbsoluteX/Y), on behalf of the unit the
@@ -339,31 +305,11 @@ end
 
 
 class PlanarShuttle(Shuttle):
-    """A planar shuttle with the shared PackML contract over MQTT; the instance binds MoveToPosition.
+    """A mover of a planar table; the instance binds MoveToPosition and its protocol (MQTT, ``mqtt_contract``).
 
     Native Position arrays and operation X/Y/Theta use millimetres and radians.
     """
     asset_type: str = f"{SHUTTLE_ASSET_TYPE}/PlanarShuttle"
-    # Who the shuttle serves (the head of its process queue), and where it is: its reported position, sunk into the
-    # state store by the mapping that writes its Location series (observed, mm in the table's frame), and the
-    # place that position is at (Location: derived by query from the places' projected positions, never stored; D36).
-    # A move's effect on Location is not written; the behaviour tree waits until the reported position confirms it.
-    @classmethod
-    def knowledge(cls) -> Dict[str, StateVariable]:
-        return {
-            "OccupiedBy": occupied_by(),
-            "Location": StateVariable.own(f"{LAB}Location"),
-            # Observed: the Location mapping sinks the reported position here, beside its series row.
-            **{axis: StateVariable.own(f"{LAB}Absolute{axis}") for axis in ("X", "Y")},
-        }
-    parameters: ResourceParameters = ResourceParameters(
-        id_short="Parameters",
-        parameter={"Location": Position()},
-    )
-    asset_interfaces_description: DmpAssetInterfacesDescription = OperationalMqttInterfaces(
-        id_short="AssetInterfacesDescription",
-    )
-    skills: Optional[ModuleSkills] = OperationalMqttSkills(id_short="Skills")
     # A move takes the shuttle to a place: the shuttle is at that place when it ends. Where a unit it carries is
     # follows from custody (the unit is held by the shuttle), so the unit takes no part. The place is a coordinate
     # of the line (a module's TransferPoint); the pose the device is sent to is that place's, in the table's frame.
@@ -391,30 +337,34 @@ class PlanarShuttle(Shuttle):
             }),
         },
     )
-    asset_interfaces_mapping_configuration: Aimc = OperationalMqttMappings(
-        id_short="AssetInterfacesMappingConfiguration",
-    )
-    variables: Variables = OperationalVariables()
 
 
 # ── Software ─────────────────────────────────────────────────────────────────────────────────────────────────────────
 
 class SoftwareResource(Resource):
+    """A program: skills and interfaces, no place on a line. Its protocol is the instance's."""
     asset_type: str = SOFTWARE_TYPE
-
-
-class MqttSoftwareResource(SoftwareResource):
-    """Software exposes MQTT without inheriting station-specific skills."""
-
-    asset_interfaces_description: DmpAssetInterfacesDescription = MqttInterfaces(
-        id_short="AssetInterfacesDescription",
-    )
 
 
 # ── Systems ──────────────────────────────────────────────────────────────────────────────────────────────────────────
 
-class CompositeResource(Resource):
-    """A composed resource explicitly declares its members in IDTA hierarchy."""
+class System(Resource):
+    """A resource made of resources (ARSO's system AAS): its members, each found by its asset id, in its Hierarchical
+    Structures."""
 
     asset_type: str = SYSTEM_TYPE
     hierarchical_structures: HierarchicalStructures
+
+
+# The name the lab's systems had before the kinds were settled.
+CompositeResource = System
+
+
+class ProductionLine(System):
+    """A production line: its modules and the planar table between them."""
+    asset_type: str = PRODUCTION_LINE_TYPE
+
+
+class PlanarTable(System):
+    """A planar table (magnetic levitation): its shuttles, which it owns; a line owns it."""
+    asset_type: str = PLANAR_TABLE_TYPE
