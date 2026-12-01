@@ -59,6 +59,8 @@ RENAMED = {"skills": {"Condition": "FlowCondition", "Conditions": "FlowCondition
 # Classes the generator names after their semantic id's namespace because the template has another
 # element of the same idShort: a readable name instead (these names occur nowhere else).
 READABLE = {"bindings": {"Bindings_production_sequence": "InputBindings"},
+            # A primitive's Conditions (ARSO 0.16: the execution model's term trees, which ModuleSkill types).
+            "skills": {"Conditions_skill": "ArsoSkillConditions"},
             "process_parameters": {"ProcessParameters_process_parameters": "ProcessParameterGroup"}}
 
 ALIAS = re.compile(r"(?:^# alias [^\n]*\n)?^(\w+)_t: TypeAlias = \1\n", re.MULTILINE)

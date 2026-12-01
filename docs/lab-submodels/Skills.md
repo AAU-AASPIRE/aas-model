@@ -159,10 +159,7 @@ handing its own `Volume` to Dispense; its Stop runs Home.
 | `{Skill}/Reset/Steps` | SMC | 0..1 | `https://smartproductionlab.aau.dk/ProductionSequence/Steps/1/0` | As `{Skill}/Start/Steps`. |
 | `{Skill}/InterfaceReference` | Ref | 0..1 | – | The AID action (arso:InterfaceSMC/InteractionMetadata/actions/{action}) that calls the command; in the short form, the action that starts the skill. |
 | `{Skill}/{SkillOperation}` | Operation | 0..* | – | Operation — the invocable Operation of a command (named like it), or in the short form of a skill (named like the skill). |
-| `{Skill}/Conditions` | SMC | 0..1 | – | Of a primitive skill: Precondition, Postcondition, Invariant (css:Constraint), expressions over the resource's signals and the skill's parameters, checked as it runs. |
-| `{Skill}/Conditions/Precondition` | Property (xs:string) | 0..1 | – | What has to hold when the skill starts. |
-| `{Skill}/Conditions/Postcondition` | Property (xs:string) | 0..1 | – | The skill has succeeded when it holds (a sensor ends it). |
-| `{Skill}/Conditions/Invariant` | Property (xs:string) | 0..1 | – | What has to hold all the while the skill runs. |
+| `{Skill}/Conditions` | SMC | 0..1 | `https://smartproductionlab.aau.dk/skill/Conditions` | Of a primitive skill: what has to hold when it starts (Pre), all the while it runs (Invariant) and when it has succeeded (Post: a sensor ends it), as the execution model's term trees (aas-model docs/execution-model.md section 5): Subjects, whose item 0 is the resource whose skill it is (its own AAS), and Pre, Invariant and Post, each holding its terms (relations of a Fluent, the connectives And, Or, Not). |
 | `{Skill}/Duration` | SMC | 0..1 | `https://smartproductionlab.aau.dk/execution/Duration/1/0` | Of a primitive skill a time ends (no Postcondition): how long it runs, in seconds; it has succeeded when that has passed. |
 | `{Skill}/Timeout` | SMC | 0..1 | `https://smartproductionlab.aau.dk/skill/Timeout` | Of a primitive skill its Postcondition ends: the longest it may run, in seconds, before the program aborts it with the error Timeout. |
 | `{Skill}/StateMachine` | Property (xs:string) | 0..1 | – | Present only on asynchronous skills of the short form. |

@@ -768,23 +768,223 @@
               "description": [
                 {
                   "language": "en",
-                  "text": "Of a primitive skill: Precondition, Postcondition, Invariant (css:Constraint), expressions over the resource's signals and the skill's parameters, checked as it runs."
+                  "text": "What holds when the skill starts, all the while it runs and when it has succeeded."
                 }
               ],
               "idShort": "Conditions",
               "modelType": "SubmodelElementCollection",
+              "semanticId": {
+                "keys": [
+                  {
+                    "type": "GlobalReference",
+                    "value": "https://smartproductionlab.aau.dk/skill/Conditions"
+                  }
+                ],
+                "type": "ExternalReference"
+              },
               "value": [
                 {
                   "description": [
                     {
                       "language": "en",
-                      "text": "The skill has succeeded when it holds (a sensor ends it)."
+                      "text": "Who takes part, in order."
                     }
                   ],
-                  "idShort": "Postcondition",
-                  "modelType": "Property",
-                  "value": "AtHome",
-                  "valueType": "xs:string"
+                  "idShort": "Subjects",
+                  "modelType": "SubmodelElementList",
+                  "orderRelevant": true,
+                  "semanticId": {
+                    "keys": [
+                      {
+                        "type": "GlobalReference",
+                        "value": "https://smartproductionlab.aau.dk/execution/Subjects/1/0"
+                      }
+                    ],
+                    "type": "ExternalReference"
+                  },
+                  "semanticIdListElement": {
+                    "keys": [
+                      {
+                        "type": "GlobalReference",
+                        "value": "https://smartproductionlab.aau.dk/execution/Subject/1/0"
+                      }
+                    ],
+                    "type": "ExternalReference"
+                  },
+                  "typeValueListElement": "ReferenceElement",
+                  "value": [
+                    {
+                      "description": [
+                        {
+                          "language": "en",
+                          "text": "The resource whose skill it is."
+                        }
+                      ],
+                      "displayName": [
+                        {
+                          "language": "en",
+                          "text": "This axis"
+                        }
+                      ],
+                      "modelType": "ReferenceElement",
+                      "semanticId": {
+                        "keys": [
+                          {
+                            "type": "GlobalReference",
+                            "value": "https://smartproductionlab.aau.dk/execution/Subject/1/0"
+                          }
+                        ],
+                        "type": "ExternalReference"
+                      },
+                      "value": {
+                        "keys": [
+                          {
+                            "type": "AssetAdministrationShell",
+                            "value": "https://smartproductionlab.aau.dk/aas/FillingLinearAxisAAS"
+                          }
+                        ],
+                        "type": "ModelReference"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "description": [
+                    {
+                      "language": "en",
+                      "text": "What holds when the action has ended."
+                    }
+                  ],
+                  "idShort": "Post",
+                  "modelType": "SubmodelElementCollection",
+                  "semanticId": {
+                    "keys": [
+                      {
+                        "type": "GlobalReference",
+                        "value": "https://smartproductionlab.aau.dk/execution/ConditionSet/Post/1/0"
+                      }
+                    ],
+                    "type": "ExternalReference"
+                  },
+                  "value": [
+                    {
+                      "description": [
+                        {
+                          "language": "en",
+                          "text": "At the limit switch"
+                        }
+                      ],
+                      "idShort": "Term_00",
+                      "modelType": "SubmodelElementCollection",
+                      "semanticId": {
+                        "keys": [
+                          {
+                            "type": "GlobalReference",
+                            "value": "https://smartproductionlab.aau.dk/execution/Relation/1/0"
+                          }
+                        ],
+                        "type": "ExternalReference"
+                      },
+                      "supplementalSemanticIds": [
+                        {
+                          "keys": [
+                            {
+                              "type": "GlobalReference",
+                              "value": "http://www.openmath.org/cd/relation1#eq"
+                            }
+                          ],
+                          "type": "ExternalReference"
+                        }
+                      ],
+                      "value": [
+                        {
+                          "idShort": "Term_00",
+                          "modelType": "SubmodelElementCollection",
+                          "semanticId": {
+                            "keys": [
+                              {
+                                "type": "GlobalReference",
+                                "value": "https://smartproductionlab.aau.dk/execution/Fluent/1/0"
+                              }
+                            ],
+                            "type": "ExternalReference"
+                          },
+                          "supplementalSemanticIds": [
+                            {
+                              "keys": [
+                                {
+                                  "type": "GlobalReference",
+                                  "value": "https://smartproductionlab.aau.dk/semantics/AtHome"
+                                }
+                              ],
+                              "type": "ExternalReference"
+                            }
+                          ],
+                          "value": [
+                            {
+                              "description": [
+                                {
+                                  "language": "en",
+                                  "text": "The subject whose property the Fluent is about: an item of Subjects."
+                                }
+                              ],
+                              "idShort": "Subject",
+                              "modelType": "ReferenceElement",
+                              "semanticId": {
+                                "keys": [
+                                  {
+                                    "type": "GlobalReference",
+                                    "value": "https://smartproductionlab.aau.dk/execution/Term/Subject/1/0"
+                                  }
+                                ],
+                                "type": "ExternalReference"
+                              },
+                              "value": {
+                                "keys": [
+                                  {
+                                    "type": "Submodel",
+                                    "value": "https://smartproductionlab.aau.dk/aas/FillingLinearAxisAAS/submodels/Skills"
+                                  },
+                                  {
+                                    "type": "SubmodelElementCollection",
+                                    "value": "Home"
+                                  },
+                                  {
+                                    "type": "SubmodelElementCollection",
+                                    "value": "Conditions"
+                                  },
+                                  {
+                                    "type": "SubmodelElementList",
+                                    "value": "Subjects"
+                                  },
+                                  {
+                                    "type": "ReferenceElement",
+                                    "value": "0"
+                                  }
+                                ],
+                                "type": "ModelReference"
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "idShort": "Term_01",
+                          "modelType": "Property",
+                          "semanticId": {
+                            "keys": [
+                              {
+                                "type": "GlobalReference",
+                                "value": "https://smartproductionlab.aau.dk/execution/Term/Value/1/0"
+                              }
+                            ],
+                            "type": "ExternalReference"
+                          },
+                          "value": "true",
+                          "valueType": "xs:boolean"
+                        }
+                      ]
+                    }
+                  ]
                 }
               ]
             },
@@ -956,35 +1156,809 @@
               "description": [
                 {
                   "language": "en",
-                  "text": "Of a primitive skill: Precondition, Postcondition, Invariant (css:Constraint), expressions over the resource's signals and the skill's parameters, checked as it runs."
+                  "text": "What holds when the skill starts, all the while it runs and when it has succeeded."
                 }
               ],
               "idShort": "Conditions",
               "modelType": "SubmodelElementCollection",
+              "semanticId": {
+                "keys": [
+                  {
+                    "type": "GlobalReference",
+                    "value": "https://smartproductionlab.aau.dk/skill/Conditions"
+                  }
+                ],
+                "type": "ExternalReference"
+              },
               "value": [
                 {
                   "description": [
                     {
                       "language": "en",
-                      "text": "What has to hold when the skill starts."
+                      "text": "Who takes part, in order."
                     }
                   ],
-                  "idShort": "Precondition",
-                  "modelType": "Property",
-                  "value": "Homed",
-                  "valueType": "xs:string"
+                  "idShort": "Subjects",
+                  "modelType": "SubmodelElementList",
+                  "orderRelevant": true,
+                  "semanticId": {
+                    "keys": [
+                      {
+                        "type": "GlobalReference",
+                        "value": "https://smartproductionlab.aau.dk/execution/Subjects/1/0"
+                      }
+                    ],
+                    "type": "ExternalReference"
+                  },
+                  "semanticIdListElement": {
+                    "keys": [
+                      {
+                        "type": "GlobalReference",
+                        "value": "https://smartproductionlab.aau.dk/execution/Subject/1/0"
+                      }
+                    ],
+                    "type": "ExternalReference"
+                  },
+                  "typeValueListElement": "ReferenceElement",
+                  "value": [
+                    {
+                      "description": [
+                        {
+                          "language": "en",
+                          "text": "The resource whose skill it is."
+                        }
+                      ],
+                      "displayName": [
+                        {
+                          "language": "en",
+                          "text": "This axis"
+                        }
+                      ],
+                      "modelType": "ReferenceElement",
+                      "semanticId": {
+                        "keys": [
+                          {
+                            "type": "GlobalReference",
+                            "value": "https://smartproductionlab.aau.dk/execution/Subject/1/0"
+                          }
+                        ],
+                        "type": "ExternalReference"
+                      },
+                      "value": {
+                        "keys": [
+                          {
+                            "type": "AssetAdministrationShell",
+                            "value": "https://smartproductionlab.aau.dk/aas/FillingLinearAxisAAS"
+                          }
+                        ],
+                        "type": "ModelReference"
+                      }
+                    }
+                  ]
                 },
                 {
                   "description": [
                     {
                       "language": "en",
-                      "text": "The skill has succeeded when it holds (a sensor ends it)."
+                      "text": "What holds when the action starts."
                     }
                   ],
-                  "idShort": "Postcondition",
-                  "modelType": "Property",
-                  "value": "NOT Moving AND ABS(ActualPosition - Position) < 0.001",
-                  "valueType": "xs:string"
+                  "idShort": "Pre",
+                  "modelType": "SubmodelElementCollection",
+                  "semanticId": {
+                    "keys": [
+                      {
+                        "type": "GlobalReference",
+                        "value": "https://smartproductionlab.aau.dk/execution/ConditionSet/Pre/1/0"
+                      }
+                    ],
+                    "type": "ExternalReference"
+                  },
+                  "value": [
+                    {
+                      "description": [
+                        {
+                          "language": "en",
+                          "text": "Position known"
+                        }
+                      ],
+                      "idShort": "Term_00",
+                      "modelType": "SubmodelElementCollection",
+                      "semanticId": {
+                        "keys": [
+                          {
+                            "type": "GlobalReference",
+                            "value": "https://smartproductionlab.aau.dk/execution/Relation/1/0"
+                          }
+                        ],
+                        "type": "ExternalReference"
+                      },
+                      "supplementalSemanticIds": [
+                        {
+                          "keys": [
+                            {
+                              "type": "GlobalReference",
+                              "value": "http://www.openmath.org/cd/relation1#eq"
+                            }
+                          ],
+                          "type": "ExternalReference"
+                        }
+                      ],
+                      "value": [
+                        {
+                          "idShort": "Term_00",
+                          "modelType": "SubmodelElementCollection",
+                          "semanticId": {
+                            "keys": [
+                              {
+                                "type": "GlobalReference",
+                                "value": "https://smartproductionlab.aau.dk/execution/Fluent/1/0"
+                              }
+                            ],
+                            "type": "ExternalReference"
+                          },
+                          "supplementalSemanticIds": [
+                            {
+                              "keys": [
+                                {
+                                  "type": "GlobalReference",
+                                  "value": "https://smartproductionlab.aau.dk/semantics/Referenced"
+                                }
+                              ],
+                              "type": "ExternalReference"
+                            }
+                          ],
+                          "value": [
+                            {
+                              "description": [
+                                {
+                                  "language": "en",
+                                  "text": "The subject whose property the Fluent is about: an item of Subjects."
+                                }
+                              ],
+                              "idShort": "Subject",
+                              "modelType": "ReferenceElement",
+                              "semanticId": {
+                                "keys": [
+                                  {
+                                    "type": "GlobalReference",
+                                    "value": "https://smartproductionlab.aau.dk/execution/Term/Subject/1/0"
+                                  }
+                                ],
+                                "type": "ExternalReference"
+                              },
+                              "value": {
+                                "keys": [
+                                  {
+                                    "type": "Submodel",
+                                    "value": "https://smartproductionlab.aau.dk/aas/FillingLinearAxisAAS/submodels/Skills"
+                                  },
+                                  {
+                                    "type": "SubmodelElementCollection",
+                                    "value": "MoveAxis"
+                                  },
+                                  {
+                                    "type": "SubmodelElementCollection",
+                                    "value": "Conditions"
+                                  },
+                                  {
+                                    "type": "SubmodelElementList",
+                                    "value": "Subjects"
+                                  },
+                                  {
+                                    "type": "ReferenceElement",
+                                    "value": "0"
+                                  }
+                                ],
+                                "type": "ModelReference"
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "idShort": "Term_01",
+                          "modelType": "Property",
+                          "semanticId": {
+                            "keys": [
+                              {
+                                "type": "GlobalReference",
+                                "value": "https://smartproductionlab.aau.dk/execution/Term/Value/1/0"
+                              }
+                            ],
+                            "type": "ExternalReference"
+                          },
+                          "value": "true",
+                          "valueType": "xs:boolean"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "description": [
+                    {
+                      "language": "en",
+                      "text": "What holds when the action has ended."
+                    }
+                  ],
+                  "idShort": "Post",
+                  "modelType": "SubmodelElementCollection",
+                  "semanticId": {
+                    "keys": [
+                      {
+                        "type": "GlobalReference",
+                        "value": "https://smartproductionlab.aau.dk/execution/ConditionSet/Post/1/0"
+                      }
+                    ],
+                    "type": "ExternalReference"
+                  },
+                  "value": [
+                    {
+                      "description": [
+                        {
+                          "language": "en",
+                          "text": "Stopped"
+                        }
+                      ],
+                      "idShort": "Term_00",
+                      "modelType": "SubmodelElementCollection",
+                      "semanticId": {
+                        "keys": [
+                          {
+                            "type": "GlobalReference",
+                            "value": "https://smartproductionlab.aau.dk/execution/Relation/1/0"
+                          }
+                        ],
+                        "type": "ExternalReference"
+                      },
+                      "supplementalSemanticIds": [
+                        {
+                          "keys": [
+                            {
+                              "type": "GlobalReference",
+                              "value": "http://www.openmath.org/cd/relation1#eq"
+                            }
+                          ],
+                          "type": "ExternalReference"
+                        }
+                      ],
+                      "value": [
+                        {
+                          "idShort": "Term_00",
+                          "modelType": "SubmodelElementCollection",
+                          "semanticId": {
+                            "keys": [
+                              {
+                                "type": "GlobalReference",
+                                "value": "https://smartproductionlab.aau.dk/execution/Fluent/1/0"
+                              }
+                            ],
+                            "type": "ExternalReference"
+                          },
+                          "supplementalSemanticIds": [
+                            {
+                              "keys": [
+                                {
+                                  "type": "GlobalReference",
+                                  "value": "https://smartproductionlab.aau.dk/semantics/Moving"
+                                }
+                              ],
+                              "type": "ExternalReference"
+                            }
+                          ],
+                          "value": [
+                            {
+                              "description": [
+                                {
+                                  "language": "en",
+                                  "text": "The subject whose property the Fluent is about: an item of Subjects."
+                                }
+                              ],
+                              "idShort": "Subject",
+                              "modelType": "ReferenceElement",
+                              "semanticId": {
+                                "keys": [
+                                  {
+                                    "type": "GlobalReference",
+                                    "value": "https://smartproductionlab.aau.dk/execution/Term/Subject/1/0"
+                                  }
+                                ],
+                                "type": "ExternalReference"
+                              },
+                              "value": {
+                                "keys": [
+                                  {
+                                    "type": "Submodel",
+                                    "value": "https://smartproductionlab.aau.dk/aas/FillingLinearAxisAAS/submodels/Skills"
+                                  },
+                                  {
+                                    "type": "SubmodelElementCollection",
+                                    "value": "MoveAxis"
+                                  },
+                                  {
+                                    "type": "SubmodelElementCollection",
+                                    "value": "Conditions"
+                                  },
+                                  {
+                                    "type": "SubmodelElementList",
+                                    "value": "Subjects"
+                                  },
+                                  {
+                                    "type": "ReferenceElement",
+                                    "value": "0"
+                                  }
+                                ],
+                                "type": "ModelReference"
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "idShort": "Term_01",
+                          "modelType": "Property",
+                          "semanticId": {
+                            "keys": [
+                              {
+                                "type": "GlobalReference",
+                                "value": "https://smartproductionlab.aau.dk/execution/Term/Value/1/0"
+                              }
+                            ],
+                            "type": "ExternalReference"
+                          },
+                          "value": "false",
+                          "valueType": "xs:boolean"
+                        }
+                      ]
+                    },
+                    {
+                      "description": [
+                        {
+                          "language": "en",
+                          "text": "Not short of the target"
+                        }
+                      ],
+                      "idShort": "Term_01",
+                      "modelType": "SubmodelElementCollection",
+                      "semanticId": {
+                        "keys": [
+                          {
+                            "type": "GlobalReference",
+                            "value": "https://smartproductionlab.aau.dk/execution/Relation/1/0"
+                          }
+                        ],
+                        "type": "ExternalReference"
+                      },
+                      "supplementalSemanticIds": [
+                        {
+                          "keys": [
+                            {
+                              "type": "GlobalReference",
+                              "value": "http://www.openmath.org/cd/relation1#gt"
+                            }
+                          ],
+                          "type": "ExternalReference"
+                        }
+                      ],
+                      "value": [
+                        {
+                          "idShort": "Term_00",
+                          "modelType": "SubmodelElementCollection",
+                          "semanticId": {
+                            "keys": [
+                              {
+                                "type": "GlobalReference",
+                                "value": "https://smartproductionlab.aau.dk/execution/Fluent/1/0"
+                              }
+                            ],
+                            "type": "ExternalReference"
+                          },
+                          "supplementalSemanticIds": [
+                            {
+                              "keys": [
+                                {
+                                  "type": "GlobalReference",
+                                  "value": "https://smartproductionlab.aau.dk/semantics/Position"
+                                }
+                              ],
+                              "type": "ExternalReference"
+                            }
+                          ],
+                          "value": [
+                            {
+                              "description": [
+                                {
+                                  "language": "en",
+                                  "text": "The subject whose property the Fluent is about: an item of Subjects."
+                                }
+                              ],
+                              "idShort": "Subject",
+                              "modelType": "ReferenceElement",
+                              "semanticId": {
+                                "keys": [
+                                  {
+                                    "type": "GlobalReference",
+                                    "value": "https://smartproductionlab.aau.dk/execution/Term/Subject/1/0"
+                                  }
+                                ],
+                                "type": "ExternalReference"
+                              },
+                              "value": {
+                                "keys": [
+                                  {
+                                    "type": "Submodel",
+                                    "value": "https://smartproductionlab.aau.dk/aas/FillingLinearAxisAAS/submodels/Skills"
+                                  },
+                                  {
+                                    "type": "SubmodelElementCollection",
+                                    "value": "MoveAxis"
+                                  },
+                                  {
+                                    "type": "SubmodelElementCollection",
+                                    "value": "Conditions"
+                                  },
+                                  {
+                                    "type": "SubmodelElementList",
+                                    "value": "Subjects"
+                                  },
+                                  {
+                                    "type": "ReferenceElement",
+                                    "value": "0"
+                                  }
+                                ],
+                                "type": "ModelReference"
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "idShort": "Term_01",
+                          "modelType": "SubmodelElementCollection",
+                          "qualifiers": [
+                            {
+                              "kind": "ConceptQualifier",
+                              "type": "Unit",
+                              "value": "mm",
+                              "valueType": "xs:string"
+                            }
+                          ],
+                          "semanticId": {
+                            "keys": [
+                              {
+                                "type": "GlobalReference",
+                                "value": "https://smartproductionlab.aau.dk/execution/Term/Formula/1/0"
+                              }
+                            ],
+                            "type": "ExternalReference"
+                          },
+                          "value": [
+                            {
+                              "idShort": "Text",
+                              "modelType": "Property",
+                              "semanticId": {
+                                "keys": [
+                                  {
+                                    "type": "GlobalReference",
+                                    "value": "https://smartproductionlab.aau.dk/execution/Term/Formula/Text/1/0"
+                                  }
+                                ],
+                                "type": "ExternalReference"
+                              },
+                              "value": "$0 - 0.001",
+                              "valueType": "xs:string"
+                            },
+                            {
+                              "description": [
+                                {
+                                  "language": "en",
+                                  "text": "What the formula's $0, $1, ... stand for, in order."
+                                }
+                              ],
+                              "idShort": "Arguments",
+                              "modelType": "SubmodelElementList",
+                              "orderRelevant": true,
+                              "semanticId": {
+                                "keys": [
+                                  {
+                                    "type": "GlobalReference",
+                                    "value": "https://smartproductionlab.aau.dk/execution/Term/Arguments/1/0"
+                                  }
+                                ],
+                                "type": "ExternalReference"
+                              },
+                              "semanticIdListElement": {
+                                "keys": [
+                                  {
+                                    "type": "GlobalReference",
+                                    "value": "https://smartproductionlab.aau.dk/execution/Term/Argument/1/0"
+                                  }
+                                ],
+                                "type": "ExternalReference"
+                              },
+                              "typeValueListElement": "RelationshipElement",
+                              "value": [
+                                {
+                                  "displayName": [
+                                    {
+                                      "language": "en",
+                                      "text": "Position"
+                                    }
+                                  ],
+                                  "first": {
+                                    "keys": [
+                                      {
+                                        "type": "AssetAdministrationShell",
+                                        "value": "https://smartproductionlab.aau.dk/aas/FillingLinearAxisAAS"
+                                      }
+                                    ],
+                                    "type": "ModelReference"
+                                  },
+                                  "modelType": "RelationshipElement",
+                                  "second": {
+                                    "keys": [
+                                      {
+                                        "type": "Submodel",
+                                        "value": "https://smartproductionlab.aau.dk/aas/FillingLinearAxisAAS/submodels/Skills"
+                                      },
+                                      {
+                                        "type": "SubmodelElementCollection",
+                                        "value": "MoveAxis"
+                                      },
+                                      {
+                                        "type": "SubmodelElementCollection",
+                                        "value": "Start"
+                                      },
+                                      {
+                                        "type": "Operation",
+                                        "value": "Start"
+                                      },
+                                      {
+                                        "type": "Property",
+                                        "value": "Position"
+                                      }
+                                    ],
+                                    "type": "ModelReference"
+                                  },
+                                  "semanticId": {
+                                    "keys": [
+                                      {
+                                        "type": "GlobalReference",
+                                        "value": "https://smartproductionlab.aau.dk/execution/Term/Argument/1/0"
+                                      }
+                                    ],
+                                    "type": "ExternalReference"
+                                  }
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "description": [
+                        {
+                          "language": "en",
+                          "text": "Not past the target"
+                        }
+                      ],
+                      "idShort": "Term_02",
+                      "modelType": "SubmodelElementCollection",
+                      "semanticId": {
+                        "keys": [
+                          {
+                            "type": "GlobalReference",
+                            "value": "https://smartproductionlab.aau.dk/execution/Relation/1/0"
+                          }
+                        ],
+                        "type": "ExternalReference"
+                      },
+                      "supplementalSemanticIds": [
+                        {
+                          "keys": [
+                            {
+                              "type": "GlobalReference",
+                              "value": "http://www.openmath.org/cd/relation1#lt"
+                            }
+                          ],
+                          "type": "ExternalReference"
+                        }
+                      ],
+                      "value": [
+                        {
+                          "idShort": "Term_00",
+                          "modelType": "SubmodelElementCollection",
+                          "semanticId": {
+                            "keys": [
+                              {
+                                "type": "GlobalReference",
+                                "value": "https://smartproductionlab.aau.dk/execution/Fluent/1/0"
+                              }
+                            ],
+                            "type": "ExternalReference"
+                          },
+                          "supplementalSemanticIds": [
+                            {
+                              "keys": [
+                                {
+                                  "type": "GlobalReference",
+                                  "value": "https://smartproductionlab.aau.dk/semantics/Position"
+                                }
+                              ],
+                              "type": "ExternalReference"
+                            }
+                          ],
+                          "value": [
+                            {
+                              "description": [
+                                {
+                                  "language": "en",
+                                  "text": "The subject whose property the Fluent is about: an item of Subjects."
+                                }
+                              ],
+                              "idShort": "Subject",
+                              "modelType": "ReferenceElement",
+                              "semanticId": {
+                                "keys": [
+                                  {
+                                    "type": "GlobalReference",
+                                    "value": "https://smartproductionlab.aau.dk/execution/Term/Subject/1/0"
+                                  }
+                                ],
+                                "type": "ExternalReference"
+                              },
+                              "value": {
+                                "keys": [
+                                  {
+                                    "type": "Submodel",
+                                    "value": "https://smartproductionlab.aau.dk/aas/FillingLinearAxisAAS/submodels/Skills"
+                                  },
+                                  {
+                                    "type": "SubmodelElementCollection",
+                                    "value": "MoveAxis"
+                                  },
+                                  {
+                                    "type": "SubmodelElementCollection",
+                                    "value": "Conditions"
+                                  },
+                                  {
+                                    "type": "SubmodelElementList",
+                                    "value": "Subjects"
+                                  },
+                                  {
+                                    "type": "ReferenceElement",
+                                    "value": "0"
+                                  }
+                                ],
+                                "type": "ModelReference"
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "idShort": "Term_01",
+                          "modelType": "SubmodelElementCollection",
+                          "qualifiers": [
+                            {
+                              "kind": "ConceptQualifier",
+                              "type": "Unit",
+                              "value": "mm",
+                              "valueType": "xs:string"
+                            }
+                          ],
+                          "semanticId": {
+                            "keys": [
+                              {
+                                "type": "GlobalReference",
+                                "value": "https://smartproductionlab.aau.dk/execution/Term/Formula/1/0"
+                              }
+                            ],
+                            "type": "ExternalReference"
+                          },
+                          "value": [
+                            {
+                              "idShort": "Text",
+                              "modelType": "Property",
+                              "semanticId": {
+                                "keys": [
+                                  {
+                                    "type": "GlobalReference",
+                                    "value": "https://smartproductionlab.aau.dk/execution/Term/Formula/Text/1/0"
+                                  }
+                                ],
+                                "type": "ExternalReference"
+                              },
+                              "value": "$0 + 0.001",
+                              "valueType": "xs:string"
+                            },
+                            {
+                              "description": [
+                                {
+                                  "language": "en",
+                                  "text": "What the formula's $0, $1, ... stand for, in order."
+                                }
+                              ],
+                              "idShort": "Arguments",
+                              "modelType": "SubmodelElementList",
+                              "orderRelevant": true,
+                              "semanticId": {
+                                "keys": [
+                                  {
+                                    "type": "GlobalReference",
+                                    "value": "https://smartproductionlab.aau.dk/execution/Term/Arguments/1/0"
+                                  }
+                                ],
+                                "type": "ExternalReference"
+                              },
+                              "semanticIdListElement": {
+                                "keys": [
+                                  {
+                                    "type": "GlobalReference",
+                                    "value": "https://smartproductionlab.aau.dk/execution/Term/Argument/1/0"
+                                  }
+                                ],
+                                "type": "ExternalReference"
+                              },
+                              "typeValueListElement": "RelationshipElement",
+                              "value": [
+                                {
+                                  "displayName": [
+                                    {
+                                      "language": "en",
+                                      "text": "Position"
+                                    }
+                                  ],
+                                  "first": {
+                                    "keys": [
+                                      {
+                                        "type": "AssetAdministrationShell",
+                                        "value": "https://smartproductionlab.aau.dk/aas/FillingLinearAxisAAS"
+                                      }
+                                    ],
+                                    "type": "ModelReference"
+                                  },
+                                  "modelType": "RelationshipElement",
+                                  "second": {
+                                    "keys": [
+                                      {
+                                        "type": "Submodel",
+                                        "value": "https://smartproductionlab.aau.dk/aas/FillingLinearAxisAAS/submodels/Skills"
+                                      },
+                                      {
+                                        "type": "SubmodelElementCollection",
+                                        "value": "MoveAxis"
+                                      },
+                                      {
+                                        "type": "SubmodelElementCollection",
+                                        "value": "Start"
+                                      },
+                                      {
+                                        "type": "Operation",
+                                        "value": "Start"
+                                      },
+                                      {
+                                        "type": "Property",
+                                        "value": "Position"
+                                      }
+                                    ],
+                                    "type": "ModelReference"
+                                  },
+                                  "semanticId": {
+                                    "keys": [
+                                      {
+                                        "type": "GlobalReference",
+                                        "value": "https://smartproductionlab.aau.dk/execution/Term/Argument/1/0"
+                                      }
+                                    ],
+                                    "type": "ExternalReference"
+                                  }
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
                 }
               ]
             },
@@ -1142,6 +2116,258 @@
                     "type": "ExternalReference"
                   },
                   "value": "number",
+                  "valueType": "xs:string"
+                },
+                {
+                  "idShort": "Cardinality",
+                  "modelType": "Property",
+                  "semanticId": {
+                    "keys": [
+                      {
+                        "type": "GlobalReference",
+                        "value": "https://smartproductionlab.aau.dk/state/StateVariable/Cardinality/1/0"
+                      }
+                    ],
+                    "type": "ExternalReference"
+                  },
+                  "value": "single",
+                  "valueType": "xs:string"
+                }
+              ]
+            },
+            {
+              "idShort": "Referenced",
+              "modelType": "SubmodelElementCollection",
+              "semanticId": {
+                "keys": [
+                  {
+                    "type": "GlobalReference",
+                    "value": "https://smartproductionlab.aau.dk/state/StateVariable/1/0"
+                  }
+                ],
+                "type": "ExternalReference"
+              },
+              "supplementalSemanticIds": [
+                {
+                  "keys": [
+                    {
+                      "type": "GlobalReference",
+                      "value": "https://smartproductionlab.aau.dk/semantics/Referenced"
+                    }
+                  ],
+                  "type": "ExternalReference"
+                }
+              ],
+              "value": [
+                {
+                  "description": [
+                    {
+                      "language": "en",
+                      "text": "Who the variable is about: the resource's own AAS, or an element of it (a place). A product type's variables are about each of its units and have none."
+                    }
+                  ],
+                  "idShort": "Subject",
+                  "modelType": "ReferenceElement",
+                  "semanticId": {
+                    "keys": [
+                      {
+                        "type": "GlobalReference",
+                        "value": "https://smartproductionlab.aau.dk/state/StateVariable/Subject/1/0"
+                      }
+                    ],
+                    "type": "ExternalReference"
+                  },
+                  "value": {
+                    "keys": [
+                      {
+                        "type": "AssetAdministrationShell",
+                        "value": "https://smartproductionlab.aau.dk/aas/FillingLinearAxisAAS"
+                      }
+                    ],
+                    "type": "ModelReference"
+                  }
+                },
+                {
+                  "idShort": "ValueType",
+                  "modelType": "Property",
+                  "semanticId": {
+                    "keys": [
+                      {
+                        "type": "GlobalReference",
+                        "value": "https://smartproductionlab.aau.dk/state/StateVariable/ValueType/1/0"
+                      }
+                    ],
+                    "type": "ExternalReference"
+                  },
+                  "value": "boolean",
+                  "valueType": "xs:string"
+                },
+                {
+                  "idShort": "Cardinality",
+                  "modelType": "Property",
+                  "semanticId": {
+                    "keys": [
+                      {
+                        "type": "GlobalReference",
+                        "value": "https://smartproductionlab.aau.dk/state/StateVariable/Cardinality/1/0"
+                      }
+                    ],
+                    "type": "ExternalReference"
+                  },
+                  "value": "single",
+                  "valueType": "xs:string"
+                }
+              ]
+            },
+            {
+              "idShort": "Moving",
+              "modelType": "SubmodelElementCollection",
+              "semanticId": {
+                "keys": [
+                  {
+                    "type": "GlobalReference",
+                    "value": "https://smartproductionlab.aau.dk/state/StateVariable/1/0"
+                  }
+                ],
+                "type": "ExternalReference"
+              },
+              "supplementalSemanticIds": [
+                {
+                  "keys": [
+                    {
+                      "type": "GlobalReference",
+                      "value": "https://smartproductionlab.aau.dk/semantics/Moving"
+                    }
+                  ],
+                  "type": "ExternalReference"
+                }
+              ],
+              "value": [
+                {
+                  "description": [
+                    {
+                      "language": "en",
+                      "text": "Who the variable is about: the resource's own AAS, or an element of it (a place). A product type's variables are about each of its units and have none."
+                    }
+                  ],
+                  "idShort": "Subject",
+                  "modelType": "ReferenceElement",
+                  "semanticId": {
+                    "keys": [
+                      {
+                        "type": "GlobalReference",
+                        "value": "https://smartproductionlab.aau.dk/state/StateVariable/Subject/1/0"
+                      }
+                    ],
+                    "type": "ExternalReference"
+                  },
+                  "value": {
+                    "keys": [
+                      {
+                        "type": "AssetAdministrationShell",
+                        "value": "https://smartproductionlab.aau.dk/aas/FillingLinearAxisAAS"
+                      }
+                    ],
+                    "type": "ModelReference"
+                  }
+                },
+                {
+                  "idShort": "ValueType",
+                  "modelType": "Property",
+                  "semanticId": {
+                    "keys": [
+                      {
+                        "type": "GlobalReference",
+                        "value": "https://smartproductionlab.aau.dk/state/StateVariable/ValueType/1/0"
+                      }
+                    ],
+                    "type": "ExternalReference"
+                  },
+                  "value": "boolean",
+                  "valueType": "xs:string"
+                },
+                {
+                  "idShort": "Cardinality",
+                  "modelType": "Property",
+                  "semanticId": {
+                    "keys": [
+                      {
+                        "type": "GlobalReference",
+                        "value": "https://smartproductionlab.aau.dk/state/StateVariable/Cardinality/1/0"
+                      }
+                    ],
+                    "type": "ExternalReference"
+                  },
+                  "value": "single",
+                  "valueType": "xs:string"
+                }
+              ]
+            },
+            {
+              "idShort": "AtHome",
+              "modelType": "SubmodelElementCollection",
+              "semanticId": {
+                "keys": [
+                  {
+                    "type": "GlobalReference",
+                    "value": "https://smartproductionlab.aau.dk/state/StateVariable/1/0"
+                  }
+                ],
+                "type": "ExternalReference"
+              },
+              "supplementalSemanticIds": [
+                {
+                  "keys": [
+                    {
+                      "type": "GlobalReference",
+                      "value": "https://smartproductionlab.aau.dk/semantics/AtHome"
+                    }
+                  ],
+                  "type": "ExternalReference"
+                }
+              ],
+              "value": [
+                {
+                  "description": [
+                    {
+                      "language": "en",
+                      "text": "Who the variable is about: the resource's own AAS, or an element of it (a place). A product type's variables are about each of its units and have none."
+                    }
+                  ],
+                  "idShort": "Subject",
+                  "modelType": "ReferenceElement",
+                  "semanticId": {
+                    "keys": [
+                      {
+                        "type": "GlobalReference",
+                        "value": "https://smartproductionlab.aau.dk/state/StateVariable/Subject/1/0"
+                      }
+                    ],
+                    "type": "ExternalReference"
+                  },
+                  "value": {
+                    "keys": [
+                      {
+                        "type": "AssetAdministrationShell",
+                        "value": "https://smartproductionlab.aau.dk/aas/FillingLinearAxisAAS"
+                      }
+                    ],
+                    "type": "ModelReference"
+                  }
+                },
+                {
+                  "idShort": "ValueType",
+                  "modelType": "Property",
+                  "semanticId": {
+                    "keys": [
+                      {
+                        "type": "GlobalReference",
+                        "value": "https://smartproductionlab.aau.dk/state/StateVariable/ValueType/1/0"
+                      }
+                    ],
+                    "type": "ExternalReference"
+                  },
+                  "value": "boolean",
                   "valueType": "xs:string"
                 },
                 {

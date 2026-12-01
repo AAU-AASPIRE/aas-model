@@ -6975,10 +6975,19 @@
       {
        "modelType": "SubmodelElementCollection",
        "idShort": "Conditions",
+       "semanticId": {
+        "type": "ExternalReference",
+        "keys": [
+         {
+          "type": "GlobalReference",
+          "value": "https://smartproductionlab.aau.dk/skill/Conditions"
+         }
+        ]
+       },
        "description": [
         {
          "language": "en",
-         "text": "Of a primitive skill: Precondition, Postcondition, Invariant (css:Constraint), expressions over the resource's signals and the skill's parameters, checked as it runs."
+         "text": "Of a primitive skill: what has to hold when it starts (Pre), all the while it runs (Invariant) and when it has succeeded (Post: a sensor ends it), as the execution model's term trees (aas-model docs/execution-model.md section 5): Subjects, whose item 0 is the resource whose skill it is (its own AAS), and Pre, Invariant and Post, each holding its terms (relations of a Fluent, the connectives And, Or, Not)."
         }
        ],
        "qualifiers": [
@@ -6998,92 +7007,7 @@
          }
         }
        ],
-       "value": [
-        {
-         "modelType": "Property",
-         "idShort": "Precondition",
-         "description": [
-          {
-           "language": "en",
-           "text": "What has to hold when the skill starts."
-          }
-         ],
-         "qualifiers": [
-          {
-           "type": "SMT/Cardinality",
-           "valueType": "xs:string",
-           "kind": "TemplateQualifier",
-           "value": "ZeroToOne",
-           "semanticId": {
-            "type": "ExternalReference",
-            "keys": [
-             {
-              "type": "GlobalReference",
-              "value": "https://admin-shell.io/SubmodelTemplates/Cardinality/1/0"
-             }
-            ]
-           }
-          }
-         ],
-         "valueType": "xs:string"
-        },
-        {
-         "modelType": "Property",
-         "idShort": "Postcondition",
-         "description": [
-          {
-           "language": "en",
-           "text": "The skill has succeeded when it holds (a sensor ends it)."
-          }
-         ],
-         "qualifiers": [
-          {
-           "type": "SMT/Cardinality",
-           "valueType": "xs:string",
-           "kind": "TemplateQualifier",
-           "value": "ZeroToOne",
-           "semanticId": {
-            "type": "ExternalReference",
-            "keys": [
-             {
-              "type": "GlobalReference",
-              "value": "https://admin-shell.io/SubmodelTemplates/Cardinality/1/0"
-             }
-            ]
-           }
-          }
-         ],
-         "valueType": "xs:string"
-        },
-        {
-         "modelType": "Property",
-         "idShort": "Invariant",
-         "description": [
-          {
-           "language": "en",
-           "text": "What has to hold all the while the skill runs."
-          }
-         ],
-         "qualifiers": [
-          {
-           "type": "SMT/Cardinality",
-           "valueType": "xs:string",
-           "kind": "TemplateQualifier",
-           "value": "ZeroToOne",
-           "semanticId": {
-            "type": "ExternalReference",
-            "keys": [
-             {
-              "type": "GlobalReference",
-              "value": "https://admin-shell.io/SubmodelTemplates/Cardinality/1/0"
-             }
-            ]
-           }
-          }
-         ],
-         "valueType": "xs:string"
-        }
-       ]
+       "value": []
       },
       {
        "modelType": "SubmodelElementCollection",

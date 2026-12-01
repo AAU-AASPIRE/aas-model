@@ -217,6 +217,29 @@ def test_conditions_and_effects_are_term_trees_in_the_capability_relations():
         ("Invariant", "unchanged"), ("Pre", "eq")]
 
 
+def test_a_primitives_conditions_are_term_trees_over_its_resources_own_knowledge():
+    """ARSO 0.16: a primitive's Conditions are the execution model's terms (Subjects, Pre, Invariant, Post), not ST strings. Item 0
+    of its Subjects is its own AAS; each Fluent reads a variable its resource's Knowledge declares; an operand is a Value or a
+    Formula over its Start Operation's inputs (``ABS(ActualPosition - Position) < 0.001`` as two linear relations)."""
+    from aas_model.resource_instances.modules.filling_module import LINEAR_AXIS
+
+    store = _store()
+    skills = _submodel(store, LINEAR_AXIS, "Skills")
+    declared = {_meaning(v) for v in _knowledge(store, LINEAR_AXIS)}
+    move = skills.get_referable(["MoveAxis", "Conditions"])
+    assert {e.id_short for e in move.value} == {"Subjects", "Pre", "Post"}
+    assert move.get_referable("Subjects").value[0].value.key[0].value == LINEAR_AXIS        # the axis itself
+    post = list(move.get_referable("Post").value)
+    assert [(_term_meaning(t), _operator(t)) for t in post] == [
+        (f"{LAB}Moving", "eq"), (f"{LAB}Position", "gt"), (f"{LAB}Position", "lt")]
+    for term in post:
+        assert _subject(store, term).display_name["en"] == "This axis" and _term_meaning(term) in declared
+    assert [_formula(t)[0] for t in post[1:]] == ["$0 - 0.001", "$0 + 0.001"]
+    assert _formula(post[1])[1][0].second.resolve(store).id_short == "Position"           # MoveAxis's input
+    home = [(_term_meaning(t), _operator(t)) for t in skills.get_referable(["Home", "Conditions", "Post"]).value]
+    assert home == [(f"{LAB}AtHome", "eq")] and f"{LAB}Referenced" in declared
+
+
 def test_subjects_are_an_aas_or_the_semantic_id_of_what_they_stand_for():
     from aas_model.resource_instances.modules.filling_module import LINEAR_AXIS, MODULE
 

@@ -1,6 +1,6 @@
 """What the lab vocabulary says of each state property: its value type and cardinality (plan D14).
 
-The lab vocabulary (AAU-AASPIRE/ontologies, ``Vocabulary/capabilities.ttl``, 0.15) is where they are defined; this table is
+The lab vocabulary (AAU-AASPIRE/ontologies, ``Vocabulary/capabilities.ttl``, 0.16) is where they are defined; this table is
 what aas-model writes into every StateVariable from it (D32: an AAS is generated complete, so its consumers, the DMP
 among them, read one element and infer nothing from the vocabulary at run time). ``tests/test_vocabulary.py`` checks
 that the two agree.
@@ -32,6 +32,8 @@ STATE_PROPERTIES: dict[str, tuple[str, str]] = {
         ("InnerBottomHeight", "number", "single"),
         ("RimHeight", "number", "single"),
         ("Referenced", "boolean", "single"),
+        ("Moving", "boolean", "single"),
+        ("AtHome", "boolean", "single"),
         ("Tared", "boolean", "single"),
         ("Weight", "number", "single"),
         ("Holding", "boolean", "single"),

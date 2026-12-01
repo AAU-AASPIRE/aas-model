@@ -270,28 +270,10 @@ class Reset(SubmodelElementCollection):
     SkillOperation: Dict[str, SkillOperation_t] = {}
     Steps: Optional[Steps_t] = None
 
-class Precondition(Property):
-    id_short: AasIdString = "Precondition"
-    description: str = "What has to hold when the skill starts."
-    value_type: str = "xs:string"
-
-class Postcondition(Property):
-    id_short: AasIdString = "Postcondition"
-    description: str = "The skill has succeeded when it holds (a sensor ends it)."
-    value_type: str = "xs:string"
-
-class Invariant(Property):
-    id_short: AasIdString = "Invariant"
-    description: str = "What has to hold all the while the skill runs."
-    value_type: str = "xs:string"
-
-class Conditions_2(SubmodelElementCollection):
+class ArsoSkillConditions(DynamicSubmodelElementCollection):
     id_short: AasIdString = "Conditions"
-    semantic_id: str = ""
-    description: str = "Of a primitive skill: Precondition, Postcondition, Invariant (css:Constraint), expressions over the resource's signals and the skill's parameters, checked as it runs."
-    Precondition: Optional[Precondition_t] = None
-    Postcondition: Optional[Postcondition_t] = None
-    Invariant: Optional[Invariant_t] = None
+    semantic_id: str = "https://smartproductionlab.aau.dk/skill/Conditions"
+    description: str = "Of a primitive skill: what has to hold when it starts (Pre), all the while it runs (Invariant) and when it has succeeded (Post: a sensor ends it), as the execution model's term trees (aas-model docs/execution-model.md section 5): Subjects, whose item 0 is the resource whose skill it is (its own AAS), and Pre, Invariant and Post, each holding its terms (relations of a Fluent, the connectives And, Or, Not)."
 
 class ArsoSkillDuration(DynamicSubmodelElementCollection):
     id_short: AasIdString = "Duration"
@@ -319,7 +301,7 @@ class Skill(SubmodelElementCollection):
     Reset: Optional[Reset_t] = None
     InterfaceReference: Optional[InterfaceReference_t] = None
     SkillOperation: Dict[str, SkillOperation_t] = {}
-    Conditions: Optional[Conditions_2] = None
+    Conditions: Optional[ArsoSkillConditions] = None
     Duration: Optional[Duration_t] = None
     Timeout: Optional[Timeout_t] = None
     StateMachine: Optional[StateMachine_t] = None
@@ -413,12 +395,6 @@ SkillStep_t: TypeAlias = SkillStep
 InterfaceReference_t: TypeAlias = InterfaceReference
 # alias so field ``SkillOperation_t`` can name a class of the same id_short
 SkillOperation_t: TypeAlias = SkillOperation
-# alias so field ``Precondition_t`` can name a class of the same id_short
-Precondition_t: TypeAlias = Precondition
-# alias so field ``Postcondition_t`` can name a class of the same id_short
-Postcondition_t: TypeAlias = Postcondition
-# alias so field ``Invariant_t`` can name a class of the same id_short
-Invariant_t: TypeAlias = Invariant
 # alias so field ``Deployment_t`` can name a class of the same id_short
 Deployment_t: TypeAlias = Deployment
 # alias so field ``SemanticId_t`` can name a class of the same id_short
@@ -485,10 +461,7 @@ Start.model_rebuild()
 Stop.model_rebuild()
 Abort.model_rebuild()
 Reset.model_rebuild()
-Precondition.model_rebuild()
-Postcondition.model_rebuild()
-Invariant.model_rebuild()
-Conditions_2.model_rebuild()
+ArsoSkillConditions.model_rebuild()
 ArsoSkillDuration.model_rebuild()
 ArsoSkillTimeout.model_rebuild()
 StateMachine.model_rebuild()

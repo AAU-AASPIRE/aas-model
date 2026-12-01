@@ -62,10 +62,10 @@ from aas_model.submodel_templates.capability_description import (
     RealizedBySkill, StatedProperty, StatedPropertySet,
 )
 from aas_model.submodel_templates.control_component_instance import AcceptsReference, ParameterVariable
-from aas_model.submodel_templates.skills import SkillTimeout
+from aas_model.submodel_templates.skills import SkillConditions, SkillTimeout, skill_subject
 from aas_model.submodel_templates.execution import (
     CarrierSubject, condition, ConditionSet, DuringTerms, effect, EffectSet, EndTerms, ExecutionDuration,
-    ExecutionSubject, FormulaOperand, formula_fields, InvariantTerms, OneOfEffects, Outcome, PreTerms,
+    ExecutionSubject, FormulaOperand, formula_fields, InvariantTerms, OneOfEffects, Outcome, PostTerms, PreTerms,
     RequirementSubject, SelfSubject, StateRelation, SubjectElement, Subjects, TermValue, THIS_AAS, Translation,
     UnitSubject, individual, type_element,
 )
@@ -107,6 +107,7 @@ DISPENSE = (Key(type_="Submodel", value=f"{PUMP}/submodels/Skills"), Key(type_=S
 WEIGH = (Key(type_="Submodel", value=f"{SCALE}/submodels/Skills"), Key(type_=SMC, value="Weigh"))
 HOME = (Key(type_="Submodel", value=f"{LINEAR_AXIS}/submodels/Skills"), Key(type_=SMC, value="Home"))
 MOVE_AXIS_START = (*MOVE_AXIS, Key(type_=SMC, value="Start"), Key(type_="Operation", value="Start"))
+AXIS_SKILLS = f"{LINEAR_AXIS}/submodels/Skills"
 DISPENSE_START = (*DISPENSE, Key(type_=SMC, value="Start"), Key(type_="Operation", value="Start"))
 
 # The components' own capabilities, in their AASs.
@@ -198,6 +199,17 @@ def _subject(capability: tuple, index: int) -> ModelReference:
     return ModelReference(key=(*capability, *SUBJECTS, Key(type_="ReferenceElement", value=str(index))))
 
 
+def _this_axis() -> Subjects:
+    """The Subjects of an axis skill's Conditions: the axis itself."""
+    return Subjects(value=[SelfSubject(description="The resource whose skill it is.", display_name={"en": "This axis"})])
+
+
+def _move_target(text: str) -> FormulaOperand:
+    """A formula over MoveAxis's target position (its Start's input Position), in mm."""
+    return FormulaOperand.of(text, Position=ModelReference(key=(*MOVE_AXIS_START, Key(type_="Property", value="Position")))).typed(
+        unit="mm")
+
+
 def _seconds(kind, value: float):
     """A primitive's Duration or Timeout of a number of seconds (ARSO 0.15)."""
     return kind(Value=TermValue(value=repr(float(value)), value_type="xs:double"))
@@ -221,7 +233,10 @@ def filling_linear_axis() -> Component:
                 SemanticId=s.SemanticId(value=f"{SKILL_TYPE}/Home"),
                 Start=s.Start(semantic_id=f"{SKILL}/Start", SkillOperation={"Start": s.SkillOperation(
                     id_short="Start", semantic_id=f"{SKILL}/Start")}),
-                Conditions=s.Conditions_2(Postcondition=s.Postcondition(value="AtHome")),
+                # It has succeeded when the limit switch is pressed (ARSO 0.16: Conditions as terms over the axis's state).
+                Conditions=SkillConditions(Subjects=_this_axis(), Post=PostTerms(term={"Term_00": condition(
+                    f"{LAB}AtHome", skill_subject(AXIS_SKILLS, "Home"), "eq", TermValue(value="true", value_type="xs:boolean"),
+                    description="At the limit switch")})),
                 Timeout=_seconds(SkillTimeout, 60.0),
             ),
             "MoveAxis": ModuleSkill(
@@ -233,10 +248,21 @@ def filling_linear_axis() -> Component:
                                           supplemental_semantic_ids=[f"{LAB}Position"],
                                           description="Where to move to, in mm down from the limit switch"),
                     ])}),
-                # The device contract, compiled into the module's program (ST over the axis's signals).
-                Conditions=s.Conditions_2(
-                    Precondition=s.Precondition(value="Homed"),
-                    Postcondition=s.Postcondition(value="NOT Moving AND ABS(ActualPosition - Position) < 0.001"),
+                # The device contract the module's program checks (D21), in the notation of the capability: the position is
+                # known before it starts, and it has succeeded when the axis has stopped within 0.001 mm of where it was sent.
+                Conditions=SkillConditions(
+                    Subjects=_this_axis(),
+                    Pre=PreTerms(term={"Term_00": condition(
+                        f"{LAB}Referenced", skill_subject(AXIS_SKILLS, "MoveAxis"), "eq",
+                        TermValue(value="true", value_type="xs:boolean"), description="Position known")}),
+                    Post=PostTerms(term={
+                        "Term_00": condition(f"{LAB}Moving", skill_subject(AXIS_SKILLS, "MoveAxis"), "eq",
+                                             TermValue(value="false", value_type="xs:boolean"), description="Stopped"),
+                        "Term_01": condition(f"{LAB}Position", skill_subject(AXIS_SKILLS, "MoveAxis"), "gt",
+                                             _move_target("Position - 0.001"), description="Not short of the target"),
+                        "Term_02": condition(f"{LAB}Position", skill_subject(AXIS_SKILLS, "MoveAxis"), "lt",
+                                             _move_target("Position + 0.001"), description="Not past the target"),
+                    }),
                 ),
                 Timeout=_seconds(SkillTimeout, 30.0),
             ),
@@ -245,6 +271,10 @@ def filling_linear_axis() -> Component:
         # writes the module's LinearAxis series (AXIS_POSITION_FIELD) sinks the position here too.
         variables=Variables(id_short="Variables", Knowledge=Knowledge(variable={
             "Position": StateVariable.own(f"{LAB}Position"),
+            # What its skills' Conditions read beside it: the position is known, the axis is on its way, the switch is pressed.
+            "Referenced": StateVariable.own(f"{LAB}Referenced"),
+            "Moving": StateVariable.own(f"{LAB}Moving"),
+            "AtHome": StateVariable.own(f"{LAB}AtHome"),
         })),
         # What the axis does wherever it is built in: it ends where it was sent, at its speed.
         capability_description=ModuleCapabilityDescription(id_short="CapabilityDescription", CapabilitySet={

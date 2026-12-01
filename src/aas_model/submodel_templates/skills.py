@@ -17,9 +17,13 @@ from typing import Dict, Optional, TypeAlias
 
 from aas_pydantic import ModelReference, SubmodelElementCollection
 
-from aas_model.constants import BASE_URL, SKILL_TIMEOUT
+from aas_pydantic import Key
+
+from aas_model.constants import BASE_URL, SKILL_CONDITIONS, SKILL_TIMEOUT
 from aas_model.submodel_templates.arso import skills as arso
-from aas_model.submodel_templates.execution import ExecutionDuration_t, TermFormula_t, TermValue_t
+from aas_model.submodel_templates.execution import (
+    ExecutionDuration_t, InvariantTerms_t, PostTerms_t, PreTerms_t, SelfSubject, Subjects, Subjects_t, TermFormula_t, TermValue_t,
+)
 
 SKILL = f"{BASE_URL}/skill"                 # a skill's commands and kinds (iec61499-mgmt-py, commands.ttl)
 SKILL_TYPE = f"{BASE_URL}/skills"           # what a skill does (skills.ttl)
@@ -43,11 +47,38 @@ class SkillTimeout(SubmodelElementCollection):
 SkillTimeout_t: TypeAlias = SkillTimeout  # a field may share the class's id_short
 
 
+class SkillConditions(SubmodelElementCollection):
+    """What has to hold when a primitive starts (``Pre``), all the while it runs (``Invariant``) and when it has succeeded
+    (``Post``: a sensor ends it), as the execution model's term trees (ARSO 0.16). Item 0 of ``Subjects`` is the resource whose
+    skill it is (its own AAS); a Fluent reads a variable of that resource's Knowledge (observed from its signal), an operand is a
+    Value, a ValueReference to an input of the Start Operation or a Formula over them. The device contract the resource's program
+    checks (D21), in the notation of the capability the primitive realizes; no planner reads it."""
+    id_short: str = "Conditions"
+    semantic_id: str = SKILL_CONDITIONS
+    description: str = "What holds when the skill starts, all the while it runs and when it has succeeded."
+    Subjects: Subjects_t = Subjects(value=[SelfSubject(description="The resource whose skill it is.",
+                                                       display_name={"en": "This resource"})])
+    Pre: Optional[PreTerms_t] = None
+    Invariant: Optional[InvariantTerms_t] = None
+    Post: Optional[PostTerms_t] = None
+
+SkillConditions_t: TypeAlias = SkillConditions  # a field may share the class's id_short
+
+
+def skill_subject(skills: str, skill: str, index: int = 0) -> ModelReference:
+    """Item ``index`` of the Subjects of the Conditions of the skill ``skill`` in the Skills submodel ``skills`` (its id): what a
+    Fluent of those Conditions names as its Subject (0: the resource itself)."""
+    return ModelReference(key=(Key(type_="Submodel", value=skills), Key(type_="SubmodelElementCollection", value=skill),
+                               Key(type_="SubmodelElementCollection", value="Conditions"),
+                               Key(type_="SubmodelElementList", value="Subjects"), Key(type_="ReferenceElement", value=str(index))))
+
+
 class ModuleSkill(arso.Skill):
     """A skill as its commands (Start, Stop, Abort, Reset), each with the interface action that calls
-    it, its Operation and, for a composite, its steps. A primitive states how it ends (ARSO 0.15): its Postcondition and the
+    it, its Operation and, for a composite, its steps. A primitive states its Conditions as term trees (ARSO 0.16) and how it ends (ARSO 0.15): its Post and the
     longest that may take (``Timeout``), or the time it runs (``Duration``, the execution model's: a Value in seconds or a Formula
     over its Start Operation's inputs)."""
+    Conditions: Optional[SkillConditions_t] = None
     Duration: Optional[ExecutionDuration_t] = None
     Timeout: Optional[SkillTimeout_t] = None
 

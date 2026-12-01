@@ -173,6 +173,15 @@ Besides capabilities, terms appear in a **Goal** (a submodel of any AAS that sta
 **Knowledge** of an AAS's Variables (section 7), with, optionally, the `Processes` and `Events` that change it without
 an action (7.1) and the `Derivation` of a derived variable (7.2).
 
+A primitive skill's **Conditions** (ARSO 0.16) are terms too: `Subjects`, whose item 0 is the resource whose skill it is
+(its own AAS, as a capability's `SelfSubject`), and `Pre`, `Invariant` and `Post`, each holding terms as a ConditionSet's
+sections do. A Fluent reads a variable the resource's Knowledge declares (observed from the signal of the device), an operand
+is a `Value`, a `ValueReference` to an input of the skill's Start Operation or a `Formula` whose Arguments are those inputs
+(first `THIS_AAS`). They are the device contract the resource's program checks as it runs (D21), not a capability's
+conditions: no planner reads them, and they say nothing the capability the primitive realizes would have to repeat. A
+comparison of a signal within a tolerance of a target, `ABS(ActualPosition - Position) < 0.001` in the program, is two linear
+relations (`Position > $0 - 0.001`, `Position < $0 + 0.001`), so the grammar of formulas (5.5) needs no `abs`.
+
 A capability is read **on its own**: everything it means is in its own CapabilityRelations (D32). GeneralizedBy and
 the class semanticId record where its terms come from; no consumer merges across them (section 10).
 

@@ -92,6 +92,8 @@ SHUTTLE_ASSET_TYPE = f"{COMPONENT_TYPE}/Shuttle"
 EXECUTION_DURATION = f"{BASE_URL}/execution/Duration/1/0"
 # The longest a primitive skill that its Postcondition ends may run before it fails with Timeout (ARSO 0.15): a Duration's form.
 SKILL_TIMEOUT = f"{BASE_URL}/skill/Timeout"
+# What a primitive skill needs, keeps and ends on (ARSO 0.16): the execution model's term trees over its resource's own state.
+SKILL_CONDITIONS = f"{BASE_URL}/skill/Conditions"
 # What an action costs, in the unit of the goal's metric (draft 2, feature action-costs): beside Duration.
 EXECUTION_COST = f"{BASE_URL}/execution/Cost/1/0"
 
