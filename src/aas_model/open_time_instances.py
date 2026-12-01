@@ -21,8 +21,8 @@ from aas_pydantic.submodel_templates.capability_description import PropertyPrope
 from aas_pydantic.submodel_templates.nameplate import ManufacturerProductDesignation
 
 from aas_model.batch_template import Batch
-from aas_model.constants import BASE_URL, LAB, METRIC_TOTAL_COST, METRIC_TOTAL_TIME, RESOURCE_TYPE
-from aas_model.product_template import Product, ProductNameplate
+from aas_model.constants import BASE_URL, LAB, METRIC_TOTAL_COST, METRIC_TOTAL_TIME, RESOURCE_TYPE, VIAL_PRODUCT_TYPE
+from aas_model.product_template import LiquidProduct, ProductNameplate
 from aas_model.resource_template.modules.asset import ArsoResource
 from aas_model.submodel_templates.batch import (
     AlwaysConstraint, BatchInformation, BatchProductType, BatchQuantity, Goal, GoalCondition, GoalConstraints, GoalMetric,
@@ -103,13 +103,18 @@ def _constant(capability: str, name: str) -> ModelReference:
     return _ref(PRODUCT_ID, "CapabilityDescription", "RequiredCapabilities", capability, "PropertySet", name, "Value")
 
 
-def vial_2ml_open_time() -> Product:
+def vial_2ml_open_time() -> LiquidProduct:
     def unit_of(group: str, name: str) -> ModelReference:
         return _ref(PRODUCT_ID, "Variables", "Knowledge", group, name, "Subjects", "0", leaf="ReferenceElement")
 
     clock, spoil = unit_of("Processes", "OpenClock"), unit_of("Events", "Spoil")
-    return Product(
-        id_short="Vial2mLOpenTimeAAS", id=PRODUCT_ID, display_name={"en": "Vial 2 mL that must not stay open"},
+    # A liquid product in a vial (draft 10): its type declares the unit's state the press reads (HeldBy, Stoppered).
+    known = LiquidProduct.knowledge()
+    for name, value in (("InnerDiameter", "14.0"), ("InnerBottomHeight", "0.7"), ("RimHeight", "35.0")):
+        known[name].Initial = StateVariableInitial(value=value, value_type="xs:double")
+    return LiquidProduct(
+        id_short="Vial2mLOpenTimeAAS", id=PRODUCT_ID, asset_type=VIAL_PRODUCT_TYPE,
+        display_name={"en": "Vial 2 mL that must not stay open"},
         description="A 2 mL vial that is filled and stoppered, and spoiled if it stays open too long",
         nameplate=ProductNameplate(ManufacturerProductDesignation=ManufacturerProductDesignation(
             value={"en": "Vial 2 mL, open-time limited"})),
@@ -122,12 +127,7 @@ def vial_2ml_open_time() -> Product:
             })}),
         variables=Variables(id_short="Variables", Knowledge=Knowledge(
             variable={
-                "ContentVolume": StateVariable(supplemental_semantic_ids=[_lab("ContentVolume")],
-                                               Initial=StateVariableInitial(value="0.0", value_type="xs:double")),
-                "HeldBy": StateVariable(supplemental_semantic_ids=[_lab("HeldBy")]),
-                "FillResult": StateVariable(supplemental_semantic_ids=[_lab("FillResult")]),
-                "Stoppered": StateVariable(supplemental_semantic_ids=[_lab("Stoppered")],
-                                           Initial=StateVariableInitial(value="false", value_type="xs:boolean")),
+                **known,
                 # How long the unit has been open, and whether that was too long: a process makes the one grow, an
                 # event sets the other.
                 "OpenTime": StateVariable(supplemental_semantic_ids=[_lab("OpenTime")],
@@ -187,7 +187,7 @@ def stoppering_press() -> ArsoResource:
         })},
         CapabilityRelations=ModuleCapabilityRelations(
             Subjects=Subjects(value=[SelfSubject(display_name={"en": "This press"}),
-                                     UnitSubject(display_name={"en": "Unit being stoppered"})]),
+                                     UnitSubject.of_type("LiquidProduct", display_name={"en": "Unit being stoppered"})]),
             ConditionSet=ConditionSet(Pre=PreTerms(term={
                 "Term_00": condition(_lab("HeldBy"), vial, "eq", press, description="Unit held here"),
                 "Term_01": _is_false("Unit still open", _lab("Stoppered"), vial)})),

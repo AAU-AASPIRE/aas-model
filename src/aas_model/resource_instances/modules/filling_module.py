@@ -530,7 +530,7 @@ def filling_module() -> Module:
             })}),
             Subjects=Subjects(value=[
                 SelfSubject(display_name={"en": "This module"}),
-                UnitSubject(display_name={"en": "Unit being filled"}),
+                UnitSubject.of_type("LiquidProduct", display_name={"en": "Unit being filled"}),
                 RequirementSubject.of(f"{LAB}FillVolume", display_name={"en": "Required fill volume"}),
                 RequirementSubject.of(f"{LAB}FillWeight", display_name={"en": "Required fill weight"}),
                 CarrierSubject(display_name={"en": "Shuttle holding it"}),
