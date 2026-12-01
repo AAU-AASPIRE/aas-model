@@ -279,7 +279,7 @@
                               "displayName": [
                                 {
                                   "language": "en",
-                                  "text": "forall Every unit in the module"
+                                  "text": "ForAll"
                                 }
                               ],
                               "idShort": "Term_00",
@@ -340,6 +340,12 @@
                                   }
                                 },
                                 {
+                                  "displayName": [
+                                    {
+                                      "language": "en",
+                                      "text": "Body"
+                                    }
+                                  ],
                                   "idShort": "Body",
                                   "modelType": "SubmodelElementCollection",
                                   "semanticId": {
@@ -362,7 +368,7 @@
                                       "displayName": [
                                         {
                                           "language": "en",
-                                          "text": "HeldBy(Every unit in the module) := Collecting shuttle"
+                                          "text": "Assign"
                                         }
                                       ],
                                       "idShort": "Term_00",
@@ -392,7 +398,7 @@
                                           "displayName": [
                                             {
                                               "language": "en",
-                                              "text": "HeldBy(Every unit in the module)"
+                                              "text": "HeldBy"
                                             }
                                           ],
                                           "idShort": "Term_00",
@@ -423,6 +429,12 @@
                                                 {
                                                   "language": "en",
                                                   "text": "The subject whose property the Fluent is about: an item of Subjects."
+                                                }
+                                              ],
+                                              "displayName": [
+                                                {
+                                                  "language": "en",
+                                                  "text": "Every unit in the module"
                                                 }
                                               ],
                                               "idShort": "Subject",
@@ -477,6 +489,12 @@
                                           ]
                                         },
                                         {
+                                          "displayName": [
+                                            {
+                                              "language": "en",
+                                              "text": "Collecting shuttle"
+                                            }
+                                          ],
                                           "idShort": "Term_01",
                                           "modelType": "ReferenceElement",
                                           "semanticId": {

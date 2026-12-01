@@ -94,8 +94,28 @@ def test_the_groups_are_there():
     assert covered == set(_finding_codes()) - {"level.derived"}                          # every code but level.derived
 
 
+def test_duration_cost_and_metric_carry_a_semantic_id_of_their_own():
+    from aas_model import constants as c
+
+    def semantic_ids(fixture: str) -> dict:
+        found, stack = {}, list(_load(fixture, "aas.json")["submodels"])
+        while stack:
+            node = stack.pop()
+            if isinstance(node, dict):
+                if node.get("modelType") == "SubmodelElementCollection" and (node.get("semanticId") or {}).get("keys"):
+                    found[node["idShort"]] = node["semanticId"]["keys"][0]["value"]
+                stack.extend(node.values())
+            elif isinstance(node, list):
+                stack.extend(node)
+        return found
+
+    assert semantic_ids("a13-duration-value")["Duration"] == c.EXECUTION_DURATION
+    assert semantic_ids("a16-cost-value")["Cost"] == c.EXECUTION_COST
+    assert semantic_ids("c07-goal-metric")["Metric"] == c.GOAL_METRIC
+
+
 def test_the_codes_and_features_are_read_from_the_specification():
-    assert len(_finding_codes()) == 41 and _finding_codes()["level.incomplete"] == "warning"
+    assert len(_finding_codes()) == 40 and _finding_codes()["level.incomplete"] == "warning"
     assert len(_features()) == 19 and {"non-deterministic", "action-costs", "trajectory-constraints", "preferences", "metric",
                                        "processes", "events", "derived"} <= _features()
 
@@ -246,12 +266,10 @@ class _Terms:
             self.term(value, kind, f"{where}[{i}]", variables)
 
     def term(self, value, kind: str, where: str, variables: frozenset):
-        names = {"condition", "fluent", "and", "or", "not", "exists", "forall"} if kind == "condition" else {
+        names = {"condition", "and", "or", "not", "exists", "forall"} if kind == "condition" else {
             "effect", "and", "forall", "when", "oneOf"}
         key, body = _one_key(value, names, where)
-        if key == "fluent":
-            _fluent(value, where, self.subjects, variables)                     # a bare Fluent: a boolean condition
-        elif key in ("condition", "effect"):
+        if key in ("condition", "effect"):                                      # no bare Fluent (draft 8): a boolean is eq
             self.atom(key, body, where, variables)
         elif key in ("and", "or"):
             self.terms(body, kind, where, variables)
@@ -449,6 +467,8 @@ def test_the_checker_refuses_what_section_15_does_not_allow():
         lambda r: r.update(findings=[{"code": "made.up", "severity": "error", "path": "x"}]),
         lambda r: r.pop("knowledge"),
         lambda r: r["capabilities"][next(iter(r["capabilities"]))].update(cost={"min": [{"number": 1.0}]}),
+        lambda r: r["capabilities"][next(iter(r["capabilities"]))]["pre"].__setitem__(
+            0, r["capabilities"][next(iter(r["capabilities"]))]["pre"][0]["condition"]["args"][0]),   # a bare Fluent (draft 6)
     ):
         broken = json.loads(json.dumps(reading))
         damage(broken)

@@ -45,6 +45,24 @@ def test_the_constants_name_the_symbols_of_the_dictionaries_and_of_openmath():
         "relation1#eq", "relation1#geq", "set1#in", "logic1#and", "quant1#forall")}
 
 
+@pytest.mark.parametrize("cd", sorted(OWN))
+def test_each_own_symbol_gives_its_display_name_word_as_the_table_of_the_constants_has_it(cd):
+    for name, definition in _definitions(cd).items():
+        word = c.SYMBOL_LABELS[f"{c.CD_BASE}/{cd}#{name}"]
+        assert definition.findtext(f"{CD_NS}Description").startswith(f"Display name: {word}. "), f"{cd}#{name}"
+
+
+def test_the_label_table_covers_every_symbol_the_templates_use():
+    from aas_model.submodel_templates.execution import CONDITION_OPERATORS, EFFECT_OPERATORS
+
+    symbols = {*CONDITION_OPERATORS.values(), *EFFECT_OPERATORS.values(), c.OM_AND, c.OM_OR, c.OM_NOT, c.OM_EXISTS, c.OM_FORALL,
+               c.EXEC_WHEN, c.EXEC_ONE_OF, c.EXEC_ALWAYS, c.EXEC_SOMETIME, c.EXEC_AT_MOST_ONCE, c.EXEC_SOMETIME_BEFORE,
+               c.EXEC_SOMETIME_AFTER, c.EXEC_WITHIN}
+    assert set(c.SYMBOL_LABELS) == symbols
+    assert c.SYMBOL_LABELS[c.OM_GEQ] == "GreaterOrEqual" and c.SYMBOL_LABELS[c.EXEC_ONE_OF] == "OneOf"
+    assert len(set(c.SYMBOL_LABELS.values())) == len(c.SYMBOL_LABELS)                  # a word names one symbol
+
+
 def test_every_operator_is_a_symbol_named_as_in_its_dictionary():
     for name, iri in {**CONDITION_OPERATORS, **EFFECT_OPERATORS}.items():
         assert iri.rsplit("#", 1)[1] == name

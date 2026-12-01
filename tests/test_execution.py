@@ -6,6 +6,7 @@ from __future__ import annotations
 import json
 
 import pytest
+from pydantic import ValidationError
 from aas_pydantic import Key, ModelReference
 from basyx.aas import model
 
@@ -20,7 +21,7 @@ from aas_model.resource_template.operational import MODULE_CONTROL, OperationalC
 from aas_model.submodel_templates.capability_description import ModuleCapabilityDescription
 from aas_model.submodel_templates.execution import (
     CONDITION_OPERATORS, EFFECT_OPERATORS, SYMBOL_NAMES, UNARY_OPERATORS,
-    And, Body, ConditionSet, EffectSet, EndTerms, Fluent, ForAll, FormulaOperand, Not, OneOfEffects, Or, Outcome, PreTerms,
+    And, Body, ConditionSet, EffectSet, EndTerms, Exists, Fluent, ForAll, FormulaOperand, Not, OneOfEffects, Or, Outcome, PreTerms,
     QuantifiedVariable, StateEffect, StateRelation, TermValue, When, WhenCondition, WhenThen, condition, effect, fluent,
     generate_display_names, operator_name,
 )
@@ -88,7 +89,10 @@ def test_module_control_states_what_it_needs_and_changes_in_its_relations():
     relations = _capability_description(store).get_referable([MODULE_CONTROL, "Occupying", "CapabilityRelations"])
     pre = {t.description["en"]: t for t in relations.get_referable(["ConditionSet", "Pre"]).value}
     assert set(pre) == {"Shuttle at the transfer point", "Unit on the shuttle"}         # the queue arbitrates
-    assert pre["Unit on the shuttle"].display_name["en"] == "HeldBy(Unit received) = Delivering shuttle"   # generated
+    held = pre["Unit on the shuttle"]                                                   # generated: each node its own name
+    assert [held.display_name["en"], held.get_referable("Term_00").display_name["en"],
+            held.get_referable(["Term_00", "Subject"]).display_name["en"], held.get_referable("Term_01").display_name["en"]] == [
+        "Equals", "HeldBy", "Unit received", "Delivering shuttle"]
     end = {t.description["en"]: t for t in relations.get_referable(["EffectSet", "End"]).value}
     assert _operator(end["Unit held here"]) == "assign"
     served = end["Serves the unit"]                                                     # observed: the tree waits
@@ -118,7 +122,8 @@ def test_dispensing_binds_the_unit_and_the_volume_of_its_operation():
     (pre,) = relations.ConditionSet.Pre.term.values()
     assert isinstance(pre, StateRelation) and pre.Term_00.supplemental_semantic_ids == [f"{LAB}ContentVolume"]
     assert (operator_name(pre), pre.Term_01.value) == ("eq", "0.0")
-    assert pre.display_name == {"en": "ContentVolume(Unit being filled) = 0"}
+    assert pre.display_name == {"en": "Equals"} and pre.Term_00.display_name == {"en": "ContentVolume"}
+    assert pre.Term_00.Subject.display_name == {"en": "Unit being filled"} and pre.Term_01.display_name == {"en": "0.0"}
     (end,) = relations.EffectSet.End.term.values()
     assert isinstance(end, StateEffect) and operator_name(end) == "increase"
     assert [key.value for key in end.Term_01.value.key[-2:]] == ["Start", "Volume"]
@@ -153,7 +158,8 @@ def test_a_shuttle_move_takes_the_shuttle_to_a_place_the_call_names():
     assert (operator_name(end), end.Term_00.supplemental_semantic_ids) == ("assign", [f"{LAB}Location"])
     assert [k.value for k in end.Term_00.Subject.value.key[-2:]] == ["Subjects", "0"]
     assert [k.value for k in end.Term_01.value.key[-2:]] == ["Subjects", "1"]
-    assert end.display_name == {"en": "Location(This shuttle) := Target place"}
+    assert end.display_name == {"en": "Assign"} and end.Term_00.display_name == {"en": "Location"}
+    assert end.Term_00.Subject.display_name == {"en": "This shuttle"} and end.Term_01.display_name == {"en": "Target place"}
 
     operation = resource.skills.Skill["MoveToPosition"].Start.SkillOperation["Start"]
     assert [v.id_short for v in operation.input_variable] == ["X", "Y", "Theta"]
@@ -183,7 +189,7 @@ def test_term_kinds_nest_survive_json_and_are_told_apart_by_semantic_id_in_aas()
     subject = ModelReference(key=(Key(type_="Submodel", value="urn:x"), Key(type_="SubmodelElementList", value="Subjects"),
                                   Key(type_="ReferenceElement", value="0")))
     check = condition(f"{LAB}ContentVolume", subject, "eq", TermValue(value="0", value_type="xs:int"))
-    bare = fluent(f"{LAB}Stoppered", subject)
+    bare = condition(f"{LAB}Stoppered", subject, "eq", TermValue(value="true", value_type="xs:boolean"))   # a boolean is eq
     change = effect(f"{LAB}ContentVolume", subject, "assign", TermValue(value="1", value_type="xs:int"))
     conditions = ConditionSet(Pre=PreTerms(term={
         "Term_00": And(term={"Term_00": check, "Term_01": Or(term={"Term_00": check, "Term_01": bare})}),
@@ -200,7 +206,7 @@ def test_term_kinds_nest_survive_json_and_are_told_apart_by_semantic_id_in_aas()
         assert json.loads(restored.model_dump_json()) == json.loads(made.model_dump_json())
     pre = ConditionSet.model_validate_json(conditions.model_dump_json()).Pre.term
     assert (type(pre["Term_00"]), type(pre["Term_00"].term["Term_01"]), type(pre["Term_01"])) == (And, Or, ForAll)
-    assert type(pre["Term_00"].term["Term_00"]) is StateRelation and type(pre["Term_02"].term["Term_00"]) is Fluent
+    assert type(pre["Term_00"].term["Term_00"]) is StateRelation and type(pre["Term_02"].term["Term_00"]) is StateRelation
     assert type(pre["Term_00"].term["Term_00"].Term_00) is Fluent and type(
         pre["Term_00"].term["Term_00"].Term_01) is TermValue                                     # positional children
     variable = pre["Term_01"].Variable                      # the quantifier declares what it ranges over
@@ -222,10 +228,19 @@ def test_term_kinds_nest_survive_json_and_are_told_apart_by_semantic_id_in_aas()
     assert ids == {
         "ConditionSet/Pre/Term_00": EXECUTION_AND, "ConditionSet/Pre/Term_00/Term_01": EXECUTION_OR,
         "ConditionSet/Pre/Term_01": EXECUTION_FOR_ALL, "ConditionSet/Pre/Term_00/Term_00": EXECUTION_RELATION,
-        "ConditionSet/Pre/Term_00/Term_00/Term_00": EXECUTION_FLUENT, "ConditionSet/Pre/Term_02/Term_00": EXECUTION_FLUENT,
+        "ConditionSet/Pre/Term_00/Term_00/Term_00": EXECUTION_FLUENT, "ConditionSet/Pre/Term_02/Term_00": EXECUTION_RELATION,
         "EffectSet/End/Term_00": EXECUTION_WHEN, "EffectSet/End/Term_01": EXECUTION_ONE_OF,
         "EffectSet/End/Term_00/Then/Term_00": EXECUTION_EFFECT,
     }
+
+
+def test_a_fluent_is_no_condition_term_of_its_own():
+    subject = ModelReference(key=(Key(type_="Submodel", value="urn:x"), Key(type_="SubmodelElementList", value="Subjects"),
+                                  Key(type_="ReferenceElement", value="0")))
+    with pytest.raises(ValidationError):
+        Not(term={"Term_00": fluent(f"{LAB}Stoppered", subject)})                   # draft 8: Equals(Fluent, True) instead
+    with pytest.raises(ValidationError):
+        PreTerms(term={"Term_00": fluent(f"{LAB}Stoppered", subject)})
 
 
 def test_a_relation_and_an_effect_carry_their_operator_as_the_symbol_and_nothing_else_of_it():
@@ -253,44 +268,75 @@ def test_a_relation_may_compare_two_fluents_and_a_formula_names_its_arguments():
     restored = StateRelation.model_validate_json(pair.model_dump_json())
     assert type(restored.Term_01) is Fluent and restored.Term_01.supplemental_semantic_ids == [f"{LAB}Position"]
     pair = condition(f"{LAB}Position", subject, "geq", FormulaOperand("Limit * 2", {"Limit": other}))
-    assert pair.Term_01.value == "$0 * 2" and pair.Term_01.display_name == {"en": "Limit · 2"}
+    assert pair.Term_01.value == "$0 * 2" and pair.Term_01.display_name is None      # named by the builder of the term (generate_display_names)
     assert [a.display_name["en"] for a in pair.Arguments.value] == ["Limit"]
     assert FormulaOperand.of("max(Limit, 1) + pi * 2e3", Limit=other).indexed().text == "max($0, 1) + pi * 2e3"
 
 
-def test_display_names_are_generated_and_the_authors_words_are_kept_as_the_description():
+def test_every_node_is_named_after_itself_and_the_authors_words_are_kept_as_the_description():
+    from aas_model.constants import SYMBOL_LABELS
     from aas_model.submodel_templates.execution import Subjects, UnitSubject
 
     subjects = Subjects(value=[UnitSubject(display_name={"en": "Unit"}), UnitSubject(display_name={"en": "Axis"})])
     keys = lambda i: ModelReference(key=(Key(type_="Submodel", value="urn:x"), Key(type_="SubmodelElementList", value="Subjects"),
                                          Key(type_="ReferenceElement", value=str(i))))
+    true = TermValue(value="true", value_type="xs:boolean")
     terms = {
         "Term_00": condition(f"{LAB}ContentVolume", keys(0), "eq", TermValue(value="0.0", value_type="xs:double"),
                              description="Unit empty"),
-        "Term_01": fluent(f"{LAB}Stoppered", keys(0)),
-        "Term_02": Not(term={"Term_00": fluent(f"{LAB}Stoppered", keys(0))}),
+        "Term_01": condition(f"{LAB}Stoppered", keys(0), "eq", true),
+        "Term_02": Not(term={"Term_00": condition(f"{LAB}Stoppered", keys(0), "eq", true)}),
         "Term_03": condition(f"{LAB}Stoppered", keys(0), "eq", TermValue(value="false", value_type="xs:boolean")),
         "Term_04": condition(f"{LAB}Position", keys(1), "geq", fluent(f"{LAB}Position", keys(0))),
         "Term_05": condition(f"{LAB}Position", keys(1), "unchanged"),
         "Term_06": And(term={}), "Term_07": Or(term={}),
+        "Term_08": condition(f"{LAB}Result", keys(0), "neq", TermValue(value=f"{LAB}InTolerance", value_type="xs:anyURI")),
+        "Term_09": condition(f"{LAB}Position", keys(1), "leq", FormulaOperand("Limit * 2", {"Limit": keys(0)})),
+        "Term_10": Exists(Variable=QuantifiedVariable.over(PRODUCT_ASSET_TYPE, display_name={"en": "Any unit"}), Body=Body(term={
+            "Term_00": condition(f"{LAB}Stoppered", ModelReference(key=(
+                Key(type_="Submodel", value="urn:x"), *(Key(type_="SubmodelElementCollection", value=v)
+                                                         for v in ("ConditionSet", "Pre", "Term_10")),
+                Key(type_="ReferenceElement", value="Variable"))), "eq", true)})),
+        "Term_11": ForAll(Variable=QuantifiedVariable.over(PRODUCT_ASSET_TYPE), Body=Body(term={})),
     }
     generate_display_names(subjects, {("ConditionSet", "Pre"): terms})
     assert [t.display_name["en"] for t in terms.values()] == [
-        "ContentVolume(Unit) = 0", "Stoppered(Unit)", "not", "Stoppered(Unit) = false", "Position(Axis) ≥ Position(Unit)",
-        "Position(Axis) unchanged", "and", "or"]
+        "Equals", "Equals", "Not", "Equals", "GreaterOrEqual", "Unchanged", "And", "Or", "NotEquals", "LessOrEqual", "Exists", "ForAll"]
     assert terms["Term_00"].description == "Unit empty"
-    assert terms["Term_02"].term["Term_00"].display_name["en"] == "Stoppered(Unit)"
+    first, second = terms["Term_00"], terms["Term_04"]
+    assert (first.Term_00.display_name["en"], first.Term_00.Subject.display_name["en"], first.Term_01.display_name["en"]) == (
+        "ContentVolume", "Unit", "0.0")
+    assert terms["Term_01"].Term_01.display_name["en"] == "True" and terms["Term_03"].Term_01.display_name["en"] == "False"
+    assert terms["Term_08"].Term_01.display_name["en"] == "InTolerance"                       # an IRI: its local name
+    assert (second.Term_00.display_name["en"], second.Term_00.Subject.display_name["en"]) == ("Position", "Axis")
+    assert (second.Term_01.display_name["en"], second.Term_01.Subject.display_name["en"]) == ("Position", "Unit")
+    assert terms["Term_02"].term["Term_00"].display_name["en"] == "Equals"
+    formula = terms["Term_09"]                                  # no readable view: "Formula", its list "Arguments", the author's names
+    assert (formula.Term_01.display_name["en"], formula.Arguments.display_name["en"], formula.Arguments.value[0].display_name["en"]) == (
+        "Formula", "Arguments", "Limit")
+    quantifier = terms["Term_10"]                               # structural children by their role; the Variable keeps its name
+    assert (quantifier.Variable.display_name["en"], quantifier.Body.display_name["en"]) == ("Any unit", "Body")
+    assert quantifier.Body.term["Term_00"].Term_00.Subject.display_name["en"] == "Any unit"     # a reference to the Variable
+    assert terms["Term_11"].Variable.display_name["en"] == "Variable"                          # none authored: its role
     effects = {
-        "Term_00": effect(f"{LAB}Stoppered", keys(0), "assign", TermValue(value="true", value_type="xs:boolean")),
+        "Term_00": effect(f"{LAB}Stoppered", keys(0), "assign", true),
         "Term_01": effect(f"{LAB}ContentVolume", keys(0), "increase", keys(1)),
         "Term_02": effect(f"{LAB}FillWeight", keys(0), "measured"),
         "Term_03": effect(f"{LAB}OccupiedBy", keys(1), "clear"),
         "Term_04": effect(f"{LAB}Carrying", keys(1), "add", keys(0)),
+        "Term_05": effect(f"{LAB}Carrying", keys(1), "remove", keys(0)),
+        "Term_06": effect(f"{LAB}ContentVolume", keys(0), "decrease", TermValue(value="1.0", value_type="xs:double")),
+        "Term_07": When(Condition=WhenCondition(term={}), Then=WhenThen(term={})),
+        "Term_08": OneOfEffects(outcome={"InTolerance": Outcome(supplemental_semantic_ids=[f"{LAB}InTolerance"]),
+                                         "Other": Outcome()}),
     }
     generate_display_names(subjects, {("EffectSet", "End"): effects})
     assert [t.display_name["en"] for t in effects.values()] == [
-        "Stoppered(Unit) := true", "ContentVolume(Unit) += Axis", "FillWeight(Unit) measured",
-        "OccupiedBy(Axis) cleared", "add Unit to Carrying(Axis)"]
+        "Assign", "Increase", "Measured", "Clear", "Add", "Remove", "Decrease", "When", "OneOf"]
+    assert effects["Term_01"].Term_01.display_name["en"] == "Axis"                            # a reference: the Subjects item's
+    assert (effects["Term_07"].Condition.display_name["en"], effects["Term_07"].Then.display_name["en"]) == ("Condition", "Then")
+    assert [o.display_name["en"] for o in effects["Term_08"].outcome.values()] == ["InTolerance", "Outcome"]
+    assert {*SYMBOL_LABELS.values()} >= {t.display_name["en"] for t in effects.values() if t.supplemental_semantic_ids}
 
 
 def test_a_product_declares_the_state_of_its_units():

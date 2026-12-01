@@ -14,7 +14,7 @@ from aas_model.product_instances.vial_2ml import AAS_ID as VIAL, REQUIRED_SET
 from aas_model.submodel_templates.batch import (
     BatchInformation, BatchProductType, BatchQuantity, Goal, GoalCondition,
 )
-from aas_model.submodel_templates.execution import Subjects, UnitSubject, condition, fluent
+from aas_model.submodel_templates.execution import Subjects, TermValue, UnitSubject, condition
 
 AAS_ID = f"{BASE_URL}/aas/Vial2mLBatch0001AAS"
 QUANTITY = 3
@@ -42,7 +42,8 @@ def vial_2ml_batch() -> Batch:
             Condition=GoalCondition(term={
                 "Term_00": condition(f"{LAB}ContentVolume", THE_UNIT, "eq", REQUIRED_FILL_VOLUME,
                                      description="Filled with the fill volume"),
-                "Term_01": fluent(f"{LAB}Weighed", THE_UNIT, description="Weighed"),
+                "Term_01": condition(f"{LAB}Weighed", THE_UNIT, "eq", TermValue(value="true", value_type="xs:boolean"),
+                                     description="Weighed"),
             }),
         ),
     )

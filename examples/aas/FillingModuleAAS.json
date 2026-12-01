@@ -1781,7 +1781,7 @@
                               "displayName": [
                                 {
                                   "language": "en",
-                                  "text": "ContentVolume(Unit being filled) = 0"
+                                  "text": "Equals"
                                 }
                               ],
                               "idShort": "Term_00",
@@ -1811,7 +1811,7 @@
                                   "displayName": [
                                     {
                                       "language": "en",
-                                      "text": "ContentVolume(Unit being filled)"
+                                      "text": "ContentVolume"
                                     }
                                   ],
                                   "idShort": "Term_00",
@@ -1842,6 +1842,12 @@
                                         {
                                           "language": "en",
                                           "text": "The subject whose property the Fluent is about: an item of Subjects."
+                                        }
+                                      ],
+                                      "displayName": [
+                                        {
+                                          "language": "en",
+                                          "text": "Unit being filled"
                                         }
                                       ],
                                       "idShort": "Subject",
@@ -1888,6 +1894,12 @@
                                   ]
                                 },
                                 {
+                                  "displayName": [
+                                    {
+                                      "language": "en",
+                                      "text": "0.0"
+                                    }
+                                  ],
                                   "idShort": "Term_01",
                                   "modelType": "Property",
                                   "semanticId": {
@@ -1935,7 +1947,7 @@
                               "displayName": [
                                 {
                                   "language": "en",
-                                  "text": "HeldBy(Unit being filled) = This module"
+                                  "text": "Equals"
                                 }
                               ],
                               "idShort": "Term_00",
@@ -1965,7 +1977,7 @@
                                   "displayName": [
                                     {
                                       "language": "en",
-                                      "text": "HeldBy(Unit being filled)"
+                                      "text": "HeldBy"
                                     }
                                   ],
                                   "idShort": "Term_00",
@@ -1996,6 +2008,12 @@
                                         {
                                           "language": "en",
                                           "text": "The subject whose property the Fluent is about: an item of Subjects."
+                                        }
+                                      ],
+                                      "displayName": [
+                                        {
+                                          "language": "en",
+                                          "text": "Unit being filled"
                                         }
                                       ],
                                       "idShort": "Subject",
@@ -2042,6 +2060,12 @@
                                   ]
                                 },
                                 {
+                                  "displayName": [
+                                    {
+                                      "language": "en",
+                                      "text": "This module"
+                                    }
+                                  ],
                                   "idShort": "Term_01",
                                   "modelType": "ReferenceElement",
                                   "semanticId": {
@@ -2137,7 +2161,7 @@
                               "displayName": [
                                 {
                                   "language": "en",
-                                  "text": "ContentVolume(Unit being filled) += Volume at Binding_0001"
+                                  "text": "Increase"
                                 }
                               ],
                               "idShort": "Term_00",
@@ -2167,7 +2191,7 @@
                                   "displayName": [
                                     {
                                       "language": "en",
-                                      "text": "ContentVolume(Unit being filled)"
+                                      "text": "ContentVolume"
                                     }
                                   ],
                                   "idShort": "Term_00",
@@ -2198,6 +2222,12 @@
                                         {
                                           "language": "en",
                                           "text": "The subject whose property the Fluent is about: an item of Subjects."
+                                        }
+                                      ],
+                                      "displayName": [
+                                        {
+                                          "language": "en",
+                                          "text": "Unit being filled"
                                         }
                                       ],
                                       "idShort": "Subject",
@@ -2244,6 +2274,12 @@
                                   ]
                                 },
                                 {
+                                  "displayName": [
+                                    {
+                                      "language": "en",
+                                      "text": "Volume"
+                                    }
+                                  ],
                                   "idShort": "Term_01",
                                   "modelType": "ReferenceElement",
                                   "semanticId": {
@@ -2282,6 +2318,12 @@
                                   }
                                 },
                                 {
+                                  "displayName": [
+                                    {
+                                      "language": "en",
+                                      "text": "Binding_0001"
+                                    }
+                                  ],
                                   "idShort": "Rate",
                                   "modelType": "ReferenceElement",
                                   "semanticId": {
@@ -2343,7 +2385,7 @@
                               "displayName": [
                                 {
                                   "language": "en",
-                                  "text": "Weighed(Unit being filled) := true"
+                                  "text": "Assign"
                                 }
                               ],
                               "idShort": "Term_02",
@@ -2373,7 +2415,7 @@
                                   "displayName": [
                                     {
                                       "language": "en",
-                                      "text": "Weighed(Unit being filled)"
+                                      "text": "Weighed"
                                     }
                                   ],
                                   "idShort": "Term_00",
@@ -2404,6 +2446,12 @@
                                         {
                                           "language": "en",
                                           "text": "The subject whose property the Fluent is about: an item of Subjects."
+                                        }
+                                      ],
+                                      "displayName": [
+                                        {
+                                          "language": "en",
+                                          "text": "Unit being filled"
                                         }
                                       ],
                                       "idShort": "Subject",
@@ -2450,6 +2498,12 @@
                                   ]
                                 },
                                 {
+                                  "displayName": [
+                                    {
+                                      "language": "en",
+                                      "text": "True"
+                                    }
+                                  ],
                                   "idShort": "Term_01",
                                   "modelType": "Property",
                                   "semanticId": {
@@ -2476,7 +2530,7 @@
                               "displayName": [
                                 {
                                   "language": "en",
-                                  "text": "FillWeight(Unit being filled) measured"
+                                  "text": "Measured"
                                 }
                               ],
                               "idShort": "Term_01",
@@ -2506,7 +2560,7 @@
                                   "displayName": [
                                     {
                                       "language": "en",
-                                      "text": "FillWeight(Unit being filled)"
+                                      "text": "FillWeight"
                                     }
                                   ],
                                   "idShort": "Term_00",
@@ -2537,6 +2591,12 @@
                                         {
                                           "language": "en",
                                           "text": "The subject whose property the Fluent is about: an item of Subjects."
+                                        }
+                                      ],
+                                      "displayName": [
+                                        {
+                                          "language": "en",
+                                          "text": "Unit being filled"
                                         }
                                       ],
                                       "idShort": "Subject",
@@ -2594,7 +2654,7 @@
                               "displayName": [
                                 {
                                   "language": "en",
-                                  "text": "one of"
+                                  "text": "OneOf"
                                 }
                               ],
                               "idShort": "Term_03",
@@ -2660,7 +2720,7 @@
                                       "displayName": [
                                         {
                                           "language": "en",
-                                          "text": "FillResult(Unit being filled) := InTolerance"
+                                          "text": "Assign"
                                         }
                                       ],
                                       "idShort": "Term_00",
@@ -2690,7 +2750,7 @@
                                           "displayName": [
                                             {
                                               "language": "en",
-                                              "text": "FillResult(Unit being filled)"
+                                              "text": "FillResult"
                                             }
                                           ],
                                           "idShort": "Term_00",
@@ -2721,6 +2781,12 @@
                                                 {
                                                   "language": "en",
                                                   "text": "The subject whose property the Fluent is about: an item of Subjects."
+                                                }
+                                              ],
+                                              "displayName": [
+                                                {
+                                                  "language": "en",
+                                                  "text": "Unit being filled"
                                                 }
                                               ],
                                               "idShort": "Subject",
@@ -2767,6 +2833,12 @@
                                           ]
                                         },
                                         {
+                                          "displayName": [
+                                            {
+                                              "language": "en",
+                                              "text": "InTolerance"
+                                            }
+                                          ],
                                           "idShort": "Term_01",
                                           "modelType": "Property",
                                           "semanticId": {
@@ -2825,7 +2897,7 @@
                                       "displayName": [
                                         {
                                           "language": "en",
-                                          "text": "FillResult(Unit being filled) := OutOfTolerance"
+                                          "text": "Assign"
                                         }
                                       ],
                                       "idShort": "Term_00",
@@ -2855,7 +2927,7 @@
                                           "displayName": [
                                             {
                                               "language": "en",
-                                              "text": "FillResult(Unit being filled)"
+                                              "text": "FillResult"
                                             }
                                           ],
                                           "idShort": "Term_00",
@@ -2886,6 +2958,12 @@
                                                 {
                                                   "language": "en",
                                                   "text": "The subject whose property the Fluent is about: an item of Subjects."
+                                                }
+                                              ],
+                                              "displayName": [
+                                                {
+                                                  "language": "en",
+                                                  "text": "Unit being filled"
                                                 }
                                               ],
                                               "idShort": "Subject",
@@ -2932,6 +3010,12 @@
                                           ]
                                         },
                                         {
+                                          "displayName": [
+                                            {
+                                              "language": "en",
+                                              "text": "OutOfTolerance"
+                                            }
+                                          ],
                                           "idShort": "Term_01",
                                           "modelType": "Property",
                                           "semanticId": {
@@ -2979,7 +3063,7 @@
                           "displayName": [
                             {
                               "language": "en",
-                              "text": "2 · Position / Speed + Volume / FlowRate + Weighing"
+                              "text": "Formula"
                             }
                           ],
                           "idShort": "Formula",
@@ -3001,6 +3085,12 @@
                             {
                               "language": "en",
                               "text": "What the formula's $0, $1, ... stand for, in order."
+                            }
+                          ],
+                          "displayName": [
+                            {
+                              "language": "en",
+                              "text": "Arguments"
                             }
                           ],
                           "idShort": "Arguments",
@@ -3826,7 +3916,7 @@
                               "displayName": [
                                 {
                                   "language": "en",
-                                  "text": "Position(Needle axis) ≤ NestPosition - InnerBottomHeight - BottomClearance"
+                                  "text": "LessOrEqual"
                                 }
                               ],
                               "idShort": "Term_00",
@@ -3856,7 +3946,7 @@
                                   "displayName": [
                                     {
                                       "language": "en",
-                                      "text": "Position(Needle axis)"
+                                      "text": "Position"
                                     }
                                   ],
                                   "idShort": "Term_00",
@@ -3887,6 +3977,12 @@
                                         {
                                           "language": "en",
                                           "text": "The subject whose property the Fluent is about: an item of Subjects."
+                                        }
+                                      ],
+                                      "displayName": [
+                                        {
+                                          "language": "en",
+                                          "text": "Needle axis"
                                         }
                                       ],
                                       "idShort": "Subject",
@@ -3936,7 +4032,7 @@
                                   "displayName": [
                                     {
                                       "language": "en",
-                                      "text": "NestPosition - InnerBottomHeight - BottomClearance"
+                                      "text": "Formula"
                                     }
                                   ],
                                   "idShort": "Term_01",
@@ -3958,6 +4054,12 @@
                                     {
                                       "language": "en",
                                       "text": "What the formula's $0, $1, ... stand for, in order."
+                                    }
+                                  ],
+                                  "displayName": [
+                                    {
+                                      "language": "en",
+                                      "text": "Arguments"
                                     }
                                   ],
                                   "idShort": "Arguments",
@@ -4661,7 +4763,7 @@
                               "displayName": [
                                 {
                                   "language": "en",
-                                  "text": "Position(Needle axis) ≥ FillPosition"
+                                  "text": "GreaterOrEqual"
                                 }
                               ],
                               "idShort": "Term_00",
@@ -4691,7 +4793,7 @@
                                   "displayName": [
                                     {
                                       "language": "en",
-                                      "text": "Position(Needle axis)"
+                                      "text": "Position"
                                     }
                                   ],
                                   "idShort": "Term_00",
@@ -4722,6 +4824,12 @@
                                         {
                                           "language": "en",
                                           "text": "The subject whose property the Fluent is about: an item of Subjects."
+                                        }
+                                      ],
+                                      "displayName": [
+                                        {
+                                          "language": "en",
+                                          "text": "Needle axis"
                                         }
                                       ],
                                       "idShort": "Subject",
@@ -4768,6 +4876,12 @@
                                   ]
                                 },
                                 {
+                                  "displayName": [
+                                    {
+                                      "language": "en",
+                                      "text": "FillPosition"
+                                    }
+                                  ],
                                   "idShort": "Term_01",
                                   "modelType": "ReferenceElement",
                                   "semanticId": {
@@ -4842,7 +4956,7 @@
                               "displayName": [
                                 {
                                   "language": "en",
-                                  "text": "Position(Needle axis) ≥ NestPosition - RimHeight + InsertDepth"
+                                  "text": "GreaterOrEqual"
                                 }
                               ],
                               "idShort": "Term_00",
@@ -4872,7 +4986,7 @@
                                   "displayName": [
                                     {
                                       "language": "en",
-                                      "text": "Position(Needle axis)"
+                                      "text": "Position"
                                     }
                                   ],
                                   "idShort": "Term_00",
@@ -4903,6 +5017,12 @@
                                         {
                                           "language": "en",
                                           "text": "The subject whose property the Fluent is about: an item of Subjects."
+                                        }
+                                      ],
+                                      "displayName": [
+                                        {
+                                          "language": "en",
+                                          "text": "Needle axis"
                                         }
                                       ],
                                       "idShort": "Subject",
@@ -4952,7 +5072,7 @@
                                   "displayName": [
                                     {
                                       "language": "en",
-                                      "text": "NestPosition - RimHeight + InsertDepth"
+                                      "text": "Formula"
                                     }
                                   ],
                                   "idShort": "Term_01",
@@ -4974,6 +5094,12 @@
                                     {
                                       "language": "en",
                                       "text": "What the formula's $0, $1, ... stand for, in order."
+                                    }
+                                  ],
+                                  "displayName": [
+                                    {
+                                      "language": "en",
+                                      "text": "Arguments"
                                     }
                                   ],
                                   "idShort": "Arguments",
@@ -5207,7 +5333,7 @@
                               "displayName": [
                                 {
                                   "language": "en",
-                                  "text": "OutletImmersion(Container in the nest) := Position - NestPosition + InnerBottomHeight + 1000 · ContentVolume / (pi · InnerDiame…"
+                                  "text": "Assign"
                                 }
                               ],
                               "idShort": "Term_00",
@@ -5237,7 +5363,7 @@
                                   "displayName": [
                                     {
                                       "language": "en",
-                                      "text": "OutletImmersion(Container in the nest)"
+                                      "text": "OutletImmersion"
                                     }
                                   ],
                                   "idShort": "Term_00",
@@ -5268,6 +5394,12 @@
                                         {
                                           "language": "en",
                                           "text": "The subject whose property the Fluent is about: an item of Subjects."
+                                        }
+                                      ],
+                                      "displayName": [
+                                        {
+                                          "language": "en",
+                                          "text": "Container in the nest"
                                         }
                                       ],
                                       "idShort": "Subject",
@@ -5317,7 +5449,7 @@
                                   "displayName": [
                                     {
                                       "language": "en",
-                                      "text": "Position - NestPosition + InnerBottomHeight + 1000 · ContentVolume / (pi · InnerDiameter · InnerDiameter / 4)"
+                                      "text": "Formula"
                                     }
                                   ],
                                   "idShort": "Term_01",
@@ -5339,6 +5471,12 @@
                                     {
                                       "language": "en",
                                       "text": "What the formula's $0, $1, ... stand for, in order."
+                                    }
+                                  ],
+                                  "displayName": [
+                                    {
+                                      "language": "en",
+                                      "text": "Arguments"
                                     }
                                   ],
                                   "idShort": "Arguments",
@@ -5956,7 +6094,7 @@
                               "displayName": [
                                 {
                                   "language": "en",
-                                  "text": "Position(Needle axis) = 0"
+                                  "text": "Equals"
                                 }
                               ],
                               "idShort": "Term_00",
@@ -5986,7 +6124,7 @@
                                   "displayName": [
                                     {
                                       "language": "en",
-                                      "text": "Position(Needle axis)"
+                                      "text": "Position"
                                     }
                                   ],
                                   "idShort": "Term_00",
@@ -6017,6 +6155,12 @@
                                         {
                                           "language": "en",
                                           "text": "The subject whose property the Fluent is about: an item of Subjects."
+                                        }
+                                      ],
+                                      "displayName": [
+                                        {
+                                          "language": "en",
+                                          "text": "Needle axis"
                                         }
                                       ],
                                       "idShort": "Subject",
@@ -6063,6 +6207,12 @@
                                   ]
                                 },
                                 {
+                                  "displayName": [
+                                    {
+                                      "language": "en",
+                                      "text": "0.0"
+                                    }
+                                  ],
                                   "idShort": "Term_01",
                                   "modelType": "Property",
                                   "semanticId": {
@@ -6110,7 +6260,7 @@
                               "displayName": [
                                 {
                                   "language": "en",
-                                  "text": "Position(Needle axis) unchanged"
+                                  "text": "Unchanged"
                                 }
                               ],
                               "idShort": "Term_00",
@@ -6140,7 +6290,7 @@
                                   "displayName": [
                                     {
                                       "language": "en",
-                                      "text": "Position(Needle axis)"
+                                      "text": "Position"
                                     }
                                   ],
                                   "idShort": "Term_00",
@@ -6171,6 +6321,12 @@
                                         {
                                           "language": "en",
                                           "text": "The subject whose property the Fluent is about: an item of Subjects."
+                                        }
+                                      ],
+                                      "displayName": [
+                                        {
+                                          "language": "en",
+                                          "text": "Needle axis"
                                         }
                                       ],
                                       "idShort": "Subject",
@@ -6577,7 +6733,7 @@
                               "displayName": [
                                 {
                                   "language": "en",
-                                  "text": "Location(Delivering shuttle) = Transfer point"
+                                  "text": "Equals"
                                 }
                               ],
                               "idShort": "Term_00",
@@ -6607,7 +6763,7 @@
                                   "displayName": [
                                     {
                                       "language": "en",
-                                      "text": "Location(Delivering shuttle)"
+                                      "text": "Location"
                                     }
                                   ],
                                   "idShort": "Term_00",
@@ -6638,6 +6794,12 @@
                                         {
                                           "language": "en",
                                           "text": "The subject whose property the Fluent is about: an item of Subjects."
+                                        }
+                                      ],
+                                      "displayName": [
+                                        {
+                                          "language": "en",
+                                          "text": "Delivering shuttle"
                                         }
                                       ],
                                       "idShort": "Subject",
@@ -6684,6 +6846,12 @@
                                   ]
                                 },
                                 {
+                                  "displayName": [
+                                    {
+                                      "language": "en",
+                                      "text": "Transfer point"
+                                    }
+                                  ],
                                   "idShort": "Term_01",
                                   "modelType": "ReferenceElement",
                                   "semanticId": {
@@ -6737,7 +6905,7 @@
                               "displayName": [
                                 {
                                   "language": "en",
-                                  "text": "HeldBy(Unit received) = Delivering shuttle"
+                                  "text": "Equals"
                                 }
                               ],
                               "idShort": "Term_01",
@@ -6767,7 +6935,7 @@
                                   "displayName": [
                                     {
                                       "language": "en",
-                                      "text": "HeldBy(Unit received)"
+                                      "text": "HeldBy"
                                     }
                                   ],
                                   "idShort": "Term_00",
@@ -6798,6 +6966,12 @@
                                         {
                                           "language": "en",
                                           "text": "The subject whose property the Fluent is about: an item of Subjects."
+                                        }
+                                      ],
+                                      "displayName": [
+                                        {
+                                          "language": "en",
+                                          "text": "Unit received"
                                         }
                                       ],
                                       "idShort": "Subject",
@@ -6844,6 +7018,12 @@
                                   ]
                                 },
                                 {
+                                  "displayName": [
+                                    {
+                                      "language": "en",
+                                      "text": "Delivering shuttle"
+                                    }
+                                  ],
                                   "idShort": "Term_01",
                                   "modelType": "ReferenceElement",
                                   "semanticId": {
@@ -6939,7 +7119,7 @@
                               "displayName": [
                                 {
                                   "language": "en",
-                                  "text": "HeldBy(Unit received) := This module"
+                                  "text": "Assign"
                                 }
                               ],
                               "idShort": "Term_00",
@@ -6969,7 +7149,7 @@
                                   "displayName": [
                                     {
                                       "language": "en",
-                                      "text": "HeldBy(Unit received)"
+                                      "text": "HeldBy"
                                     }
                                   ],
                                   "idShort": "Term_00",
@@ -7000,6 +7180,12 @@
                                         {
                                           "language": "en",
                                           "text": "The subject whose property the Fluent is about: an item of Subjects."
+                                        }
+                                      ],
+                                      "displayName": [
+                                        {
+                                          "language": "en",
+                                          "text": "Unit received"
                                         }
                                       ],
                                       "idShort": "Subject",
@@ -7046,6 +7232,12 @@
                                   ]
                                 },
                                 {
+                                  "displayName": [
+                                    {
+                                      "language": "en",
+                                      "text": "This module"
+                                    }
+                                  ],
                                   "idShort": "Term_01",
                                   "modelType": "ReferenceElement",
                                   "semanticId": {
@@ -7099,7 +7291,7 @@
                               "displayName": [
                                 {
                                   "language": "en",
-                                  "text": "OccupiedBy(This module) := Unit received"
+                                  "text": "Assign"
                                 }
                               ],
                               "idShort": "Term_01",
@@ -7129,7 +7321,7 @@
                                   "displayName": [
                                     {
                                       "language": "en",
-                                      "text": "OccupiedBy(This module)"
+                                      "text": "OccupiedBy"
                                     }
                                   ],
                                   "idShort": "Term_00",
@@ -7160,6 +7352,12 @@
                                         {
                                           "language": "en",
                                           "text": "The subject whose property the Fluent is about: an item of Subjects."
+                                        }
+                                      ],
+                                      "displayName": [
+                                        {
+                                          "language": "en",
+                                          "text": "This module"
                                         }
                                       ],
                                       "idShort": "Subject",
@@ -7206,6 +7404,12 @@
                                   ]
                                 },
                                 {
+                                  "displayName": [
+                                    {
+                                      "language": "en",
+                                      "text": "Unit received"
+                                    }
+                                  ],
                                   "idShort": "Term_01",
                                   "modelType": "ReferenceElement",
                                   "semanticId": {
@@ -7273,6 +7477,12 @@
                       },
                       "value": [
                         {
+                          "displayName": [
+                            {
+                              "language": "en",
+                              "text": "2.0"
+                            }
+                          ],
                           "idShort": "Value",
                           "modelType": "Property",
                           "semanticId": {
@@ -7686,7 +7896,7 @@
                               "displayName": [
                                 {
                                   "language": "en",
-                                  "text": "Location(Collecting shuttle) = Transfer point"
+                                  "text": "Equals"
                                 }
                               ],
                               "idShort": "Term_00",
@@ -7716,7 +7926,7 @@
                                   "displayName": [
                                     {
                                       "language": "en",
-                                      "text": "Location(Collecting shuttle)"
+                                      "text": "Location"
                                     }
                                   ],
                                   "idShort": "Term_00",
@@ -7747,6 +7957,12 @@
                                         {
                                           "language": "en",
                                           "text": "The subject whose property the Fluent is about: an item of Subjects."
+                                        }
+                                      ],
+                                      "displayName": [
+                                        {
+                                          "language": "en",
+                                          "text": "Collecting shuttle"
                                         }
                                       ],
                                       "idShort": "Subject",
@@ -7793,6 +8009,12 @@
                                   ]
                                 },
                                 {
+                                  "displayName": [
+                                    {
+                                      "language": "en",
+                                      "text": "Transfer point"
+                                    }
+                                  ],
                                   "idShort": "Term_01",
                                   "modelType": "ReferenceElement",
                                   "semanticId": {
@@ -7846,7 +8068,7 @@
                               "displayName": [
                                 {
                                   "language": "en",
-                                  "text": "HeldBy(Unit released) = This module"
+                                  "text": "Equals"
                                 }
                               ],
                               "idShort": "Term_01",
@@ -7876,7 +8098,7 @@
                                   "displayName": [
                                     {
                                       "language": "en",
-                                      "text": "HeldBy(Unit released)"
+                                      "text": "HeldBy"
                                     }
                                   ],
                                   "idShort": "Term_00",
@@ -7907,6 +8129,12 @@
                                         {
                                           "language": "en",
                                           "text": "The subject whose property the Fluent is about: an item of Subjects."
+                                        }
+                                      ],
+                                      "displayName": [
+                                        {
+                                          "language": "en",
+                                          "text": "Unit released"
                                         }
                                       ],
                                       "idShort": "Subject",
@@ -7953,6 +8181,12 @@
                                   ]
                                 },
                                 {
+                                  "displayName": [
+                                    {
+                                      "language": "en",
+                                      "text": "This module"
+                                    }
+                                  ],
                                   "idShort": "Term_01",
                                   "modelType": "ReferenceElement",
                                   "semanticId": {
@@ -8006,7 +8240,7 @@
                               "displayName": [
                                 {
                                   "language": "en",
-                                  "text": "OccupiedBy(This module) = Unit released"
+                                  "text": "Equals"
                                 }
                               ],
                               "idShort": "Term_02",
@@ -8036,7 +8270,7 @@
                                   "displayName": [
                                     {
                                       "language": "en",
-                                      "text": "OccupiedBy(This module)"
+                                      "text": "OccupiedBy"
                                     }
                                   ],
                                   "idShort": "Term_00",
@@ -8067,6 +8301,12 @@
                                         {
                                           "language": "en",
                                           "text": "The subject whose property the Fluent is about: an item of Subjects."
+                                        }
+                                      ],
+                                      "displayName": [
+                                        {
+                                          "language": "en",
+                                          "text": "This module"
                                         }
                                       ],
                                       "idShort": "Subject",
@@ -8113,6 +8353,12 @@
                                   ]
                                 },
                                 {
+                                  "displayName": [
+                                    {
+                                      "language": "en",
+                                      "text": "Unit released"
+                                    }
+                                  ],
                                   "idShort": "Term_01",
                                   "modelType": "ReferenceElement",
                                   "semanticId": {
@@ -8208,7 +8454,7 @@
                               "displayName": [
                                 {
                                   "language": "en",
-                                  "text": "HeldBy(Unit released) := Collecting shuttle"
+                                  "text": "Assign"
                                 }
                               ],
                               "idShort": "Term_00",
@@ -8238,7 +8484,7 @@
                                   "displayName": [
                                     {
                                       "language": "en",
-                                      "text": "HeldBy(Unit released)"
+                                      "text": "HeldBy"
                                     }
                                   ],
                                   "idShort": "Term_00",
@@ -8269,6 +8515,12 @@
                                         {
                                           "language": "en",
                                           "text": "The subject whose property the Fluent is about: an item of Subjects."
+                                        }
+                                      ],
+                                      "displayName": [
+                                        {
+                                          "language": "en",
+                                          "text": "Unit released"
                                         }
                                       ],
                                       "idShort": "Subject",
@@ -8315,6 +8567,12 @@
                                   ]
                                 },
                                 {
+                                  "displayName": [
+                                    {
+                                      "language": "en",
+                                      "text": "Collecting shuttle"
+                                    }
+                                  ],
                                   "idShort": "Term_01",
                                   "modelType": "ReferenceElement",
                                   "semanticId": {
@@ -8368,7 +8626,7 @@
                               "displayName": [
                                 {
                                   "language": "en",
-                                  "text": "OccupiedBy(This module) cleared"
+                                  "text": "Clear"
                                 }
                               ],
                               "idShort": "Term_01",
@@ -8398,7 +8656,7 @@
                                   "displayName": [
                                     {
                                       "language": "en",
-                                      "text": "OccupiedBy(This module)"
+                                      "text": "OccupiedBy"
                                     }
                                   ],
                                   "idShort": "Term_00",
@@ -8429,6 +8687,12 @@
                                         {
                                           "language": "en",
                                           "text": "The subject whose property the Fluent is about: an item of Subjects."
+                                        }
+                                      ],
+                                      "displayName": [
+                                        {
+                                          "language": "en",
+                                          "text": "This module"
                                         }
                                       ],
                                       "idShort": "Subject",
@@ -8500,6 +8764,12 @@
                       },
                       "value": [
                         {
+                          "displayName": [
+                            {
+                              "language": "en",
+                              "text": "2.0"
+                            }
+                          ],
                           "idShort": "Value",
                           "modelType": "Property",
                           "semanticId": {

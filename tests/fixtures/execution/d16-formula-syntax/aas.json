@@ -246,7 +246,7 @@
                               "displayName": [
                                 {
                                   "language": "en",
-                                  "text": "ContentVolume(Unit) ≥ 2 +* 3"
+                                  "text": "GreaterOrEqual"
                                 }
                               ],
                               "idShort": "Term_00",
@@ -276,7 +276,7 @@
                                   "displayName": [
                                     {
                                       "language": "en",
-                                      "text": "ContentVolume(Unit)"
+                                      "text": "ContentVolume"
                                     }
                                   ],
                                   "idShort": "Term_00",
@@ -307,6 +307,12 @@
                                         {
                                           "language": "en",
                                           "text": "The subject whose property the Fluent is about: an item of Subjects."
+                                        }
+                                      ],
+                                      "displayName": [
+                                        {
+                                          "language": "en",
+                                          "text": "Unit"
                                         }
                                       ],
                                       "idShort": "Subject",
@@ -356,7 +362,7 @@
                                   "displayName": [
                                     {
                                       "language": "en",
-                                      "text": "2 +* 3"
+                                      "text": "Formula"
                                     }
                                   ],
                                   "idShort": "Term_01",
@@ -378,6 +384,12 @@
                                     {
                                       "language": "en",
                                       "text": "What the formula's $0, $1, ... stand for, in order."
+                                    }
+                                  ],
+                                  "displayName": [
+                                    {
+                                      "language": "en",
+                                      "text": "Arguments"
                                     }
                                   ],
                                   "idShort": "Arguments",

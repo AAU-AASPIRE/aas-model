@@ -33,8 +33,7 @@ from aas_model.submodel_templates.capability_description import (
     ModuleCapabilitySet, StatedProperty, StatedPropertySet,
 )
 from aas_model.submodel_templates.execution import (
-    Fluent,
-    Body, condition, ConditionSet, effect, EffectSet, EndTerms, ExecutionCost, ExecutionDuration, Exists, fluent,
+    Body, condition, ConditionSet, effect, EffectSet, EndTerms, ExecutionCost, ExecutionDuration, Exists,
     FormulaOperand, formula_fields, Not, PreTerms, QuantifiedVariable, SelfSubject, StateRelation, Subjects,
     TermValue, UnitSubject,
 )
@@ -73,9 +72,9 @@ def _boolean(x: bool) -> TermValue:
     return TermValue(value="true" if x else "false", value_type="xs:boolean")
 
 
-def _holds(name: str, meaning: str, subject: ModelReference) -> Fluent:
-    """The boolean state variable as a condition: it holds where its value is known to be true."""
-    return fluent(meaning, subject, description=name)
+def _holds(name: str, meaning: str, subject: ModelReference) -> StateRelation:
+    """The boolean state variable is known to be true: ``Equals(Fluent, True)`` (there is no bare Fluent)."""
+    return condition(meaning, subject, "eq", _boolean(True), description=name)
 
 
 def _is_false(name: str, meaning: str, subject: ModelReference) -> StateRelation:
@@ -242,7 +241,7 @@ def open_time_batch() -> Batch:
                 "Term_01": _holds("Stoppered", _lab("Stoppered"), the_unit)}),
             # Hard, over the whole plan: the unit is never spoiled.
             Constraints=GoalConstraints(constraint={"Constraint_00": AlwaysConstraint(
-                display_name={"en": "Never spoiled"},
+                description="Never spoiled",
                 Condition=ConstraintCondition(term={"Term_00": _is_false("Not spoiled", _lab("Spoiled"), the_unit)}))}),
             # Soft: the fill is in tolerance, 100 if it is not.
             Preferences=GoalPreferences(preference={"InTolerance": Preference(

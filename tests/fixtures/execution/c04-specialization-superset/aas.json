@@ -318,7 +318,7 @@
                               "displayName": [
                                 {
                                   "language": "en",
-                                  "text": "Position(This axis) ≥ 3"
+                                  "text": "GreaterOrEqual"
                                 }
                               ],
                               "idShort": "Term_00",
@@ -348,7 +348,7 @@
                                   "displayName": [
                                     {
                                       "language": "en",
-                                      "text": "Position(This axis)"
+                                      "text": "Position"
                                     }
                                   ],
                                   "idShort": "Term_00",
@@ -379,6 +379,12 @@
                                         {
                                           "language": "en",
                                           "text": "The subject whose property the Fluent is about: an item of Subjects."
+                                        }
+                                      ],
+                                      "displayName": [
+                                        {
+                                          "language": "en",
+                                          "text": "This axis"
                                         }
                                       ],
                                       "idShort": "Subject",
@@ -425,6 +431,12 @@
                                   ]
                                 },
                                 {
+                                  "displayName": [
+                                    {
+                                      "language": "en",
+                                      "text": "3.0"
+                                    }
+                                  ],
                                   "idShort": "Term_01",
                                   "modelType": "Property",
                                   "semanticId": {
@@ -493,7 +505,7 @@
                               "displayName": [
                                 {
                                   "language": "en",
-                                  "text": "Weighed(Unit moved) := false"
+                                  "text": "Assign"
                                 }
                               ],
                               "idShort": "Term_00",
@@ -523,7 +535,7 @@
                                   "displayName": [
                                     {
                                       "language": "en",
-                                      "text": "Weighed(Unit moved)"
+                                      "text": "Weighed"
                                     }
                                   ],
                                   "idShort": "Term_00",
@@ -554,6 +566,12 @@
                                         {
                                           "language": "en",
                                           "text": "The subject whose property the Fluent is about: an item of Subjects."
+                                        }
+                                      ],
+                                      "displayName": [
+                                        {
+                                          "language": "en",
+                                          "text": "Unit moved"
                                         }
                                       ],
                                       "idShort": "Subject",
@@ -600,6 +618,12 @@
                                   ]
                                 },
                                 {
+                                  "displayName": [
+                                    {
+                                      "language": "en",
+                                      "text": "False"
+                                    }
+                                  ],
                                   "idShort": "Term_01",
                                   "modelType": "Property",
                                   "semanticId": {
@@ -1162,7 +1186,7 @@
                               "displayName": [
                                 {
                                   "language": "en",
-                                  "text": "Position(Needle axis) ≥ 5"
+                                  "text": "GreaterOrEqual"
                                 }
                               ],
                               "idShort": "Term_00",
@@ -1192,7 +1216,7 @@
                                   "displayName": [
                                     {
                                       "language": "en",
-                                      "text": "Position(Needle axis)"
+                                      "text": "Position"
                                     }
                                   ],
                                   "idShort": "Term_00",
@@ -1223,6 +1247,12 @@
                                         {
                                           "language": "en",
                                           "text": "The subject whose property the Fluent is about: an item of Subjects."
+                                        }
+                                      ],
+                                      "displayName": [
+                                        {
+                                          "language": "en",
+                                          "text": "Needle axis"
                                         }
                                       ],
                                       "idShort": "Subject",
@@ -1269,6 +1299,12 @@
                                   ]
                                 },
                                 {
+                                  "displayName": [
+                                    {
+                                      "language": "en",
+                                      "text": "5.0"
+                                    }
+                                  ],
                                   "idShort": "Term_01",
                                   "modelType": "Property",
                                   "semanticId": {
@@ -1295,7 +1331,7 @@
                               "displayName": [
                                 {
                                   "language": "en",
-                                  "text": "ContentVolume(Unit moved) = 0"
+                                  "text": "Equals"
                                 }
                               ],
                               "idShort": "Term_01",
@@ -1325,7 +1361,7 @@
                                   "displayName": [
                                     {
                                       "language": "en",
-                                      "text": "ContentVolume(Unit moved)"
+                                      "text": "ContentVolume"
                                     }
                                   ],
                                   "idShort": "Term_00",
@@ -1356,6 +1392,12 @@
                                         {
                                           "language": "en",
                                           "text": "The subject whose property the Fluent is about: an item of Subjects."
+                                        }
+                                      ],
+                                      "displayName": [
+                                        {
+                                          "language": "en",
+                                          "text": "Unit moved"
                                         }
                                       ],
                                       "idShort": "Subject",
@@ -1402,6 +1444,12 @@
                                   ]
                                 },
                                 {
+                                  "displayName": [
+                                    {
+                                      "language": "en",
+                                      "text": "0.0"
+                                    }
+                                  ],
                                   "idShort": "Term_01",
                                   "modelType": "Property",
                                   "semanticId": {
@@ -1470,7 +1518,7 @@
                               "displayName": [
                                 {
                                   "language": "en",
-                                  "text": "Weighed(Unit moved) := false"
+                                  "text": "Assign"
                                 }
                               ],
                               "idShort": "Term_00",
@@ -1500,7 +1548,7 @@
                                   "displayName": [
                                     {
                                       "language": "en",
-                                      "text": "Weighed(Unit moved)"
+                                      "text": "Weighed"
                                     }
                                   ],
                                   "idShort": "Term_00",
@@ -1531,6 +1579,12 @@
                                         {
                                           "language": "en",
                                           "text": "The subject whose property the Fluent is about: an item of Subjects."
+                                        }
+                                      ],
+                                      "displayName": [
+                                        {
+                                          "language": "en",
+                                          "text": "Unit moved"
                                         }
                                       ],
                                       "idShort": "Subject",
@@ -1577,6 +1631,12 @@
                                   ]
                                 },
                                 {
+                                  "displayName": [
+                                    {
+                                      "language": "en",
+                                      "text": "False"
+                                    }
+                                  ],
                                   "idShort": "Term_01",
                                   "modelType": "Property",
                                   "semanticId": {

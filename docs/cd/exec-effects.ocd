@@ -15,57 +15,57 @@
   <CDDefinition>
     <Name>assign</Name>
     <Role>application</Role>
-    <Description>assign(fluent, value): the property has the value afterwards.</Description>
+    <Description>Display name: Assign. assign(fluent, value): the property has the value afterwards.</Description>
     <Example>End: assign(Weighed(unit), true).</Example>
   </CDDefinition>
 
   <CDDefinition>
     <Name>increase</Name>
     <Role>application</Role>
-    <Description>increase(fluent, amount): the numeric property is larger by the amount afterwards (an End effect may add a rate: the change runs continuously at that rate). With a rate and no amount, in a Process: the property grows by the rate per second.</Description>
+    <Description>Display name: Increase. increase(fluent, amount): the numeric property is larger by the amount afterwards (an End effect may add a rate: the change runs continuously at that rate). With a rate and no amount, in a Process: the property grows by the rate per second.</Description>
     <Example>End: increase(ContentVolume(unit), Volume).</Example>
   </CDDefinition>
 
   <CDDefinition>
     <Name>decrease</Name>
     <Role>application</Role>
-    <Description>decrease(fluent, amount): the numeric property is smaller by the amount afterwards (or, in a Process with a rate and no amount, falls by the rate per second).</Description>
+    <Description>Display name: Decrease. decrease(fluent, amount): the numeric property is smaller by the amount afterwards (or, in a Process with a rate and no amount, falls by the rate per second).</Description>
   </CDDefinition>
 
   <CDDefinition>
     <Name>measured</Name>
     <Role>application</Role>
-    <Description>measured(fluent): the property has a value afterwards that is not known before; which value, the action's Reply or a sensor says. It takes no operand.</Description>
+    <Description>Display name: Measured. measured(fluent): the property has a value afterwards that is not known before; which value, the action's Reply or a sensor says. It takes no operand.</Description>
     <Example>End: measured(FillWeight(unit)).</Example>
   </CDDefinition>
 
   <CDDefinition>
     <Name>clear</Name>
     <Role>application</Role>
-    <Description>clear(fluent): the property has no value afterwards (a station is occupied by no one). It takes no operand.</Description>
+    <Description>Display name: Clear. clear(fluent): the property has no value afterwards (a station is occupied by no one). It takes no operand.</Description>
   </CDDefinition>
 
   <CDDefinition>
     <Name>add</Name>
     <Role>application</Role>
-    <Description>add(fluent, element): the set-valued property contains the element afterwards.</Description>
+    <Description>Display name: Add. add(fluent, element): the set-valued property contains the element afterwards.</Description>
   </CDDefinition>
 
   <CDDefinition>
     <Name>remove</Name>
     <Role>application</Role>
-    <Description>remove(fluent, element): the set-valued property does not contain the element afterwards.</Description>
+    <Description>Display name: Remove. remove(fluent, element): the set-valued property does not contain the element afterwards.</Description>
   </CDDefinition>
 
   <CDDefinition>
     <Name>when</Name>
     <Role>application</Role>
-    <Description>when(condition, effects): the effects apply if the condition held in the state before the phase. A connective of effects.</Description>
+    <Description>Display name: When. when(condition, effects): the effects apply if the condition held in the state before the phase. A connective of effects.</Description>
   </CDDefinition>
 
   <CDDefinition>
     <Name>oneOf</Name>
     <Role>application</Role>
-    <Description>oneOf(outcome, outcome, ...): exactly one of the outcomes happens (two or more; non-deterministic); which one is known only when the action has ended. A connective of End effects, FOND's oneof.</Description>
+    <Description>Display name: OneOf. oneOf(outcome, outcome, ...): exactly one of the outcomes happens (two or more; non-deterministic); which one is known only when the action has ended. A connective of End effects, FOND's oneof.</Description>
   </CDDefinition>
 </CD>

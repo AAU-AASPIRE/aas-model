@@ -288,7 +288,7 @@
                               "displayName": [
                                 {
                                   "language": "en",
-                                  "text": "Location(This shuttle) := Target place"
+                                  "text": "Assign"
                                 }
                               ],
                               "idShort": "Term_00",
@@ -318,7 +318,7 @@
                                   "displayName": [
                                     {
                                       "language": "en",
-                                      "text": "Location(This shuttle)"
+                                      "text": "Location"
                                     }
                                   ],
                                   "idShort": "Term_00",
@@ -349,6 +349,12 @@
                                         {
                                           "language": "en",
                                           "text": "The subject whose property the Fluent is about: an item of Subjects."
+                                        }
+                                      ],
+                                      "displayName": [
+                                        {
+                                          "language": "en",
+                                          "text": "This shuttle"
                                         }
                                       ],
                                       "idShort": "Subject",
@@ -395,6 +401,12 @@
                                   ]
                                 },
                                 {
+                                  "displayName": [
+                                    {
+                                      "language": "en",
+                                      "text": "Target place"
+                                    }
+                                  ],
                                   "idShort": "Term_01",
                                   "modelType": "ReferenceElement",
                                   "semanticId": {
@@ -462,6 +474,12 @@
                       },
                       "value": [
                         {
+                          "displayName": [
+                            {
+                              "language": "en",
+                              "text": "3.0"
+                            }
+                          ],
                           "idShort": "Value",
                           "modelType": "Property",
                           "semanticId": {
@@ -498,6 +516,12 @@
                       },
                       "value": [
                         {
+                          "displayName": [
+                            {
+                              "language": "en",
+                              "text": "2.5"
+                            }
+                          ],
                           "idShort": "Value",
                           "modelType": "Property",
                           "semanticId": {

@@ -255,7 +255,7 @@
                               "displayName": [
                                 {
                                   "language": "en",
-                                  "text": "Position(This axis) unchanged"
+                                  "text": "Unchanged"
                                 }
                               ],
                               "idShort": "Term_00",
@@ -285,7 +285,7 @@
                                   "displayName": [
                                     {
                                       "language": "en",
-                                      "text": "Position(This axis)"
+                                      "text": "Position"
                                     }
                                   ],
                                   "idShort": "Term_00",
@@ -316,6 +316,12 @@
                                         {
                                           "language": "en",
                                           "text": "The subject whose property the Fluent is about: an item of Subjects."
+                                        }
+                                      ],
+                                      "displayName": [
+                                        {
+                                          "language": "en",
+                                          "text": "This axis"
                                         }
                                       ],
                                       "idShort": "Subject",

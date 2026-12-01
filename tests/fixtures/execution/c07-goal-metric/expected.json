@@ -3,7 +3,7 @@
   "goal": {
     "aas": "https://smartproductionlab.aau.dk/aas/fixtures/c07-goal-metric/batch",
     "subjects": [{"name": "The unit", "standsFor": "https://smartproductionlab.aau.dk/Product"}],
-    "condition": [{"fluent": {"subject": {"subject": 0}, "property": "lab:Weighed"}}],
+    "condition": [{"condition": {"op": "eq", "args": [{"fluent": {"subject": {"subject": 0}, "property": "lab:Weighed"}}, {"boolean": true}]}}],
     "preferences": [
       {
         "id": "InTolerance",

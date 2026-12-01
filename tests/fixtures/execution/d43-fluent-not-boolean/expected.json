@@ -1,9 +1,0 @@
-{
-  "findings": [
-    {
-      "code": "fluent.not-boolean",
-      "severity": "error",
-      "path": "CapabilityDescription/AuxiliaryCapabilities/Dosing/CapabilityRelations/ConditionSet/Pre/Term_00"
-    }
-  ]
-}

@@ -266,7 +266,7 @@
                           "displayName": [
                             {
                               "language": "en",
-                              "text": "not"
+                              "text": "Not"
                             }
                           ],
                           "idShort": "Term_00",
@@ -302,7 +302,7 @@
                               "displayName": [
                                 {
                                   "language": "en",
-                                  "text": "exists Any unit"
+                                  "text": "Exists"
                                 }
                               ],
                               "idShort": "Term_00",
@@ -363,6 +363,12 @@
                                   }
                                 },
                                 {
+                                  "displayName": [
+                                    {
+                                      "language": "en",
+                                      "text": "Body"
+                                    }
+                                  ],
                                   "idShort": "Body",
                                   "modelType": "SubmodelElementCollection",
                                   "semanticId": {
@@ -385,7 +391,7 @@
                                       "displayName": [
                                         {
                                           "language": "en",
-                                          "text": "HeldBy(Any unit) = This station"
+                                          "text": "Equals"
                                         }
                                       ],
                                       "idShort": "Term_00",
@@ -415,7 +421,7 @@
                                           "displayName": [
                                             {
                                               "language": "en",
-                                              "text": "HeldBy(Any unit)"
+                                              "text": "HeldBy"
                                             }
                                           ],
                                           "idShort": "Term_00",
@@ -446,6 +452,12 @@
                                                 {
                                                   "language": "en",
                                                   "text": "The subject whose property the Fluent is about: an item of Subjects."
+                                                }
+                                              ],
+                                              "displayName": [
+                                                {
+                                                  "language": "en",
+                                                  "text": "Any unit"
                                                 }
                                               ],
                                               "idShort": "Subject",
@@ -500,6 +512,12 @@
                                           ]
                                         },
                                         {
+                                          "displayName": [
+                                            {
+                                              "language": "en",
+                                              "text": "This station"
+                                            }
+                                          ],
                                           "idShort": "Term_01",
                                           "modelType": "ReferenceElement",
                                           "semanticId": {

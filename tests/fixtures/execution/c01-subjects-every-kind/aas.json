@@ -496,7 +496,7 @@
                               "displayName": [
                                 {
                                   "language": "en",
-                                  "text": "HeldBy(Unit being filled) = Delivering shuttle"
+                                  "text": "Equals"
                                 }
                               ],
                               "idShort": "Term_00",
@@ -526,7 +526,7 @@
                                   "displayName": [
                                     {
                                       "language": "en",
-                                      "text": "HeldBy(Unit being filled)"
+                                      "text": "HeldBy"
                                     }
                                   ],
                                   "idShort": "Term_00",
@@ -557,6 +557,12 @@
                                         {
                                           "language": "en",
                                           "text": "The subject whose property the Fluent is about: an item of Subjects."
+                                        }
+                                      ],
+                                      "displayName": [
+                                        {
+                                          "language": "en",
+                                          "text": "Unit being filled"
                                         }
                                       ],
                                       "idShort": "Subject",
@@ -603,6 +609,12 @@
                                   ]
                                 },
                                 {
+                                  "displayName": [
+                                    {
+                                      "language": "en",
+                                      "text": "Delivering shuttle"
+                                    }
+                                  ],
                                   "idShort": "Term_01",
                                   "modelType": "ReferenceElement",
                                   "semanticId": {

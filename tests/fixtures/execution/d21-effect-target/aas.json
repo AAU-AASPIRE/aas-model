@@ -246,7 +246,7 @@
                               "displayName": [
                                 {
                                   "language": "en",
-                                  "text": "ContentVolume(This module) := 1"
+                                  "text": "Assign"
                                 }
                               ],
                               "idShort": "Term_00",
@@ -276,7 +276,7 @@
                                   "displayName": [
                                     {
                                       "language": "en",
-                                      "text": "ContentVolume(This module)"
+                                      "text": "ContentVolume"
                                     }
                                   ],
                                   "idShort": "Term_00",
@@ -307,6 +307,12 @@
                                         {
                                           "language": "en",
                                           "text": "The subject whose property the Fluent is about: an item of Subjects."
+                                        }
+                                      ],
+                                      "displayName": [
+                                        {
+                                          "language": "en",
+                                          "text": "This module"
                                         }
                                       ],
                                       "idShort": "Subject",
@@ -353,6 +359,12 @@
                                   ]
                                 },
                                 {
+                                  "displayName": [
+                                    {
+                                      "language": "en",
+                                      "text": "1.0"
+                                    }
+                                  ],
                                   "idShort": "Term_01",
                                   "modelType": "Property",
                                   "semanticId": {

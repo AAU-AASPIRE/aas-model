@@ -436,7 +436,7 @@
                               "displayName": [
                                 {
                                   "language": "en",
-                                  "text": "Position(This axis) := Position at Speed"
+                                  "text": "Assign"
                                 }
                               ],
                               "idShort": "Term_00",
@@ -466,7 +466,7 @@
                                   "displayName": [
                                     {
                                       "language": "en",
-                                      "text": "Position(This axis)"
+                                      "text": "Position"
                                     }
                                   ],
                                   "idShort": "Term_00",
@@ -497,6 +497,12 @@
                                         {
                                           "language": "en",
                                           "text": "The subject whose property the Fluent is about: an item of Subjects."
+                                        }
+                                      ],
+                                      "displayName": [
+                                        {
+                                          "language": "en",
+                                          "text": "This axis"
                                         }
                                       ],
                                       "idShort": "Subject",
@@ -543,6 +549,12 @@
                                   ]
                                 },
                                 {
+                                  "displayName": [
+                                    {
+                                      "language": "en",
+                                      "text": "Position"
+                                    }
+                                  ],
                                   "idShort": "Term_01",
                                   "modelType": "ReferenceElement",
                                   "semanticId": {
@@ -581,6 +593,12 @@
                                   }
                                 },
                                 {
+                                  "displayName": [
+                                    {
+                                      "language": "en",
+                                      "text": "Speed"
+                                    }
+                                  ],
                                   "idShort": "Rate",
                                   "modelType": "ReferenceElement",
                                   "semanticId": {

@@ -477,7 +477,7 @@
                               "displayName": [
                                 {
                                   "language": "en",
-                                  "text": "Position(This axis) ≥ min(NestPosition, 80) - RimHeight"
+                                  "text": "GreaterOrEqual"
                                 }
                               ],
                               "idShort": "Term_00",
@@ -507,7 +507,7 @@
                                   "displayName": [
                                     {
                                       "language": "en",
-                                      "text": "Position(This axis)"
+                                      "text": "Position"
                                     }
                                   ],
                                   "idShort": "Term_00",
@@ -538,6 +538,12 @@
                                         {
                                           "language": "en",
                                           "text": "The subject whose property the Fluent is about: an item of Subjects."
+                                        }
+                                      ],
+                                      "displayName": [
+                                        {
+                                          "language": "en",
+                                          "text": "This axis"
                                         }
                                       ],
                                       "idShort": "Subject",
@@ -587,7 +593,7 @@
                                   "displayName": [
                                     {
                                       "language": "en",
-                                      "text": "min(NestPosition, 80) - RimHeight"
+                                      "text": "Formula"
                                     }
                                   ],
                                   "idShort": "Term_01",
@@ -609,6 +615,12 @@
                                     {
                                       "language": "en",
                                       "text": "What the formula's $0, $1, ... stand for, in order."
+                                    }
+                                  ],
+                                  "displayName": [
+                                    {
+                                      "language": "en",
+                                      "text": "Arguments"
                                     }
                                   ],
                                   "idShort": "Arguments",
@@ -770,7 +782,7 @@
                           "displayName": [
                             {
                               "language": "en",
-                              "text": "max(2, Volume / FlowRate, 0.5)"
+                              "text": "Formula"
                             }
                           ],
                           "idShort": "Formula",
@@ -792,6 +804,12 @@
                             {
                               "language": "en",
                               "text": "What the formula's $0, $1, ... stand for, in order."
+                            }
+                          ],
+                          "displayName": [
+                            {
+                              "language": "en",
+                              "text": "Arguments"
                             }
                           ],
                           "idShort": "Arguments",

@@ -246,7 +246,7 @@
                               "displayName": [
                                 {
                                   "language": "en",
-                                  "text": "ContentVolume(Unit being filled) = 0"
+                                  "text": "Equals"
                                 }
                               ],
                               "idShort": "Term_00",
@@ -276,7 +276,7 @@
                                   "displayName": [
                                     {
                                       "language": "en",
-                                      "text": "ContentVolume(Unit being filled)"
+                                      "text": "ContentVolume"
                                     }
                                   ],
                                   "idShort": "Term_00",
@@ -309,6 +309,12 @@
                                           "text": "The subject whose property the Fluent is about: an item of Subjects."
                                         }
                                       ],
+                                      "displayName": [
+                                        {
+                                          "language": "en",
+                                          "text": "Unit being filled"
+                                        }
+                                      ],
                                       "idShort": "Subject",
                                       "modelType": "ReferenceElement",
                                       "semanticId": {
@@ -353,6 +359,12 @@
                                   ]
                                 },
                                 {
+                                  "displayName": [
+                                    {
+                                      "language": "en",
+                                      "text": "0.0"
+                                    }
+                                  ],
                                   "idShort": "Term_01",
                                   "modelType": "Property",
                                   "semanticId": {
@@ -379,7 +391,7 @@
                               "displayName": [
                                 {
                                   "language": "en",
-                                  "text": "Weighed(Unit being filled) = false"
+                                  "text": "Equals"
                                 }
                               ],
                               "idShort": "Term_01",
@@ -409,7 +421,7 @@
                                   "displayName": [
                                     {
                                       "language": "en",
-                                      "text": "Weighed(Unit being filled)"
+                                      "text": "Weighed"
                                     }
                                   ],
                                   "idShort": "Term_00",
@@ -442,6 +454,12 @@
                                           "text": "The subject whose property the Fluent is about: an item of Subjects."
                                         }
                                       ],
+                                      "displayName": [
+                                        {
+                                          "language": "en",
+                                          "text": "Unit being filled"
+                                        }
+                                      ],
                                       "idShort": "Subject",
                                       "modelType": "ReferenceElement",
                                       "semanticId": {
@@ -486,6 +504,12 @@
                                   ]
                                 },
                                 {
+                                  "displayName": [
+                                    {
+                                      "language": "en",
+                                      "text": "False"
+                                    }
+                                  ],
                                   "idShort": "Term_01",
                                   "modelType": "Property",
                                   "semanticId": {
@@ -512,7 +536,7 @@
                               "displayName": [
                                 {
                                   "language": "en",
-                                  "text": "and"
+                                  "text": "And"
                                 }
                               ],
                               "idShort": "Term_02",
@@ -548,7 +572,7 @@
                                   "displayName": [
                                     {
                                       "language": "en",
-                                      "text": "Stoppered(Unit being filled) = false"
+                                      "text": "Equals"
                                     }
                                   ],
                                   "idShort": "Term_00",
@@ -578,7 +602,7 @@
                                       "displayName": [
                                         {
                                           "language": "en",
-                                          "text": "Stoppered(Unit being filled)"
+                                          "text": "Stoppered"
                                         }
                                       ],
                                       "idShort": "Term_00",
@@ -611,6 +635,12 @@
                                               "text": "The subject whose property the Fluent is about: an item of Subjects."
                                             }
                                           ],
+                                          "displayName": [
+                                            {
+                                              "language": "en",
+                                              "text": "Unit being filled"
+                                            }
+                                          ],
                                           "idShort": "Subject",
                                           "modelType": "ReferenceElement",
                                           "semanticId": {
@@ -655,6 +685,12 @@
                                       ]
                                     },
                                     {
+                                      "displayName": [
+                                        {
+                                          "language": "en",
+                                          "text": "False"
+                                        }
+                                      ],
                                       "idShort": "Term_01",
                                       "modelType": "Property",
                                       "semanticId": {
@@ -681,7 +717,7 @@
                                   "displayName": [
                                     {
                                       "language": "en",
-                                      "text": "Capped(Unit being filled) = false"
+                                      "text": "Equals"
                                     }
                                   ],
                                   "idShort": "Term_01",
@@ -711,7 +747,7 @@
                                       "displayName": [
                                         {
                                           "language": "en",
-                                          "text": "Capped(Unit being filled)"
+                                          "text": "Capped"
                                         }
                                       ],
                                       "idShort": "Term_00",
@@ -744,6 +780,12 @@
                                               "text": "The subject whose property the Fluent is about: an item of Subjects."
                                             }
                                           ],
+                                          "displayName": [
+                                            {
+                                              "language": "en",
+                                              "text": "Unit being filled"
+                                            }
+                                          ],
                                           "idShort": "Subject",
                                           "modelType": "ReferenceElement",
                                           "semanticId": {
@@ -788,6 +830,12 @@
                                       ]
                                     },
                                     {
+                                      "displayName": [
+                                        {
+                                          "language": "en",
+                                          "text": "False"
+                                        }
+                                      ],
                                       "idShort": "Term_01",
                                       "modelType": "Property",
                                       "semanticId": {

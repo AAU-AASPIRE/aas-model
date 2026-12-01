@@ -461,7 +461,7 @@
                               "displayName": [
                                 {
                                   "language": "en",
-                                  "text": "ContentVolume(Unit dosed into) += Volume at FlowRate"
+                                  "text": "Increase"
                                 }
                               ],
                               "idShort": "Term_00",
@@ -491,7 +491,7 @@
                                   "displayName": [
                                     {
                                       "language": "en",
-                                      "text": "ContentVolume(Unit dosed into)"
+                                      "text": "ContentVolume"
                                     }
                                   ],
                                   "idShort": "Term_00",
@@ -522,6 +522,12 @@
                                         {
                                           "language": "en",
                                           "text": "The subject whose property the Fluent is about: an item of Subjects."
+                                        }
+                                      ],
+                                      "displayName": [
+                                        {
+                                          "language": "en",
+                                          "text": "Unit dosed into"
                                         }
                                       ],
                                       "idShort": "Subject",
@@ -568,6 +574,12 @@
                                   ]
                                 },
                                 {
+                                  "displayName": [
+                                    {
+                                      "language": "en",
+                                      "text": "Volume"
+                                    }
+                                  ],
                                   "idShort": "Term_01",
                                   "modelType": "ReferenceElement",
                                   "semanticId": {
@@ -606,6 +618,12 @@
                                   }
                                 },
                                 {
+                                  "displayName": [
+                                    {
+                                      "language": "en",
+                                      "text": "FlowRate"
+                                    }
+                                  ],
                                   "idShort": "Rate",
                                   "modelType": "ReferenceElement",
                                   "semanticId": {
@@ -655,7 +673,7 @@
                               "displayName": [
                                 {
                                   "language": "en",
-                                  "text": "Weighed(Unit dosed into) := false"
+                                  "text": "Assign"
                                 }
                               ],
                               "idShort": "Term_01",
@@ -685,7 +703,7 @@
                                   "displayName": [
                                     {
                                       "language": "en",
-                                      "text": "Weighed(Unit dosed into)"
+                                      "text": "Weighed"
                                     }
                                   ],
                                   "idShort": "Term_00",
@@ -716,6 +734,12 @@
                                         {
                                           "language": "en",
                                           "text": "The subject whose property the Fluent is about: an item of Subjects."
+                                        }
+                                      ],
+                                      "displayName": [
+                                        {
+                                          "language": "en",
+                                          "text": "Unit dosed into"
                                         }
                                       ],
                                       "idShort": "Subject",
@@ -762,6 +786,12 @@
                                   ]
                                 },
                                 {
+                                  "displayName": [
+                                    {
+                                      "language": "en",
+                                      "text": "False"
+                                    }
+                                  ],
                                   "idShort": "Term_01",
                                   "modelType": "Property",
                                   "semanticId": {

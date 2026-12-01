@@ -362,7 +362,7 @@
                               "displayName": [
                                 {
                                   "language": "en",
-                                  "text": "Position(This axis) ≥ NestPosition - RimHeight + 2 · pi"
+                                  "text": "GreaterOrEqual"
                                 }
                               ],
                               "idShort": "Term_00",
@@ -392,7 +392,7 @@
                                   "displayName": [
                                     {
                                       "language": "en",
-                                      "text": "Position(This axis)"
+                                      "text": "Position"
                                     }
                                   ],
                                   "idShort": "Term_00",
@@ -423,6 +423,12 @@
                                         {
                                           "language": "en",
                                           "text": "The subject whose property the Fluent is about: an item of Subjects."
+                                        }
+                                      ],
+                                      "displayName": [
+                                        {
+                                          "language": "en",
+                                          "text": "This axis"
                                         }
                                       ],
                                       "idShort": "Subject",
@@ -472,7 +478,7 @@
                                   "displayName": [
                                     {
                                       "language": "en",
-                                      "text": "NestPosition - RimHeight + 2 · pi"
+                                      "text": "Formula"
                                     }
                                   ],
                                   "idShort": "Term_01",
@@ -494,6 +500,12 @@
                                     {
                                       "language": "en",
                                       "text": "What the formula's $0, $1, ... stand for, in order."
+                                    }
+                                  ],
+                                  "displayName": [
+                                    {
+                                      "language": "en",
+                                      "text": "Arguments"
                                     }
                                   ],
                                   "idShort": "Arguments",

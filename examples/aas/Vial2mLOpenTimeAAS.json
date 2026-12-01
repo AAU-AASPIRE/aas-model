@@ -1565,7 +1565,7 @@
                           "displayName": [
                             {
                               "language": "en",
-                              "text": "Stoppered(Unit) = false"
+                              "text": "Equals"
                             }
                           ],
                           "idShort": "Term_00",
@@ -1595,7 +1595,7 @@
                               "displayName": [
                                 {
                                   "language": "en",
-                                  "text": "Stoppered(Unit)"
+                                  "text": "Stoppered"
                                 }
                               ],
                               "idShort": "Term_00",
@@ -1626,6 +1626,12 @@
                                     {
                                       "language": "en",
                                       "text": "The subject whose property the Fluent is about: an item of Subjects."
+                                    }
+                                  ],
+                                  "displayName": [
+                                    {
+                                      "language": "en",
+                                      "text": "Unit"
                                     }
                                   ],
                                   "idShort": "Subject",
@@ -1672,6 +1678,12 @@
                               ]
                             },
                             {
+                              "displayName": [
+                                {
+                                  "language": "en",
+                                  "text": "False"
+                                }
+                              ],
                               "idShort": "Term_01",
                               "modelType": "Property",
                               "semanticId": {
@@ -1719,7 +1731,7 @@
                           "displayName": [
                             {
                               "language": "en",
-                              "text": "OpenTime(Unit) += OpenRate per second"
+                              "text": "Increase"
                             }
                           ],
                           "idShort": "Term_00",
@@ -1749,7 +1761,7 @@
                               "displayName": [
                                 {
                                   "language": "en",
-                                  "text": "OpenTime(Unit)"
+                                  "text": "OpenTime"
                                 }
                               ],
                               "idShort": "Term_00",
@@ -1780,6 +1792,12 @@
                                     {
                                       "language": "en",
                                       "text": "The subject whose property the Fluent is about: an item of Subjects."
+                                    }
+                                  ],
+                                  "displayName": [
+                                    {
+                                      "language": "en",
+                                      "text": "Unit"
                                     }
                                   ],
                                   "idShort": "Subject",
@@ -1826,6 +1844,12 @@
                               ]
                             },
                             {
+                              "displayName": [
+                                {
+                                  "language": "en",
+                                  "text": "OpenRate"
+                                }
+                              ],
                               "idShort": "Rate",
                               "modelType": "ReferenceElement",
                               "semanticId": {
@@ -2007,7 +2031,7 @@
                           "displayName": [
                             {
                               "language": "en",
-                              "text": "OpenTime(Unit) > MaxOpenTime"
+                              "text": "Greater"
                             }
                           ],
                           "idShort": "Term_00",
@@ -2037,7 +2061,7 @@
                               "displayName": [
                                 {
                                   "language": "en",
-                                  "text": "OpenTime(Unit)"
+                                  "text": "OpenTime"
                                 }
                               ],
                               "idShort": "Term_00",
@@ -2068,6 +2092,12 @@
                                     {
                                       "language": "en",
                                       "text": "The subject whose property the Fluent is about: an item of Subjects."
+                                    }
+                                  ],
+                                  "displayName": [
+                                    {
+                                      "language": "en",
+                                      "text": "Unit"
                                     }
                                   ],
                                   "idShort": "Subject",
@@ -2114,6 +2144,12 @@
                               ]
                             },
                             {
+                              "displayName": [
+                                {
+                                  "language": "en",
+                                  "text": "MaxOpenTime"
+                                }
+                              ],
                               "idShort": "Term_01",
                               "modelType": "ReferenceElement",
                               "semanticId": {
@@ -2167,7 +2203,7 @@
                           "displayName": [
                             {
                               "language": "en",
-                              "text": "Stoppered(Unit) = false"
+                              "text": "Equals"
                             }
                           ],
                           "idShort": "Term_01",
@@ -2197,7 +2233,7 @@
                               "displayName": [
                                 {
                                   "language": "en",
-                                  "text": "Stoppered(Unit)"
+                                  "text": "Stoppered"
                                 }
                               ],
                               "idShort": "Term_00",
@@ -2228,6 +2264,12 @@
                                     {
                                       "language": "en",
                                       "text": "The subject whose property the Fluent is about: an item of Subjects."
+                                    }
+                                  ],
+                                  "displayName": [
+                                    {
+                                      "language": "en",
+                                      "text": "Unit"
                                     }
                                   ],
                                   "idShort": "Subject",
@@ -2274,6 +2316,12 @@
                               ]
                             },
                             {
+                              "displayName": [
+                                {
+                                  "language": "en",
+                                  "text": "False"
+                                }
+                              ],
                               "idShort": "Term_01",
                               "modelType": "Property",
                               "semanticId": {
@@ -2321,7 +2369,7 @@
                           "displayName": [
                             {
                               "language": "en",
-                              "text": "Spoiled(Unit) := true"
+                              "text": "Assign"
                             }
                           ],
                           "idShort": "Term_00",
@@ -2351,7 +2399,7 @@
                               "displayName": [
                                 {
                                   "language": "en",
-                                  "text": "Spoiled(Unit)"
+                                  "text": "Spoiled"
                                 }
                               ],
                               "idShort": "Term_00",
@@ -2382,6 +2430,12 @@
                                     {
                                       "language": "en",
                                       "text": "The subject whose property the Fluent is about: an item of Subjects."
+                                    }
+                                  ],
+                                  "displayName": [
+                                    {
+                                      "language": "en",
+                                      "text": "Unit"
                                     }
                                   ],
                                   "idShort": "Subject",
@@ -2428,6 +2482,12 @@
                               ]
                             },
                             {
+                              "displayName": [
+                                {
+                                  "language": "en",
+                                  "text": "True"
+                                }
+                              ],
                               "idShort": "Term_01",
                               "modelType": "Property",
                               "semanticId": {

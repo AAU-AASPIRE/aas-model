@@ -15,7 +15,7 @@
           ]
         }
       },
-      {"fluent": {"subject": {"subject": 0}, "property": "lab:Weighed"}}
+      {"condition": {"op": "eq", "args": [{"fluent": {"subject": {"subject": 0}, "property": "lab:Weighed"}}, {"boolean": true}]}}
     ]
   },
   "knowledge": [],

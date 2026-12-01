@@ -246,7 +246,7 @@
                               "displayName": [
                                 {
                                   "language": "en",
-                                  "text": "InnerDiameter(Unit) ≤ ContentVolume · FillWeight"
+                                  "text": "LessOrEqual"
                                 }
                               ],
                               "idShort": "Term_00",
@@ -276,7 +276,7 @@
                                   "displayName": [
                                     {
                                       "language": "en",
-                                      "text": "InnerDiameter(Unit)"
+                                      "text": "InnerDiameter"
                                     }
                                   ],
                                   "idShort": "Term_00",
@@ -307,6 +307,12 @@
                                         {
                                           "language": "en",
                                           "text": "The subject whose property the Fluent is about: an item of Subjects."
+                                        }
+                                      ],
+                                      "displayName": [
+                                        {
+                                          "language": "en",
+                                          "text": "Unit"
                                         }
                                       ],
                                       "idShort": "Subject",
@@ -356,7 +362,7 @@
                                   "displayName": [
                                     {
                                       "language": "en",
-                                      "text": "ContentVolume · FillWeight"
+                                      "text": "Formula"
                                     }
                                   ],
                                   "idShort": "Term_01",
@@ -378,6 +384,12 @@
                                     {
                                       "language": "en",
                                       "text": "What the formula's $0, $1, ... stand for, in order."
+                                    }
+                                  ],
+                                  "displayName": [
+                                    {
+                                      "language": "en",
+                                      "text": "Arguments"
                                     }
                                   ],
                                   "idShort": "Arguments",
@@ -575,7 +587,7 @@
                               "displayName": [
                                 {
                                   "language": "en",
-                                  "text": "ContentVolume(Unit) += 1"
+                                  "text": "Increase"
                                 }
                               ],
                               "idShort": "Term_00",
@@ -605,7 +617,7 @@
                                   "displayName": [
                                     {
                                       "language": "en",
-                                      "text": "ContentVolume(Unit)"
+                                      "text": "ContentVolume"
                                     }
                                   ],
                                   "idShort": "Term_00",
@@ -638,6 +650,12 @@
                                           "text": "The subject whose property the Fluent is about: an item of Subjects."
                                         }
                                       ],
+                                      "displayName": [
+                                        {
+                                          "language": "en",
+                                          "text": "Unit"
+                                        }
+                                      ],
                                       "idShort": "Subject",
                                       "modelType": "ReferenceElement",
                                       "semanticId": {
@@ -682,6 +700,12 @@
                                   ]
                                 },
                                 {
+                                  "displayName": [
+                                    {
+                                      "language": "en",
+                                      "text": "1.0"
+                                    }
+                                  ],
                                   "idShort": "Term_01",
                                   "modelType": "Property",
                                   "semanticId": {
@@ -708,7 +732,7 @@
                               "displayName": [
                                 {
                                   "language": "en",
-                                  "text": "FillWeight(Unit) := 2"
+                                  "text": "Assign"
                                 }
                               ],
                               "idShort": "Term_01",
@@ -738,7 +762,7 @@
                                   "displayName": [
                                     {
                                       "language": "en",
-                                      "text": "FillWeight(Unit)"
+                                      "text": "FillWeight"
                                     }
                                   ],
                                   "idShort": "Term_00",
@@ -771,6 +795,12 @@
                                           "text": "The subject whose property the Fluent is about: an item of Subjects."
                                         }
                                       ],
+                                      "displayName": [
+                                        {
+                                          "language": "en",
+                                          "text": "Unit"
+                                        }
+                                      ],
                                       "idShort": "Subject",
                                       "modelType": "ReferenceElement",
                                       "semanticId": {
@@ -815,6 +845,12 @@
                                   ]
                                 },
                                 {
+                                  "displayName": [
+                                    {
+                                      "language": "en",
+                                      "text": "2.0"
+                                    }
+                                  ],
                                   "idShort": "Term_01",
                                   "modelType": "Property",
                                   "semanticId": {

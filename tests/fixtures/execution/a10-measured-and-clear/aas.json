@@ -288,7 +288,7 @@
                               "displayName": [
                                 {
                                   "language": "en",
-                                  "text": "FillWeight(Unit on the scale) measured"
+                                  "text": "Measured"
                                 }
                               ],
                               "idShort": "Term_00",
@@ -318,7 +318,7 @@
                                   "displayName": [
                                     {
                                       "language": "en",
-                                      "text": "FillWeight(Unit on the scale)"
+                                      "text": "FillWeight"
                                     }
                                   ],
                                   "idShort": "Term_00",
@@ -349,6 +349,12 @@
                                         {
                                           "language": "en",
                                           "text": "The subject whose property the Fluent is about: an item of Subjects."
+                                        }
+                                      ],
+                                      "displayName": [
+                                        {
+                                          "language": "en",
+                                          "text": "Unit on the scale"
                                         }
                                       ],
                                       "idShort": "Subject",
@@ -406,7 +412,7 @@
                               "displayName": [
                                 {
                                   "language": "en",
-                                  "text": "OccupiedBy(This device) cleared"
+                                  "text": "Clear"
                                 }
                               ],
                               "idShort": "Term_01",
@@ -436,7 +442,7 @@
                                   "displayName": [
                                     {
                                       "language": "en",
-                                      "text": "OccupiedBy(This device)"
+                                      "text": "OccupiedBy"
                                     }
                                   ],
                                   "idShort": "Term_00",
@@ -467,6 +473,12 @@
                                         {
                                           "language": "en",
                                           "text": "The subject whose property the Fluent is about: an item of Subjects."
+                                        }
+                                      ],
+                                      "displayName": [
+                                        {
+                                          "language": "en",
+                                          "text": "This device"
                                         }
                                       ],
                                       "idShort": "Subject",

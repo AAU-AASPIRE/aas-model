@@ -437,7 +437,7 @@
                               "displayName": [
                                 {
                                   "language": "en",
-                                  "text": "HeldBy(Unit being stoppered) = This press"
+                                  "text": "Equals"
                                 }
                               ],
                               "idShort": "Term_00",
@@ -467,7 +467,7 @@
                                   "displayName": [
                                     {
                                       "language": "en",
-                                      "text": "HeldBy(Unit being stoppered)"
+                                      "text": "HeldBy"
                                     }
                                   ],
                                   "idShort": "Term_00",
@@ -498,6 +498,12 @@
                                         {
                                           "language": "en",
                                           "text": "The subject whose property the Fluent is about: an item of Subjects."
+                                        }
+                                      ],
+                                      "displayName": [
+                                        {
+                                          "language": "en",
+                                          "text": "Unit being stoppered"
                                         }
                                       ],
                                       "idShort": "Subject",
@@ -544,6 +550,12 @@
                                   ]
                                 },
                                 {
+                                  "displayName": [
+                                    {
+                                      "language": "en",
+                                      "text": "This press"
+                                    }
+                                  ],
                                   "idShort": "Term_01",
                                   "modelType": "ReferenceElement",
                                   "semanticId": {
@@ -597,7 +609,7 @@
                               "displayName": [
                                 {
                                   "language": "en",
-                                  "text": "Stoppered(Unit being stoppered) = false"
+                                  "text": "Equals"
                                 }
                               ],
                               "idShort": "Term_01",
@@ -627,7 +639,7 @@
                                   "displayName": [
                                     {
                                       "language": "en",
-                                      "text": "Stoppered(Unit being stoppered)"
+                                      "text": "Stoppered"
                                     }
                                   ],
                                   "idShort": "Term_00",
@@ -658,6 +670,12 @@
                                         {
                                           "language": "en",
                                           "text": "The subject whose property the Fluent is about: an item of Subjects."
+                                        }
+                                      ],
+                                      "displayName": [
+                                        {
+                                          "language": "en",
+                                          "text": "Unit being stoppered"
                                         }
                                       ],
                                       "idShort": "Subject",
@@ -704,6 +722,12 @@
                                   ]
                                 },
                                 {
+                                  "displayName": [
+                                    {
+                                      "language": "en",
+                                      "text": "False"
+                                    }
+                                  ],
                                   "idShort": "Term_01",
                                   "modelType": "Property",
                                   "semanticId": {
@@ -772,7 +796,7 @@
                               "displayName": [
                                 {
                                   "language": "en",
-                                  "text": "Stoppered(Unit being stoppered) := true"
+                                  "text": "Assign"
                                 }
                               ],
                               "idShort": "Term_00",
@@ -802,7 +826,7 @@
                                   "displayName": [
                                     {
                                       "language": "en",
-                                      "text": "Stoppered(Unit being stoppered)"
+                                      "text": "Stoppered"
                                     }
                                   ],
                                   "idShort": "Term_00",
@@ -833,6 +857,12 @@
                                         {
                                           "language": "en",
                                           "text": "The subject whose property the Fluent is about: an item of Subjects."
+                                        }
+                                      ],
+                                      "displayName": [
+                                        {
+                                          "language": "en",
+                                          "text": "Unit being stoppered"
                                         }
                                       ],
                                       "idShort": "Subject",
@@ -879,6 +909,12 @@
                                   ]
                                 },
                                 {
+                                  "displayName": [
+                                    {
+                                      "language": "en",
+                                      "text": "True"
+                                    }
+                                  ],
                                   "idShort": "Term_01",
                                   "modelType": "Property",
                                   "semanticId": {
@@ -922,7 +958,7 @@
                           "displayName": [
                             {
                               "language": "en",
-                              "text": "max(2, Stroke / Speed)"
+                              "text": "Formula"
                             }
                           ],
                           "idShort": "Formula",
@@ -944,6 +980,12 @@
                             {
                               "language": "en",
                               "text": "What the formula's $0, $1, ... stand for, in order."
+                            }
+                          ],
+                          "displayName": [
+                            {
+                              "language": "en",
+                              "text": "Arguments"
                             }
                           ],
                           "idShort": "Arguments",
@@ -1090,7 +1132,7 @@
                           "displayName": [
                             {
                               "language": "en",
-                              "text": "Stroke / Speed + 1"
+                              "text": "Formula"
                             }
                           ],
                           "idShort": "Formula",
@@ -1112,6 +1154,12 @@
                             {
                               "language": "en",
                               "text": "What the formula's $0, $1, ... stand for, in order."
+                            }
+                          ],
+                          "displayName": [
+                            {
+                              "language": "en",
+                              "text": "Arguments"
                             }
                           ],
                           "idShort": "Arguments",
@@ -1477,7 +1525,7 @@
                           "displayName": [
                             {
                               "language": "en",
-                              "text": "not"
+                              "text": "Not"
                             }
                           ],
                           "idShort": "Term_00",
@@ -1513,7 +1561,7 @@
                               "displayName": [
                                 {
                                   "language": "en",
-                                  "text": "exists Any unit"
+                                  "text": "Exists"
                                 }
                               ],
                               "idShort": "Term_00",
@@ -1574,6 +1622,12 @@
                                   }
                                 },
                                 {
+                                  "displayName": [
+                                    {
+                                      "language": "en",
+                                      "text": "Body"
+                                    }
+                                  ],
                                   "idShort": "Body",
                                   "modelType": "SubmodelElementCollection",
                                   "semanticId": {
@@ -1596,7 +1650,7 @@
                                       "displayName": [
                                         {
                                           "language": "en",
-                                          "text": "HeldBy(Any unit) = This press"
+                                          "text": "Equals"
                                         }
                                       ],
                                       "idShort": "Term_00",
@@ -1626,7 +1680,7 @@
                                           "displayName": [
                                             {
                                               "language": "en",
-                                              "text": "HeldBy(Any unit)"
+                                              "text": "HeldBy"
                                             }
                                           ],
                                           "idShort": "Term_00",
@@ -1657,6 +1711,12 @@
                                                 {
                                                   "language": "en",
                                                   "text": "The subject whose property the Fluent is about: an item of Subjects."
+                                                }
+                                              ],
+                                              "displayName": [
+                                                {
+                                                  "language": "en",
+                                                  "text": "Any unit"
                                                 }
                                               ],
                                               "idShort": "Subject",
@@ -1711,6 +1771,12 @@
                                           ]
                                         },
                                         {
+                                          "displayName": [
+                                            {
+                                              "language": "en",
+                                              "text": "This press"
+                                            }
+                                          ],
                                           "idShort": "Term_01",
                                           "modelType": "ReferenceElement",
                                           "semanticId": {

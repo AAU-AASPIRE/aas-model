@@ -332,7 +332,7 @@
                               "displayName": [
                                 {
                                   "language": "en",
-                                  "text": "Weighed(Unit on the scale) := true"
+                                  "text": "Assign"
                                 }
                               ],
                               "idShort": "Term_00",
@@ -362,7 +362,7 @@
                                   "displayName": [
                                     {
                                       "language": "en",
-                                      "text": "Weighed(Unit on the scale)"
+                                      "text": "Weighed"
                                     }
                                   ],
                                   "idShort": "Term_00",
@@ -393,6 +393,12 @@
                                         {
                                           "language": "en",
                                           "text": "The subject whose property the Fluent is about: an item of Subjects."
+                                        }
+                                      ],
+                                      "displayName": [
+                                        {
+                                          "language": "en",
+                                          "text": "Unit on the scale"
                                         }
                                       ],
                                       "idShort": "Subject",
@@ -439,6 +445,12 @@
                                   ]
                                 },
                                 {
+                                  "displayName": [
+                                    {
+                                      "language": "en",
+                                      "text": "True"
+                                    }
+                                  ],
                                   "idShort": "Term_01",
                                   "modelType": "Property",
                                   "semanticId": {
@@ -465,7 +477,7 @@
                               "displayName": [
                                 {
                                   "language": "en",
-                                  "text": "FillWeight(Unit on the scale) measured"
+                                  "text": "Measured"
                                 }
                               ],
                               "idShort": "Term_01",
@@ -495,7 +507,7 @@
                                   "displayName": [
                                     {
                                       "language": "en",
-                                      "text": "FillWeight(Unit on the scale)"
+                                      "text": "FillWeight"
                                     }
                                   ],
                                   "idShort": "Term_00",
@@ -526,6 +538,12 @@
                                         {
                                           "language": "en",
                                           "text": "The subject whose property the Fluent is about: an item of Subjects."
+                                        }
+                                      ],
+                                      "displayName": [
+                                        {
+                                          "language": "en",
+                                          "text": "Unit on the scale"
                                         }
                                       ],
                                       "idShort": "Subject",
@@ -597,6 +615,12 @@
                       },
                       "value": [
                         {
+                          "displayName": [
+                            {
+                              "language": "en",
+                              "text": "0.2"
+                            }
+                          ],
                           "idShort": "Value",
                           "modelType": "Property",
                           "semanticId": {

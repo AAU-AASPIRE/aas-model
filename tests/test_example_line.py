@@ -158,8 +158,11 @@ def test_conditions_and_effects_are_term_trees_in_the_capability_relations():
     assert not _has(relations, "ConstraintSet")
     rim = relations.get_referable(["ConditionSet", "Invariant", "Term_00"])
     assert _semantic_id(rim) == EXECUTION_RELATION and _term_meaning(rim) == f"{LAB}Position"
-    assert _operator(rim) == "geq" and rim.display_name["en"] == (
-        "Position(Needle axis) ≥ NestPosition - RimHeight + InsertDepth")
+    assert _operator(rim) == "geq" and rim.display_name["en"] == "GreaterOrEqual"          # its operator as a word
+    assert rim.get_referable("Term_00").display_name["en"] == "Position"                  # the Fluent: its property's label
+    assert rim.get_referable(["Term_00", "Subject"]).display_name["en"] == "Needle axis"  # a reference: what it references
+    assert rim.get_referable("Term_01").display_name["en"] == "Formula"
+    assert rim.get_referable("Arguments").display_name["en"] == "Arguments"
     assert _subject(store, rim).display_name["en"] == "Needle axis"
     rim_height = rim.get_referable("Arguments").value[1]
     assert rim_height.display_name["en"] == "RimHeight" and rim.get_referable("Term_01").value == "$0 - $1 + $2"
@@ -301,7 +304,9 @@ def test_every_term_has_a_generated_display_name_and_says_what_it_states_in_its_
             for _, term in _terms(container, kind):
                 assert term.display_name and term.display_name.get("en"), (container.id_short, term.id_short)
                 if _semantic_id(term) in (EXECUTION_RELATION, EXECUTION_EFFECT):
-                    assert term.description and term.get_referable("Term_00").display_name["en"] in term.display_name["en"]
+                    from aas_model.constants import SYMBOL_LABELS
+                    assert term.description and term.display_name["en"] in SYMBOL_LABELS.values()
+                    assert term.get_referable("Term_00").display_name["en"] == _term_meaning(term).rsplit("/", 1)[-1]
                 terms += 1
     assert terms == 26
 
@@ -314,16 +319,18 @@ def test_display_names_are_generated_from_the_terms():
     filling = description.get_referable(["OfferedCapabilities", "Filling", "CapabilityRelations"])
     end = {t.id_short: t for t in filling.get_referable(["EffectSet", "End"]).value}
     assert [end[k].display_name["en"] for k in sorted(end)] == [
-        "ContentVolume(Unit being filled) += Volume at Binding_0001", "FillWeight(Unit being filled) measured",
-        "Weighed(Unit being filled) := true", "one of"]
+        "Increase", "Measured", "Assign", "OneOf"]
     assert end["Term_00"].description["en"] == "Unit holds the fill volume"          # what the author says, kept
-    assert end["Term_00"].get_referable("Term_00").display_name["en"] == "ContentVolume(Unit being filled)"
+    assert end["Term_00"].get_referable("Term_00").display_name["en"] == "ContentVolume"
+    assert end["Term_00"].get_referable(["Term_00", "Subject"]).display_name["en"] == "Unit being filled"
+    assert end["Term_00"].get_referable("Term_01").display_name["en"] == "Volume"      # the Operation variable's idShort
+    assert end["Term_00"].get_referable("Rate").display_name["en"] == "Binding_0001"
+    assert end["Term_02"].get_referable("Term_01").display_name["en"] == "True"         # a literal: its value as text
     dosing = description.get_referable(["AuxiliaryCapabilities", "Dosing", "CapabilityRelations"])
-    assert dosing.get_referable(["ConditionSet", "Pre", "Term_00"]).display_name["en"] == (
-        "Position(Needle axis) ≥ FillPosition")
+    assert dosing.get_referable(["ConditionSet", "Pre", "Term_00"]).display_name["en"] == "GreaterOrEqual"
+    assert dosing.get_referable(["ConditionSet", "Pre", "Term_00", "Term_01"]).display_name["en"] == "FillPosition"
     weighing = description.get_referable(["AuxiliaryCapabilities", "Weighing", "CapabilityRelations"])
-    assert weighing.get_referable(["ConditionSet", "Invariant", "Term_00"]).display_name["en"] == (
-        "Position(Needle axis) unchanged")
+    assert weighing.get_referable(["ConditionSet", "Invariant", "Term_00"]).display_name["en"] == "Unchanged"
 
 
 def test_the_offered_filling_is_derived_and_bound_to_its_skill():
@@ -692,8 +699,9 @@ def test_the_batch_names_its_product_how_many_and_the_goal_each_unit_is_to_reach
     terms = list(goal.get_referable("Condition").value)
     assert {_term_meaning(t) for t in terms} == {f"{LAB}ContentVolume", f"{LAB}Weighed"}
     assert all(_subject(store, t) is each for t in terms)
-    assert _semantic_id(terms[1]) == EXECUTION_FLUENT and terms[1].display_name["en"] == "Weighed(The unit)"  # bare
-    assert terms[0].display_name["en"] == "ContentVolume(The unit) = FillVolume"
+    assert _semantic_id(terms[1]) == EXECUTION_RELATION and terms[1].display_name["en"] == "Equals"     # no bare Fluent
+    assert terms[1].get_referable("Term_01").value is True and terms[1].get_referable("Term_01").display_name["en"] == "True"
+    assert terms[0].display_name["en"] == "Equals" and terms[0].get_referable("Term_01").display_name["en"] == "FillVolume"
     fill_volume = goal.get_referable(["Condition", "Term_00", "Term_01"]).value.resolve(store)
     assert fill_volume.value == 2.0 and _meaning(fill_volume) == f"{LAB}FillVolume"   # the vial's required volume
     declared = {_meaning(v) for v in _knowledge(store, VIAL)}
@@ -731,7 +739,7 @@ def test_every_capability_of_the_line_says_how_long_it_takes():
     values["Volume"] = 2.0                                            # the call's parameter
     assert values["Position"] == 40.0 and values["Speed"] == 12.5 and values["Weighing"] == 0.2
     assert [use.display_name["en"] for use in arguments] == ["Position", "Speed", "Volume", "FlowRate", "Weighing"]
-    assert duration.get_referable("Formula").display_name["en"] == "2 · Position / Speed + Volume / FlowRate + Weighing"
+    assert duration.get_referable("Formula").display_name["en"] == "Formula"
     numbers = {f"a{i}": values[use.display_name["en"]] for i, use in enumerate(arguments)}
     assert eval(duration.get_referable("Formula").value.replace("$", "a"), {"__builtins__": {}}, numbers) == pytest.approx(8.6)
 

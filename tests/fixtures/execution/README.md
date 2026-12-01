@@ -20,7 +20,7 @@ other readers later are tested against the same files. The contract is section 1
   is a complete superset (c04); since draft 2 a Goal's trajectory constraints, preferences and metrics (c05 to c08), a
   Process (c09) and an Event (c10) of a product type's Knowledge, and a Derivation (c11).
 - **D, invalid** (d01 to d46, with a gap: d40 and d41, the `structure.kind` fixtures of draft 3's Apply, are gone): one model per code of section 11's table, named `d<nn>-<code, dots as dashes>[-<variant>]` (d39 is a second one for
-  `formula.linear`, `min`/`max` over a changing state in an Invariant; d42 is `structure.kind` for a relation whose operator symbol is none of its kind's; since draft 6 d43 is `fluent.not-boolean`, a bare Fluent on a number, d44 a second `structure.operand`, a unary operator with an operand, and d45 a second `operand.type`, a Fluent operand of another type; since draft 7 d17 is `formula.argument` and d46 `formula.argument-name`), each breaking that one rule; `expected.json` is `{"findings": [one finding]}`. `level.derived` has none: it is checked
+  `formula.linear`, `min`/`max` over a changing state in an Invariant; d42 is `structure.kind` for a relation whose operator symbol is none of its kind's; d43, draft 6's `fluent.not-boolean` (a bare Fluent on a number), is gone since draft 8, which has no bare Fluent; since draft 6 d44 is a second `structure.operand`, a unary operator with an operand, and d45 a second `operand.type`, a Fluent operand of another type; since draft 7 d17 is `formula.argument` and d46 `formula.argument-name`), each breaking that one rule; `expected.json` is `{"findings": [one finding]}`. `level.derived` has none: it is checked
   from Phase 5 (modplan's compose), and needs a derived capability and its parts.
 
 The reading's keys that draft 2 adds (a capability's `cost`, a goal's `constraints`, `preferences`, `metric` and `features`, a
@@ -33,8 +33,10 @@ the structure rules, the relation or effect for its operator (draft 6: the opera
 `Term_01` (a `Value`, `ValueReference`, `Formula` or Fluent), the `Rate` where the rule is about that
 (an Arguments entry for `formula.unused`), the later term for `effect.conflict`, the phase for `level.incomplete`.
 
-A Condition that was `= true` before draft 6 is a bare Fluent in the `aas.json` and `{"fluent": …}` in the reading; the `= false` ones
-stay `eq` (known false), the `Not` ones are `Not` of a Fluent.
+Since draft 8 a boolean condition is always `eq`: `Equals(Fluent, True)` in the `aas.json` and `{"condition": {"op": "eq", "args":
+[{"fluent": …}, {"boolean": true}]}}` in the reading (draft 6 had a bare Fluent, `{"fluent": …}` as a term; the checker refuses one now); a
+`Not` is `Not` of that relation, and `= false` is `eq` with `false` (known false, where `Not(… = true)` also holds for an unknown value).
+Display names in an `aas.json` are each node's own name (`Equals`, `Held`, `Unit`, `True`; 5.9); they are not in the reading.
 
 ## Rebuild and test
 

@@ -362,7 +362,7 @@
                               "displayName": [
                                 {
                                   "language": "en",
-                                  "text": "OutletImmersion(Container in the nest) := Position - NestPosition + InnerBottomHeight"
+                                  "text": "Assign"
                                 }
                               ],
                               "idShort": "Term_00",
@@ -392,7 +392,7 @@
                                   "displayName": [
                                     {
                                       "language": "en",
-                                      "text": "OutletImmersion(Container in the nest)"
+                                      "text": "OutletImmersion"
                                     }
                                   ],
                                   "idShort": "Term_00",
@@ -423,6 +423,12 @@
                                         {
                                           "language": "en",
                                           "text": "The subject whose property the Fluent is about: an item of Subjects."
+                                        }
+                                      ],
+                                      "displayName": [
+                                        {
+                                          "language": "en",
+                                          "text": "Container in the nest"
                                         }
                                       ],
                                       "idShort": "Subject",
@@ -472,7 +478,7 @@
                                   "displayName": [
                                     {
                                       "language": "en",
-                                      "text": "Position - NestPosition + InnerBottomHeight"
+                                      "text": "Formula"
                                     }
                                   ],
                                   "idShort": "Term_01",
@@ -494,6 +500,12 @@
                                     {
                                       "language": "en",
                                       "text": "What the formula's $0, $1, ... stand for, in order."
+                                    }
+                                  ],
+                                  "displayName": [
+                                    {
+                                      "language": "en",
+                                      "text": "Arguments"
                                     }
                                   ],
                                   "idShort": "Arguments",

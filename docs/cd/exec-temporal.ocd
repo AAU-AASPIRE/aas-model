@@ -15,36 +15,36 @@
   <CDDefinition>
     <Name>always</Name>
     <Role>application</Role>
-    <Description>always(condition): the condition holds in every state of the plan.</Description>
+    <Description>Display name: Always. always(condition): the condition holds in every state of the plan.</Description>
   </CDDefinition>
 
   <CDDefinition>
     <Name>sometime</Name>
     <Role>application</Role>
-    <Description>sometime(condition): the condition holds in at least one state of the plan.</Description>
+    <Description>Display name: Sometime. sometime(condition): the condition holds in at least one state of the plan.</Description>
   </CDDefinition>
 
   <CDDefinition>
     <Name>atMostOnce</Name>
     <Role>application</Role>
-    <Description>atMostOnce(condition): the condition holds in at most one stretch of states: once it was true and then false, it stays false.</Description>
+    <Description>Display name: AtMostOnce. atMostOnce(condition): the condition holds in at most one stretch of states: once it was true and then false, it stays false.</Description>
   </CDDefinition>
 
   <CDDefinition>
     <Name>sometimeBefore</Name>
     <Role>application</Role>
-    <Description>sometimeBefore(trigger, witness): whenever the trigger holds, the witness held in a state strictly before.</Description>
+    <Description>Display name: SometimeBefore. sometimeBefore(trigger, witness): whenever the trigger holds, the witness held in a state strictly before.</Description>
   </CDDefinition>
 
   <CDDefinition>
     <Name>sometimeAfter</Name>
     <Role>application</Role>
-    <Description>sometimeAfter(trigger, witness): whenever the trigger holds, the witness holds in that state or in a later one.</Description>
+    <Description>Display name: SometimeAfter. sometimeAfter(trigger, witness): whenever the trigger holds, the witness holds in that state or in a later one.</Description>
   </CDDefinition>
 
   <CDDefinition>
     <Name>within</Name>
     <Role>application</Role>
-    <Description>within(time, condition): the condition holds in some state at most the time (seconds, positive) from the start of the plan.</Description>
+    <Description>Display name: Within. within(time, condition): the condition holds in some state at most the time (seconds, positive) from the start of the plan.</Description>
   </CDDefinition>
 </CD>

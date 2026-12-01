@@ -15,7 +15,7 @@
   <CDDefinition>
     <Name>unchanged</Name>
     <Role>application</Role>
-    <Description>unchanged(fluent): nothing but the action itself changes the value of the property of the subject while the action runs. A lock; it takes no operand, and is used in an Invariant only.</Description>
+    <Description>Display name: Unchanged. unchanged(fluent): nothing but the action itself changes the value of the property of the subject while the action runs. A lock; it takes no operand, and is used in an Invariant only.</Description>
     <Example>An Invariant: unchanged(ContentVolume(unit)).</Example>
   </CDDefinition>
 </CD>

@@ -15,7 +15,7 @@
                   "args": [{"fluent": {"subject": {"variable": "v0"}, "property": "lab:HeldBy"}}, {"subject": 0}]
                 }
               },
-              {"fluent": {"subject": {"variable": "v0"}, "property": "lab:Weighed"}}
+              {"condition": {"op": "eq", "args": [{"fluent": {"subject": {"variable": "v0"}, "property": "lab:Weighed"}}, {"boolean": true}]}}
             ]
           }
         }

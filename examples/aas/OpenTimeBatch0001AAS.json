@@ -223,7 +223,7 @@
               "displayName": [
                 {
                   "language": "en",
-                  "text": "ContentVolume(The unit) = FillVolume"
+                  "text": "Equals"
                 }
               ],
               "idShort": "Term_00",
@@ -253,7 +253,7 @@
                   "displayName": [
                     {
                       "language": "en",
-                      "text": "ContentVolume(The unit)"
+                      "text": "ContentVolume"
                     }
                   ],
                   "idShort": "Term_00",
@@ -284,6 +284,12 @@
                         {
                           "language": "en",
                           "text": "The subject whose property the Fluent is about: an item of Subjects."
+                        }
+                      ],
+                      "displayName": [
+                        {
+                          "language": "en",
+                          "text": "The unit"
                         }
                       ],
                       "idShort": "Subject",
@@ -318,6 +324,12 @@
                   ]
                 },
                 {
+                  "displayName": [
+                    {
+                      "language": "en",
+                      "text": "FillVolume"
+                    }
+                  ],
                   "idShort": "Term_01",
                   "modelType": "ReferenceElement",
                   "semanticId": {
@@ -371,7 +383,7 @@
               "displayName": [
                 {
                   "language": "en",
-                  "text": "Stoppered(The unit)"
+                  "text": "Equals"
                 }
               ],
               "idShort": "Term_01",
@@ -380,7 +392,7 @@
                 "keys": [
                   {
                     "type": "GlobalReference",
-                    "value": "https://smartproductionlab.aau.dk/execution/Fluent/1/0"
+                    "value": "https://smartproductionlab.aau.dk/execution/Relation/1/0"
                   }
                 ],
                 "type": "ExternalReference"
@@ -390,7 +402,7 @@
                   "keys": [
                     {
                       "type": "GlobalReference",
-                      "value": "https://smartproductionlab.aau.dk/semantics/Stoppered"
+                      "value": "http://www.openmath.org/cd/relation1#eq"
                     }
                   ],
                   "type": "ExternalReference"
@@ -398,40 +410,99 @@
               ],
               "value": [
                 {
-                  "description": [
+                  "displayName": [
                     {
                       "language": "en",
-                      "text": "The subject whose property the Fluent is about: an item of Subjects."
+                      "text": "Stoppered"
                     }
                   ],
-                  "idShort": "Subject",
-                  "modelType": "ReferenceElement",
+                  "idShort": "Term_00",
+                  "modelType": "SubmodelElementCollection",
                   "semanticId": {
                     "keys": [
                       {
                         "type": "GlobalReference",
-                        "value": "https://smartproductionlab.aau.dk/execution/Term/Subject/1/0"
+                        "value": "https://smartproductionlab.aau.dk/execution/Fluent/1/0"
                       }
                     ],
                     "type": "ExternalReference"
                   },
-                  "value": {
+                  "supplementalSemanticIds": [
+                    {
+                      "keys": [
+                        {
+                          "type": "GlobalReference",
+                          "value": "https://smartproductionlab.aau.dk/semantics/Stoppered"
+                        }
+                      ],
+                      "type": "ExternalReference"
+                    }
+                  ],
+                  "value": [
+                    {
+                      "description": [
+                        {
+                          "language": "en",
+                          "text": "The subject whose property the Fluent is about: an item of Subjects."
+                        }
+                      ],
+                      "displayName": [
+                        {
+                          "language": "en",
+                          "text": "The unit"
+                        }
+                      ],
+                      "idShort": "Subject",
+                      "modelType": "ReferenceElement",
+                      "semanticId": {
+                        "keys": [
+                          {
+                            "type": "GlobalReference",
+                            "value": "https://smartproductionlab.aau.dk/execution/Term/Subject/1/0"
+                          }
+                        ],
+                        "type": "ExternalReference"
+                      },
+                      "value": {
+                        "keys": [
+                          {
+                            "type": "Submodel",
+                            "value": "https://smartproductionlab.aau.dk/aas/OpenTimeBatch0001AAS/submodels/Goal"
+                          },
+                          {
+                            "type": "SubmodelElementList",
+                            "value": "Subjects"
+                          },
+                          {
+                            "type": "ReferenceElement",
+                            "value": "0"
+                          }
+                        ],
+                        "type": "ModelReference"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "displayName": [
+                    {
+                      "language": "en",
+                      "text": "True"
+                    }
+                  ],
+                  "idShort": "Term_01",
+                  "modelType": "Property",
+                  "semanticId": {
                     "keys": [
                       {
-                        "type": "Submodel",
-                        "value": "https://smartproductionlab.aau.dk/aas/OpenTimeBatch0001AAS/submodels/Goal"
-                      },
-                      {
-                        "type": "SubmodelElementList",
-                        "value": "Subjects"
-                      },
-                      {
-                        "type": "ReferenceElement",
-                        "value": "0"
+                        "type": "GlobalReference",
+                        "value": "https://smartproductionlab.aau.dk/execution/Term/Value/1/0"
                       }
                     ],
-                    "type": "ModelReference"
-                  }
+                    "type": "ExternalReference"
+                  },
+                  "value": "true",
+                  "valueType": "xs:boolean"
                 }
               ]
             }
@@ -457,10 +528,16 @@
           },
           "value": [
             {
-              "displayName": [
+              "description": [
                 {
                   "language": "en",
                   "text": "Never spoiled"
+                }
+              ],
+              "displayName": [
+                {
+                  "language": "en",
+                  "text": "Always"
                 }
               ],
               "idShort": "Constraint_00",
@@ -515,7 +592,7 @@
                       "displayName": [
                         {
                           "language": "en",
-                          "text": "Spoiled(The unit) = false"
+                          "text": "Equals"
                         }
                       ],
                       "idShort": "Term_00",
@@ -545,7 +622,7 @@
                           "displayName": [
                             {
                               "language": "en",
-                              "text": "Spoiled(The unit)"
+                              "text": "Spoiled"
                             }
                           ],
                           "idShort": "Term_00",
@@ -576,6 +653,12 @@
                                 {
                                   "language": "en",
                                   "text": "The subject whose property the Fluent is about: an item of Subjects."
+                                }
+                              ],
+                              "displayName": [
+                                {
+                                  "language": "en",
+                                  "text": "The unit"
                                 }
                               ],
                               "idShort": "Subject",
@@ -610,6 +693,12 @@
                           ]
                         },
                         {
+                          "displayName": [
+                            {
+                              "language": "en",
+                              "text": "False"
+                            }
+                          ],
                           "idShort": "Term_01",
                           "modelType": "Property",
                           "semanticId": {
@@ -699,7 +788,7 @@
                       "displayName": [
                         {
                           "language": "en",
-                          "text": "FillResult(The unit) = InTolerance"
+                          "text": "Equals"
                         }
                       ],
                       "idShort": "Term_00",
@@ -729,7 +818,7 @@
                           "displayName": [
                             {
                               "language": "en",
-                              "text": "FillResult(The unit)"
+                              "text": "FillResult"
                             }
                           ],
                           "idShort": "Term_00",
@@ -760,6 +849,12 @@
                                 {
                                   "language": "en",
                                   "text": "The subject whose property the Fluent is about: an item of Subjects."
+                                }
+                              ],
+                              "displayName": [
+                                {
+                                  "language": "en",
+                                  "text": "The unit"
                                 }
                               ],
                               "idShort": "Subject",
@@ -794,6 +889,12 @@
                           ]
                         },
                         {
+                          "displayName": [
+                            {
+                              "language": "en",
+                              "text": "InTolerance"
+                            }
+                          ],
                           "idShort": "Term_01",
                           "modelType": "Property",
                           "semanticId": {
@@ -869,7 +970,7 @@
               "displayName": [
                 {
                   "language": "en",
-                  "text": "Time + 10 · Cost + Penalty"
+                  "text": "Formula"
                 }
               ],
               "idShort": "Formula",
@@ -891,6 +992,12 @@
                 {
                   "language": "en",
                   "text": "What the formula's $0, $1, ... stand for, in order."
+                }
+              ],
+              "displayName": [
+                {
+                  "language": "en",
+                  "text": "Arguments"
                 }
               ],
               "idShort": "Arguments",

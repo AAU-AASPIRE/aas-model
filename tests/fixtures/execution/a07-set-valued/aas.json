@@ -321,7 +321,7 @@
                               "displayName": [
                                 {
                                   "language": "en",
-                                  "text": "Unit leaving ∈ Carrying(This tray)"
+                                  "text": "In"
                                 }
                               ],
                               "idShort": "Term_00",
@@ -351,7 +351,7 @@
                                   "displayName": [
                                     {
                                       "language": "en",
-                                      "text": "Carrying(This tray)"
+                                      "text": "Carrying"
                                     }
                                   ],
                                   "idShort": "Term_00",
@@ -382,6 +382,12 @@
                                         {
                                           "language": "en",
                                           "text": "The subject whose property the Fluent is about: an item of Subjects."
+                                        }
+                                      ],
+                                      "displayName": [
+                                        {
+                                          "language": "en",
+                                          "text": "This tray"
                                         }
                                       ],
                                       "idShort": "Subject",
@@ -428,6 +434,12 @@
                                   ]
                                 },
                                 {
+                                  "displayName": [
+                                    {
+                                      "language": "en",
+                                      "text": "Unit leaving"
+                                    }
+                                  ],
                                   "idShort": "Term_01",
                                   "modelType": "ReferenceElement",
                                   "semanticId": {
@@ -523,7 +535,7 @@
                               "displayName": [
                                 {
                                   "language": "en",
-                                  "text": "remove Unit leaving from Carrying(This tray)"
+                                  "text": "Remove"
                                 }
                               ],
                               "idShort": "Term_00",
@@ -553,7 +565,7 @@
                                   "displayName": [
                                     {
                                       "language": "en",
-                                      "text": "Carrying(This tray)"
+                                      "text": "Carrying"
                                     }
                                   ],
                                   "idShort": "Term_00",
@@ -584,6 +596,12 @@
                                         {
                                           "language": "en",
                                           "text": "The subject whose property the Fluent is about: an item of Subjects."
+                                        }
+                                      ],
+                                      "displayName": [
+                                        {
+                                          "language": "en",
+                                          "text": "This tray"
                                         }
                                       ],
                                       "idShort": "Subject",
@@ -630,6 +648,12 @@
                                   ]
                                 },
                                 {
+                                  "displayName": [
+                                    {
+                                      "language": "en",
+                                      "text": "Unit leaving"
+                                    }
+                                  ],
                                   "idShort": "Term_01",
                                   "modelType": "ReferenceElement",
                                   "semanticId": {
@@ -683,7 +707,7 @@
                               "displayName": [
                                 {
                                   "language": "en",
-                                  "text": "add Unit arriving to Carrying(This tray)"
+                                  "text": "Add"
                                 }
                               ],
                               "idShort": "Term_01",
@@ -713,7 +737,7 @@
                                   "displayName": [
                                     {
                                       "language": "en",
-                                      "text": "Carrying(This tray)"
+                                      "text": "Carrying"
                                     }
                                   ],
                                   "idShort": "Term_00",
@@ -744,6 +768,12 @@
                                         {
                                           "language": "en",
                                           "text": "The subject whose property the Fluent is about: an item of Subjects."
+                                        }
+                                      ],
+                                      "displayName": [
+                                        {
+                                          "language": "en",
+                                          "text": "This tray"
                                         }
                                       ],
                                       "idShort": "Subject",
@@ -790,6 +820,12 @@
                                   ]
                                 },
                                 {
+                                  "displayName": [
+                                    {
+                                      "language": "en",
+                                      "text": "Unit arriving"
+                                    }
+                                  ],
                                   "idShort": "Term_01",
                                   "modelType": "ReferenceElement",
                                   "semanticId": {

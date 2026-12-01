@@ -270,9 +270,9 @@ def _operand(operand) -> dict:
 
 
 # What the fixtures' authors say in words about a term is its description; its display name is generated.
-def holds(name: str, meaning: str | None, subject: ModelReference) -> Fluent:
-    """A boolean state variable as a condition: it holds where its value is known to be true."""
-    return exec_fluent(meaning, subject, description=name)
+def holds(name: str, meaning: str | None, subject: ModelReference) -> StateRelation:
+    """A boolean state variable as a condition: ``Equals(Fluent, True)``, true where its value is known to be true (draft 8: no bare Fluent)."""
+    return exec_condition(meaning, subject, "eq", boolean(True), description=name)
 
 
 def condition(name: str, meaning: str | None, subject: ModelReference, operator: str, operand=None) -> StateRelation:
@@ -741,29 +741,29 @@ def condition_set(cls, **named):
 
 
 def always(name, *items):
-    return AlwaysConstraint(display_name={"en": name}, Condition=ConstraintCondition(term=terms(items)))
+    return AlwaysConstraint(description=name, Condition=ConstraintCondition(term=terms(items)))
 
 
 def sometime(name, *items):
-    return SometimeConstraint(display_name={"en": name}, Condition=ConstraintCondition(term=terms(items)))
+    return SometimeConstraint(description=name, Condition=ConstraintCondition(term=terms(items)))
 
 
 def at_most_once(name, *items):
-    return AtMostOnceConstraint(display_name={"en": name}, Condition=ConstraintCondition(term=terms(items)))
+    return AtMostOnceConstraint(description=name, Condition=ConstraintCondition(term=terms(items)))
 
 
 def sometime_before(name, trigger, witness):
-    return SometimeBeforeConstraint(display_name={"en": name}, Trigger=ConstraintTrigger(term=terms(trigger)),
+    return SometimeBeforeConstraint(description=name, Trigger=ConstraintTrigger(term=terms(trigger)),
                                     Witness=ConstraintWitness(term=terms(witness)))
 
 
 def sometime_after(name, trigger, witness):
-    return SometimeAfterConstraint(display_name={"en": name}, Trigger=ConstraintTrigger(term=terms(trigger)),
+    return SometimeAfterConstraint(description=name, Trigger=ConstraintTrigger(term=terms(trigger)),
                                    Witness=ConstraintWitness(term=terms(witness)))
 
 
 def within(name, seconds, *items):
-    return WithinConstraint(display_name={"en": name}, Time=ConstraintTime(value=repr(float(seconds))),
+    return WithinConstraint(description=name, Time=ConstraintTime(value=repr(float(seconds))),
                             Condition=ConstraintCondition(term=terms(items)))
 
 
@@ -1096,12 +1096,6 @@ def d42(name):
         term.supplemental_semantic_ids = ["http://www.openmath.org/cd/relation1#approx"]
         cap.build([unit()], pre=[term])
     return dosing(name, build)
-
-
-@fixture("d43-fluent-not-boolean")
-def d43(name):
-    """A bare Fluent is a condition that holds where its boolean value is known true: this one is a number."""
-    return dosing(name, lambda cap: cap.build([unit()], pre=[holds("Unit holds some content", CV, cap.subject(0))]))
 
 
 @fixture("d44-structure-operand-unary")

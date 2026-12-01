@@ -382,7 +382,7 @@
                               "displayName": [
                                 {
                                   "language": "en",
-                                  "text": "ContentVolume(Unit dosed into) += Volume"
+                                  "text": "Increase"
                                 }
                               ],
                               "idShort": "Term_00",
@@ -412,7 +412,7 @@
                                   "displayName": [
                                     {
                                       "language": "en",
-                                      "text": "ContentVolume(Unit dosed into)"
+                                      "text": "ContentVolume"
                                     }
                                   ],
                                   "idShort": "Term_00",
@@ -443,6 +443,12 @@
                                         {
                                           "language": "en",
                                           "text": "The subject whose property the Fluent is about: an item of Subjects."
+                                        }
+                                      ],
+                                      "displayName": [
+                                        {
+                                          "language": "en",
+                                          "text": "Unit dosed into"
                                         }
                                       ],
                                       "idShort": "Subject",
@@ -489,6 +495,12 @@
                                   ]
                                 },
                                 {
+                                  "displayName": [
+                                    {
+                                      "language": "en",
+                                      "text": "Volume"
+                                    }
+                                  ],
                                   "idShort": "Term_01",
                                   "modelType": "ReferenceElement",
                                   "semanticId": {
@@ -555,7 +567,7 @@
                           "displayName": [
                             {
                               "language": "en",
-                              "text": "Volume / FlowRate"
+                              "text": "Formula"
                             }
                           ],
                           "idShort": "Formula",
@@ -577,6 +589,12 @@
                             {
                               "language": "en",
                               "text": "What the formula's $0, $1, ... stand for, in order."
+                            }
+                          ],
+                          "displayName": [
+                            {
+                              "language": "en",
+                              "text": "Arguments"
                             }
                           ],
                           "idShort": "Arguments",

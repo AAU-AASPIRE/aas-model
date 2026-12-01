@@ -237,7 +237,7 @@
               "displayName": [
                 {
                   "language": "en",
-                  "text": "Stoppered(The unit)"
+                  "text": "Equals"
                 }
               ],
               "idShort": "Term_00",
@@ -246,7 +246,7 @@
                 "keys": [
                   {
                     "type": "GlobalReference",
-                    "value": "https://smartproductionlab.aau.dk/execution/Fluent/1/0"
+                    "value": "https://smartproductionlab.aau.dk/execution/Relation/1/0"
                   }
                 ],
                 "type": "ExternalReference"
@@ -256,7 +256,7 @@
                   "keys": [
                     {
                       "type": "GlobalReference",
-                      "value": "https://smartproductionlab.aau.dk/semantics/Stoppered"
+                      "value": "http://www.openmath.org/cd/relation1#eq"
                     }
                   ],
                   "type": "ExternalReference"
@@ -264,40 +264,99 @@
               ],
               "value": [
                 {
-                  "description": [
+                  "displayName": [
                     {
                       "language": "en",
-                      "text": "The subject whose property the Fluent is about: an item of Subjects."
+                      "text": "Stoppered"
                     }
                   ],
-                  "idShort": "Subject",
-                  "modelType": "ReferenceElement",
+                  "idShort": "Term_00",
+                  "modelType": "SubmodelElementCollection",
                   "semanticId": {
                     "keys": [
                       {
                         "type": "GlobalReference",
-                        "value": "https://smartproductionlab.aau.dk/execution/Term/Subject/1/0"
+                        "value": "https://smartproductionlab.aau.dk/execution/Fluent/1/0"
                       }
                     ],
                     "type": "ExternalReference"
                   },
-                  "value": {
+                  "supplementalSemanticIds": [
+                    {
+                      "keys": [
+                        {
+                          "type": "GlobalReference",
+                          "value": "https://smartproductionlab.aau.dk/semantics/Stoppered"
+                        }
+                      ],
+                      "type": "ExternalReference"
+                    }
+                  ],
+                  "value": [
+                    {
+                      "description": [
+                        {
+                          "language": "en",
+                          "text": "The subject whose property the Fluent is about: an item of Subjects."
+                        }
+                      ],
+                      "displayName": [
+                        {
+                          "language": "en",
+                          "text": "The unit"
+                        }
+                      ],
+                      "idShort": "Subject",
+                      "modelType": "ReferenceElement",
+                      "semanticId": {
+                        "keys": [
+                          {
+                            "type": "GlobalReference",
+                            "value": "https://smartproductionlab.aau.dk/execution/Term/Subject/1/0"
+                          }
+                        ],
+                        "type": "ExternalReference"
+                      },
+                      "value": {
+                        "keys": [
+                          {
+                            "type": "Submodel",
+                            "value": "https://smartproductionlab.aau.dk/aas/fixtures/c05-goal-constraints/batch/submodels/Goal"
+                          },
+                          {
+                            "type": "SubmodelElementList",
+                            "value": "Subjects"
+                          },
+                          {
+                            "type": "ReferenceElement",
+                            "value": "0"
+                          }
+                        ],
+                        "type": "ModelReference"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "displayName": [
+                    {
+                      "language": "en",
+                      "text": "True"
+                    }
+                  ],
+                  "idShort": "Term_01",
+                  "modelType": "Property",
+                  "semanticId": {
                     "keys": [
                       {
-                        "type": "Submodel",
-                        "value": "https://smartproductionlab.aau.dk/aas/fixtures/c05-goal-constraints/batch/submodels/Goal"
-                      },
-                      {
-                        "type": "SubmodelElementList",
-                        "value": "Subjects"
-                      },
-                      {
-                        "type": "ReferenceElement",
-                        "value": "0"
+                        "type": "GlobalReference",
+                        "value": "https://smartproductionlab.aau.dk/execution/Term/Value/1/0"
                       }
                     ],
-                    "type": "ModelReference"
-                  }
+                    "type": "ExternalReference"
+                  },
+                  "value": "true",
+                  "valueType": "xs:boolean"
                 }
               ]
             }
@@ -323,10 +382,16 @@
           },
           "value": [
             {
-              "displayName": [
+              "description": [
                 {
                   "language": "en",
                   "text": "Never spoiled"
+                }
+              ],
+              "displayName": [
+                {
+                  "language": "en",
+                  "text": "Always"
                 }
               ],
               "idShort": "Constraint_00",
@@ -381,7 +446,7 @@
                       "displayName": [
                         {
                           "language": "en",
-                          "text": "Spoiled(The unit) = false"
+                          "text": "Equals"
                         }
                       ],
                       "idShort": "Term_00",
@@ -411,7 +476,7 @@
                           "displayName": [
                             {
                               "language": "en",
-                              "text": "Spoiled(The unit)"
+                              "text": "Spoiled"
                             }
                           ],
                           "idShort": "Term_00",
@@ -442,6 +507,12 @@
                                 {
                                   "language": "en",
                                   "text": "The subject whose property the Fluent is about: an item of Subjects."
+                                }
+                              ],
+                              "displayName": [
+                                {
+                                  "language": "en",
+                                  "text": "The unit"
                                 }
                               ],
                               "idShort": "Subject",
@@ -476,6 +547,12 @@
                           ]
                         },
                         {
+                          "displayName": [
+                            {
+                              "language": "en",
+                              "text": "False"
+                            }
+                          ],
                           "idShort": "Term_01",
                           "modelType": "Property",
                           "semanticId": {
@@ -497,10 +574,16 @@
               ]
             },
             {
-              "displayName": [
+              "description": [
                 {
                   "language": "en",
                   "text": "Weighed at some point"
+                }
+              ],
+              "displayName": [
+                {
+                  "language": "en",
+                  "text": "Sometime"
                 }
               ],
               "idShort": "Constraint_01",
@@ -555,7 +638,7 @@
                       "displayName": [
                         {
                           "language": "en",
-                          "text": "Weighed(The unit)"
+                          "text": "Equals"
                         }
                       ],
                       "idShort": "Term_00",
@@ -564,7 +647,7 @@
                         "keys": [
                           {
                             "type": "GlobalReference",
-                            "value": "https://smartproductionlab.aau.dk/execution/Fluent/1/0"
+                            "value": "https://smartproductionlab.aau.dk/execution/Relation/1/0"
                           }
                         ],
                         "type": "ExternalReference"
@@ -574,7 +657,7 @@
                           "keys": [
                             {
                               "type": "GlobalReference",
-                              "value": "https://smartproductionlab.aau.dk/semantics/Weighed"
+                              "value": "http://www.openmath.org/cd/relation1#eq"
                             }
                           ],
                           "type": "ExternalReference"
@@ -582,40 +665,99 @@
                       ],
                       "value": [
                         {
-                          "description": [
+                          "displayName": [
                             {
                               "language": "en",
-                              "text": "The subject whose property the Fluent is about: an item of Subjects."
+                              "text": "Weighed"
                             }
                           ],
-                          "idShort": "Subject",
-                          "modelType": "ReferenceElement",
+                          "idShort": "Term_00",
+                          "modelType": "SubmodelElementCollection",
                           "semanticId": {
                             "keys": [
                               {
                                 "type": "GlobalReference",
-                                "value": "https://smartproductionlab.aau.dk/execution/Term/Subject/1/0"
+                                "value": "https://smartproductionlab.aau.dk/execution/Fluent/1/0"
                               }
                             ],
                             "type": "ExternalReference"
                           },
-                          "value": {
+                          "supplementalSemanticIds": [
+                            {
+                              "keys": [
+                                {
+                                  "type": "GlobalReference",
+                                  "value": "https://smartproductionlab.aau.dk/semantics/Weighed"
+                                }
+                              ],
+                              "type": "ExternalReference"
+                            }
+                          ],
+                          "value": [
+                            {
+                              "description": [
+                                {
+                                  "language": "en",
+                                  "text": "The subject whose property the Fluent is about: an item of Subjects."
+                                }
+                              ],
+                              "displayName": [
+                                {
+                                  "language": "en",
+                                  "text": "The unit"
+                                }
+                              ],
+                              "idShort": "Subject",
+                              "modelType": "ReferenceElement",
+                              "semanticId": {
+                                "keys": [
+                                  {
+                                    "type": "GlobalReference",
+                                    "value": "https://smartproductionlab.aau.dk/execution/Term/Subject/1/0"
+                                  }
+                                ],
+                                "type": "ExternalReference"
+                              },
+                              "value": {
+                                "keys": [
+                                  {
+                                    "type": "Submodel",
+                                    "value": "https://smartproductionlab.aau.dk/aas/fixtures/c05-goal-constraints/batch/submodels/Goal"
+                                  },
+                                  {
+                                    "type": "SubmodelElementList",
+                                    "value": "Subjects"
+                                  },
+                                  {
+                                    "type": "ReferenceElement",
+                                    "value": "0"
+                                  }
+                                ],
+                                "type": "ModelReference"
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "displayName": [
+                            {
+                              "language": "en",
+                              "text": "True"
+                            }
+                          ],
+                          "idShort": "Term_01",
+                          "modelType": "Property",
+                          "semanticId": {
                             "keys": [
                               {
-                                "type": "Submodel",
-                                "value": "https://smartproductionlab.aau.dk/aas/fixtures/c05-goal-constraints/batch/submodels/Goal"
-                              },
-                              {
-                                "type": "SubmodelElementList",
-                                "value": "Subjects"
-                              },
-                              {
-                                "type": "ReferenceElement",
-                                "value": "0"
+                                "type": "GlobalReference",
+                                "value": "https://smartproductionlab.aau.dk/execution/Term/Value/1/0"
                               }
                             ],
-                            "type": "ModelReference"
-                          }
+                            "type": "ExternalReference"
+                          },
+                          "value": "true",
+                          "valueType": "xs:boolean"
                         }
                       ]
                     }
@@ -624,10 +766,16 @@
               ]
             },
             {
-              "displayName": [
+              "description": [
                 {
                   "language": "en",
                   "text": "One open stretch"
+                }
+              ],
+              "displayName": [
+                {
+                  "language": "en",
+                  "text": "AtMostOnce"
                 }
               ],
               "idShort": "Constraint_02",
@@ -682,7 +830,7 @@
                       "displayName": [
                         {
                           "language": "en",
-                          "text": "Stoppered(The unit) = false"
+                          "text": "Equals"
                         }
                       ],
                       "idShort": "Term_00",
@@ -712,7 +860,7 @@
                           "displayName": [
                             {
                               "language": "en",
-                              "text": "Stoppered(The unit)"
+                              "text": "Stoppered"
                             }
                           ],
                           "idShort": "Term_00",
@@ -743,6 +891,12 @@
                                 {
                                   "language": "en",
                                   "text": "The subject whose property the Fluent is about: an item of Subjects."
+                                }
+                              ],
+                              "displayName": [
+                                {
+                                  "language": "en",
+                                  "text": "The unit"
                                 }
                               ],
                               "idShort": "Subject",
@@ -777,6 +931,12 @@
                           ]
                         },
                         {
+                          "displayName": [
+                            {
+                              "language": "en",
+                              "text": "False"
+                            }
+                          ],
                           "idShort": "Term_01",
                           "modelType": "Property",
                           "semanticId": {
@@ -798,10 +958,16 @@
               ]
             },
             {
-              "displayName": [
+              "description": [
                 {
                   "language": "en",
                   "text": "Weigh before stoppering"
+                }
+              ],
+              "displayName": [
+                {
+                  "language": "en",
+                  "text": "SometimeBefore"
                 }
               ],
               "idShort": "Constraint_03",
@@ -856,7 +1022,7 @@
                       "displayName": [
                         {
                           "language": "en",
-                          "text": "Stoppered(The unit)"
+                          "text": "Equals"
                         }
                       ],
                       "idShort": "Term_00",
@@ -865,7 +1031,7 @@
                         "keys": [
                           {
                             "type": "GlobalReference",
-                            "value": "https://smartproductionlab.aau.dk/execution/Fluent/1/0"
+                            "value": "https://smartproductionlab.aau.dk/execution/Relation/1/0"
                           }
                         ],
                         "type": "ExternalReference"
@@ -875,7 +1041,7 @@
                           "keys": [
                             {
                               "type": "GlobalReference",
-                              "value": "https://smartproductionlab.aau.dk/semantics/Stoppered"
+                              "value": "http://www.openmath.org/cd/relation1#eq"
                             }
                           ],
                           "type": "ExternalReference"
@@ -883,40 +1049,99 @@
                       ],
                       "value": [
                         {
-                          "description": [
+                          "displayName": [
                             {
                               "language": "en",
-                              "text": "The subject whose property the Fluent is about: an item of Subjects."
+                              "text": "Stoppered"
                             }
                           ],
-                          "idShort": "Subject",
-                          "modelType": "ReferenceElement",
+                          "idShort": "Term_00",
+                          "modelType": "SubmodelElementCollection",
                           "semanticId": {
                             "keys": [
                               {
                                 "type": "GlobalReference",
-                                "value": "https://smartproductionlab.aau.dk/execution/Term/Subject/1/0"
+                                "value": "https://smartproductionlab.aau.dk/execution/Fluent/1/0"
                               }
                             ],
                             "type": "ExternalReference"
                           },
-                          "value": {
+                          "supplementalSemanticIds": [
+                            {
+                              "keys": [
+                                {
+                                  "type": "GlobalReference",
+                                  "value": "https://smartproductionlab.aau.dk/semantics/Stoppered"
+                                }
+                              ],
+                              "type": "ExternalReference"
+                            }
+                          ],
+                          "value": [
+                            {
+                              "description": [
+                                {
+                                  "language": "en",
+                                  "text": "The subject whose property the Fluent is about: an item of Subjects."
+                                }
+                              ],
+                              "displayName": [
+                                {
+                                  "language": "en",
+                                  "text": "The unit"
+                                }
+                              ],
+                              "idShort": "Subject",
+                              "modelType": "ReferenceElement",
+                              "semanticId": {
+                                "keys": [
+                                  {
+                                    "type": "GlobalReference",
+                                    "value": "https://smartproductionlab.aau.dk/execution/Term/Subject/1/0"
+                                  }
+                                ],
+                                "type": "ExternalReference"
+                              },
+                              "value": {
+                                "keys": [
+                                  {
+                                    "type": "Submodel",
+                                    "value": "https://smartproductionlab.aau.dk/aas/fixtures/c05-goal-constraints/batch/submodels/Goal"
+                                  },
+                                  {
+                                    "type": "SubmodelElementList",
+                                    "value": "Subjects"
+                                  },
+                                  {
+                                    "type": "ReferenceElement",
+                                    "value": "0"
+                                  }
+                                ],
+                                "type": "ModelReference"
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "displayName": [
+                            {
+                              "language": "en",
+                              "text": "True"
+                            }
+                          ],
+                          "idShort": "Term_01",
+                          "modelType": "Property",
+                          "semanticId": {
                             "keys": [
                               {
-                                "type": "Submodel",
-                                "value": "https://smartproductionlab.aau.dk/aas/fixtures/c05-goal-constraints/batch/submodels/Goal"
-                              },
-                              {
-                                "type": "SubmodelElementList",
-                                "value": "Subjects"
-                              },
-                              {
-                                "type": "ReferenceElement",
-                                "value": "0"
+                                "type": "GlobalReference",
+                                "value": "https://smartproductionlab.aau.dk/execution/Term/Value/1/0"
                               }
                             ],
-                            "type": "ModelReference"
-                          }
+                            "type": "ExternalReference"
+                          },
+                          "value": "true",
+                          "valueType": "xs:boolean"
                         }
                       ]
                     }
@@ -951,7 +1176,7 @@
                       "displayName": [
                         {
                           "language": "en",
-                          "text": "Weighed(The unit)"
+                          "text": "Equals"
                         }
                       ],
                       "idShort": "Term_00",
@@ -960,7 +1185,7 @@
                         "keys": [
                           {
                             "type": "GlobalReference",
-                            "value": "https://smartproductionlab.aau.dk/execution/Fluent/1/0"
+                            "value": "https://smartproductionlab.aau.dk/execution/Relation/1/0"
                           }
                         ],
                         "type": "ExternalReference"
@@ -970,7 +1195,7 @@
                           "keys": [
                             {
                               "type": "GlobalReference",
-                              "value": "https://smartproductionlab.aau.dk/semantics/Weighed"
+                              "value": "http://www.openmath.org/cd/relation1#eq"
                             }
                           ],
                           "type": "ExternalReference"
@@ -978,40 +1203,99 @@
                       ],
                       "value": [
                         {
-                          "description": [
+                          "displayName": [
                             {
                               "language": "en",
-                              "text": "The subject whose property the Fluent is about: an item of Subjects."
+                              "text": "Weighed"
                             }
                           ],
-                          "idShort": "Subject",
-                          "modelType": "ReferenceElement",
+                          "idShort": "Term_00",
+                          "modelType": "SubmodelElementCollection",
                           "semanticId": {
                             "keys": [
                               {
                                 "type": "GlobalReference",
-                                "value": "https://smartproductionlab.aau.dk/execution/Term/Subject/1/0"
+                                "value": "https://smartproductionlab.aau.dk/execution/Fluent/1/0"
                               }
                             ],
                             "type": "ExternalReference"
                           },
-                          "value": {
+                          "supplementalSemanticIds": [
+                            {
+                              "keys": [
+                                {
+                                  "type": "GlobalReference",
+                                  "value": "https://smartproductionlab.aau.dk/semantics/Weighed"
+                                }
+                              ],
+                              "type": "ExternalReference"
+                            }
+                          ],
+                          "value": [
+                            {
+                              "description": [
+                                {
+                                  "language": "en",
+                                  "text": "The subject whose property the Fluent is about: an item of Subjects."
+                                }
+                              ],
+                              "displayName": [
+                                {
+                                  "language": "en",
+                                  "text": "The unit"
+                                }
+                              ],
+                              "idShort": "Subject",
+                              "modelType": "ReferenceElement",
+                              "semanticId": {
+                                "keys": [
+                                  {
+                                    "type": "GlobalReference",
+                                    "value": "https://smartproductionlab.aau.dk/execution/Term/Subject/1/0"
+                                  }
+                                ],
+                                "type": "ExternalReference"
+                              },
+                              "value": {
+                                "keys": [
+                                  {
+                                    "type": "Submodel",
+                                    "value": "https://smartproductionlab.aau.dk/aas/fixtures/c05-goal-constraints/batch/submodels/Goal"
+                                  },
+                                  {
+                                    "type": "SubmodelElementList",
+                                    "value": "Subjects"
+                                  },
+                                  {
+                                    "type": "ReferenceElement",
+                                    "value": "0"
+                                  }
+                                ],
+                                "type": "ModelReference"
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "displayName": [
+                            {
+                              "language": "en",
+                              "text": "True"
+                            }
+                          ],
+                          "idShort": "Term_01",
+                          "modelType": "Property",
+                          "semanticId": {
                             "keys": [
                               {
-                                "type": "Submodel",
-                                "value": "https://smartproductionlab.aau.dk/aas/fixtures/c05-goal-constraints/batch/submodels/Goal"
-                              },
-                              {
-                                "type": "SubmodelElementList",
-                                "value": "Subjects"
-                              },
-                              {
-                                "type": "ReferenceElement",
-                                "value": "0"
+                                "type": "GlobalReference",
+                                "value": "https://smartproductionlab.aau.dk/execution/Term/Value/1/0"
                               }
                             ],
-                            "type": "ModelReference"
-                          }
+                            "type": "ExternalReference"
+                          },
+                          "value": "true",
+                          "valueType": "xs:boolean"
                         }
                       ]
                     }
@@ -1020,10 +1304,16 @@
               ]
             },
             {
-              "displayName": [
+              "description": [
                 {
                   "language": "en",
                   "text": "Stopper after weighing"
+                }
+              ],
+              "displayName": [
+                {
+                  "language": "en",
+                  "text": "SometimeAfter"
                 }
               ],
               "idShort": "Constraint_04",
@@ -1078,7 +1368,7 @@
                       "displayName": [
                         {
                           "language": "en",
-                          "text": "Weighed(The unit)"
+                          "text": "Equals"
                         }
                       ],
                       "idShort": "Term_00",
@@ -1087,7 +1377,7 @@
                         "keys": [
                           {
                             "type": "GlobalReference",
-                            "value": "https://smartproductionlab.aau.dk/execution/Fluent/1/0"
+                            "value": "https://smartproductionlab.aau.dk/execution/Relation/1/0"
                           }
                         ],
                         "type": "ExternalReference"
@@ -1097,7 +1387,7 @@
                           "keys": [
                             {
                               "type": "GlobalReference",
-                              "value": "https://smartproductionlab.aau.dk/semantics/Weighed"
+                              "value": "http://www.openmath.org/cd/relation1#eq"
                             }
                           ],
                           "type": "ExternalReference"
@@ -1105,40 +1395,99 @@
                       ],
                       "value": [
                         {
-                          "description": [
+                          "displayName": [
                             {
                               "language": "en",
-                              "text": "The subject whose property the Fluent is about: an item of Subjects."
+                              "text": "Weighed"
                             }
                           ],
-                          "idShort": "Subject",
-                          "modelType": "ReferenceElement",
+                          "idShort": "Term_00",
+                          "modelType": "SubmodelElementCollection",
                           "semanticId": {
                             "keys": [
                               {
                                 "type": "GlobalReference",
-                                "value": "https://smartproductionlab.aau.dk/execution/Term/Subject/1/0"
+                                "value": "https://smartproductionlab.aau.dk/execution/Fluent/1/0"
                               }
                             ],
                             "type": "ExternalReference"
                           },
-                          "value": {
+                          "supplementalSemanticIds": [
+                            {
+                              "keys": [
+                                {
+                                  "type": "GlobalReference",
+                                  "value": "https://smartproductionlab.aau.dk/semantics/Weighed"
+                                }
+                              ],
+                              "type": "ExternalReference"
+                            }
+                          ],
+                          "value": [
+                            {
+                              "description": [
+                                {
+                                  "language": "en",
+                                  "text": "The subject whose property the Fluent is about: an item of Subjects."
+                                }
+                              ],
+                              "displayName": [
+                                {
+                                  "language": "en",
+                                  "text": "The unit"
+                                }
+                              ],
+                              "idShort": "Subject",
+                              "modelType": "ReferenceElement",
+                              "semanticId": {
+                                "keys": [
+                                  {
+                                    "type": "GlobalReference",
+                                    "value": "https://smartproductionlab.aau.dk/execution/Term/Subject/1/0"
+                                  }
+                                ],
+                                "type": "ExternalReference"
+                              },
+                              "value": {
+                                "keys": [
+                                  {
+                                    "type": "Submodel",
+                                    "value": "https://smartproductionlab.aau.dk/aas/fixtures/c05-goal-constraints/batch/submodels/Goal"
+                                  },
+                                  {
+                                    "type": "SubmodelElementList",
+                                    "value": "Subjects"
+                                  },
+                                  {
+                                    "type": "ReferenceElement",
+                                    "value": "0"
+                                  }
+                                ],
+                                "type": "ModelReference"
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "displayName": [
+                            {
+                              "language": "en",
+                              "text": "True"
+                            }
+                          ],
+                          "idShort": "Term_01",
+                          "modelType": "Property",
+                          "semanticId": {
                             "keys": [
                               {
-                                "type": "Submodel",
-                                "value": "https://smartproductionlab.aau.dk/aas/fixtures/c05-goal-constraints/batch/submodels/Goal"
-                              },
-                              {
-                                "type": "SubmodelElementList",
-                                "value": "Subjects"
-                              },
-                              {
-                                "type": "ReferenceElement",
-                                "value": "0"
+                                "type": "GlobalReference",
+                                "value": "https://smartproductionlab.aau.dk/execution/Term/Value/1/0"
                               }
                             ],
-                            "type": "ModelReference"
-                          }
+                            "type": "ExternalReference"
+                          },
+                          "value": "true",
+                          "valueType": "xs:boolean"
                         }
                       ]
                     }
@@ -1173,7 +1522,7 @@
                       "displayName": [
                         {
                           "language": "en",
-                          "text": "Stoppered(The unit)"
+                          "text": "Equals"
                         }
                       ],
                       "idShort": "Term_00",
@@ -1182,7 +1531,7 @@
                         "keys": [
                           {
                             "type": "GlobalReference",
-                            "value": "https://smartproductionlab.aau.dk/execution/Fluent/1/0"
+                            "value": "https://smartproductionlab.aau.dk/execution/Relation/1/0"
                           }
                         ],
                         "type": "ExternalReference"
@@ -1192,7 +1541,7 @@
                           "keys": [
                             {
                               "type": "GlobalReference",
-                              "value": "https://smartproductionlab.aau.dk/semantics/Stoppered"
+                              "value": "http://www.openmath.org/cd/relation1#eq"
                             }
                           ],
                           "type": "ExternalReference"
@@ -1200,40 +1549,99 @@
                       ],
                       "value": [
                         {
-                          "description": [
+                          "displayName": [
                             {
                               "language": "en",
-                              "text": "The subject whose property the Fluent is about: an item of Subjects."
+                              "text": "Stoppered"
                             }
                           ],
-                          "idShort": "Subject",
-                          "modelType": "ReferenceElement",
+                          "idShort": "Term_00",
+                          "modelType": "SubmodelElementCollection",
                           "semanticId": {
                             "keys": [
                               {
                                 "type": "GlobalReference",
-                                "value": "https://smartproductionlab.aau.dk/execution/Term/Subject/1/0"
+                                "value": "https://smartproductionlab.aau.dk/execution/Fluent/1/0"
                               }
                             ],
                             "type": "ExternalReference"
                           },
-                          "value": {
+                          "supplementalSemanticIds": [
+                            {
+                              "keys": [
+                                {
+                                  "type": "GlobalReference",
+                                  "value": "https://smartproductionlab.aau.dk/semantics/Stoppered"
+                                }
+                              ],
+                              "type": "ExternalReference"
+                            }
+                          ],
+                          "value": [
+                            {
+                              "description": [
+                                {
+                                  "language": "en",
+                                  "text": "The subject whose property the Fluent is about: an item of Subjects."
+                                }
+                              ],
+                              "displayName": [
+                                {
+                                  "language": "en",
+                                  "text": "The unit"
+                                }
+                              ],
+                              "idShort": "Subject",
+                              "modelType": "ReferenceElement",
+                              "semanticId": {
+                                "keys": [
+                                  {
+                                    "type": "GlobalReference",
+                                    "value": "https://smartproductionlab.aau.dk/execution/Term/Subject/1/0"
+                                  }
+                                ],
+                                "type": "ExternalReference"
+                              },
+                              "value": {
+                                "keys": [
+                                  {
+                                    "type": "Submodel",
+                                    "value": "https://smartproductionlab.aau.dk/aas/fixtures/c05-goal-constraints/batch/submodels/Goal"
+                                  },
+                                  {
+                                    "type": "SubmodelElementList",
+                                    "value": "Subjects"
+                                  },
+                                  {
+                                    "type": "ReferenceElement",
+                                    "value": "0"
+                                  }
+                                ],
+                                "type": "ModelReference"
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "displayName": [
+                            {
+                              "language": "en",
+                              "text": "True"
+                            }
+                          ],
+                          "idShort": "Term_01",
+                          "modelType": "Property",
+                          "semanticId": {
                             "keys": [
                               {
-                                "type": "Submodel",
-                                "value": "https://smartproductionlab.aau.dk/aas/fixtures/c05-goal-constraints/batch/submodels/Goal"
-                              },
-                              {
-                                "type": "SubmodelElementList",
-                                "value": "Subjects"
-                              },
-                              {
-                                "type": "ReferenceElement",
-                                "value": "0"
+                                "type": "GlobalReference",
+                                "value": "https://smartproductionlab.aau.dk/execution/Term/Value/1/0"
                               }
                             ],
-                            "type": "ModelReference"
-                          }
+                            "type": "ExternalReference"
+                          },
+                          "value": "true",
+                          "valueType": "xs:boolean"
                         }
                       ]
                     }
@@ -1242,10 +1650,16 @@
               ]
             },
             {
-              "displayName": [
+              "description": [
                 {
                   "language": "en",
                   "text": "Stoppered within ten minutes"
+                }
+              ],
+              "displayName": [
+                {
+                  "language": "en",
+                  "text": "Within"
                 }
               ],
               "idShort": "Constraint_05",
@@ -1315,7 +1729,7 @@
                       "displayName": [
                         {
                           "language": "en",
-                          "text": "Stoppered(The unit)"
+                          "text": "Equals"
                         }
                       ],
                       "idShort": "Term_00",
@@ -1324,7 +1738,7 @@
                         "keys": [
                           {
                             "type": "GlobalReference",
-                            "value": "https://smartproductionlab.aau.dk/execution/Fluent/1/0"
+                            "value": "https://smartproductionlab.aau.dk/execution/Relation/1/0"
                           }
                         ],
                         "type": "ExternalReference"
@@ -1334,7 +1748,7 @@
                           "keys": [
                             {
                               "type": "GlobalReference",
-                              "value": "https://smartproductionlab.aau.dk/semantics/Stoppered"
+                              "value": "http://www.openmath.org/cd/relation1#eq"
                             }
                           ],
                           "type": "ExternalReference"
@@ -1342,40 +1756,99 @@
                       ],
                       "value": [
                         {
-                          "description": [
+                          "displayName": [
                             {
                               "language": "en",
-                              "text": "The subject whose property the Fluent is about: an item of Subjects."
+                              "text": "Stoppered"
                             }
                           ],
-                          "idShort": "Subject",
-                          "modelType": "ReferenceElement",
+                          "idShort": "Term_00",
+                          "modelType": "SubmodelElementCollection",
                           "semanticId": {
                             "keys": [
                               {
                                 "type": "GlobalReference",
-                                "value": "https://smartproductionlab.aau.dk/execution/Term/Subject/1/0"
+                                "value": "https://smartproductionlab.aau.dk/execution/Fluent/1/0"
                               }
                             ],
                             "type": "ExternalReference"
                           },
-                          "value": {
+                          "supplementalSemanticIds": [
+                            {
+                              "keys": [
+                                {
+                                  "type": "GlobalReference",
+                                  "value": "https://smartproductionlab.aau.dk/semantics/Stoppered"
+                                }
+                              ],
+                              "type": "ExternalReference"
+                            }
+                          ],
+                          "value": [
+                            {
+                              "description": [
+                                {
+                                  "language": "en",
+                                  "text": "The subject whose property the Fluent is about: an item of Subjects."
+                                }
+                              ],
+                              "displayName": [
+                                {
+                                  "language": "en",
+                                  "text": "The unit"
+                                }
+                              ],
+                              "idShort": "Subject",
+                              "modelType": "ReferenceElement",
+                              "semanticId": {
+                                "keys": [
+                                  {
+                                    "type": "GlobalReference",
+                                    "value": "https://smartproductionlab.aau.dk/execution/Term/Subject/1/0"
+                                  }
+                                ],
+                                "type": "ExternalReference"
+                              },
+                              "value": {
+                                "keys": [
+                                  {
+                                    "type": "Submodel",
+                                    "value": "https://smartproductionlab.aau.dk/aas/fixtures/c05-goal-constraints/batch/submodels/Goal"
+                                  },
+                                  {
+                                    "type": "SubmodelElementList",
+                                    "value": "Subjects"
+                                  },
+                                  {
+                                    "type": "ReferenceElement",
+                                    "value": "0"
+                                  }
+                                ],
+                                "type": "ModelReference"
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "displayName": [
+                            {
+                              "language": "en",
+                              "text": "True"
+                            }
+                          ],
+                          "idShort": "Term_01",
+                          "modelType": "Property",
+                          "semanticId": {
                             "keys": [
                               {
-                                "type": "Submodel",
-                                "value": "https://smartproductionlab.aau.dk/aas/fixtures/c05-goal-constraints/batch/submodels/Goal"
-                              },
-                              {
-                                "type": "SubmodelElementList",
-                                "value": "Subjects"
-                              },
-                              {
-                                "type": "ReferenceElement",
-                                "value": "0"
+                                "type": "GlobalReference",
+                                "value": "https://smartproductionlab.aau.dk/execution/Term/Value/1/0"
                               }
                             ],
-                            "type": "ModelReference"
-                          }
+                            "type": "ExternalReference"
+                          },
+                          "value": "true",
+                          "valueType": "xs:boolean"
                         }
                       ]
                     }

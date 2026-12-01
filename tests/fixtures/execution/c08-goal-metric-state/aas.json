@@ -237,7 +237,7 @@
               "displayName": [
                 {
                   "language": "en",
-                  "text": "Weighed(The unit)"
+                  "text": "Equals"
                 }
               ],
               "idShort": "Term_00",
@@ -246,7 +246,7 @@
                 "keys": [
                   {
                     "type": "GlobalReference",
-                    "value": "https://smartproductionlab.aau.dk/execution/Fluent/1/0"
+                    "value": "https://smartproductionlab.aau.dk/execution/Relation/1/0"
                   }
                 ],
                 "type": "ExternalReference"
@@ -256,7 +256,7 @@
                   "keys": [
                     {
                       "type": "GlobalReference",
-                      "value": "https://smartproductionlab.aau.dk/semantics/Weighed"
+                      "value": "http://www.openmath.org/cd/relation1#eq"
                     }
                   ],
                   "type": "ExternalReference"
@@ -264,40 +264,99 @@
               ],
               "value": [
                 {
-                  "description": [
+                  "displayName": [
                     {
                       "language": "en",
-                      "text": "The subject whose property the Fluent is about: an item of Subjects."
+                      "text": "Weighed"
                     }
                   ],
-                  "idShort": "Subject",
-                  "modelType": "ReferenceElement",
+                  "idShort": "Term_00",
+                  "modelType": "SubmodelElementCollection",
                   "semanticId": {
                     "keys": [
                       {
                         "type": "GlobalReference",
-                        "value": "https://smartproductionlab.aau.dk/execution/Term/Subject/1/0"
+                        "value": "https://smartproductionlab.aau.dk/execution/Fluent/1/0"
                       }
                     ],
                     "type": "ExternalReference"
                   },
-                  "value": {
+                  "supplementalSemanticIds": [
+                    {
+                      "keys": [
+                        {
+                          "type": "GlobalReference",
+                          "value": "https://smartproductionlab.aau.dk/semantics/Weighed"
+                        }
+                      ],
+                      "type": "ExternalReference"
+                    }
+                  ],
+                  "value": [
+                    {
+                      "description": [
+                        {
+                          "language": "en",
+                          "text": "The subject whose property the Fluent is about: an item of Subjects."
+                        }
+                      ],
+                      "displayName": [
+                        {
+                          "language": "en",
+                          "text": "The unit"
+                        }
+                      ],
+                      "idShort": "Subject",
+                      "modelType": "ReferenceElement",
+                      "semanticId": {
+                        "keys": [
+                          {
+                            "type": "GlobalReference",
+                            "value": "https://smartproductionlab.aau.dk/execution/Term/Subject/1/0"
+                          }
+                        ],
+                        "type": "ExternalReference"
+                      },
+                      "value": {
+                        "keys": [
+                          {
+                            "type": "Submodel",
+                            "value": "https://smartproductionlab.aau.dk/aas/fixtures/c08-goal-metric-state/batch/submodels/Goal"
+                          },
+                          {
+                            "type": "SubmodelElementList",
+                            "value": "Subjects"
+                          },
+                          {
+                            "type": "ReferenceElement",
+                            "value": "0"
+                          }
+                        ],
+                        "type": "ModelReference"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "displayName": [
+                    {
+                      "language": "en",
+                      "text": "True"
+                    }
+                  ],
+                  "idShort": "Term_01",
+                  "modelType": "Property",
+                  "semanticId": {
                     "keys": [
                       {
-                        "type": "Submodel",
-                        "value": "https://smartproductionlab.aau.dk/aas/fixtures/c08-goal-metric-state/batch/submodels/Goal"
-                      },
-                      {
-                        "type": "SubmodelElementList",
-                        "value": "Subjects"
-                      },
-                      {
-                        "type": "ReferenceElement",
-                        "value": "0"
+                        "type": "GlobalReference",
+                        "value": "https://smartproductionlab.aau.dk/execution/Term/Value/1/0"
                       }
                     ],
-                    "type": "ModelReference"
-                  }
+                    "type": "ExternalReference"
+                  },
+                  "value": "true",
+                  "valueType": "xs:boolean"
                 }
               ]
             }
@@ -341,7 +400,7 @@
               "displayName": [
                 {
                   "language": "en",
-                  "text": "Content"
+                  "text": "Formula"
                 }
               ],
               "idShort": "Formula",
@@ -363,6 +422,12 @@
                 {
                   "language": "en",
                   "text": "What the formula's $0, $1, ... stand for, in order."
+                }
+              ],
+              "displayName": [
+                {
+                  "language": "en",
+                  "text": "Arguments"
                 }
               ],
               "idShort": "Arguments",

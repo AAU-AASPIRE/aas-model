@@ -246,7 +246,7 @@
                               "displayName": [
                                 {
                                   "language": "en",
-                                  "text": "not"
+                                  "text": "Not"
                                 }
                               ],
                               "idShort": "Term_00",
@@ -282,7 +282,7 @@
                                   "displayName": [
                                     {
                                       "language": "en",
-                                      "text": "Weighed(Unit)"
+                                      "text": "Equals"
                                     }
                                   ],
                                   "idShort": "Term_00",
@@ -291,7 +291,7 @@
                                     "keys": [
                                       {
                                         "type": "GlobalReference",
-                                        "value": "https://smartproductionlab.aau.dk/execution/Fluent/1/0"
+                                        "value": "https://smartproductionlab.aau.dk/execution/Relation/1/0"
                                       }
                                     ],
                                     "type": "ExternalReference"
@@ -301,7 +301,7 @@
                                       "keys": [
                                         {
                                           "type": "GlobalReference",
-                                          "value": "https://smartproductionlab.aau.dk/semantics/Weighed"
+                                          "value": "http://www.openmath.org/cd/relation1#eq"
                                         }
                                       ],
                                       "type": "ExternalReference"
@@ -309,52 +309,111 @@
                                   ],
                                   "value": [
                                     {
-                                      "description": [
+                                      "displayName": [
                                         {
                                           "language": "en",
-                                          "text": "The subject whose property the Fluent is about: an item of Subjects."
+                                          "text": "Weighed"
                                         }
                                       ],
-                                      "idShort": "Subject",
-                                      "modelType": "ReferenceElement",
+                                      "idShort": "Term_00",
+                                      "modelType": "SubmodelElementCollection",
                                       "semanticId": {
                                         "keys": [
                                           {
                                             "type": "GlobalReference",
-                                            "value": "https://smartproductionlab.aau.dk/execution/Term/Subject/1/0"
+                                            "value": "https://smartproductionlab.aau.dk/execution/Fluent/1/0"
                                           }
                                         ],
                                         "type": "ExternalReference"
                                       },
-                                      "value": {
+                                      "supplementalSemanticIds": [
+                                        {
+                                          "keys": [
+                                            {
+                                              "type": "GlobalReference",
+                                              "value": "https://smartproductionlab.aau.dk/semantics/Weighed"
+                                            }
+                                          ],
+                                          "type": "ExternalReference"
+                                        }
+                                      ],
+                                      "value": [
+                                        {
+                                          "description": [
+                                            {
+                                              "language": "en",
+                                              "text": "The subject whose property the Fluent is about: an item of Subjects."
+                                            }
+                                          ],
+                                          "displayName": [
+                                            {
+                                              "language": "en",
+                                              "text": "Unit"
+                                            }
+                                          ],
+                                          "idShort": "Subject",
+                                          "modelType": "ReferenceElement",
+                                          "semanticId": {
+                                            "keys": [
+                                              {
+                                                "type": "GlobalReference",
+                                                "value": "https://smartproductionlab.aau.dk/execution/Term/Subject/1/0"
+                                              }
+                                            ],
+                                            "type": "ExternalReference"
+                                          },
+                                          "value": {
+                                            "keys": [
+                                              {
+                                                "type": "Submodel",
+                                                "value": "https://smartproductionlab.aau.dk/aas/fixtures/d05-structure-not-arity/submodels/CapabilityDescription"
+                                              },
+                                              {
+                                                "type": "SubmodelElementCollection",
+                                                "value": "AuxiliaryCapabilities"
+                                              },
+                                              {
+                                                "type": "SubmodelElementCollection",
+                                                "value": "Dosing"
+                                              },
+                                              {
+                                                "type": "SubmodelElementCollection",
+                                                "value": "CapabilityRelations"
+                                              },
+                                              {
+                                                "type": "SubmodelElementList",
+                                                "value": "Subjects"
+                                              },
+                                              {
+                                                "type": "ReferenceElement",
+                                                "value": "0"
+                                              }
+                                            ],
+                                            "type": "ModelReference"
+                                          }
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "displayName": [
+                                        {
+                                          "language": "en",
+                                          "text": "True"
+                                        }
+                                      ],
+                                      "idShort": "Term_01",
+                                      "modelType": "Property",
+                                      "semanticId": {
                                         "keys": [
                                           {
-                                            "type": "Submodel",
-                                            "value": "https://smartproductionlab.aau.dk/aas/fixtures/d05-structure-not-arity/submodels/CapabilityDescription"
-                                          },
-                                          {
-                                            "type": "SubmodelElementCollection",
-                                            "value": "AuxiliaryCapabilities"
-                                          },
-                                          {
-                                            "type": "SubmodelElementCollection",
-                                            "value": "Dosing"
-                                          },
-                                          {
-                                            "type": "SubmodelElementCollection",
-                                            "value": "CapabilityRelations"
-                                          },
-                                          {
-                                            "type": "SubmodelElementList",
-                                            "value": "Subjects"
-                                          },
-                                          {
-                                            "type": "ReferenceElement",
-                                            "value": "0"
+                                            "type": "GlobalReference",
+                                            "value": "https://smartproductionlab.aau.dk/execution/Term/Value/1/0"
                                           }
                                         ],
-                                        "type": "ModelReference"
-                                      }
+                                        "type": "ExternalReference"
+                                      },
+                                      "value": "true",
+                                      "valueType": "xs:boolean"
                                     }
                                   ]
                                 },
@@ -368,7 +427,7 @@
                                   "displayName": [
                                     {
                                       "language": "en",
-                                      "text": "Capped(Unit)"
+                                      "text": "Equals"
                                     }
                                   ],
                                   "idShort": "Term_01",
@@ -377,7 +436,7 @@
                                     "keys": [
                                       {
                                         "type": "GlobalReference",
-                                        "value": "https://smartproductionlab.aau.dk/execution/Fluent/1/0"
+                                        "value": "https://smartproductionlab.aau.dk/execution/Relation/1/0"
                                       }
                                     ],
                                     "type": "ExternalReference"
@@ -387,7 +446,7 @@
                                       "keys": [
                                         {
                                           "type": "GlobalReference",
-                                          "value": "https://smartproductionlab.aau.dk/semantics/Capped"
+                                          "value": "http://www.openmath.org/cd/relation1#eq"
                                         }
                                       ],
                                       "type": "ExternalReference"
@@ -395,52 +454,111 @@
                                   ],
                                   "value": [
                                     {
-                                      "description": [
+                                      "displayName": [
                                         {
                                           "language": "en",
-                                          "text": "The subject whose property the Fluent is about: an item of Subjects."
+                                          "text": "Capped"
                                         }
                                       ],
-                                      "idShort": "Subject",
-                                      "modelType": "ReferenceElement",
+                                      "idShort": "Term_00",
+                                      "modelType": "SubmodelElementCollection",
                                       "semanticId": {
                                         "keys": [
                                           {
                                             "type": "GlobalReference",
-                                            "value": "https://smartproductionlab.aau.dk/execution/Term/Subject/1/0"
+                                            "value": "https://smartproductionlab.aau.dk/execution/Fluent/1/0"
                                           }
                                         ],
                                         "type": "ExternalReference"
                                       },
-                                      "value": {
+                                      "supplementalSemanticIds": [
+                                        {
+                                          "keys": [
+                                            {
+                                              "type": "GlobalReference",
+                                              "value": "https://smartproductionlab.aau.dk/semantics/Capped"
+                                            }
+                                          ],
+                                          "type": "ExternalReference"
+                                        }
+                                      ],
+                                      "value": [
+                                        {
+                                          "description": [
+                                            {
+                                              "language": "en",
+                                              "text": "The subject whose property the Fluent is about: an item of Subjects."
+                                            }
+                                          ],
+                                          "displayName": [
+                                            {
+                                              "language": "en",
+                                              "text": "Unit"
+                                            }
+                                          ],
+                                          "idShort": "Subject",
+                                          "modelType": "ReferenceElement",
+                                          "semanticId": {
+                                            "keys": [
+                                              {
+                                                "type": "GlobalReference",
+                                                "value": "https://smartproductionlab.aau.dk/execution/Term/Subject/1/0"
+                                              }
+                                            ],
+                                            "type": "ExternalReference"
+                                          },
+                                          "value": {
+                                            "keys": [
+                                              {
+                                                "type": "Submodel",
+                                                "value": "https://smartproductionlab.aau.dk/aas/fixtures/d05-structure-not-arity/submodels/CapabilityDescription"
+                                              },
+                                              {
+                                                "type": "SubmodelElementCollection",
+                                                "value": "AuxiliaryCapabilities"
+                                              },
+                                              {
+                                                "type": "SubmodelElementCollection",
+                                                "value": "Dosing"
+                                              },
+                                              {
+                                                "type": "SubmodelElementCollection",
+                                                "value": "CapabilityRelations"
+                                              },
+                                              {
+                                                "type": "SubmodelElementList",
+                                                "value": "Subjects"
+                                              },
+                                              {
+                                                "type": "ReferenceElement",
+                                                "value": "0"
+                                              }
+                                            ],
+                                            "type": "ModelReference"
+                                          }
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "displayName": [
+                                        {
+                                          "language": "en",
+                                          "text": "True"
+                                        }
+                                      ],
+                                      "idShort": "Term_01",
+                                      "modelType": "Property",
+                                      "semanticId": {
                                         "keys": [
                                           {
-                                            "type": "Submodel",
-                                            "value": "https://smartproductionlab.aau.dk/aas/fixtures/d05-structure-not-arity/submodels/CapabilityDescription"
-                                          },
-                                          {
-                                            "type": "SubmodelElementCollection",
-                                            "value": "AuxiliaryCapabilities"
-                                          },
-                                          {
-                                            "type": "SubmodelElementCollection",
-                                            "value": "Dosing"
-                                          },
-                                          {
-                                            "type": "SubmodelElementCollection",
-                                            "value": "CapabilityRelations"
-                                          },
-                                          {
-                                            "type": "SubmodelElementList",
-                                            "value": "Subjects"
-                                          },
-                                          {
-                                            "type": "ReferenceElement",
-                                            "value": "0"
+                                            "type": "GlobalReference",
+                                            "value": "https://smartproductionlab.aau.dk/execution/Term/Value/1/0"
                                           }
                                         ],
-                                        "type": "ModelReference"
-                                      }
+                                        "type": "ExternalReference"
+                                      },
+                                      "value": "true",
+                                      "valueType": "xs:boolean"
                                     }
                                   ]
                                 }

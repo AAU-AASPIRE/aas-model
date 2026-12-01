@@ -38,7 +38,7 @@ from aas_model.constants import (
     EXEC_ALWAYS, EXEC_AT_MOST_ONCE, EXEC_SOMETIME, EXEC_SOMETIME_AFTER, EXEC_SOMETIME_BEFORE, EXEC_WITHIN,
 )
 from aas_model.submodel_templates.execution import (
-    ConditionTerm, FormulaArguments_t, Subjects, TermFormula_t, generate_display_names,
+    ConditionTerm, FormulaArguments_t, Subjects, TermFormula_t, generate_display_names, name_operands, symbol_label,
 )
 
 
@@ -171,7 +171,8 @@ Constraint = Union[AlwaysConstraint, SometimeConstraint, AtMostOnceConstraint, S
 
 class GoalConstraints(SubmodelElementCollection):
     """Hard constraints on the whole trajectory of the plan, beside the Condition that holds at its end. Each is
-    an SMC whose semantic id is its kind; its display name says what it states."""
+    an SMC whose semantic id is its kind; its display name is that kind's word (Always, Within, ...), generated, and what
+    it states in words is its description."""
     id_short: str = "Constraints"
     semantic_id: str = GOAL_CONSTRAINTS
     description: str = "Constraints the whole plan must satisfy (PDDL3 trajectory constraints)."
@@ -256,15 +257,18 @@ class Goal(Submodel):
 
     @model_validator(mode="after")
     def generate_term_display_names(self):
-        """The display name of every term is generated from it, never authored (docs/execution-model.md 5.9)."""
+        """The display name of every node is its own name, generated, never authored (docs/execution-model.md 5.9): a trajectory
+        constraint's is its kind (Always, Within, ...), a preference keeps its author's name."""
         groups = {("Condition",): self.Condition.term}
         for id_short, constraint in (self.Constraints.constraint if self.Constraints else {}).items():
+            constraint.display_name = {"en": symbol_label(constraint)}
             for part in ("Condition", "Trigger", "Witness"):
                 if getattr(constraint, part, None) is not None:
                     groups[("Constraints", id_short, part)] = getattr(constraint, part).term
         for id_short, preference in (self.Preferences.preference if self.Preferences else {}).items():
             groups[("Preferences", id_short, "Condition")] = preference.Condition.term
         generate_display_names(self.Subjects, groups)
+        name_operands(self.Metric)
         return self
 
 

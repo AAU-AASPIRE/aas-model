@@ -75,7 +75,8 @@ def test_the_product_types_dynamics_are_a_process_with_a_rate_and_an_event():
     assert _operator(effect) == "increase"
     assert float(effect.get_referable("Rate").value.resolve(store).value) == 1.0           # the clock: 1 s per s
     assert [c.id_short for c in effect.value] == ["Term_00", "Rate"]                      # the Rate is the amount: no operand
-    assert effect.display_name["en"] == "OpenTime(Unit) += OpenClock_rate per second".replace("OpenClock_rate", "OpenRate")
+    assert effect.display_name["en"] == "Increase"
+    assert effect.get_referable("Term_00").display_name["en"] == "OpenTime" and effect.get_referable("Rate").display_name["en"] == "OpenRate"
     assert _operator(event.get_referable("Effects").get_referable("Term_00")) == "assign"
     limit = event.get_referable("Condition").get_referable("Term_00").get_referable("Term_01").value.resolve(store)
     assert float(limit.value) == 600.0

@@ -246,7 +246,7 @@
                               "displayName": [
                                 {
                                   "language": "en",
-                                  "text": "one of"
+                                  "text": "OneOf"
                                 }
                               ],
                               "idShort": "Term_00",
@@ -321,7 +321,7 @@
                                       "displayName": [
                                         {
                                           "language": "en",
-                                          "text": "FillResult(Unit) := InTolerance"
+                                          "text": "Assign"
                                         }
                                       ],
                                       "idShort": "Term_00",
@@ -351,7 +351,7 @@
                                           "displayName": [
                                             {
                                               "language": "en",
-                                              "text": "FillResult(Unit)"
+                                              "text": "FillResult"
                                             }
                                           ],
                                           "idShort": "Term_00",
@@ -382,6 +382,12 @@
                                                 {
                                                   "language": "en",
                                                   "text": "The subject whose property the Fluent is about: an item of Subjects."
+                                                }
+                                              ],
+                                              "displayName": [
+                                                {
+                                                  "language": "en",
+                                                  "text": "Unit"
                                                 }
                                               ],
                                               "idShort": "Subject",
@@ -428,6 +434,12 @@
                                           ]
                                         },
                                         {
+                                          "displayName": [
+                                            {
+                                              "language": "en",
+                                              "text": "InTolerance"
+                                            }
+                                          ],
                                           "idShort": "Term_01",
                                           "modelType": "Property",
                                           "semanticId": {
@@ -486,7 +498,7 @@
                                       "displayName": [
                                         {
                                           "language": "en",
-                                          "text": "FillResult(Unit) := OutOfTolerance"
+                                          "text": "Assign"
                                         }
                                       ],
                                       "idShort": "Term_00",
@@ -516,7 +528,7 @@
                                           "displayName": [
                                             {
                                               "language": "en",
-                                              "text": "FillResult(Unit)"
+                                              "text": "FillResult"
                                             }
                                           ],
                                           "idShort": "Term_00",
@@ -547,6 +559,12 @@
                                                 {
                                                   "language": "en",
                                                   "text": "The subject whose property the Fluent is about: an item of Subjects."
+                                                }
+                                              ],
+                                              "displayName": [
+                                                {
+                                                  "language": "en",
+                                                  "text": "Unit"
                                                 }
                                               ],
                                               "idShort": "Subject",
@@ -593,6 +611,12 @@
                                           ]
                                         },
                                         {
+                                          "displayName": [
+                                            {
+                                              "language": "en",
+                                              "text": "OutOfTolerance"
+                                            }
+                                          ],
                                           "idShort": "Term_01",
                                           "modelType": "Property",
                                           "semanticId": {
