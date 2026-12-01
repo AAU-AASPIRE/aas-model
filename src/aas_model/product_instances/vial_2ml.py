@@ -50,6 +50,14 @@ REQUIRED_SET = (Key(type_="Submodel", value=f"{AAS_ID}/submodels/CapabilityDescr
 CAPABILITY_KEY = Key(type_="Capability", value="Capability")
 
 
+def _liquid_product_knowledge(**geometry: str) -> dict:
+    """LiquidProduct's state variables in its order, the geometry's with the values given (mm)."""
+    known = LiquidProduct.knowledge()
+    for name, value in geometry.items():
+        known[name].Initial = StateVariableInitial(value=value, value_type="xs:double")
+    return known
+
+
 def vial_2ml() -> LiquidProduct:
     return LiquidProduct(
         id_short="Vial2mLAAS", id=AAS_ID, asset_type=VIAL_PRODUCT_TYPE,
@@ -324,17 +332,10 @@ def vial_2ml() -> LiquidProduct:
         # ── Variables/Knowledge: the state of a unit, and the vial's geometry ───────────────────────────────
         # A unit starts empty, in no one's custody, and not yet weighed, stoppered, capped or inspected; what it
         # weighs is unknown until it is weighed. The geometry never changes: no effect writes it.
+        # The geometry and content are what LiquidProduct declares; the vial states its geometry's values.
         variables=Variables(id_short="Variables", Knowledge=Knowledge(variable={
-            "InnerDiameter": StateVariable(supplemental_semantic_ids=[f"{LAB}InnerDiameter"],
-                                           Initial=StateVariableInitial(value="14.0", value_type="xs:double")),
-            "InnerBottomHeight": StateVariable(supplemental_semantic_ids=[f"{LAB}InnerBottomHeight"],
-                                               Initial=StateVariableInitial(value="0.7", value_type="xs:double")),
-            "RimHeight": StateVariable(supplemental_semantic_ids=[f"{LAB}RimHeight"],
-                                       Initial=StateVariableInitial(value="35.0", value_type="xs:double")),
-            "ContentVolume": StateVariable(supplemental_semantic_ids=[f"{LAB}ContentVolume"],
-                                           Initial=StateVariableInitial(value="0.0", value_type="xs:double")),
+            **_liquid_product_knowledge(InnerDiameter="14.0", InnerBottomHeight="0.7", RimHeight="35.0"),
             "OutletImmersion": StateVariable(supplemental_semantic_ids=[f"{LAB}OutletImmersion"]),
-            "HeldBy": StateVariable(supplemental_semantic_ids=[f"{LAB}HeldBy"]),
             "FillWeight": StateVariable(supplemental_semantic_ids=[f"{LAB}FillWeight"]),
             # Whether the measured fill is within the requirement (lab:InTolerance / lab:OutOfTolerance): unknown
             # until the unit is weighed and the result classified.

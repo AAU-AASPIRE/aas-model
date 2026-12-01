@@ -13,7 +13,8 @@ from aas_model.constants import BASE_URL, BROKER, LAB, SCHEMA_BASE, SITE
 from aas_model.json_schema_aid import datapoint_from_schema, load_schema
 from aas_model.resource_template.operational import COMMAND_RESPONSE_SCHEMA, COMMAND_RESPONSE_SCHEMA_URL, mqtt_contract
 from aas_model.resource_template.references import (
-    MQTT_INTERFACE, action_member_ref, affordance_ref, capability_ref, operation_variable_ref, series_segment_ref,
+    MQTT_INTERFACE, action_member_ref, affordance_ref, capability_ref, coordinate_ref, operation_variable_ref,
+    series_segment_ref,
     skill_ref, state_variable_ref,
 )
 from aas_model.submodel_templates.hierarchical_structures import ResourceHierarchicalStructures
@@ -28,7 +29,7 @@ from aas_model.submodel_templates.time_series import (
     DmpLinkedSegment, InfluxDb2Target, RecordField, TimeSeriesCollection, TimeSeriesMetadata, TimeSeriesRecord,
     TimeSeriesSegments,
 )
-from aas_model.submodel_templates.variables import MeasurementsGroup
+from aas_model.submodel_templates.coordinates import CoordinateRelativeTo
 
 
 def planar_shuttle_1() -> PlanarShuttle:
@@ -145,14 +146,17 @@ end
         readOnly="true",
         forms=MqttForm(href="DATA/Location", mqv_retain="true", mqv_qos="0"),
     )
-    resource.variables.Measurements = MeasurementsGroup(value={"Location": TimeSeriesCollection(
+    # The mover is on the table: relative to its base.
+    resource.variables.Measurements.value["Coordinates"].coordinate["Mover"].RelativeTo = CoordinateRelativeTo(
+        value=coordinate_ref("TableBase", f"{BASE_URL}/aas/{parent}"))
+    resource.variables.Measurements.value["Location"] = TimeSeriesCollection(
         Metadata=TimeSeriesMetadata(Name=Name(value={"en": "Shuttle position"}), Record=TimeSeriesRecord(field={
             axis: RecordField(value_type="xs:double") for axis in ("x", "y", "yaw")
         })),
         Segments=TimeSeriesSegments(LinkedSegment={
             "Live": DmpLinkedSegment(InfluxDb2Target=InfluxDb2Target(Measurement="transport_position")),
         }),
-    )})
+    )
     mappings.extend([
         AimcMappingConfiguration(
             id_short="Location", DefaultPollingInterval="0.0",

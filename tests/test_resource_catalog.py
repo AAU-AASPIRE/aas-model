@@ -477,3 +477,30 @@ def test_optional_operation_outputs_carry_the_dmp_qualifier_through_export():
     assert optional["semanticId"]["keys"][0]["value"] == OPERATION_VARIABLE_OPTIONAL
     assert (optional["type"], optional["value"], optional["valueType"], optional["kind"]) == (
         "Optional", "true", "xs:boolean", "ConceptQualifier")
+
+
+def test_a_shuttle_holds_its_unit_on_its_mount_above_its_mover_on_its_table():
+    """D39: a condition reaches a unit's floor through the shuttle that holds it, so the shuttle's type has a mount; its
+    mover follows the reported position, relative to the base of the table that owns it."""
+    table = RESOURCE_FACTORIES["planarTable"]()
+    assert set(table.variables.Measurements.value["Coordinates"].coordinate) == {"TableBase"}
+    shuttle = RESOURCE_FACTORIES["planarShuttle1"]()
+    points = shuttle.variables.Measurements.value["Coordinates"].coordinate
+    assert set(points) == {"Mover", "Mount"}
+    assert points["Mount"].supplemental_semantic_ids == [f"{BASE_URL}/semantics/Mount"]
+    assert points["Mount"].RelativeTo.value.key[-1].value == "Mover"
+    assert points["Mover"].RelativeTo.value.key[0].value == f"{table.id}/submodels/Variables"
+    assert points["Mover"].RelativeTo.value.key[-1].value == "TableBase"
+    assert {source.value.key[-1].value for source in points["Mover"].source.values()} == {"X", "Y"}
+    assert "Location" in shuttle.variables.Measurements.value
+
+
+def test_the_vial_states_the_geometry_its_liquid_product_type_declares():
+    from aas_model.product_instances import vial_2ml
+    from aas_model.product_template import LiquidProduct
+
+    known = vial_2ml().variables.Knowledge.variable
+    assert set(LiquidProduct.knowledge()) <= set(known)
+    assert {name: known[name].Initial.value for name in ("InnerDiameter", "InnerBottomHeight", "RimHeight")} == {
+        "InnerDiameter": "14.0", "InnerBottomHeight": "0.7", "RimHeight": "35.0"}
+    assert all(known[name].Initial is None for name in ("HeldBy",))

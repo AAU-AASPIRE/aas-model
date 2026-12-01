@@ -27,11 +27,12 @@ from aas_pydantic.submodel_templates.nameplate import (
 )
 from pydantic import model_validator
 
-from aas_model.constants import BASE_URL, LIQUID_PRODUCT_TYPE, PART_ASSET_TYPE, PRODUCT_ASSET_TYPE, TYPE_AAS
+from aas_model.constants import BASE_URL, LAB, LIQUID_PRODUCT_TYPE, PART_ASSET_TYPE, PRODUCT_ASSET_TYPE, TYPE_AAS
 from aas_model.resource_template.modules.submodels import LabNameplate
 from aas_model.submodel_templates.product.process_parameters import Processes, ProcessParameters
 from aas_model.submodel_templates.capability_description import ModuleCapabilityDescription
 from aas_model.submodel_templates.product.production_sequence import ProductionSequence
+from aas_model.submodel_templates.knowledge import StateVariable, StateVariableInitial
 from aas_model.submodel_templates.variables import Variables
 
 PLANS = f"{BASE_URL}/sm/process-plan"
@@ -110,6 +111,12 @@ class Product(AAS):
             self.nameplate.derive_from(self.asset_type)
         return self
 
+    @classmethod
+    def knowledge(cls) -> Dict[str, StateVariable]:
+        """The state of a unit that every product of this type has (Variables/Knowledge; no Subject: each is about
+        a unit): who holds it. A product type states the values a unit starts with."""
+        return {"HeldBy": StateVariable(supplemental_semantic_ids=[f"{LAB}HeldBy"])}
+
     @model_validator(mode="after")
     def the_recipe_has_the_planners_identifier(self):
         recipe = self.production_sequence
@@ -124,6 +131,18 @@ class LiquidProduct(Product):
     (``…/Product/VialProduct``)."""
     asset_type: str = LIQUID_PRODUCT_TYPE
     derived_from: str = f"{TYPE_AAS}LiquidProduct"
+
+    @classmethod
+    def knowledge(cls) -> Dict[str, StateVariable]:
+        """Its container's geometry, which no effect changes (the product type states it as the Initial values), and
+        how much it holds (empty when a unit starts), beside a product's."""
+        return {
+            **{name: StateVariable(supplemental_semantic_ids=[f"{LAB}{name}"])
+               for name in ("InnerDiameter", "InnerBottomHeight", "RimHeight")},
+            "ContentVolume": StateVariable(supplemental_semantic_ids=[f"{LAB}ContentVolume"],
+                                           Initial=StateVariableInitial(value="0.0", value_type="xs:double")),
+            **super().knowledge(),
+        }
 
 
 class PartNameplate(LabNameplate):

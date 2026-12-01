@@ -41,9 +41,12 @@ from aas_model.submodel_templates.aid import DmpAssetInterfacesDescription
 from aas_model.submodel_templates.skills import ModuleSkills
 from aas_model.submodel_templates.hierarchical_structures import ResourceHierarchicalStructures
 from aas_model.submodel_templates.parameters import Position, ResourceParameters
-from aas_model.submodel_templates.variables import Variables
+from aas_model.submodel_templates.coordinates import (
+    Coordinates, CoordinateRelativeTo, CoordinateSource, RelativeCoordinate,
+)
+from aas_model.submodel_templates.variables import MeasurementsGroup, Variables
 from aas_model.resource_template.operational import OperationalCapabilityDescription
-from aas_model.resource_template.references import subject_ref
+from aas_model.resource_template.references import coordinate_ref, state_variable_ref, subject_ref
 
 
 # ── Nameplate ────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -121,12 +124,27 @@ class Resource(AAS):
         """The state variables a resource of this type declares in its Variables/Knowledge: none unless its type says."""
         return {}
 
+    @classmethod
+    def coordinates(cls) -> Dict[str, RelativeCoordinate]:
+        """The points a resource of this type has in its Variables/Measurements/Coordinates (a shuttle's mover and
+        mount, a table's base): none unless its type says. The instance states where they are."""
+        return {}
+
     # A nameplate that derives its product hierarchy (the lab's) reads it from the asset type.
     @model_validator(mode="after")
     def _nameplate_says_what_it_is(self):
         nameplate = getattr(self, "nameplate", None)
         if getattr(nameplate, "DERIVES_PRODUCT_HIERARCHY", False):
             nameplate.derive_from(self.asset_type)
+        return self
+
+    # The type's points are added unless Measurements are authored, as its Knowledge is: the resource restored from
+    # JSON holds what was authored.
+    @model_validator(mode="after")
+    def _has_the_points_of_its_type(self):
+        variables = getattr(self, "variables", None)
+        if variables is not None and variables.Measurements is None and (declared := self.coordinates()):
+            variables.Measurements = MeasurementsGroup(value={"Coordinates": Coordinates(coordinate=declared)})
         return self
 
     # The Knowledge is added unless authored, not a class default, as a station's series are (``OperationalVariables``):
@@ -298,6 +316,24 @@ class Shuttle(Resource):
             **{axis: StateVariable.own(f"{LAB}Absolute{axis}") for axis in ("X", "Y")},
         }
 
+    # Where the shuttle is and where it holds what it carries (D39: a condition reaches a unit's floor through the
+    # shuttle's mount). The mover follows the reported position (Knowledge X and Y) relative to its table's base,
+    # which the instance names; the mount is the face a container stands on, above the mover (its Z the instance's).
+    @classmethod
+    def coordinates(cls) -> Dict[str, RelativeCoordinate]:
+        return {
+            "Mover": RelativeCoordinate(
+                id_short="Mover", supplemental_semantic_ids=[f"{LAB}Mover"],
+                description="Where the shuttle is: relative to its table's base, X and Y its reported position.",
+                source={f"{axis}Source": CoordinateSource(id_short=f"{axis}Source", value=state_variable_ref(axis))
+                        for axis in ("X", "Y")}),
+            "Mount": RelativeCoordinate(
+                id_short="Mount", supplemental_semantic_ids=[f"{LAB}Mount"],
+                description="Where the shuttle holds the unit it carries: the face a container stands on, Z above the "
+                            "mover's pose.",
+                RelativeTo=CoordinateRelativeTo(value=coordinate_ref("Mover"))),
+        }
+
 
 # MoveToPosition's call: the place's pose in the line's frame (its projected AbsoluteX/Y), on behalf of the unit the
 # shuttle serves (the head of its queue, whose uuid every command it runs for the unit carries). The table's frame is
@@ -383,3 +419,11 @@ class PlanarTable(System):
     """A planar table (magnetic levitation): its shuttles, which it owns; a line owns it."""
     asset_type: str = PLANAR_TABLE_TYPE
     derived_from: str = f"{TYPE_AAS}PlanarTable"
+
+    # Its base is the root of its line's coordinates: its shuttles' movers are relative to it.
+    @classmethod
+    def coordinates(cls) -> Dict[str, RelativeCoordinate]:
+        return {"TableBase": RelativeCoordinate(
+            id_short="TableBase", supplemental_semantic_ids=[f"{LAB}TableBase"],
+            description="The table's base, the corner its shuttles' positions are measured from: the root of the "
+                        "line's coordinates.")}

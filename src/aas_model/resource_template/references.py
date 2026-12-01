@@ -69,6 +69,13 @@ def state_variable_ref(name: str) -> ModelReference:
                                Key(type_="SubmodelElementCollection", value=name)))
 
 
+def coordinate_ref(name: str, aas_id: str = "{aas_id}") -> ModelReference:
+    """A coordinate of an AAS's Variables (``Variables/Measurements/Coordinates/<name>``): what another coordinate is
+    relative to. Of this AAS unless ``aas_id`` names another (a shuttle's mover is relative to its table's base)."""
+    return ModelReference(key=(Key(type_="Submodel", value=f"{aas_id}/submodels/Variables"),
+                               *_collections("Measurements", "Coordinates", name)))
+
+
 def series_segment_ref(group: str, series: str, segment: str = "Live") -> ModelReference:
     """A TimeSeries LinkedSegment in Variables, e.g. ``.../Variables/State/Station/Segments/Live``: the target
     of a history Sink."""
