@@ -13,12 +13,13 @@ names that action; the AIMC mapping that has the Operation as its Source binds t
 
 from __future__ import annotations
 
-from typing import Dict
+from typing import Dict, Optional, TypeAlias
 
-from aas_pydantic import ModelReference
+from aas_pydantic import ModelReference, SubmodelElementCollection
 
-from aas_model.constants import BASE_URL
+from aas_model.constants import BASE_URL, SKILL_TIMEOUT
 from aas_model.submodel_templates.arso import skills as arso
+from aas_model.submodel_templates.execution import ExecutionDuration_t, TermFormula_t, TermValue_t
 
 SKILL = f"{BASE_URL}/skill"                 # a skill's commands and kinds (iec61499-mgmt-py, commands.ttl)
 SKILL_TYPE = f"{BASE_URL}/skills"           # what a skill does (skills.ttl)
@@ -30,9 +31,25 @@ COMPOSITE = f"{SKILL}/Composite"
 MODULE_CONTROL = f"{SKILL}/ModuleControl"
 
 
+class SkillTimeout(SubmodelElementCollection):
+    """The longest a primitive its Postcondition ends may run, in seconds, before the program aborts it with the error Timeout
+    (ARSO 0.15): a ``Value``, or a ``Formula`` over the Start Operation's inputs, in the form of a Duration."""
+    id_short: str = "Timeout"
+    semantic_id: str = SKILL_TIMEOUT
+    description: str = "The longest the skill may run, in seconds, before it fails with Timeout."
+    Value: Optional[TermValue_t] = None
+    Formula: Optional[TermFormula_t] = None
+
+SkillTimeout_t: TypeAlias = SkillTimeout  # a field may share the class's id_short
+
+
 class ModuleSkill(arso.Skill):
     """A skill as its commands (Start, Stop, Abort, Reset), each with the interface action that calls
-    it, its Operation and, for a composite, its steps."""
+    it, its Operation and, for a composite, its steps. A primitive states how it ends (ARSO 0.15): its Postcondition and the
+    longest that may take (``Timeout``), or the time it runs (``Duration``, the execution model's: a Value in seconds or a Formula
+    over its Start Operation's inputs)."""
+    Duration: Optional[ExecutionDuration_t] = None
+    Timeout: Optional[SkillTimeout_t] = None
 
 
 class ModuleSkills(arso.Skills):

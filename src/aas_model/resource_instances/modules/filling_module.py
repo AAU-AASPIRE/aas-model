@@ -62,6 +62,7 @@ from aas_model.submodel_templates.capability_description import (
     RealizedBySkill, StatedProperty, StatedPropertySet,
 )
 from aas_model.submodel_templates.control_component_instance import AcceptsReference, ParameterVariable
+from aas_model.submodel_templates.skills import SkillTimeout
 from aas_model.submodel_templates.execution import (
     CarrierSubject, condition, ConditionSet, DuringTerms, effect, EffectSet, EndTerms, ExecutionDuration,
     ExecutionSubject, FormulaOperand, formula_fields, InvariantTerms, OneOfEffects, Outcome, PreTerms,
@@ -197,6 +198,11 @@ def _subject(capability: tuple, index: int) -> ModelReference:
     return ModelReference(key=(*capability, *SUBJECTS, Key(type_="ReferenceElement", value=str(index))))
 
 
+def _seconds(kind, value: float):
+    """A primitive's Duration or Timeout of a number of seconds (ARSO 0.15)."""
+    return kind(Value=TermValue(value=repr(float(value)), value_type="xs:double"))
+
+
 def _station_value(value: str, meaning: str) -> StatedProperty:
     return StatedProperty(PropertyProperty={"Value": PropertyProperty(
         value=value, value_type="xs:double", supplemental_semantic_ids=[meaning])})
@@ -216,7 +222,7 @@ def filling_linear_axis() -> Component:
                 Start=s.Start(semantic_id=f"{SKILL}/Start", SkillOperation={"Start": s.SkillOperation(
                     id_short="Start", semantic_id=f"{SKILL}/Start")}),
                 Conditions=s.Conditions_2(Postcondition=s.Postcondition(value="AtHome")),
-                Completion=s.Completion(Timeout=s.Timeout(value="60s")),
+                Timeout=_seconds(SkillTimeout, 60.0),
             ),
             "MoveAxis": ModuleSkill(
                 supplemental_semantic_ids=[f"{SKILL}/Primitive"],
@@ -232,7 +238,7 @@ def filling_linear_axis() -> Component:
                     Precondition=s.Precondition(value="Homed"),
                     Postcondition=s.Postcondition(value="NOT Moving AND ABS(ActualPosition - Position) < 0.001"),
                 ),
-                Completion=s.Completion(Timeout=s.Timeout(value="30s")),
+                Timeout=_seconds(SkillTimeout, 30.0),
             ),
         }),
         # What is known of the axis: where it is. Observed once the module's interface is mapped: the mapping that
@@ -282,7 +288,12 @@ def filling_pump() -> Component:
                                           supplemental_semantic_ids=[f"{LAB}FlowRate"],
                                           description="How fast the pump doses, mL/s"),
                     ])}),
-                Completion=s.Completion(After=s.After(value="Volume / FlowRate")),
+                # It runs as long as the volume takes at the flow rate (ARSO 0.15: a Duration over its Start's inputs).
+                Duration=ExecutionDuration(**formula_fields(FormulaOperand.of(
+                    "Volume / FlowRate",
+                    Volume=ModelReference(key=(*DISPENSE_START, Key(type_="Property", value="Volume"))),
+                    FlowRate=ModelReference(key=(*DISPENSE_START, Key(type_="Property", value="FlowRate"))),
+                ).typed(unit="s", name="Dosing time"))),
             ),
         }),
         # What the pump does wherever it is built in: it adds the volume it was given to the unit it doses into,
@@ -328,7 +339,7 @@ def filling_scale() -> Component:
                 SemanticId=s.SemanticId(value=f"{SKILL_TYPE}/Tare"),
                 Start=s.Start(semantic_id=f"{SKILL}/Start", SkillOperation={"Start": s.SkillOperation(
                     id_short="Start", semantic_id=f"{SKILL}/Start")}),
-                Completion=s.Completion(After=s.After(value="2.0")),
+                Duration=_seconds(ExecutionDuration, 2.0),
             ),
             "Weigh": ModuleSkill(
                 supplemental_semantic_ids=[f"{SKILL}/Primitive"],
@@ -338,7 +349,7 @@ def filling_scale() -> Component:
                         Property(id_short="Weight", value_type="xs:double",
                                  supplemental_semantic_ids=[f"{LAB}Weight"], description="What it weighed, g"),
                     ])}),
-                Completion=s.Completion(After=s.After(value="0.2")),
+                Duration=_seconds(ExecutionDuration, 0.2),
             ),
         }),
         # What the scale does wherever it is built in: the weight of the unit on it becomes known.
@@ -357,7 +368,7 @@ def filling_scale() -> Component:
                         "Term_01": effect(f"{LAB}FillWeight", _subject(SCALE_WEIGHING, 1), "measured",
                                           description="Unit's weight known"),
                     })),
-                    # The weighing itself: the skill's open-loop time (Completion After).
+                    # The weighing itself: the skill's open-loop time (its Duration).
                     Duration=ExecutionDuration(Value=TermValue(value="0.2", value_type="xs:double")),
                 ),
             )}),

@@ -1004,23 +1004,200 @@
               "description": [
                 {
                   "language": "en",
-                  "text": "Of a primitive skill: how it ends when no Postcondition ends it (After), and the longest it may run (Timeout)."
+                  "text": "How long the action takes, in seconds."
                 }
               ],
-              "idShort": "Completion",
+              "idShort": "Duration",
               "modelType": "SubmodelElementCollection",
+              "semanticId": {
+                "keys": [
+                  {
+                    "type": "GlobalReference",
+                    "value": "https://smartproductionlab.aau.dk/execution/Duration/1/0"
+                  }
+                ],
+                "type": "ExternalReference"
+              },
               "value": [
                 {
-                  "description": [
+                  "displayName": [
                     {
                       "language": "en",
-                      "text": "The open-loop duration: the skill has succeeded when it has passed, in seconds (a time ends it)."
+                      "text": "Dosing time"
                     }
                   ],
-                  "idShort": "After",
-                  "modelType": "Property",
-                  "value": "Volume / FlowRate",
-                  "valueType": "xs:string"
+                  "idShort": "Formula",
+                  "modelType": "SubmodelElementCollection",
+                  "qualifiers": [
+                    {
+                      "kind": "ConceptQualifier",
+                      "type": "Unit",
+                      "value": "s",
+                      "valueType": "xs:string"
+                    }
+                  ],
+                  "semanticId": {
+                    "keys": [
+                      {
+                        "type": "GlobalReference",
+                        "value": "https://smartproductionlab.aau.dk/execution/Term/Formula/1/0"
+                      }
+                    ],
+                    "type": "ExternalReference"
+                  },
+                  "value": [
+                    {
+                      "idShort": "Text",
+                      "modelType": "Property",
+                      "semanticId": {
+                        "keys": [
+                          {
+                            "type": "GlobalReference",
+                            "value": "https://smartproductionlab.aau.dk/execution/Term/Formula/Text/1/0"
+                          }
+                        ],
+                        "type": "ExternalReference"
+                      },
+                      "value": "$0 / $1",
+                      "valueType": "xs:string"
+                    },
+                    {
+                      "description": [
+                        {
+                          "language": "en",
+                          "text": "What the formula's $0, $1, ... stand for, in order."
+                        }
+                      ],
+                      "idShort": "Arguments",
+                      "modelType": "SubmodelElementList",
+                      "orderRelevant": true,
+                      "semanticId": {
+                        "keys": [
+                          {
+                            "type": "GlobalReference",
+                            "value": "https://smartproductionlab.aau.dk/execution/Term/Arguments/1/0"
+                          }
+                        ],
+                        "type": "ExternalReference"
+                      },
+                      "semanticIdListElement": {
+                        "keys": [
+                          {
+                            "type": "GlobalReference",
+                            "value": "https://smartproductionlab.aau.dk/execution/Term/Argument/1/0"
+                          }
+                        ],
+                        "type": "ExternalReference"
+                      },
+                      "typeValueListElement": "RelationshipElement",
+                      "value": [
+                        {
+                          "displayName": [
+                            {
+                              "language": "en",
+                              "text": "Volume"
+                            }
+                          ],
+                          "first": {
+                            "keys": [
+                              {
+                                "type": "AssetAdministrationShell",
+                                "value": "https://smartproductionlab.aau.dk/aas/FillingPumpAAS"
+                              }
+                            ],
+                            "type": "ModelReference"
+                          },
+                          "modelType": "RelationshipElement",
+                          "second": {
+                            "keys": [
+                              {
+                                "type": "Submodel",
+                                "value": "https://smartproductionlab.aau.dk/aas/FillingPumpAAS/submodels/Skills"
+                              },
+                              {
+                                "type": "SubmodelElementCollection",
+                                "value": "Dispense"
+                              },
+                              {
+                                "type": "SubmodelElementCollection",
+                                "value": "Start"
+                              },
+                              {
+                                "type": "Operation",
+                                "value": "Start"
+                              },
+                              {
+                                "type": "Property",
+                                "value": "Volume"
+                              }
+                            ],
+                            "type": "ModelReference"
+                          },
+                          "semanticId": {
+                            "keys": [
+                              {
+                                "type": "GlobalReference",
+                                "value": "https://smartproductionlab.aau.dk/execution/Term/Argument/1/0"
+                              }
+                            ],
+                            "type": "ExternalReference"
+                          }
+                        },
+                        {
+                          "displayName": [
+                            {
+                              "language": "en",
+                              "text": "FlowRate"
+                            }
+                          ],
+                          "first": {
+                            "keys": [
+                              {
+                                "type": "AssetAdministrationShell",
+                                "value": "https://smartproductionlab.aau.dk/aas/FillingPumpAAS"
+                              }
+                            ],
+                            "type": "ModelReference"
+                          },
+                          "modelType": "RelationshipElement",
+                          "second": {
+                            "keys": [
+                              {
+                                "type": "Submodel",
+                                "value": "https://smartproductionlab.aau.dk/aas/FillingPumpAAS/submodels/Skills"
+                              },
+                              {
+                                "type": "SubmodelElementCollection",
+                                "value": "Dispense"
+                              },
+                              {
+                                "type": "SubmodelElementCollection",
+                                "value": "Start"
+                              },
+                              {
+                                "type": "Operation",
+                                "value": "Start"
+                              },
+                              {
+                                "type": "Property",
+                                "value": "FlowRate"
+                              }
+                            ],
+                            "type": "ModelReference"
+                          },
+                          "semanticId": {
+                            "keys": [
+                              {
+                                "type": "GlobalReference",
+                                "value": "https://smartproductionlab.aau.dk/execution/Term/Argument/1/0"
+                              }
+                            ],
+                            "type": "ExternalReference"
+                          }
+                        }
+                      ]
+                    }
+                  ]
                 }
               ]
             }

@@ -49,7 +49,10 @@ TEMPLATES = {
 # Classes the generator names like classes of another template that has other fields. aas_pydantic
 # reads an element back as the class its dump names, so these get names of their own (the idShort
 # stays): a skill's flow conditions are not the Production Sequence's.
-RENAMED = {"skills": {"Condition": "FlowCondition", "Conditions": "FlowConditions"},
+RENAMED = {"skills": {"Condition": "FlowCondition", "Conditions": "FlowConditions",
+                      # A primitive's Duration and Timeout are the execution model's (ModuleSkill types them); the generated
+                      # placeholders are named apart from the time series' Duration.
+                      "Duration": "ArsoSkillDuration", "Timeout": "ArsoSkillTimeout"},
            # The process AAS's bindings are named like the skills' and the recipe's elements.
            "bindings": {"Bindings": "ProcessBindings", "StepBinding": "ProcessStepBinding",
                         "Binding": "InputBinding", "Step": "BoundStep", "Skill": "BoundSkill"}}

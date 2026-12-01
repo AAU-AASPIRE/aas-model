@@ -792,23 +792,35 @@
               "description": [
                 {
                   "language": "en",
-                  "text": "Of a primitive skill: how it ends when no Postcondition ends it (After), and the longest it may run (Timeout)."
+                  "text": "The longest the skill may run, in seconds, before it fails with Timeout."
                 }
               ],
-              "idShort": "Completion",
+              "idShort": "Timeout",
               "modelType": "SubmodelElementCollection",
+              "semanticId": {
+                "keys": [
+                  {
+                    "type": "GlobalReference",
+                    "value": "https://smartproductionlab.aau.dk/skill/Timeout"
+                  }
+                ],
+                "type": "ExternalReference"
+              },
               "value": [
                 {
-                  "description": [
-                    {
-                      "language": "en",
-                      "text": "The longest the skill may run, a duration."
-                    }
-                  ],
-                  "idShort": "Timeout",
+                  "idShort": "Value",
                   "modelType": "Property",
-                  "value": "60s",
-                  "valueType": "xs:string"
+                  "semanticId": {
+                    "keys": [
+                      {
+                        "type": "GlobalReference",
+                        "value": "https://smartproductionlab.aau.dk/execution/Term/Value/1/0"
+                      }
+                    ],
+                    "type": "ExternalReference"
+                  },
+                  "value": "60.0",
+                  "valueType": "xs:double"
                 }
               ]
             }
@@ -980,23 +992,35 @@
               "description": [
                 {
                   "language": "en",
-                  "text": "Of a primitive skill: how it ends when no Postcondition ends it (After), and the longest it may run (Timeout)."
+                  "text": "The longest the skill may run, in seconds, before it fails with Timeout."
                 }
               ],
-              "idShort": "Completion",
+              "idShort": "Timeout",
               "modelType": "SubmodelElementCollection",
+              "semanticId": {
+                "keys": [
+                  {
+                    "type": "GlobalReference",
+                    "value": "https://smartproductionlab.aau.dk/skill/Timeout"
+                  }
+                ],
+                "type": "ExternalReference"
+              },
               "value": [
                 {
-                  "description": [
-                    {
-                      "language": "en",
-                      "text": "The longest the skill may run, a duration."
-                    }
-                  ],
-                  "idShort": "Timeout",
+                  "idShort": "Value",
                   "modelType": "Property",
-                  "value": "30s",
-                  "valueType": "xs:string"
+                  "semanticId": {
+                    "keys": [
+                      {
+                        "type": "GlobalReference",
+                        "value": "https://smartproductionlab.aau.dk/execution/Term/Value/1/0"
+                      }
+                    ],
+                    "type": "ExternalReference"
+                  },
+                  "value": "30.0",
+                  "valueType": "xs:double"
                 }
               ]
             }

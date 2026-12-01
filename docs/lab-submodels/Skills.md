@@ -23,7 +23,8 @@ Skills
 │   │       └── {Step}            NodeId, Kind, Name, Order, Skill, Bindings, Outputs,
 │   │                             Branches (parallel, decision), Condition, Steps
 │   ├── Conditions                of a primitive: Precondition, Postcondition, Invariant
-│   └── Completion                of a primitive: After, Timeout
+│   ├── Duration                  of a primitive a time ends: Value (s) or Formula (ARSO 0.15)
+│   └── Timeout                   of a primitive its Postcondition ends: the longest it may run
 ├── RuleSet                       the rules the program is built by
 └── Errors                        the codes an ErrorID can carry
 ```
@@ -69,8 +70,13 @@ Skills
   (the process sequence planner and the skill editor of the web UI).
 - **Primitives in the component's AAS:** every linear axis has the same two skills; a component kind
   is described once, wherever it is built in.
-- **Conditions and Completion** are what a planner needs to compose new skills from primitives, and
-  what the program checks while a primitive runs.
+- **Conditions, Duration and Timeout** are what a planner needs to compose new skills from primitives, and
+  what the program checks while a primitive runs. A primitive ends either by its Postcondition (a sensor), bounded by its
+  `Timeout`, or by a time, its `Duration` (ARSO 0.15; until then `Completion` held both as `After` and `Timeout`
+  strings). Both are in the execution model's form of a capability's Duration: a `Value` in seconds, or a `Formula`
+  (its Text over its Arguments, each a RelationshipElement to an input of the Start Operation): the pump's Dispense runs
+  `Volume / FlowRate`, so a name can no longer drift from the parameter it means, and the capability's Duration and the
+  skill's are one form.
 - **RuleSet** names the rules the program is built by, so a tool knows it can read the program back
   and build a described skill online. What was built in detail is the integrator's record, not the
   AAS's ([ControlConfiguration](ControlConfiguration.md)).
@@ -157,9 +163,8 @@ handing its own `Volume` to Dispense; its Stop runs Home.
 | `{Skill}/Conditions/Precondition` | Property (xs:string) | 0..1 | – | What has to hold when the skill starts. |
 | `{Skill}/Conditions/Postcondition` | Property (xs:string) | 0..1 | – | The skill has succeeded when it holds (a sensor ends it). |
 | `{Skill}/Conditions/Invariant` | Property (xs:string) | 0..1 | – | What has to hold all the while the skill runs. |
-| `{Skill}/Completion` | SMC | 0..1 | – | Of a primitive skill: how it ends when no Postcondition ends it (After), and the longest it may run (Timeout). |
-| `{Skill}/Completion/After` | Property (xs:string) | 0..1 | – | The open-loop duration: the skill has succeeded when it has passed, in seconds (a time ends it). |
-| `{Skill}/Completion/Timeout` | Property (xs:string) | 0..1 | – | The longest the skill may run, a duration. |
+| `{Skill}/Duration` | SMC | 0..1 | `https://smartproductionlab.aau.dk/execution/Duration/1/0` | Of a primitive skill a time ends (no Postcondition): how long it runs, in seconds; it has succeeded when that has passed. |
+| `{Skill}/Timeout` | SMC | 0..1 | `https://smartproductionlab.aau.dk/skill/Timeout` | Of a primitive skill its Postcondition ends: the longest it may run, in seconds, before the program aborts it with the error Timeout. |
 | `{Skill}/StateMachine` | Property (xs:string) | 0..1 | – | Present only on asynchronous skills of the short form. |
 | `RuleSet` | Property (xs:string) | 0..1 | – | The rule set the resource's program is built by, named by its URI. It says that the program can be read back by the rules and that a described skill can be built online; a tool that does not know the rule set does not change the program. |
 | `Errors` | SMC | 1 | – | What the ErrorID in the answer of an Operation can be: one property per error. |

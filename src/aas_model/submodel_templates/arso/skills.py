@@ -6,7 +6,7 @@ from __future__ import annotations
 
 from typing import ClassVar, Dict, Optional, TypeAlias
 from aas_pydantic import (
-    Operation, Property, ReferenceElement, Submodel, SubmodelElementCollection,
+    DynamicSubmodelElementCollection, Operation, Property, ReferenceElement, Submodel, SubmodelElementCollection,
 )
 from pydantic import Field as _Field
 from aas_pydantic.aas_model import AasIdString
@@ -293,22 +293,15 @@ class Conditions_2(SubmodelElementCollection):
     Postcondition: Optional[Postcondition_t] = None
     Invariant: Optional[Invariant_t] = None
 
-class After(Property):
-    id_short: AasIdString = "After"
-    description: str = "The open-loop duration: the skill has succeeded when it has passed, in seconds (a time ends it)."
-    value_type: str = "xs:string"
+class ArsoSkillDuration(DynamicSubmodelElementCollection):
+    id_short: AasIdString = "Duration"
+    semantic_id: str = "https://smartproductionlab.aau.dk/execution/Duration/1/0"
+    description: str = "Of a primitive skill a time ends (no Postcondition): how long it runs, in seconds; it has succeeded when that has passed."
 
-class Timeout(Property):
+class ArsoSkillTimeout(DynamicSubmodelElementCollection):
     id_short: AasIdString = "Timeout"
-    description: str = "The longest the skill may run, a duration."
-    value_type: str = "xs:string"
-
-class Completion(SubmodelElementCollection):
-    id_short: AasIdString = "Completion"
-    semantic_id: str = ""
-    description: str = "Of a primitive skill: how it ends when no Postcondition ends it (After), and the longest it may run (Timeout)."
-    After: Optional[After_t] = None
-    Timeout: Optional[Timeout_t] = None
+    semantic_id: str = "https://smartproductionlab.aau.dk/skill/Timeout"
+    description: str = "Of a primitive skill its Postcondition ends: the longest it may run, in seconds, before the program aborts it with the error Timeout."
 
 class StateMachine(Property):
     id_short: AasIdString = "StateMachine"
@@ -327,7 +320,8 @@ class Skill(SubmodelElementCollection):
     InterfaceReference: Optional[InterfaceReference_t] = None
     SkillOperation: Dict[str, SkillOperation_t] = {}
     Conditions: Optional[Conditions_2] = None
-    Completion: Optional[Completion_t] = None
+    Duration: Optional[Duration_t] = None
+    Timeout: Optional[Timeout_t] = None
     StateMachine: Optional[StateMachine_t] = None
 
 class RuleSet(Property):
@@ -425,10 +419,6 @@ Precondition_t: TypeAlias = Precondition
 Postcondition_t: TypeAlias = Postcondition
 # alias so field ``Invariant_t`` can name a class of the same id_short
 Invariant_t: TypeAlias = Invariant
-# alias so field ``After_t`` can name a class of the same id_short
-After_t: TypeAlias = After
-# alias so field ``Timeout_t`` can name a class of the same id_short
-Timeout_t: TypeAlias = Timeout
 # alias so field ``Deployment_t`` can name a class of the same id_short
 Deployment_t: TypeAlias = Deployment
 # alias so field ``SemanticId_t`` can name a class of the same id_short
@@ -441,8 +431,10 @@ Stop_t: TypeAlias = Stop
 Abort_t: TypeAlias = Abort
 # alias so field ``Reset_t`` can name a class of the same id_short
 Reset_t: TypeAlias = Reset
-# alias so field ``Completion_t`` can name a class of the same id_short
-Completion_t: TypeAlias = Completion
+# alias so field ``Duration_t`` can name a class of the same id_short
+Duration_t: TypeAlias = ArsoSkillDuration
+# alias so field ``Timeout_t`` can name a class of the same id_short
+Timeout_t: TypeAlias = ArsoSkillTimeout
 # alias so field ``StateMachine_t`` can name a class of the same id_short
 StateMachine_t: TypeAlias = StateMachine
 # alias so field ``SkillError_t`` can name a class of the same id_short
@@ -497,9 +489,8 @@ Precondition.model_rebuild()
 Postcondition.model_rebuild()
 Invariant.model_rebuild()
 Conditions_2.model_rebuild()
-After.model_rebuild()
-Timeout.model_rebuild()
-Completion.model_rebuild()
+ArsoSkillDuration.model_rebuild()
+ArsoSkillTimeout.model_rebuild()
 StateMachine.model_rebuild()
 Skill.model_rebuild()
 RuleSet.model_rebuild()

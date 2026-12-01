@@ -7087,11 +7087,20 @@
       },
       {
        "modelType": "SubmodelElementCollection",
-       "idShort": "Completion",
+       "idShort": "Duration",
+       "semanticId": {
+        "type": "ExternalReference",
+        "keys": [
+         {
+          "type": "GlobalReference",
+          "value": "https://smartproductionlab.aau.dk/execution/Duration/1/0"
+         }
+        ]
+       },
        "description": [
         {
          "language": "en",
-         "text": "Of a primitive skill: how it ends when no Postcondition ends it (After), and the longest it may run (Timeout)."
+         "text": "Of a primitive skill a time ends (no Postcondition): how long it runs, in seconds; it has succeeded when that has passed."
         }
        ],
        "qualifiers": [
@@ -7111,64 +7120,44 @@
          }
         }
        ],
-       "value": [
+       "value": []
+      },
+      {
+       "modelType": "SubmodelElementCollection",
+       "idShort": "Timeout",
+       "semanticId": {
+        "type": "ExternalReference",
+        "keys": [
+         {
+          "type": "GlobalReference",
+          "value": "https://smartproductionlab.aau.dk/skill/Timeout"
+         }
+        ]
+       },
+       "description": [
         {
-         "modelType": "Property",
-         "idShort": "After",
-         "description": [
-          {
-           "language": "en",
-           "text": "The open-loop duration: the skill has succeeded when it has passed, in seconds (a time ends it)."
-          }
-         ],
-         "qualifiers": [
-          {
-           "type": "SMT/Cardinality",
-           "valueType": "xs:string",
-           "kind": "TemplateQualifier",
-           "value": "ZeroToOne",
-           "semanticId": {
-            "type": "ExternalReference",
-            "keys": [
-             {
-              "type": "GlobalReference",
-              "value": "https://admin-shell.io/SubmodelTemplates/Cardinality/1/0"
-             }
-            ]
-           }
-          }
-         ],
-         "valueType": "xs:string"
-        },
-        {
-         "modelType": "Property",
-         "idShort": "Timeout",
-         "description": [
-          {
-           "language": "en",
-           "text": "The longest the skill may run, a duration."
-          }
-         ],
-         "qualifiers": [
-          {
-           "type": "SMT/Cardinality",
-           "valueType": "xs:string",
-           "kind": "TemplateQualifier",
-           "value": "ZeroToOne",
-           "semanticId": {
-            "type": "ExternalReference",
-            "keys": [
-             {
-              "type": "GlobalReference",
-              "value": "https://admin-shell.io/SubmodelTemplates/Cardinality/1/0"
-             }
-            ]
-           }
-          }
-         ],
-         "valueType": "xs:string"
+         "language": "en",
+         "text": "Of a primitive skill its Postcondition ends: the longest it may run, in seconds, before the program aborts it with the error Timeout."
         }
-       ]
+       ],
+       "qualifiers": [
+        {
+         "type": "SMT/Cardinality",
+         "valueType": "xs:string",
+         "kind": "TemplateQualifier",
+         "value": "ZeroToOne",
+         "semanticId": {
+          "type": "ExternalReference",
+          "keys": [
+           {
+            "type": "GlobalReference",
+            "value": "https://admin-shell.io/SubmodelTemplates/Cardinality/1/0"
+           }
+          ]
+         }
+        }
+       ],
+       "value": []
       },
       {
        "modelType": "Property",
