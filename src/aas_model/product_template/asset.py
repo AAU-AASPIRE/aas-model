@@ -27,7 +27,7 @@ from aas_pydantic.submodel_templates.nameplate import (
 )
 from pydantic import model_validator
 
-from aas_model.constants import BASE_URL, PRODUCT_ASSET_TYPE
+from aas_model.constants import BASE_URL, LIQUID_PRODUCT_TYPE, PART_ASSET_TYPE, PRODUCT_ASSET_TYPE, TYPE_AAS
 from aas_model.resource_template.modules.submodels import LabNameplate
 from aas_model.submodel_templates.product.process_parameters import Processes, ProcessParameters
 from aas_model.submodel_templates.capability_description import ModuleCapabilityDescription
@@ -95,6 +95,7 @@ class Product(AAS):
     # A product AAS describes a kind of product, not one item of it.
     ASSET_KIND: ClassVar[str] = "Type"
     asset_type: str = PRODUCT_ASSET_TYPE
+    derived_from: str = f"{TYPE_AAS}Product"
     nameplate: Nameplate = ProductNameplate()
     hierarchical_structures: BillOfMaterial = BillOfMaterial()
     process_parameters: ProcessParameters = ProcessParameters(id_short="ProcessParameters", Processes=Processes())
@@ -117,7 +118,40 @@ class Product(AAS):
         return self
 
 
+class LiquidProduct(Product):
+    """A liquid filled into a container and closed (a vial, a cartridge, a syringe product): a unit of it has its
+    container's geometry, which says where the liquid is. Its asset type names the container's kind
+    (``…/Product/VialProduct``)."""
+    asset_type: str = LIQUID_PRODUCT_TYPE
+    derived_from: str = f"{TYPE_AAS}LiquidProduct"
+
+
+class PartNameplate(LabNameplate):
+    ManufacturerProductDesignation: ManufacturerProductDesignation_t = ManufacturerProductDesignation(
+        value={"en": "Part"})
+
+
+class Part(AAS):
+    """AAS of a part type: what goes into a product (a container, a closure, the liquid), named by a node of the
+    product's bill of material. Beside Product, not below it: a part has no recipe of its own unless it gets a product
+    AAS. Its own parts, if it has any, are its bill of material."""
+    model_config = {"extra": "forbid"}
+    ASSET_KIND: ClassVar[str] = "Type"
+    asset_type: str = PART_ASSET_TYPE
+    derived_from: str = f"{TYPE_AAS}Part"
+    nameplate: Nameplate = PartNameplate()
+    hierarchical_structures: Optional[BillOfMaterial] = None
+
+    @model_validator(mode="after")
+    def _nameplate_says_what_it_is(self):
+        if getattr(self.nameplate, "DERIVES_PRODUCT_HIERARCHY", False):
+            self.nameplate.derive_from(self.asset_type)
+        return self
+
+
 ProductPart.model_rebuild()
 ProductEntry.model_rebuild()
 BillOfMaterial.model_rebuild()
 Product.model_rebuild()
+LiquidProduct.model_rebuild()
+Part.model_rebuild()

@@ -15,7 +15,7 @@ from typing import Optional
 
 from aas_pydantic.submodel_templates.nameplate import Nameplate
 
-from aas_model.constants import COMPONENT_TYPE, MODULE_TYPE, RESOURCE_TYPE, SYSTEM_TYPE
+from aas_model.constants import COMPONENT_TYPE, MODULE_TYPE, RESOURCE_TYPE, SYSTEM_TYPE, TYPE_AAS
 from aas_model.resource_template.resources import Resource
 from aas_model.submodel_templates.parameters import ResourceParameters
 from aas_model.submodel_templates import Aimc, AimcMappingConfigurations
@@ -51,6 +51,7 @@ class Module(ArsoResource):
     (Asset Interfaces Description and Mapping Configuration) and shows its live values and where it
     is (Variables)."""
     asset_type: str = MODULE_TYPE
+    derived_from: str = f"{TYPE_AAS}Module"
     nameplate: Nameplate = LabNameplate()
     hierarchical_structures: LocatedStructures = LocatedStructures()
     asset_interfaces_description: ModuleInterfaces = ModuleInterfaces(id_short="AssetInterfacesDescription")
@@ -70,11 +71,14 @@ class Component(ArsoResource):
     is built into carries them out, so their commands refer to actions of the module's interface
     description. Its asset type ends in its kind (``.../Resource/Component/LinearAxis``)."""
     asset_type: str = COMPONENT_TYPE
+    derived_from: str = f"{TYPE_AAS}Component"
     skills: ModuleSkills = ModuleSkills(id_short="Skills")
 
 
 class ProductionSystem(ArsoResource):
-    """A production system (a line): the modules it is made of, each found by its asset id, and the
-    coordinates of its own points (where its robots place and pick)."""
+    """A system as ARSO describes it (the class the lab's lines are written with): the modules it is made of, each
+    found by its asset id, and the coordinates of its own points (where its robots place and pick). Its type is
+    System's; a line states its kind as its asset type (``…/Resource/System/ProductionLine``)."""
     asset_type: str = SYSTEM_TYPE
+    derived_from: str = f"{TYPE_AAS}System"
     hierarchical_structures: LocatedStructures = LocatedStructures()

@@ -6,6 +6,15 @@
         "assetType": "https://smartproductionlab.aau.dk/Product",
         "globalAssetId": "https://smartproductionlab.aau.dk/aas/Vial2mLOpenTimeAAS"
       },
+      "derivedFrom": {
+        "keys": [
+          {
+            "type": "AssetAdministrationShell",
+            "value": "https://smartproductionlab.aau.dk/aas/types/Product"
+          }
+        ],
+        "type": "ModelReference"
+      },
       "description": [
         {
           "language": "en",

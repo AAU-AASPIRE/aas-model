@@ -10,7 +10,7 @@
         "keys": [
           {
             "type": "AssetAdministrationShell",
-            "value": "https://smartproductionlab.aau.dk/aas/templates/resource"
+            "value": "https://smartproductionlab.aau.dk/aas/types/Resource"
           }
         ],
         "type": "ModelReference"
@@ -49,7 +49,7 @@
         "keys": [
           {
             "type": "AssetAdministrationShell",
-            "value": "https://smartproductionlab.aau.dk/aas/templates/resource"
+            "value": "https://smartproductionlab.aau.dk/aas/types/Resource"
           }
         ],
         "type": "ModelReference"

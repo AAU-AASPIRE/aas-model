@@ -21,9 +21,9 @@ from aas_pydantic.submodel_templates.nameplate import (
     ManufacturerProductDesignation, ManufacturerProductType, OrderCodeOfManufacturer, URIOfTheProduct,
 )
 
-from aas_model.constants import BASE_URL, LAB
+from aas_model.constants import BASE_URL, LAB, VIAL_PRODUCT_TYPE
 from aas_model.product_template import (
-    BillOfMaterial, PartQuantity, PartQuantityUnit, Product, ProductEntry, ProductNameplate, ProductPart, plan_id,
+    BillOfMaterial, LiquidProduct, PartQuantity, PartQuantityUnit, ProductEntry, ProductNameplate, ProductPart, plan_id,
 )
 from aas_model.submodel_templates.capability_description import (
     ModuleCapabilityContainer, ModuleCapabilityDescription, ModuleCapabilitySet, StatedProperty, StatedPropertySet,
@@ -50,9 +50,9 @@ REQUIRED_SET = (Key(type_="Submodel", value=f"{AAS_ID}/submodels/CapabilityDescr
 CAPABILITY_KEY = Key(type_="Capability", value="Capability")
 
 
-def vial_2ml() -> Product:
-    return Product(
-        id_short="Vial2mLAAS", id=AAS_ID,
+def vial_2ml() -> LiquidProduct:
+    return LiquidProduct(
+        id_short="Vial2mLAAS", id=AAS_ID, asset_type=VIAL_PRODUCT_TYPE,
         description="A 2 mL vial, filled, stoppered, capped and inspected",
         display_name={"en": "Vial 2 mL"},
 

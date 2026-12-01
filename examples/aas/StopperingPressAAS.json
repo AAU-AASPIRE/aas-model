@@ -3,14 +3,14 @@
     {
       "assetInformation": {
         "assetKind": "Instance",
-        "assetType": "https://smartproductionlab.aau.dk/Resource/Module/StopperingPress",
+        "assetType": "https://smartproductionlab.aau.dk/Resource/StopperingPress",
         "globalAssetId": "https://smartproductionlab.aau.dk/aas/StopperingPressAAS"
       },
       "derivedFrom": {
         "keys": [
           {
             "type": "AssetAdministrationShell",
-            "value": "https://smartproductionlab.aau.dk/aas/templates/resource"
+            "value": "https://smartproductionlab.aau.dk/aas/types/Resource"
           }
         ],
         "type": "ModelReference"

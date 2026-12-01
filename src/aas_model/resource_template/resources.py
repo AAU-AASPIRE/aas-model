@@ -23,8 +23,8 @@ from aas_pydantic.submodel_templates.nameplate import (
 )
 
 from aas_model.constants import (
-    BASE_URL, CSSX, LAB, MODULE_TYPE, PLANAR_TABLE_TYPE, PRODUCTION_LINE_TYPE, SHUTTLE_ASSET_TYPE, SOFTWARE_TYPE,
-    SYSTEM_TYPE,
+    CSSX, LAB, MODULE_TYPE, PLANAR_TABLE_TYPE, PRODUCTION_LINE_TYPE, RESOURCE_TYPE, SHUTTLE_ASSET_TYPE, SOFTWARE_TYPE,
+    SYSTEM_TYPE, TYPE_AAS,
 )
 from aas_model.submodel_templates import Aimc, AimcMappingConfigurations
 from aas_model.submodel_templates.capability_description import (
@@ -75,7 +75,9 @@ class Resource(AAS):
     """
 
     model_config = {"extra": "forbid"}
-    derived_from: str = f"{BASE_URL}/aas/templates/resource"
+    asset_type: str = RESOURCE_TYPE
+    # The Type AAS of the kind: each class below names its own, or the nearest above it (aas_model.types).
+    derived_from: str = f"{TYPE_AAS}Resource"
 
     # ── Nameplate ─────────────────────────────────────────────────────────
     nameplate: Nameplate = ResourceNameplate(
@@ -157,6 +159,7 @@ class Station(Resource):
     protocol is the instance's (``operational.mqtt_contract``, ``opcua_contract``)."""
 
     asset_type: str = MODULE_TYPE
+    derived_from: str = f"{TYPE_AAS}Module"
     parameters: ResourceParameters = ResourceParameters(id_short="Parameters")
 
     @classmethod
@@ -166,6 +169,7 @@ class Station(Resource):
 
 class StopperingStation(Station):
     asset_type: str = f"{MODULE_TYPE}/StopperingStation"
+    derived_from: str = f"{TYPE_AAS}StopperingStation"
     capability_description: ModuleCapabilityDescription = OperationalCapabilityDescription(
         id_short="CapabilityDescription",
         CapabilitySet={
@@ -180,6 +184,7 @@ class StopperingStation(Station):
 
 class CappingStation(Station):
     asset_type: str = f"{MODULE_TYPE}/CappingStation"
+    derived_from: str = f"{TYPE_AAS}CappingStation"
     capability_description: ModuleCapabilityDescription = OperationalCapabilityDescription(
         id_short="CapabilityDescription",
         CapabilitySet={
@@ -196,6 +201,7 @@ class DispensingStation(Station):
     """Fills a unit (the lab's Filling): it needs the unit empty. What the unit ends holding, and how a call is built
     (the Translation), is the instance's, whose Operation it is; the volume is what the unit's product requires."""
     asset_type: str = f"{MODULE_TYPE}/DispensingStation"
+    derived_from: str = f"{TYPE_AAS}DispensingStation"
     capability_description: ModuleCapabilityDescription = OperationalCapabilityDescription(
         id_short="CapabilityDescription",
         CapabilitySet={
@@ -222,6 +228,7 @@ class DispensingStation(Station):
 
 class LoadingStation(Station):
     asset_type: str = f"{MODULE_TYPE}/LoadingStation"
+    derived_from: str = f"{TYPE_AAS}LoadingStation"
     capability_description: ModuleCapabilityDescription = OperationalCapabilityDescription(
         id_short="CapabilityDescription",
         CapabilitySet={
@@ -236,6 +243,7 @@ class LoadingStation(Station):
 
 class UnloadingStation(Station):
     asset_type: str = f"{MODULE_TYPE}/UnloadingStation"
+    derived_from: str = f"{TYPE_AAS}UnloadingStation"
     # Scrap has no meaning in the lab vocabulary yet.
     capability_description: ModuleCapabilityDescription = OperationalCapabilityDescription(
         id_short="CapabilityDescription",
@@ -252,6 +260,7 @@ class UnloadingStation(Station):
 
 class InspectionStation(Station):
     asset_type: str = f"{MODULE_TYPE}/InspectionStation"
+    derived_from: str = f"{TYPE_AAS}InspectionStation"
     capability_description: ModuleCapabilityDescription = OperationalCapabilityDescription(
         id_short="CapabilityDescription",
         CapabilitySet={
@@ -270,6 +279,7 @@ class Shuttle(Resource):
     """A carrier: it holds one unit, under module control (Occupy, Release: module control, ``OperationalCapability
     Description``), and is where its reported pose is. The protocol is the instance's."""
     asset_type: str = SHUTTLE_ASSET_TYPE
+    derived_from: str = f"{TYPE_AAS}Shuttle"
     parameters: ResourceParameters = ResourceParameters(id_short="Parameters")
     capability_description: ModuleCapabilityDescription = OperationalCapabilityDescription(
         id_short="CapabilityDescription",
@@ -310,6 +320,7 @@ class PlanarShuttle(Shuttle):
     Native Position arrays and operation X/Y/Theta use millimetres and radians.
     """
     asset_type: str = f"{SHUTTLE_ASSET_TYPE}/PlanarShuttle"
+    derived_from: str = f"{TYPE_AAS}PlanarShuttle"
     # A move takes the shuttle to a place: the shuttle is at that place when it ends. Where a unit it carries is
     # follows from custody (the unit is held by the shuttle), so the unit takes no part. The place is a coordinate
     # of the line (a module's TransferPoint); the pose the device is sent to is that place's, in the table's frame.
@@ -344,6 +355,7 @@ class PlanarShuttle(Shuttle):
 class SoftwareResource(Resource):
     """A program: skills and interfaces, no place on a line. Its protocol is the instance's."""
     asset_type: str = SOFTWARE_TYPE
+    derived_from: str = f"{TYPE_AAS}SoftwareResource"
 
 
 # ── Systems ──────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -353,6 +365,7 @@ class System(Resource):
     Structures."""
 
     asset_type: str = SYSTEM_TYPE
+    derived_from: str = f"{TYPE_AAS}System"
     hierarchical_structures: HierarchicalStructures
 
 
@@ -363,8 +376,10 @@ CompositeResource = System
 class ProductionLine(System):
     """A production line: its modules and the planar table between them."""
     asset_type: str = PRODUCTION_LINE_TYPE
+    derived_from: str = f"{TYPE_AAS}ProductionLine"
 
 
 class PlanarTable(System):
     """A planar table (magnetic levitation): its shuttles, which it owns; a line owns it."""
     asset_type: str = PLANAR_TABLE_TYPE
+    derived_from: str = f"{TYPE_AAS}PlanarTable"

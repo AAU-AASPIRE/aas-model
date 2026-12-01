@@ -18,7 +18,7 @@ from typing import ClassVar
 
 from aas_pydantic import AAS
 
-from aas_model.constants import BASE_URL
+from aas_model.constants import PROCESS_ASSET_TYPE, TYPE_AAS
 from aas_model.submodel_templates.process.bindings import ProcessBindings
 from aas_model.submodel_templates.process.process_information import ProcessInformation
 from aas_model.submodel_templates.process.validation import Validation
@@ -29,7 +29,8 @@ class Process(AAS):
     model_config = {"extra": "forbid"}
     # It describes how a kind of product is made on a line, not one run.
     ASSET_KIND: ClassVar[str] = "Type"
-    asset_type: str = f"{BASE_URL}/Process"
+    asset_type: str = PROCESS_ASSET_TYPE
+    derived_from: str = f"{TYPE_AAS}Process"
     process_information: ProcessInformation
     bindings: ProcessBindings
     validation: Validation

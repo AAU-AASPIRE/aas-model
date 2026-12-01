@@ -21,7 +21,7 @@ from aas_pydantic.submodel_templates.capability_description import PropertyPrope
 from aas_pydantic.submodel_templates.nameplate import ManufacturerProductDesignation
 
 from aas_model.batch_template import Batch
-from aas_model.constants import BASE_URL, LAB, METRIC_TOTAL_COST, METRIC_TOTAL_TIME, MODULE_TYPE
+from aas_model.constants import BASE_URL, LAB, METRIC_TOTAL_COST, METRIC_TOTAL_TIME, RESOURCE_TYPE
 from aas_model.product_template import Product, ProductNameplate
 from aas_model.resource_template.modules.asset import ArsoResource
 from aas_model.submodel_templates.batch import (
@@ -50,7 +50,8 @@ BATCH_ID = f"{BASE_URL}/aas/OpenTimeBatch0001AAS"
 IDTA_CAPABILITY = "https://admin-shell.io/idta/CapabilityDescription/Capability/1/0"
 REQUIRED = "https://admin-shell.io/idta/CapabilityDescription/CapabilityRoleQualifier/Required/1/0"
 PRODUCT_ASSET = f"{BASE_URL}/Product"
-STOPPERING_PRESS_TYPE = f"{MODULE_TYPE}/StopperingPress"
+# A press without module control: a Resource of its own (ontologies Vocabulary/types.ttl), not a module.
+STOPPERING_PRESS_TYPE = f"{RESOURCE_TYPE}/StopperingPress"
 
 
 def _lab(name: str) -> str:

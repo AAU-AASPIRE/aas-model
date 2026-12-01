@@ -3,8 +3,17 @@
     {
       "assetInformation": {
         "assetKind": "Type",
-        "assetType": "https://smartproductionlab.aau.dk/Product",
+        "assetType": "https://smartproductionlab.aau.dk/Product/VialProduct",
         "globalAssetId": "https://smartproductionlab.aau.dk/aas/Vial2mLAAS"
+      },
+      "derivedFrom": {
+        "keys": [
+          {
+            "type": "AssetAdministrationShell",
+            "value": "https://smartproductionlab.aau.dk/aas/types/LiquidProduct"
+          }
+        ],
+        "type": "ModelReference"
       },
       "description": [
         {
@@ -1847,6 +1856,36 @@
             {
               "language": "en",
               "text": "Product"
+            }
+          ]
+        },
+        {
+          "idShort": "ManufacturerProductFamily",
+          "modelType": "MultiLanguageProperty",
+          "semanticId": {
+            "keys": [
+              {
+                "type": "GlobalReference",
+                "value": "0112/2///61987#ABP464#002"
+              }
+            ],
+            "type": "ExternalReference"
+          },
+          "supplementalSemanticIds": [
+            {
+              "keys": [
+                {
+                  "type": "GlobalReference",
+                  "value": "0173-1#02-AAU731#003"
+                }
+              ],
+              "type": "ExternalReference"
+            }
+          ],
+          "value": [
+            {
+              "language": "en",
+              "text": "VialProduct"
             }
           ]
         },

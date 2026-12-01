@@ -74,6 +74,17 @@ PLANAR_TABLE_TYPE = f"{SYSTEM_TYPE}/PlanarTable"
 
 # What a unit of any product is (the asset type of a product type AAS): what a subject that is a unit stands for.
 PRODUCT_ASSET_TYPE = f"{BASE_URL}/Product"
+# A liquid filled into a container and closed (the container's geometry is the product's), and in a vial.
+LIQUID_PRODUCT_TYPE = f"{PRODUCT_ASSET_TYPE}/LiquidProduct"
+VIAL_PRODUCT_TYPE = f"{PRODUCT_ASSET_TYPE}/VialProduct"
+# What goes into a product (a container, a closure, the liquid), beside Product, not below it.
+PART_ASSET_TYPE = f"{BASE_URL}/Part"
+# A product's recipe bound to a production system (the asset of a process AAS).
+PROCESS_ASSET_TYPE = f"{BASE_URL}/Process"
+
+# The Type AASs (D39): one per kind that has a type, ``<TYPE_AAS><Name>`` (``aas_model.types``). Every AAS aas-model
+# builds names the one of its kind's type, or the nearest above it, as derivedFrom.
+TYPE_AAS = f"{BASE_URL}/aas/types/"
 # What a shuttle is (the asset type of the shuttles begins with it): what a subject that is a carrier stands for.
 SHUTTLE_ASSET_TYPE = f"{COMPONENT_TYPE}/Shuttle"
 

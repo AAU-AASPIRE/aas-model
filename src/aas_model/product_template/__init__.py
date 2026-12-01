@@ -1,9 +1,9 @@
-"""The AAS of a product type and its recipe (``docs/lab-aas.md``)."""
+"""The AAS of a product type and its recipe, and of a part type (``docs/lab-aas.md``)."""
 
 from .asset import (
-    PLANS, BillOfMaterial, ProductPart, PartQuantity, PartQuantityUnit, Product, ProductEntry, ProductNameplate,
-    plan_id,
+    PLANS, BillOfMaterial, LiquidProduct, Part, PartNameplate, ProductPart, PartQuantity, PartQuantityUnit, Product,
+    ProductEntry, ProductNameplate, plan_id,
 )
 
-__all__ = ["PLANS", "BillOfMaterial", "ProductPart", "PartQuantity", "PartQuantityUnit", "Product", "ProductEntry",
-           "ProductNameplate", "plan_id"]
+__all__ = ["PLANS", "BillOfMaterial", "LiquidProduct", "Part", "PartNameplate", "ProductPart", "PartQuantity",
+           "PartQuantityUnit", "Product", "ProductEntry", "ProductNameplate", "plan_id"]
