@@ -54,7 +54,8 @@ too (`cell/examples/example_line.py`).
   - **EffectSet:** what changes, Start, During (definitions while it runs) and End.
   - **Call** (D40; until then a Lua Translation, D34): an operand for each input of the realizing Operation, from
     the subjects, their state and the capability's properties (the unit's uuid for a station's command, the volume
-    the product requires, the place's projected pose), and which outputs say that the call succeeded (a PackML
+    the product requires, the place's projected pose, the vial's rim the filling needle's depth follows from; what the
+    tree cannot evaluate, the planner writes into the plan: where the vial's face is on the needle's axis), and which outputs say that the call succeeded (a PackML
     State SUCCESS) or which of the skill's Errors it failed with (an error code). It writes no state: the outputs
     reach the state through End effects (Filling's FillWeight is the weight the module answers), and each outcome of
     a OneOf holds the Condition that selects it (the weight within the product's required FillWeight, or not). A capability the tree runs is realized by exactly one skill, whose Operation holds only

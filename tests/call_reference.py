@@ -40,8 +40,11 @@ def _subject_index(reference) -> int | None:
 
 
 class Evaluation:
-    def __init__(self, relations, store, subjects: list[dict], outputs: dict | None = None):
+    def __init__(self, relations, store, subjects: list[dict], outputs: dict | None = None, planned: dict | None = None):
+        """``planned``: the values the plan gives inputs (by the Operation's idShorts), sent as given: what the planner resolved
+        and the tree cannot (a coordinate's absolute position), or an output handed on through the blackboard."""
         self.relations, self.store, self.subjects, self.outputs = relations, store, subjects, outputs or {}
+        self.planned = planned or {}
         self.state = [dict(s.get("state") or {}) for s in subjects]
 
     # ── operands ──
@@ -104,6 +107,10 @@ class Evaluation:
         sent = {}
         inputs = _child(_child(self.relations, "Call"), "Inputs")
         for item in (inputs.value if inputs is not None else []):
+            name = _child(item, "Variable").value.key[-1].value
+            if name in self.planned:
+                sent[name] = self.planned[name]
+                continue
             value = self.operand(item)
             if EXECUTION_CALL_UUID in _sids(item):
                 match = re.match(r"^urn:uuid:(.+)$", str(value))

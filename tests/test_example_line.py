@@ -813,10 +813,14 @@ def test_every_capability_of_the_line_says_how_long_it_takes():
     duration = _submodel(store, MODULE, "CapabilityDescription").get_referable(
         ["OfferedCapabilities", "Filling", "CapabilityRelations", "Duration"])
     arguments = duration.get_referable(["Formula", "Arguments"]).value
-    values = {use.display_name["en"]: float(use.second.resolve(store).value) for use in arguments}
-    values["Volume"] = 2.0                                            # the call's parameter
-    assert values["Position"] == 40.0 and values["Speed"] == 12.5 and values["Weighing"] == 0.2
-    assert [use.display_name["en"] for use in arguments] == ["Position", "Speed", "Volume", "FlowRate", "Weighing"]
+    values = {use.display_name["en"]: float(use.second.resolve(store).value) for use in arguments
+              if isinstance(getattr(use.second.resolve(store), "value", None), (int, float, str))}
+    # Bound at run time (D40): the 2 mL vial's rim, 35 mm; the face it stands on, 70 mm down the axis (the axis's zero less
+    # the Mount of the shuttle that holds it); the call's volume. The needle goes 40 mm down, as it did as a constant.
+    values.update(AxisOrigin=70.0, Mount=0.0, RimHeight=35.0, Volume=2.0)
+    assert values["InsertDepth"] == 5.0 and values["Speed"] == 12.5 and values["Weighing"] == 0.2
+    assert [use.display_name["en"] for use in arguments] == [
+        "AxisOrigin", "Mount", "RimHeight", "InsertDepth", "Speed", "Volume", "FlowRate", "Weighing"]
     assert duration.get_referable("Formula").display_name["en"] == "Formula"
     numbers = {f"a{i}": values[use.display_name["en"]] for i, use in enumerate(arguments)}
     assert eval(duration.get_referable(["Formula", "Text"]).value.replace("$", "a"), {"__builtins__": {}}, numbers) == pytest.approx(8.6)

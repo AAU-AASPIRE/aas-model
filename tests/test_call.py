@@ -16,6 +16,10 @@ from call_reference import Evaluation, Unknown
 
 UNIT = "urn:uuid:7f3a9c2e-5b1d-4e8a-9f60-2d4c8b1a0e57"
 PLACE_X, PLACE_Y = 240.0, 660.0
+RIM_HEIGHT = 35.0                     # the 2 mL vial's
+# What the planner resolves and writes into the plan: the face the vial stands on, 70 mm down the needle's axis (the
+# axis's zero less the Mount of the shuttle holding it, absolute Z read through the frame chain the tree does not walk).
+PLANNED = {"NestPosition": 70.0}
 
 
 def _stores():
@@ -87,7 +91,7 @@ def _subjects(relations) -> list[dict]:
         reference = subject.value
         meaning = reference.key[0].value
         entry = {"id": meaning, "state": {f"{LAB}OccupiedBy": UNIT, f"{LAB}AbsoluteX": PLACE_X,
-                                         f"{LAB}AbsoluteY": PLACE_Y}}
+                                         f"{LAB}AbsoluteY": PLACE_Y, f"{LAB}RimHeight": RIM_HEIGHT}}
         # A unit stands for a product type (draft 10: the Type AAS of its kind, the Product type or one below it).
         if isinstance(reference, model.ExternalReference) and meaning in (f"{TYPE_AAS}Product", f"{TYPE_AAS}LiquidProduct"):
             entry["id"] = UNIT
@@ -106,8 +110,8 @@ def _optional(variable) -> bool:
     return any(q.type == "Optional" and q.value in (True, "true") for q in variable.qualifier)
 
 
-def _call(relations, store, subjects=None) -> dict:
-    return Evaluation(relations, store, subjects if subjects is not None else _subjects(relations)).call()
+def _call(relations, store, subjects=None, planned=PLANNED) -> dict:
+    return Evaluation(relations, store, subjects if subjects is not None else _subjects(relations), planned=planned).call()
 
 
 def _reply(relations, store, outputs: dict, subjects=None) -> dict:
@@ -163,7 +167,10 @@ def test_the_answer_names_only_declared_outcomes_and_errors(name, container, rel
 
 def test_filling_classifies_the_weight_against_what_the_product_requires():
     (relations, store) = [(r, s) for n, c, r, o, s in CALLED if (n, c.id_short) == ("fillingModule", "Filling")][0]
-    assert _call(relations, store) == {"Volume": 2.0}               # the vial's required FillVolume
+    # The vial's required FillVolume, and the needle's depth from the vial's rim: 70 - 35 + 5 = 40 mm.
+    assert _call(relations, store) == {"Volume": 2.0, "NestPosition": 70.0, "RimHeight": 35.0, "InsertDepth": 5.0}
+    with pytest.raises(Unknown, match="AbsoluteZ"):                 # unless the plan gives it, the tree cannot say
+        _call(relations, store, planned={})
     assert _reply(relations, store, {"ErrorID": 0, "Weight": 1.95}) == {"ok": True, "outcome": "InTolerance"}
     assert _reply(relations, store, {"ErrorID": 0, "Weight": 2.3}) == {"ok": True, "outcome": "OutOfTolerance"}
     assert _reply(relations, store, {"ErrorID": 0, "Weight": 1.0}) == {"ok": True, "outcome": "OutOfTolerance"}

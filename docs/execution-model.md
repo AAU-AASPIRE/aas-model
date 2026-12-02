@@ -707,6 +707,12 @@ constant. A free input reaches the planner where its property appears in a term,
 nothing the planner weighs depends on it, and the Operation input's `Default` is sent. A free input's Range lies within
 the Operation input's `Minimum` and `Maximum` (qualifiers) [`call.range`].
 
+An operand the behaviour tree cannot evaluate at run time, as a coordinate's absolute position read through the frame
+chain (Filling's `NestPosition`, `AxisOrigin − Mount`: the axis's zero less the Mount of the shuttle holding the unit),
+the planner resolves for the action it plans and writes into the plan as a parameter of the action; the tree sends the
+plan's value in place of the operand. An output of one action handed to an input of a later one goes through the tree's
+blackboard the same way.
+
 Nothing in the Call writes state. The outputs reach the state as **operands of End effects** (a ValueReference to the
 output: `FillWeight(S1) := Dispensing.Weight`); a planner reads such an assign as a value known once the action has run,
 as `measured`. Where the End effects hold a `OneOf`, each `Outcome` holds a **`Condition`** (`exec:OneOf/Outcome/Condition`):

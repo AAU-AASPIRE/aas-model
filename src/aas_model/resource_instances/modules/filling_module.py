@@ -67,7 +67,7 @@ from aas_model.submodel_templates.execution import (
     CarrierSubject, condition, ConditionSet, DuringTerms, effect, EffectSet, EndTerms, ExecutionDuration,
     ExecutionSubject, FormulaOperand, formula_fields, InvariantTerms, OneOfEffects, Outcome, PostTerms, PreTerms,
     RequirementSubject, SelfSubject, StateRelation, SubjectElement, Subjects, TermValue, THIS_AAS, Call, OutcomeCondition,
-    UnitSubject, individual, type_element,
+    UnitSubject, formula_term, individual, type_element,
 )
 from aas_model.submodel_templates import Aimc, AimcMappingConfiguration, AimcMappingConfigurations
 from aas_pydantic.submodel_templates.asset_interfaces_mapping_configuration import SinksItem, SourcesItem
@@ -174,6 +174,11 @@ def _property(capability: tuple, name: str, kind: str = "Property") -> ModelRefe
     """The value of a capability's property ``name`` (its PropertyContainer of that name); ``kind`` is the value's
     element type (a Range where the property is a range)."""
     return ModelReference(key=(*capability, PROPERTY_SET, Key(type_=SMC, value=name), Key(type_=kind, value="Value")))
+
+
+def start(name: str) -> ModelReference:
+    """A variable of Dispensing's Start Operation."""
+    return ModelReference(key=(*DISPENSING_START, Key(type_="Property", value=name)))
 
 
 def _subject(capability: tuple, index: int) -> ModelReference:
@@ -407,8 +412,8 @@ def filling_module() -> Module:
     def origin_z() -> SubjectElement:
         return SubjectElement(THIS_AAS, ModelReference(key=AXIS_ORIGIN), f"{LAB}AbsoluteZ")
 
-    def mount_z(capability: tuple) -> SubjectElement:
-        return SubjectElement(_subject(capability, 2), type_element(
+    def mount_z(capability: tuple, carrier: int = 2) -> SubjectElement:
+        return SubjectElement(_subject(capability, carrier), type_element(
             "Shuttle", "Variables", "Measurements", "Coordinates", "Mount"), f"{LAB}AbsoluteZ")
 
     def vial(capability: tuple, name: str) -> SubjectElement:
@@ -598,13 +603,12 @@ def filling_module() -> Module:
                                              ("OutOfTolerance", "notin", "Fill out of tolerance"))
                 }),
             })),
-            # The steps one after the other: the needle down to the fill position and up again at the axis's speed,
-            # the dose at the station's flow rate, the weighing.
+            # The steps one after the other: the needle down InsertDepth below the unit's rim and up again at the axis's
+            # speed, the dose at the station's flow rate, the weighing.
             Duration=ExecutionDuration(**formula_fields(FormulaOperand.of(
-                "2 * Position / Speed + Volume / FlowRate + Weighing",
-                Position=ModelReference(key=(
-                    *DISPENSING_STEPS, Key(type_=SMC, value="Step_0000"), Key(type_=SMC, value="Bindings"),
-                    Key(type_=SMC, value="Binding_0000"), Key(type_="Property", value="Value"))),
+                "2 * (AxisOrigin - Mount - RimHeight + InsertDepth) / Speed + Volume / FlowRate + Weighing",
+                AxisOrigin=origin_z(), Mount=mount_z(FILLING, 4), RimHeight=vial(FILLING, "RimHeight"),
+                InsertDepth=_property(DOSING, "InsertDepth"),
                 Speed=_property(AXIS_POSITIONING, "Speed"),
                 Volume=ModelReference(key=(*DISPENSING_START, Key(type_="Property", value="Volume"))),
                 FlowRate=ModelReference(key=(
@@ -614,9 +618,16 @@ def filling_module() -> Module:
                     *SCALE_WEIGHING, Key(type_=SMC, value="CapabilityRelations"),
                     Key(type_=SMC, value="Duration"), Key(type_="Property", value="Value"))))),
             ),
-            # The module is sent the volume the unit's product requires; it fails where it answers an error code.
-            Call=Call.of([(ModelReference(key=(*DISPENSING_START, Key(type_="Property", value="Volume"))), _subject(FILLING, 2))],
-                         error_code=ModelReference(key=(*DISPENSING_START, Key(type_="Property", value="ErrorID")))),
+            # The module is sent the volume the unit's product requires and what the needle's depth follows from: the
+            # face the unit stands on (the axis's zero less the Mount of the shuttle that holds it), the unit's rim, the
+            # station's insert depth (D40: determined, determined, a station constant). It fails where it answers an
+            # error code.
+            Call=Call.of([(start("Volume"), _subject(FILLING, 2)),
+                          (start("NestPosition"), FormulaOperand.of("AxisOrigin - Mount", AxisOrigin=origin_z(),
+                                                                    Mount=mount_z(FILLING, 4))),
+                          (start("RimHeight"), FormulaOperand.of("RimHeight", RimHeight=vial(FILLING, "RimHeight"))),
+                          (start("InsertDepth"), _property(DOSING, "InsertDepth"))],
+                         error_code=start("ErrorID")),
         ),
     )
 
@@ -719,6 +730,17 @@ def filling_module() -> Module:
                         ParameterVariable(id_short="Volume", value="1.0", value_type="xs:double",
                                           supplemental_semantic_ids=[f"{LAB}FillVolume"],
                                           qualifiers=[AcceptsReference()], description="Fill volume, mL"),
+                        # What the needle's depth follows from (D40): where the face the container stands on is on
+                        # the axis, the container's rim above it, and how far below the rim the needle goes.
+                        ParameterVariable(id_short="NestPosition", value="70.0", value_type="xs:double",
+                                          supplemental_semantic_ids=[f"{LAB}NestPosition"],
+                                          description="Where the face the container stands on is along the axis, mm"),
+                        ParameterVariable(id_short="RimHeight", value="35.0", value_type="xs:double",
+                                          supplemental_semantic_ids=[f"{LAB}RimHeight"],
+                                          description="Height of the container's rim above that face, mm"),
+                        ParameterVariable(id_short="InsertDepth", value="5.0", value_type="xs:double",
+                                          supplemental_semantic_ids=[f"{LAB}InsertDepth"],
+                                          description="How far below the rim the needle goes, mm"),
                     ], output_variable=[
                         # The module's answer: its error code (0, or one of its Errors) and what the unit weighed,
                         # which becomes the unit's FillWeight and classifies the fill (D23, D40).
@@ -732,8 +754,12 @@ def filling_module() -> Module:
                         NodeId=s.NodeId(value="NeedleDown"), Kind=s.Kind(value="step"), Name=s.Name(value="MoveAxis"),
                         Order=s.Order(value="0"),
                         Skill=s.Skill_production_sequence(value=ModelReference(key=MOVE_AXIS)),
+                        # InsertDepth below the container's rim (D40: 40 mm for the 2 mL vial, where it was a constant).
                         Bindings=s.Bindings(StepBinding={"Binding_0000": s.StepBinding(
-                            Name=s.Name(value="Position"), Value=s.Value(value="40.0"))})),
+                            Name=s.Name(value="Position"), Formula=formula_term(FormulaOperand.of(
+                                "NestPosition - RimHeight + InsertDepth",
+                                **{name: ModelReference(key=(*DISPENSING_START, Key(type_="Property", value=name)))
+                                   for name in ("NestPosition", "RimHeight", "InsertDepth")})))})),
                     "Step_0001": s.SkillStep(
                         NodeId=s.NodeId(value="Dispense"), Kind=s.Kind(value="step"), Name=s.Name(value="Dispense"),
                         Order=s.Order(value="1"),
