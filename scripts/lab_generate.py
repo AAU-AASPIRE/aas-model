@@ -63,6 +63,10 @@ READABLE = {"bindings": {"Bindings_production_sequence": "InputBindings"},
             "skills": {"Conditions_skill": "ArsoSkillConditions"},
             "process_parameters": {"ProcessParameters_process_parameters": "ProcessParameterGroup"}}
 
+# Classes of the execution model a template uses as they are (ARSO 0.17: a step's Binding may be the execution model's
+# Formula): the generated placeholder gives way to an import of the class under the placeholder's name.
+SHARED = {"skills": {"Formula": "aas_model.submodel_templates.execution:TermFormula"}}
+
 ALIAS = re.compile(r"(?:^# alias [^\n]*\n)?^(\w+)_t: TypeAlias = \1\n", re.MULTILINE)
 REBUILD = "# ── Resolve forward references"
 OPERATION = re.compile(r"^(class \w+)\(Operation\):", re.MULTILINE)
@@ -103,9 +107,19 @@ def delegated(source: str) -> str:
     return source
 
 
+def shared(source: str, module: str) -> str:
+    """The placeholders of ``SHARED`` as imports of the execution model's classes."""
+    for name, target in SHARED.get(module, {}).items():
+        where, cls = target.split(":")
+        source = re.sub(rf"^class {name}\(.*?\n(?=\n)", "", source, count=1, flags=re.MULTILINE | re.DOTALL)
+        source = re.sub(rf"^{name}\.model_rebuild\(\)\n", "", source, flags=re.MULTILINE)
+        source = source.replace(IMPORT, IMPORT + f"from {where} import {cls} as {name}\n", 1)
+    return source
+
+
 def finished(source: str, module: str) -> str:
-    """What the generator wrote, with the three changes, and one line ending on every platform."""
-    return delegated(renamed(aliases_after_classes(source.replace("\r\n", "\n")), module)).rstrip() + "\n"
+    """What the generator wrote, with the four changes, and one line ending on every platform."""
+    return shared(delegated(renamed(aliases_after_classes(source.replace("\r\n", "\n")), module)), module).rstrip() + "\n"
 
 
 def generate(templates: dict[str, str] = TEMPLATES, out: Path = PACKAGE, root: Path = ROOT) -> list[Path]:

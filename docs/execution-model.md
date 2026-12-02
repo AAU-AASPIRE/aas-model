@@ -271,6 +271,13 @@ name that says what it is and that the formula's text names by its index `$i` (d
 | a **subject's element** | the Subjects item, or a quantifier's `Variable` | the element in the subject's **Type AAS** (`…/aas/types/LiquidProduct/submodels/Variables` · `Knowledge/InnerBottomHeight`), mandatory there [`reference.type-element`]; for a fixed subject, the element in its own AAS | the element's meaning, or for a coordinate the component of its absolute pose; it must agree with the element [`reference.meaning`] | the **state store** where the element is in the type's `Variables/Knowledge` (`state`); otherwise the bound AAS (`static`: the shuttle's `Coordinates/Mount`) |
 | a metric total (8.3) | this AAS | ExternalReference to `exec:Metric/TotalTime` or `TotalCost` | none | the plan |
 
+**A step's Binding is an operand too** (D40). In a composite skill (ARSO Skills 0.17) each `StepBinding` hands an input of the step's skill
+a `Value`, a `SourceElement` (an input variable of the composite's Operation, or an `Output` of an earlier step of the same flow) or a
+`Formula` whose Arguments are such elements (`min(60.0, max(0.0, $0))` with `$0` the Output that gives `Weigh.Weight`). The Formula is
+the one of this section (`exec:Term/Formula`), not a copy. An Output without an `OutputId` is a result only a later step is handed;
+one with an OutputId is also a result of the composite's command. modgen computes a Formula in a block of its own before the step
+starts, and refuses one whose bounds (interval arithmetic over the inputs' limits) leave what the input takes.
+
 Why one RelationshipElement for all (draft 10, D39): a subject's element is a pair, the subject and an element of its type, and a
 RelationshipElement is the AAS's pair of references; the list's items must all be of one model type (AASd-108), so the Arguments that read
 the capability's own elements take the same form, with `first` the AAS itself. Why through the type: the element's existence and its place are

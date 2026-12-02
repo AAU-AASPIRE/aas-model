@@ -11268,7 +11268,7 @@
                               "description": [
                                 {
                                   "language": "en",
-                                  "text": "One input of the step's skill (Name): a constant (Value) or a variable of the command's Operation (SourceElement)."
+                                  "text": "One input of the step's skill (Name) and what it is handed, an operand of the execution model: a constant (Value), an element (SourceElement: a variable of the command's Operation, or the Output of an earlier step of the same flow), or a Formula over such elements."
                                 }
                               ],
                               "idShort": "Binding_0000",
@@ -11489,7 +11489,7 @@
                               "description": [
                                 {
                                   "language": "en",
-                                  "text": "One input of the step's skill (Name): a constant (Value) or a variable of the command's Operation (SourceElement)."
+                                  "text": "One input of the step's skill (Name) and what it is handed, an operand of the execution model: a constant (Value), an element (SourceElement: a variable of the command's Operation, or the Output of an earlier step of the same flow), or a Formula over such elements."
                                 }
                               ],
                               "idShort": "Binding_0000",
@@ -11529,7 +11529,7 @@
                                   "description": [
                                     {
                                       "language": "en",
-                                      "text": "The variable of the command's Operation that is handed down to the input, or that a Condition looks at."
+                                      "text": "What is handed down to the input: a variable of the command's Operation, or the Output (Output_0000, ...) of an earlier step of the same flow, whose result it is."
                                     }
                                   ],
                                   "idShort": "SourceElement",
@@ -11575,7 +11575,7 @@
                               "description": [
                                 {
                                   "language": "en",
-                                  "text": "One input of the step's skill (Name): a constant (Value) or a variable of the command's Operation (SourceElement)."
+                                  "text": "One input of the step's skill (Name) and what it is handed, an operand of the execution model: a constant (Value), an element (SourceElement: a variable of the command's Operation, or the Output of an earlier step of the same flow), or a Formula over such elements."
                                 }
                               ],
                               "idShort": "Binding_0001",

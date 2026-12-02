@@ -10,6 +10,7 @@ from aas_pydantic import (
 )
 from pydantic import Field as _Field
 from aas_pydantic.aas_model import AasIdString
+from aas_model.submodel_templates.execution import TermFormula as Formula
 from aas_model.submodel_templates.control_component_instance import SkillOperation as DelegatedOperation
 
 class Deployment(Property):
@@ -67,7 +68,8 @@ class Value(Property):
 class SourceElement(ReferenceElement):
     id_short: AasIdString = "SourceElement"
     semantic_id: str = "https://smartproductionlab.aau.dk/ProductionSequence/SourceElement/1/0"
-    description: str = "The variable of the command's Operation that is handed down to the input, or that a Condition looks at."
+    description: str = "What is handed down to the input: a variable of the command's Operation, or the Output (Output_0000, ...) of an earlier step of the same flow, whose result it is."
+
 
 class InputReference(ReferenceElement):
     id_short: AasIdString = "InputReference"
@@ -76,10 +78,11 @@ class InputReference(ReferenceElement):
 
 class StepBinding(SubmodelElementCollection):
     semantic_id: str = "https://smartproductionlab.aau.dk/ProductionSequence/Binding/1/0"
-    description: str = "One input of the step's skill (Name): a constant (Value) or a variable of the command's Operation (SourceElement)."
+    description: str = "One input of the step's skill (Name) and what it is handed, an operand of the execution model: a constant (Value), an element (SourceElement: a variable of the command's Operation, or the Output of an earlier step of the same flow), or a Formula over such elements."
     Name: Name_t
     Value: Optional[Value_t] = None
     SourceElement: Optional[SourceElement_t] = None
+    Formula: Optional[Formula_t] = None
     InputReference: Optional[InputReference_t] = None
 
 class Bindings(SubmodelElementCollection):
@@ -337,6 +340,8 @@ Name_t: TypeAlias = Name
 Value_t: TypeAlias = Value
 # alias so field ``SourceElement_t`` can name a class of the same id_short
 SourceElement_t: TypeAlias = SourceElement
+# alias so field ``Formula_t`` can name a class of the same id_short
+Formula_t: TypeAlias = Formula
 # alias so field ``InputReference_t`` can name a class of the same id_short
 InputReference_t: TypeAlias = InputReference
 # alias so field ``StepBinding_t`` can name a class of the same id_short
