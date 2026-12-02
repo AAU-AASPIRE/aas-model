@@ -439,6 +439,148 @@
                                       "description": [
                                         {
                                           "language": "en",
+                                          "text": "What holds after the action where this outcome happened."
+                                        }
+                                      ],
+                                      "idShort": "Condition",
+                                      "modelType": "SubmodelElementCollection",
+                                      "semanticId": {
+                                        "keys": [
+                                          {
+                                            "type": "GlobalReference",
+                                            "value": "https://smartproductionlab.aau.dk/execution/OneOf/Outcome/Condition/1/0"
+                                          }
+                                        ],
+                                        "type": "ExternalReference"
+                                      },
+                                      "value": [
+                                        {
+                                          "description": [
+                                            {
+                                              "language": "en",
+                                              "text": "Heavy enough"
+                                            }
+                                          ],
+                                          "idShort": "Term_00",
+                                          "modelType": "SubmodelElementCollection",
+                                          "semanticId": {
+                                            "keys": [
+                                              {
+                                                "type": "GlobalReference",
+                                                "value": "https://smartproductionlab.aau.dk/execution/Relation/1/0"
+                                              }
+                                            ],
+                                            "type": "ExternalReference"
+                                          },
+                                          "supplementalSemanticIds": [
+                                            {
+                                              "keys": [
+                                                {
+                                                  "type": "GlobalReference",
+                                                  "value": "http://www.openmath.org/cd/relation1#geq"
+                                                }
+                                              ],
+                                              "type": "ExternalReference"
+                                            }
+                                          ],
+                                          "value": [
+                                            {
+                                              "idShort": "Term_00",
+                                              "modelType": "SubmodelElementCollection",
+                                              "semanticId": {
+                                                "keys": [
+                                                  {
+                                                    "type": "GlobalReference",
+                                                    "value": "https://smartproductionlab.aau.dk/execution/Fluent/1/0"
+                                                  }
+                                                ],
+                                                "type": "ExternalReference"
+                                              },
+                                              "supplementalSemanticIds": [
+                                                {
+                                                  "keys": [
+                                                    {
+                                                      "type": "GlobalReference",
+                                                      "value": "https://smartproductionlab.aau.dk/semantics/FillWeight"
+                                                    }
+                                                  ],
+                                                  "type": "ExternalReference"
+                                                }
+                                              ],
+                                              "value": [
+                                                {
+                                                  "description": [
+                                                    {
+                                                      "language": "en",
+                                                      "text": "The subject whose property the Fluent is about: an item of Subjects."
+                                                    }
+                                                  ],
+                                                  "idShort": "Subject",
+                                                  "modelType": "ReferenceElement",
+                                                  "semanticId": {
+                                                    "keys": [
+                                                      {
+                                                        "type": "GlobalReference",
+                                                        "value": "https://smartproductionlab.aau.dk/execution/Term/Subject/1/0"
+                                                      }
+                                                    ],
+                                                    "type": "ExternalReference"
+                                                  },
+                                                  "value": {
+                                                    "keys": [
+                                                      {
+                                                        "type": "Submodel",
+                                                        "value": "https://smartproductionlab.aau.dk/aas/fixtures/b07-oneof-classification/submodels/CapabilityDescription"
+                                                      },
+                                                      {
+                                                        "type": "SubmodelElementCollection",
+                                                        "value": "OfferedCapabilities"
+                                                      },
+                                                      {
+                                                        "type": "SubmodelElementCollection",
+                                                        "value": "Filling"
+                                                      },
+                                                      {
+                                                        "type": "SubmodelElementCollection",
+                                                        "value": "CapabilityRelations"
+                                                      },
+                                                      {
+                                                        "type": "SubmodelElementList",
+                                                        "value": "Subjects"
+                                                      },
+                                                      {
+                                                        "type": "ReferenceElement",
+                                                        "value": "0"
+                                                      }
+                                                    ],
+                                                    "type": "ModelReference"
+                                                  }
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "idShort": "Term_01",
+                                              "modelType": "Property",
+                                              "semanticId": {
+                                                "keys": [
+                                                  {
+                                                    "type": "GlobalReference",
+                                                    "value": "https://smartproductionlab.aau.dk/execution/Term/Value/1/0"
+                                                  }
+                                                ],
+                                                "type": "ExternalReference"
+                                              },
+                                              "value": "1.9",
+                                              "valueType": "xs:double"
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "description": [
+                                        {
+                                          "language": "en",
                                           "text": "Fill in tolerance"
                                         }
                                       ],
@@ -619,6 +761,148 @@
                                     }
                                   ],
                                   "value": [
+                                    {
+                                      "description": [
+                                        {
+                                          "language": "en",
+                                          "text": "What holds after the action where this outcome happened."
+                                        }
+                                      ],
+                                      "idShort": "Condition",
+                                      "modelType": "SubmodelElementCollection",
+                                      "semanticId": {
+                                        "keys": [
+                                          {
+                                            "type": "GlobalReference",
+                                            "value": "https://smartproductionlab.aau.dk/execution/OneOf/Outcome/Condition/1/0"
+                                          }
+                                        ],
+                                        "type": "ExternalReference"
+                                      },
+                                      "value": [
+                                        {
+                                          "description": [
+                                            {
+                                              "language": "en",
+                                              "text": "Too light"
+                                            }
+                                          ],
+                                          "idShort": "Term_00",
+                                          "modelType": "SubmodelElementCollection",
+                                          "semanticId": {
+                                            "keys": [
+                                              {
+                                                "type": "GlobalReference",
+                                                "value": "https://smartproductionlab.aau.dk/execution/Relation/1/0"
+                                              }
+                                            ],
+                                            "type": "ExternalReference"
+                                          },
+                                          "supplementalSemanticIds": [
+                                            {
+                                              "keys": [
+                                                {
+                                                  "type": "GlobalReference",
+                                                  "value": "http://www.openmath.org/cd/relation1#lt"
+                                                }
+                                              ],
+                                              "type": "ExternalReference"
+                                            }
+                                          ],
+                                          "value": [
+                                            {
+                                              "idShort": "Term_00",
+                                              "modelType": "SubmodelElementCollection",
+                                              "semanticId": {
+                                                "keys": [
+                                                  {
+                                                    "type": "GlobalReference",
+                                                    "value": "https://smartproductionlab.aau.dk/execution/Fluent/1/0"
+                                                  }
+                                                ],
+                                                "type": "ExternalReference"
+                                              },
+                                              "supplementalSemanticIds": [
+                                                {
+                                                  "keys": [
+                                                    {
+                                                      "type": "GlobalReference",
+                                                      "value": "https://smartproductionlab.aau.dk/semantics/FillWeight"
+                                                    }
+                                                  ],
+                                                  "type": "ExternalReference"
+                                                }
+                                              ],
+                                              "value": [
+                                                {
+                                                  "description": [
+                                                    {
+                                                      "language": "en",
+                                                      "text": "The subject whose property the Fluent is about: an item of Subjects."
+                                                    }
+                                                  ],
+                                                  "idShort": "Subject",
+                                                  "modelType": "ReferenceElement",
+                                                  "semanticId": {
+                                                    "keys": [
+                                                      {
+                                                        "type": "GlobalReference",
+                                                        "value": "https://smartproductionlab.aau.dk/execution/Term/Subject/1/0"
+                                                      }
+                                                    ],
+                                                    "type": "ExternalReference"
+                                                  },
+                                                  "value": {
+                                                    "keys": [
+                                                      {
+                                                        "type": "Submodel",
+                                                        "value": "https://smartproductionlab.aau.dk/aas/fixtures/b07-oneof-classification/submodels/CapabilityDescription"
+                                                      },
+                                                      {
+                                                        "type": "SubmodelElementCollection",
+                                                        "value": "OfferedCapabilities"
+                                                      },
+                                                      {
+                                                        "type": "SubmodelElementCollection",
+                                                        "value": "Filling"
+                                                      },
+                                                      {
+                                                        "type": "SubmodelElementCollection",
+                                                        "value": "CapabilityRelations"
+                                                      },
+                                                      {
+                                                        "type": "SubmodelElementList",
+                                                        "value": "Subjects"
+                                                      },
+                                                      {
+                                                        "type": "ReferenceElement",
+                                                        "value": "0"
+                                                      }
+                                                    ],
+                                                    "type": "ModelReference"
+                                                  }
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "idShort": "Term_01",
+                                              "modelType": "Property",
+                                              "semanticId": {
+                                                "keys": [
+                                                  {
+                                                    "type": "GlobalReference",
+                                                    "value": "https://smartproductionlab.aau.dk/execution/Term/Value/1/0"
+                                                  }
+                                                ],
+                                                "type": "ExternalReference"
+                                              },
+                                              "value": "1.9",
+                                              "valueType": "xs:double"
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    },
                                     {
                                       "description": [
                                         {

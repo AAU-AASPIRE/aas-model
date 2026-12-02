@@ -4,7 +4,7 @@
       "assetInformation": {
         "assetKind": "Instance",
         "assetType": "https://smartproductionlab.aau.dk/Resource/Fixture",
-        "globalAssetId": "https://smartproductionlab.aau.dk/aas/fixtures/d27-translation-coverage"
+        "globalAssetId": "https://smartproductionlab.aau.dk/aas/fixtures/d26-call-realized-by"
       },
       "derivedFrom": {
         "keys": [
@@ -15,15 +15,15 @@
         ],
         "type": "ModelReference"
       },
-      "id": "https://smartproductionlab.aau.dk/aas/fixtures/d27-translation-coverage",
-      "idShort": "d27_translation_coverage",
+      "id": "https://smartproductionlab.aau.dk/aas/fixtures/d26-call-realized-by",
+      "idShort": "d26_call_realized_by",
       "modelType": "AssetAdministrationShell",
       "submodels": [
         {
           "keys": [
             {
               "type": "Submodel",
-              "value": "https://smartproductionlab.aau.dk/aas/fixtures/d27-translation-coverage/submodels/CapabilityDescription"
+              "value": "https://smartproductionlab.aau.dk/aas/fixtures/d26-call-realized-by/submodels/CapabilityDescription"
             }
           ],
           "type": "ModelReference"
@@ -32,7 +32,7 @@
           "keys": [
             {
               "type": "Submodel",
-              "value": "https://smartproductionlab.aau.dk/aas/fixtures/d27-translation-coverage/submodels/Skills"
+              "value": "https://smartproductionlab.aau.dk/aas/fixtures/d26-call-realized-by/submodels/Skills"
             }
           ],
           "type": "ModelReference"
@@ -48,7 +48,7 @@
           "text": "Definition of the Submodel CapabilityDescription identified by its semanticId. The Submodel idShort can be picked freely."
         }
       ],
-      "id": "https://smartproductionlab.aau.dk/aas/fixtures/d27-translation-coverage/submodels/CapabilityDescription",
+      "id": "https://smartproductionlab.aau.dk/aas/fixtures/d26-call-realized-by/submodels/CapabilityDescription",
       "idShort": "CapabilityDescription",
       "modelType": "Submodel",
       "semanticId": {
@@ -146,59 +146,6 @@
                       "description": [
                         {
                           "language": "en",
-                          "text": "Relationship between the Capability element in the CapabilityContainer as first element and a Skill implementation, not defined in this Submodel template, as second element."
-                        }
-                      ],
-                      "first": {
-                        "keys": [
-                          {
-                            "type": "Submodel",
-                            "value": "https://smartproductionlab.aau.dk/aas/fixtures/d27-translation-coverage/submodels/CapabilityDescription"
-                          },
-                          {
-                            "type": "SubmodelElementCollection",
-                            "value": "AuxiliaryCapabilities"
-                          },
-                          {
-                            "type": "SubmodelElementCollection",
-                            "value": "Dosing"
-                          },
-                          {
-                            "type": "Capability",
-                            "value": "Capability"
-                          }
-                        ],
-                        "type": "ModelReference"
-                      },
-                      "idShort": "RealizedBy",
-                      "modelType": "RelationshipElement",
-                      "second": {
-                        "keys": [
-                          {
-                            "type": "Submodel",
-                            "value": "https://smartproductionlab.aau.dk/aas/fixtures/d27-translation-coverage/submodels/Skills"
-                          },
-                          {
-                            "type": "SubmodelElementCollection",
-                            "value": "Dispense"
-                          }
-                        ],
-                        "type": "ModelReference"
-                      },
-                      "semanticId": {
-                        "keys": [
-                          {
-                            "type": "GlobalReference",
-                            "value": "https://admin-shell.io/idta/CapabilityDescription/CapabilityRealizedBy/1/0"
-                          }
-                        ],
-                        "type": "ExternalReference"
-                      }
-                    },
-                    {
-                      "description": [
-                        {
-                          "language": "en",
                           "text": "Who takes part, in order."
                         }
                       ],
@@ -267,59 +214,110 @@
                           "text": "How the behaviour tree calls the realizing skill and reads its answer."
                         }
                       ],
-                      "idShort": "Translation",
+                      "idShort": "Call",
                       "modelType": "SubmodelElementCollection",
                       "semanticId": {
                         "keys": [
                           {
                             "type": "GlobalReference",
-                            "value": "https://smartproductionlab.aau.dk/execution/Translation/1/0"
+                            "value": "https://smartproductionlab.aau.dk/execution/Call/1/0"
                           }
                         ],
                         "type": "ExternalReference"
                       },
                       "value": [
                         {
-                          "contentType": "text/plain",
-                          "description": [
-                            {
-                              "language": "en",
-                              "text": "How the behaviour tree builds the inputs of the realizing Operation from the subjects and the capability's properties. Must contain a \"call(subjects, properties)\" function in Lua."
-                            }
-                          ],
-                          "idShort": "Call",
-                          "modelType": "Blob",
+                          "idShort": "Inputs",
+                          "modelType": "SubmodelElementList",
+                          "orderRelevant": true,
                           "semanticId": {
                             "keys": [
                               {
                                 "type": "GlobalReference",
-                                "value": "https://smartproductionlab.aau.dk/execution/Translation/Call/1/0"
+                                "value": "https://smartproductionlab.aau.dk/execution/Call/Inputs/1/0"
                               }
                             ],
                             "type": "ExternalReference"
                           },
-                          "value": "ZnVuY3Rpb24gY2FsbChzdWJqZWN0cywgcHJvcGVydGllcykKICByZXR1cm4geyBWb2x1bWUgPSAxLjAgfQplbmQK"
-                        },
-                        {
-                          "contentType": "text/plain",
-                          "description": [
-                            {
-                              "language": "en",
-                              "text": "How the behaviour tree reads the realizing Operation's outputs: whether the action succeeded, which of its outcomes happened, or which of the skill's errors it failed with. Must contain a \"reply(outputs, subjects, properties)\" function in Lua."
-                            }
-                          ],
-                          "idShort": "Reply",
-                          "modelType": "Blob",
-                          "semanticId": {
+                          "semanticIdListElement": {
                             "keys": [
                               {
                                 "type": "GlobalReference",
-                                "value": "https://smartproductionlab.aau.dk/execution/Translation/Reply/1/0"
+                                "value": "https://smartproductionlab.aau.dk/execution/Call/Input/1/0"
                               }
                             ],
                             "type": "ExternalReference"
                           },
-                          "value": "ZnVuY3Rpb24gcmVwbHkob3V0cHV0cywgc3ViamVjdHMsIHByb3BlcnRpZXMpCiAgaWYgb3V0cHV0cy5FcnJvcklEIH49IDAgdGhlbiByZXR1cm4geyBvayA9IGZhbHNlLCBlcnJvciA9ICJKYW1tZWQiIH0gZW5kCiAgcmV0dXJuIHsgb2sgPSB0cnVlIH0KZW5kCg=="
+                          "typeValueListElement": "SubmodelElementCollection",
+                          "value": [
+                            {
+                              "modelType": "SubmodelElementCollection",
+                              "semanticId": {
+                                "keys": [
+                                  {
+                                    "type": "GlobalReference",
+                                    "value": "https://smartproductionlab.aau.dk/execution/Call/Input/1/0"
+                                  }
+                                ],
+                                "type": "ExternalReference"
+                              },
+                              "value": [
+                                {
+                                  "idShort": "Variable",
+                                  "modelType": "ReferenceElement",
+                                  "semanticId": {
+                                    "keys": [
+                                      {
+                                        "type": "GlobalReference",
+                                        "value": "https://smartproductionlab.aau.dk/execution/Call/Input/Variable/1/0"
+                                      }
+                                    ],
+                                    "type": "ExternalReference"
+                                  },
+                                  "value": {
+                                    "keys": [
+                                      {
+                                        "type": "Submodel",
+                                        "value": "https://smartproductionlab.aau.dk/aas/fixtures/d26-call-realized-by/submodels/Skills"
+                                      },
+                                      {
+                                        "type": "SubmodelElementCollection",
+                                        "value": "Dispense"
+                                      },
+                                      {
+                                        "type": "SubmodelElementCollection",
+                                        "value": "Start"
+                                      },
+                                      {
+                                        "type": "Operation",
+                                        "value": "Start"
+                                      },
+                                      {
+                                        "type": "Property",
+                                        "value": "Volume"
+                                      }
+                                    ],
+                                    "type": "ModelReference"
+                                  }
+                                },
+                                {
+                                  "idShort": "Value",
+                                  "modelType": "Property",
+                                  "semanticId": {
+                                    "keys": [
+                                      {
+                                        "type": "GlobalReference",
+                                        "value": "https://smartproductionlab.aau.dk/execution/Term/Value/1/0"
+                                      }
+                                    ],
+                                    "type": "ExternalReference"
+                                  },
+                                  "value": "1.0",
+                                  "valueType": "xs:double"
+                                }
+                              ]
+                            }
+                          ]
                         }
                       ]
                     }
@@ -338,7 +336,7 @@
           "text": "The Skills submodel (ARSO): a resource's skills with their commands and steps, and the errors they report."
         }
       ],
-      "id": "https://smartproductionlab.aau.dk/aas/fixtures/d27-translation-coverage/submodels/Skills",
+      "id": "https://smartproductionlab.aau.dk/aas/fixtures/d26-call-realized-by/submodels/Skills",
       "idShort": "Skills",
       "modelType": "Submodel",
       "semanticId": {
@@ -455,7 +453,7 @@
                     {
                       "kind": "ConceptQualifier",
                       "type": "invocationDelegation",
-                      "value": "http://dmp:8080/submodels/aHR0cHM6Ly9zbWFydHByb2R1Y3Rpb25sYWIuYWF1LmRrL2Fhcy9maXh0dXJlcy9kMjctdHJhbnNsYXRpb24tY292ZXJhZ2Uvc3VibW9kZWxzL1NraWxscw/submodel-elements/Dispense.Start.Start/invoke",
+                      "value": "http://dmp:8080/submodels/aHR0cHM6Ly9zbWFydHByb2R1Y3Rpb25sYWIuYWF1LmRrL2Fhcy9maXh0dXJlcy9kMjYtY2FsbC1yZWFsaXplZC1ieS9zdWJtb2RlbHMvU2tpbGxz/submodel-elements/Dispense.Start.Start/invoke",
                       "valueType": "xs:string"
                     }
                   ],
@@ -481,21 +479,7 @@
             }
           ],
           "idShort": "Errors",
-          "modelType": "SubmodelElementCollection",
-          "value": [
-            {
-              "description": [
-                {
-                  "language": "en",
-                  "text": "No container in the nest"
-                }
-              ],
-              "idShort": "NoContainer",
-              "modelType": "Property",
-              "value": "1",
-              "valueType": "xs:integer"
-            }
-          ]
+          "modelType": "SubmodelElementCollection"
         }
       ]
     }

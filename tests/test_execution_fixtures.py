@@ -315,8 +315,12 @@ class _Terms:
             _iri(body["meaning"], where)
             _check(len(body["outcomes"]) >= 2, f"{where}: a oneOf has two outcomes or more")
             for outcome in body["outcomes"]:
-                _check(set(outcome) == {"id", "meaning", "effects"}, f"{where}: an outcome")
+                # D40: an outcome may carry the conditions that select it.
+                _check(set(outcome) in ({"id", "meaning", "effects"}, {"id", "meaning", "condition", "effects"}),
+                       f"{where}: an outcome")
                 _iri(outcome["meaning"], where)
+                if "condition" in outcome:
+                    self.terms(outcome["condition"], "condition", f"{where}/{outcome['id']}/condition", variables)
                 self.terms(outcome["effects"], "effect", f"{where}/{outcome['id']}", variables)
 
     def atom(self, kind: str, body, where: str, variables: frozenset):

@@ -98,7 +98,7 @@ def _planar_shuttle(number: int, x: float) -> PlanarShuttle:
                 Property(id_short="ProductID", description="The product the shuttle carries, echoed for tracing"),
             ],
             # X, Y, Theta: the pose the device is sent to, in the table's frame. A planned move is built from the
-            # target place by MoveToPosition's Translation (the place's projected pose, the served unit's uuid); a
+            # target place by MoveToPosition's Call (the place's projected pose, the served unit's uuid); a
             # manual move sends a pose and changes no symbolic state.
             input_variable=[
                 *(ParameterVariable(id_short=axis, value_type="xs:double", value="0.0",

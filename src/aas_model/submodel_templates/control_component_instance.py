@@ -7,7 +7,7 @@ answers, nothing more: the DMP maps them to the action and back. A variable may 
 (``ParameterVariable``), which may accept a reference (``AcceptsReference``), or optional (``OptionalVariable``).
 
 What a skill's capability needs and changes, and how a call is built from its subjects, is not here: it is the
-capability's conditions, effects and Translation (``capability_description``, ``execution``), which the behaviour
+capability's conditions, effects and Call (``capability_description``, ``execution``), which the behaviour
 tree reads.
 
 The module keeps its name from the IDTA Control Component Instance, which the lab's resources no longer use: every

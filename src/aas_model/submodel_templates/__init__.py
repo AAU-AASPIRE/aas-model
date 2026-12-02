@@ -9,7 +9,7 @@ These models follow the same pattern as aas_pydantic generated templates:
 Modules:
     aid                    — DMP-extended AID (MQTT + generic WoT action layer)
     capability_description — IDTA Capability Description, with conditions as state constraints, Subjects, EffectSet
-    execution              — what a capability needs and changes: subjects, term trees, the EffectSet, Translation
+    execution              — what a capability needs and changes: subjects, term trees, the EffectSet, Call
     knowledge              — Knowledge SMC of Variables: the state variables kept in the knowledge graph, and its store
     control_component_instance — a skill command's delegated Operation; Operation variable roles (parameter, optional)
     skills                 — the ARSO Skills submodel every resource has: ModuleSkill, command_skill
@@ -95,7 +95,7 @@ from .capability_description import (
     ModuleCapabilityDescription,
     ModuleCapabilitySet,
 )
-from .execution import EffectSet, RequirementSubject, Subjects, Translation
+from .execution import Call, EffectSet, RequirementSubject, Subjects
 from .knowledge import Knowledge, StateVariable
 from .control_component_instance import (
     AcceptsReference, ParameterVariable,
@@ -159,7 +159,7 @@ __all__ = [
     "EffectSet",
     "Subjects",
     "RequirementSubject",
-    "Translation",
+    "Call",
     "Knowledge",
     "StateVariable",
     "ParameterVariable",

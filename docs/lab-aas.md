@@ -52,12 +52,12 @@ too (`cell/examples/example_line.py`).
   - **ConditionSet:** what must hold of the subjects, Pre (at the start), Invariant (throughout) and Post (at
     the end).
   - **EffectSet:** what changes, Start, During (definitions while it runs) and End.
-  - **Translation** (D34): two Lua scripts the behaviour tree runs around the call. `Call` builds the realizing
-    Operation's inputs from the subjects and the capability's properties (the unit's uuid for a station's command,
-    the volume the product requires, the place's projected pose); `Reply` reads its outputs and says whether the
-    action succeeded and which outcome of a OneOf happened (Filling's weight against the product's required
-    FillWeight), or which of the skill's Errors it failed with. Neither writes state: the tree applies the declared
-    effects of that outcome. A capability the tree runs is realized by exactly one skill, whose Operation holds only
+  - **Call** (D40; until then a Lua Translation, D34): an operand for each input of the realizing Operation, from
+    the subjects, their state and the capability's properties (the unit's uuid for a station's command, the volume
+    the product requires, the place's projected pose), and which outputs say that the call succeeded (a PackML
+    State SUCCESS) or which of the skill's Errors it failed with (an error code). It writes no state: the outputs
+    reach the state through End effects (Filling's FillWeight is the weight the module answers), and each outcome of
+    a OneOf holds the Condition that selects it (the weight within the product's required FillWeight, or not). A capability the tree runs is realized by exactly one skill, whose Operation holds only
     what the device's action takes and answers; the DMP maps it to the action and back and reads nothing else. A
     parameter with the `AcceptsReference` qualifier may be sent as a ReferenceElement under its own idShort, which
     the DMP resolves at the call (D27).

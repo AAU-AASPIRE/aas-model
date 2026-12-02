@@ -13,7 +13,7 @@ resource states differently, the stations and the modules (ARSO) alike:
 - the CapabilityRelations also hold who takes part (``Subjects``), what must hold of them (``ConditionSet``: Pre,
   Invariant, Post), what the capability changes (``EffectSet``: Start, During, End), as trees of terms, and how
   long it takes (``Duration``) where no Rate says it, what it costs (``Cost``), and how the behaviour tree calls the realizing skill and reads
-  its answer (``Translation``) (``execution``): what the planners and the behaviour tree read. The DMP does not.
+  its answer (``Call``) (``execution``): what the planners and the behaviour tree read. The DMP does not.
 
 Everything else keeps its IDTA ids, so a consumer of the standard template reads the container as before and
 ignores the extension. The meaning of a capability (``lab:Filling``) rides as a supplemental semantic id on its
@@ -32,14 +32,14 @@ from aas_pydantic.submodel_templates import capability_description as cd
 from pydantic import model_validator
 
 from aas_model.submodel_templates.execution import (
-    ConditionSet, EffectSet, ExecutionCost, ExecutionDuration, Subjects, Translation, name_capability_terms,
+    ConditionSet, EffectSet, ExecutionCost, ExecutionDuration, Subjects, Call, name_capability_terms,
 )
 
 ConditionSet_t: TypeAlias = ConditionSet  # the field shares the class's id_short
 EffectSet_t: TypeAlias = EffectSet  # the field shares the class's id_short
 Subjects_t: TypeAlias = Subjects  # the field shares the class's id_short
 Duration_t: TypeAlias = ExecutionDuration  # the field shares the class's id_short
-Translation_t: TypeAlias = Translation  # the field shares the class's id_short
+Call_t: TypeAlias = Call  # the field shares the class's id_short
 Cost_t: TypeAlias = ExecutionCost  # the field shares the class's id_short
 
 
@@ -85,7 +85,7 @@ class ModuleCapabilityRelations(cd.CapabilityRelations):
     EffectSet: Optional[EffectSet_t] = None
     Duration: Optional[Duration_t] = None
     Cost: Optional[Cost_t] = None
-    Translation: Optional[Translation_t] = None
+    Call: Optional[Call_t] = None
 
     @model_validator(mode="after")
     def generate_term_display_names(self):

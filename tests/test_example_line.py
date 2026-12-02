@@ -260,8 +260,8 @@ def test_subjects_are_an_aas_or_the_semantic_id_of_what_they_stand_for():
     assert _asset(store, own).id == LINEAR_AXIS                                        # Self: its own AAS
 
 
-def test_every_capability_the_tree_runs_translates_its_call_and_the_skill_is_the_devices_alone():
-    """A capability realized by a skill the behaviour tree invokes carries a Translation (Call and Reply, D34), and that
+def test_every_capability_the_tree_runs_has_a_call_and_the_skill_is_the_devices_alone():
+    """A capability realized by a skill the behaviour tree invokes carries a Call (D40), and that
     skill's Operation holds only what the device's action takes and answers; a capability realized by a primitive,
     which its module runs, has none. Each capability is realized by exactly one skill."""
     store, translated, primitives = _store(), set(), set()
@@ -273,12 +273,10 @@ def test_every_capability_the_tree_runs_translates_its_call_and_the_skill_is_the
         operation = skill.get_referable(["Start", "Start"])
         assert not any(isinstance(v, model.SubmodelElementCollection) for v in operation.input_variable)
         if any(r.key[0].value.endswith("/Primitive") for r in skill.supplemental_semantic_id):
-            assert not _has(container, "CapabilityRelations/Translation"), container.id_short
+            assert not _has(container, "CapabilityRelations/Call"), container.id_short
             primitives.add(skill.id_short)
             continue
-        translation = relations.get_referable("Translation")
-        assert b"function call(" in translation.get_referable("Call").value, container.id_short
-        assert b"function reply(" in translation.get_referable("Reply").value, container.id_short
+        assert _has(container, "CapabilityRelations/Call"), container.id_short
         translated.add(skill.id_short)
     assert translated == {"Dispensing", "Occupy", "Release"} and primitives == {"MoveAxis", "Dispense", "Weigh"}
 
@@ -382,7 +380,7 @@ def test_display_names_are_generated_from_the_terms():
     filling = description.get_referable(["OfferedCapabilities", "Filling", "CapabilityRelations"])
     end = {t.id_short: t for t in filling.get_referable(["EffectSet", "End"]).value}
     assert [end[k].display_name["en"] for k in sorted(end)] == [
-        "Increase", "Measured", "Assign", "OneOf"]
+        "Increase", "Assign", "Assign", "OneOf"]
     assert end["Term_00"].description["en"] == "Unit holds the fill volume"          # what the author says, kept
     assert end["Term_00"].get_referable("Term_00").display_name["en"] == "ContentVolume"
     assert end["Term_00"].get_referable(["Term_00", "Subject"]).display_name["en"] == "Unit being filled"
@@ -680,7 +678,7 @@ class _Ground:
 
     def apply(self, container, grounding: list, parameters: dict | None = None, outcome: str | None = None) -> None:
         """Checks Pre and Invariant, then applies the End effects, those of ``outcome`` where they hold a OneOf (what
-        the Translation's reply chose). Observed variables (OccupiedBy) are applied here as the DMP's mapping's next
+        the Call's answer selected). Observed variables (OccupiedBy) are applied here as the DMP's mapping's next
         observation would show them."""
         parameters = parameters or {}
         relations = container.get_referable("CapabilityRelations")
@@ -694,7 +692,8 @@ class _Ground:
         for when, term in _terms(container, "EffectSet"):
             if when != "End":
                 continue
-            effects = list(term.get_referable(outcome).value) if _semantic_id(term) == EXECUTION_ONE_OF else [term]
+            effects = [e for e in term.get_referable(outcome).value if e.id_short != "Condition"] \
+                if _semantic_id(term) == EXECUTION_ONE_OF else [term]                      # D40: the Condition selects it
             for effect in effects:
                 self._effect(subjects, grounding, effect, parameters)
 
@@ -748,8 +747,9 @@ def test_a_shuttle_brings_a_vial_the_module_takes_it_and_fills_it():
     # Filling's subjects include what the vial requires (bound when the tree is built) and the shuttle holding it; the
     # reply chose the outcome.
     filling = [MODULE, vial, "vial:RequiredFillVolume", "vial:RequiredFillWeight", shuttle.id]
-    line.apply(module.get_referable(["OfferedCapabilities", "Filling"]), filling, {"Volume": 2.0}, "InTolerance")
-    assert state[(vial, f"{LAB}ContentVolume")] == 2.0 and state[(vial, f"{LAB}FillWeight")] == "known"
+    line.apply(module.get_referable(["OfferedCapabilities", "Filling"]), filling, {"Volume": 2.0, "Weight": 1.95},
+               "InTolerance")                                               # the call sent 2.0 mL; it answered 1.95 g
+    assert state[(vial, f"{LAB}ContentVolume")] == 2.0 and state[(vial, f"{LAB}FillWeight")] == 1.95
     assert state[(vial, f"{LAB}FillResult")] == f"{LAB}InTolerance"
     line.apply(module.get_referable(["ModuleControl", "Releasing"]), handover)
     assert state[(vial, f"{LAB}HeldBy")] == shuttle.id and (MODULE, f"{LAB}OccupiedBy") not in state
@@ -825,8 +825,8 @@ def test_every_capability_of_the_line_says_how_long_it_takes():
 def test_a_fond_planner_finds_the_outcomes_a_filling_can_have():
     """Non-determinism is stated in the AASs (D23): failure outcomes from the errors the module's skills can answer
     with, and the in/out-of-tolerance split of a measured result, Filling's OneOf, recorded in a FillResult the product
-    declares. Which outcome happened, the Translation's reply says, from the measured result and the product's
-    requirement on it, a subject of Filling."""
+    declares. Which outcome happened, each Outcome's Condition says (D40), from the weight the module answers and the
+    product's requirement on it, a subject of Filling."""
     from aas_model.product_instances.vial_2ml import AAS_ID as VIAL
     from aas_model.resource_instances.modules.filling_module import MODULE
 
@@ -836,8 +836,11 @@ def test_a_fond_planner_finds_the_outcomes_a_filling_can_have():
     assert len(codes) == 4 and len(set(codes.values())) == 4                  # one outcome each, told apart
 
     filling = _submodel(store, MODULE, "CapabilityDescription").get_referable(["OfferedCapabilities", "Filling"])
+    # Known once Filling has run: measured, or (D40) assigned the module's answer, an output of its Operation.
+    answered = lambda t: _operator(t) == "assign" and _semantic_id(_operand(t)) == EXECUTION_TERM_VALUE_REFERENCE and any(  # noqa: E731
+        k.type == model.KeyTypes.OPERATION for k in _operand(t).value.key)
     measured = {_term_meaning(t) for when, t in _terms(filling, "EffectSet") if _semantic_id(t) == EXECUTION_EFFECT
-                and _operator(t) == "measured" and _is_unit(_subject(store, t))}
+                and (_operator(t) == "measured" or answered(t)) and _is_unit(_subject(store, t))}
     assert measured == {f"{LAB}FillWeight"}
     (one_of,) = [t for _, t in _terms(filling, "EffectSet") if _semantic_id(t) == EXECUTION_ONE_OF]
     results = {o.id_short: o.get_referable("Term_00").get_referable("Term_01").value.key[-1].value for o in one_of.value}   # draft 9: an ExternalReference

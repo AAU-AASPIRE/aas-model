@@ -10,13 +10,7 @@ from aas_model.resource_template.operational import (
     OperationalOpcuaInterfaces, OperationalOpcuaMappings, OperationalVariables,
 )
 from aas_model.resource_template.resources import DispensingStation
-from aas_model.resource_template.translations import COMMAND_STATE_REPLY, UNIT_UUID
-
-# Dispensing's call: the volume the unit's product requires, for the unit whose uuid holds the station's queue.
-DISPENSING_CALL = UNIT_UUID + """function call(subjects, properties)
-  return { Uuid = unit_uuid(subjects[2]), Volume = subjects[3].value }
-end
-"""
+from aas_model.resource_template.calls import packml_call
 from aas_pydantic.submodel_templates.asset_interfaces_mapping_configuration import SourcesItem, SinksItem
 from aas_model.resource_template.references import (
     OPCUA_INTERFACE, action_member_ref, affordance_ref, capability_ref, operation_variable_ref, series_segment_ref,
@@ -26,7 +20,7 @@ from aas_model.submodel_templates.control_component_instance import (
     AcceptsReference, OptionalVariable, ParameterVariable, SkillOperation,
 )
 from aas_model.submodel_templates.skills import PRIMITIVE, command_skill
-from aas_model.submodel_templates.execution import EffectSet, EndTerms, Translation, effect, name_capability_terms
+from aas_model.submodel_templates.execution import EffectSet, EndTerms, effect, name_capability_terms
 from aas_model.submodel_templates import AimcMappingConfiguration, DmpResponseSink, DmpResponseSource
 from aas_model.submodel_templates.capability_description import OFFERED_CAPABILITIES, RealizedBySkill
 from aas_model.json_schema_aid import datapoint_from_schema, load_schema
@@ -140,13 +134,15 @@ def dispensing_station() -> DispensingStation:
     relations.CapabilityRealizedBy[f"RealizedBy_{name}"] = RealizedBySkill(
         id_short=f"RealizedBy_{name}", first=capability_ref(OFFERED_CAPABILITIES, name), second=skill_ref(name))
     # The type says Filling needs the unit empty; this station's call fills the unit with the volume its product
-    # requires (the Translation: the unit's uuid is the command's, its claim on the station): the unit ends holding the
+    # requires (the Call: the unit's uuid is the command's, its claim on the station): the unit ends holding the
     # Volume it was given.
     relations.EffectSet = EffectSet(End=EndTerms(term={"Term_00": effect(
         f"{LAB}ContentVolume", subject_ref(OFFERED_CAPABILITIES, name, 1), "increase",
         operation_variable_ref(name, "Volume"), description="Unit holds the volume")}))
     name_capability_terms(relations)                      # the display names are generated from the terms
-    relations.Translation = Translation.lua(DISPENSING_CALL, COMMAND_STATE_REPLY)
+    # Dispensing's call: the volume the unit's product requires, for the unit whose uuid holds the station's queue.
+    relations.Call = packml_call(name, {"Uuid": subject_ref(OFFERED_CAPABILITIES, name, 1),
+                                        "Volume": subject_ref(OFFERED_CAPABILITIES, name, 2)})
 
     # Weight: the scale's reading, sampled every 100 ms while it changes.
     weight = load_schema(f"{SCHEMA_BASE}/weight.schema.json")["properties"]["Weight"]

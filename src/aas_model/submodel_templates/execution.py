@@ -17,9 +17,10 @@ GeneralizedBy) and its ConstraintSet, which the lab leaves as IDTA has it and do
     │   ├── Start                effect terms applied when the action starts
     │   ├── During               definitions that hold while it runs (assign only)
     │   └── End                  effect terms applied when it ends
-    └── Translation              how the behaviour tree calls the realizing skill and reads its answer
-        ├── Call                 Lua: call(subjects, properties) -> the Operation's inputs
-        └── Reply                Lua: reply(outputs, subjects, properties) -> success or failure, and the outcome
+    └── Call                     how the behaviour tree calls the realizing skill and reads its answer (D40)
+        ├── Inputs               one operand per input of the realizing Operation
+        ├── Success              the output, and what it answers when the call succeeded
+        └── ErrorCode            the output whose code, unless 0, names the skill's error
 
 **Subjects** is a list (SML) of ReferenceElements, in order, each with a display name saying who it is (its items
 have no idShort; a term references a subject by its index). The value says what the subject is: a ModelReference
@@ -29,26 +30,21 @@ only known at run time (a unit: the asset type of products; a carrier: the asset
 transfer point; a requirement of the unit's product, ``RequirementSubject``). Who a run-time subject is in a call is
 the behaviour tree's: the planner chose it, and the tree binds it (a unit is the IRI its BT instance minted,
 ``urn:uuid:<uuid>``; a requirement is the element of the batch's product type with that meaning). Bind a subject
-to the narrowest element a script needs, never a whole AAS where one element will do.
+to the narrowest element the call needs, never a whole AAS where one element will do.
 
-**Translation** (D34) is what the behaviour tree runs around the call; the DMP never reads it. ``Call`` builds the
-inputs of the realizing Operation (the one ``RealizedBy`` names; a capability the tree executes has exactly one)
-from the subjects and the capability's properties; ``Reply`` reads the Operation's outputs and says whether the
-action succeeded and, where the effects hold a ``OneOf``, which of its outcomes happened. Neither script writes
-state: the tree applies the effects the capability declares, for the outcome the reply chose. The scripts are pure
-functions in the lab's Lua profile (Lua 5.2, the DMP's sandbox: base functions, ``math``, ``string``, ``table``,
-no I/O), over tables the host fills:
-
-- ``subjects[i]``, in this list's order: ``id`` (the bound IRI, or the AAS id or reference of the bound element),
-  ``value`` (the value-only form of the bound element where it is a SubmodelElement: a Range is ``{min, max}``),
-  ``state`` (the subject's state variables in the store, keyed by meaning IRI; references are IRIs);
-- ``properties``: the capability's PropertySet, keyed by meaning IRI (a Range is ``{min, max}``);
-- ``outputs``: the Operation's output and InOut variables, keyed by idShort.
-
-``call`` returns a value for every input and InOut it sends, keyed by the Operation's idShorts (a slot with
-``AcceptsReference`` may take ``{reference = "<key path>"}`` instead, resolved by the DMP, D27); ``reply`` returns
-``{ok = true, outcome = "<Outcome idShort>"}`` (``outcome`` only where there is a OneOf) or
-``{ok = false, error = "<SkillError idShort>"}`` (``error`` where the skill's Errors name the failure).
+**Call** (D40, replacing D34's Lua Translation) is what the behaviour tree does around the call; the DMP never reads
+it. Each of its ``Inputs`` names an input (or InOut) variable of the realizing Operation (the one ``RealizedBy`` names;
+a capability the tree executes has exactly one) and its operand, as the terms have them: a ``Value``, a
+``ValueReference`` (a subject: the value of the element it is bound to, else its IRI; a property of the capability;
+an element of this AAS), a ``Formula`` over Arguments, or a ``Fluent`` (a subject's state before the call). An input
+with the supplemental semantic id ``EXECUTION_CALL_UUID`` is sent the uuid of the IRI its operand gives (a unit's
+claim on a station, D35). The answer: ``Success`` names an output and the value it answers when the call succeeded,
+``ErrorCode`` the output whose code, unless 0, is the value of one of the skill's ``SkillError``s (the call failed
+with it); with neither, the call succeeded when the Operation completed. Nothing in the Call writes state: the
+outputs reach the state as operands of End effects (``FillWeight(unit) := Weight``), and where the End effects hold a
+``OneOf``, the outcome that happened is the one whose ``Condition`` holds on the state after the action, its other End
+effects applied. No script: the validator checks the Call against the Operation, and the tree evaluates operands and
+terms it needs anyway.
 
 **Duration**, in the CapabilityRelations beside them, says how long the action takes where no Rate of an End
 effect does: a nominal value, or a formula over the capability's properties and the call's parameters. **Cost**
@@ -101,8 +97,9 @@ from aas_model.constants import (
     EXECUTION_QUANTIFIED_VARIABLE, EXECUTION_RATE, EXECUTION_START, EXECUTION_SUBJECT, EXECUTION_SUBJECTS,
     EXECUTION_TERM_FORMULA, EXECUTION_FORMULA_TEXT, EXECUTION_TERM_SUBJECT, EXECUTION_TERM_VALUE,
     EXECUTION_TERM_VALUE_REFERENCE, EXECUTION_WHEN, EXECUTION_WHEN_CONDITION, EXECUTION_WHEN_THEN, LAB,
-    TYPE_AAS, EXECUTION_DURATION, EXECUTION_SUBJECT_REQUIREMENT, EXECUTION_TRANSLATION,
-    EXECUTION_TRANSLATION_CALL, EXECUTION_TRANSLATION_REPLY, EXECUTION_COST, SYMBOL_LABELS,
+    TYPE_AAS, EXECUTION_DURATION, EXECUTION_SUBJECT_REQUIREMENT, EXECUTION_CALL, EXECUTION_CALL_ERROR_CODE,
+    EXECUTION_CALL_INPUT, EXECUTION_CALL_INPUTS, EXECUTION_CALL_OUTPUT, EXECUTION_CALL_SUCCESS, EXECUTION_CALL_UUID,
+    EXECUTION_CALL_VARIABLE, EXECUTION_OUTCOME_CONDITION, EXECUTION_COST, SYMBOL_LABELS,
     EXEC_ADD, EXEC_ASSIGN, EXEC_CLEAR, EXEC_DECREASE, EXEC_INCREASE, EXEC_MEASURED, EXEC_ONE_OF, EXEC_REMOVE,
     EXEC_UNCHANGED, EXEC_WHEN, OM_AND, OM_EQ, OM_EXISTS, OM_FORALL, OM_GEQ, OM_GT, OM_IN, OM_LEQ, OM_LT, OM_NEQ,
     OM_NOT, OM_NOTIN, OM_OR,
@@ -302,7 +299,7 @@ class StateRelation(SubmodelElementCollection):
     or the lab's ``unchanged``), its children are positional: ``Term_00`` the Fluent and, unless the operator is
     unary (``unchanged``), ``Term_01`` the operand: a ``Value``, a ``ValueReference``, a ``Formula`` (with its
     ``Text`` and ``Arguments``) or another Fluent. For ``in`` and ``notin`` the Fluent is the set and the operand the
-    element."""
+    element; where the operand is a requirement subject (bound to a Range), the Fluent is a number within it (D40)."""
     semantic_id: str = EXECUTION_RELATION
     Term_00: Fluent = Fluent()
     Term_01: Optional[Operand] = None
@@ -583,10 +580,22 @@ class When(SubmodelElementCollection):
     Then: WhenThen_t
 
 
+class OutcomeCondition(SubmodelElementCollection):
+    """What selects the outcome (D40): conditions on the state after the action, its other End effects applied (the
+    Operation's outputs among them). Exactly one outcome's Condition holds."""
+    id_short: str = "Condition"
+    semantic_id: str = EXECUTION_OUTCOME_CONDITION
+    description: str = "What holds after the action where this outcome happened."
+    term: Dict[str, ConditionTerm] = {}
+
+OutcomeCondition_t: TypeAlias = OutcomeCondition  # a field may share the class's id_short
+
+
 class Outcome(SubmodelElementCollection):
     """One possible outcome and its effects; what it means (in tolerance, out of tolerance) rides as a
-    supplemental semantic id. The Translation's Reply names the outcome that happened by its idShort."""
+    supplemental semantic id. Its ``Condition`` says when it is the one that happened (D40)."""
     semantic_id: str = EXECUTION_OUTCOME
+    Condition: Optional[OutcomeCondition_t] = None
     term: Dict[str, "EffectTerm"] = {}
 
 
@@ -628,44 +637,113 @@ class ExecutionCost(SubmodelElementCollection):
 ExecutionCost_t: TypeAlias = ExecutionCost  # a field may share the class's id_short
 
 
-# ── Translation ──────────────────────────────────────────────────────────────
+# ── Call ─────────────────────────────────────────────────────────────────────
 
-class TranslationCall(Blob):
-    """Lua, ``call(subjects, properties)``: the inputs of the realizing Operation, keyed by its idShorts."""
+class CallVariable(ReferenceElement):
+    """The input (or InOut) variable of the realizing Operation the operand is sent to."""
+    id_short: str = "Variable"
+    semantic_id: str = EXECUTION_CALL_VARIABLE
+
+CallVariable_t: TypeAlias = CallVariable  # a field may share the class's id_short
+
+
+class CallInput(SubmodelElementCollection):
+    """One input of the call: the Operation's ``Variable`` and its operand, named as a Duration's: a ``Value``, a
+    ``ValueReference`` (a subject: its bound value, or its IRI where it is bound to none; a property of the capability;
+    an element of this AAS), a ``Formula`` over Arguments, or a ``Fluent`` (the subject's state before the call). With
+    the supplemental semantic id ``EXECUTION_CALL_UUID`` the input is sent the uuid of the IRI the operand gives."""
+    semantic_id: str = EXECUTION_CALL_INPUT
+    Variable: CallVariable_t
+    Value: Optional[TermValue_t] = None
+    ValueReference: Optional[TermValueReference] = None
+    Formula: Optional[TermFormula_t] = None
+    Fluent: Optional["CallFluent"] = None
+
+
+class CallFluent(Fluent):
+    id_short: str = "Fluent"
+
+
+class CallInputs(SubmodelElementList):
+    """The call's inputs, one per input of the realizing Operation, in no order."""
+    id_short: str = "Inputs"
+    semantic_id: str = EXECUTION_CALL_INPUTS
+    type_value_list_element: str = "SubmodelElementCollection"
+    semantic_id_list_element: str = EXECUTION_CALL_INPUT
+    item_type: ClassVar = CallInput
+    value: List[CallInput] = []
+
+CallInputs_t: TypeAlias = CallInputs  # a field may share the class's id_short
+
+
+class CallOutput(ReferenceElement):
+    """An output variable of the realizing Operation."""
+    id_short: str = "Output"
+    semantic_id: str = EXECUTION_CALL_OUTPUT
+
+CallOutput_t: TypeAlias = CallOutput  # a field may share the class's id_short
+
+
+class CallSuccess(SubmodelElementCollection):
+    """The call succeeded where the ``Output`` answered the ``Value`` (a PackML command's State ``SUCCESS``)."""
+    id_short: str = "Success"
+    semantic_id: str = EXECUTION_CALL_SUCCESS
+    Output: CallOutput_t
+    Value: TermValue_t
+
+CallSuccess_t: TypeAlias = CallSuccess  # a field may share the class's id_short
+
+
+class CallErrorCode(ReferenceElement):
+    """The output that answers an error code: 0 is none; any other is the skill's ``SkillError`` with that code (its
+    value), and the call failed."""
+    id_short: str = "ErrorCode"
+    semantic_id: str = EXECUTION_CALL_ERROR_CODE
+
+CallErrorCode_t: TypeAlias = CallErrorCode  # a field may share the class's id_short
+
+
+class Call(SubmodelElementCollection):
+    """How the behaviour tree calls the realizing skill (D40, replacing D34's Lua Translation): an operand for every input
+    of the realizing Operation, and which outputs say whether it succeeded. Without ``Success`` and ``ErrorCode`` the call
+    succeeded when the Operation completed. The outputs reach the state through the End effects whose operands they are;
+    an Outcome's Condition says which outcome happened."""
     id_short: str = "Call"
-    semantic_id: str = EXECUTION_TRANSLATION_CALL
-    content_type: str = "text/plain"
-    description: str = ("How the behaviour tree builds the inputs of the realizing Operation from the subjects and the "
-                        "capability's properties. Must contain a \"call(subjects, properties)\" function in Lua.")
-
-TranslationCall_t: TypeAlias = TranslationCall  # a field may share the class's id_short
-
-
-class TranslationReply(Blob):
-    """Lua, ``reply(outputs, subjects, properties)``: success or failure (with the skill error), and the outcome."""
-    id_short: str = "Reply"
-    semantic_id: str = EXECUTION_TRANSLATION_REPLY
-    content_type: str = "text/plain"
-    description: str = ("How the behaviour tree reads the realizing Operation's outputs: whether the action succeeded, "
-                        "which of its outcomes happened, or which of the skill's errors it failed with. Must contain a "
-                        "\"reply(outputs, subjects, properties)\" function in Lua.")
-
-TranslationReply_t: TypeAlias = TranslationReply  # a field may share the class's id_short
-
-
-class Translation(SubmodelElementCollection):
-    """How the behaviour tree calls the realizing skill and reads its answer (D34). Neither script writes state."""
-    id_short: str = "Translation"
-    semantic_id: str = EXECUTION_TRANSLATION
+    semantic_id: str = EXECUTION_CALL
     description: str = "How the behaviour tree calls the realizing skill and reads its answer."
-    Call: TranslationCall_t
-    Reply: TranslationReply_t
+    Inputs: Optional[CallInputs_t] = None
+    Success: Optional[CallSuccess_t] = None
+    ErrorCode: Optional[CallErrorCode_t] = None
 
     @classmethod
-    def lua(cls, call: str, reply: str) -> "Translation":
-        return cls(Call=TranslationCall(value=call), Reply=TranslationReply(value=reply))
+    def of(cls, inputs: Optional[list] = None, success: Optional[tuple] = None, error_code: Optional[ModelReference] = None
+           ) -> "Call":
+        """``inputs``: (the Operation variable's reference, its operand: a TermValue, a reference, a FormulaOperand or a
+        Fluent) or, for an input sent the uuid of its operand's IRI, (reference, operand, True); ``success``: (the output's
+        reference, the TermValue it answers on success); ``error_code``: the output with the error code."""
+        items = [CallInput(Variable=CallVariable(value=variable), **call_operand(operand),
+                           supplemental_semantic_ids=[EXECUTION_CALL_UUID] if uuid else [])
+                 for variable, operand, *flag in (inputs or []) for uuid in [bool(flag and flag[0])]]
+        return cls(Inputs=CallInputs(value=items) if items else None,
+                   Success=CallSuccess(Output=CallOutput(value=success[0]), Value=success[1]) if success else None,
+                   ErrorCode=CallErrorCode(value=error_code) if error_code is not None else None)
 
-Translation_t: TypeAlias = Translation  # a field may share the class's id_short
+Call_t: TypeAlias = Call  # a field may share the class's id_short
+
+
+def call_operand(operand) -> dict:
+    """The operand of a call's input as its field: ``Value``, ``ValueReference``, ``Formula`` or ``Fluent``."""
+    if isinstance(operand, TermValue):
+        return {"Value": operand}
+    if isinstance(operand, TermValueReference):
+        return {"ValueReference": operand}
+    if isinstance(operand, (ModelReference, ExternalReference)):
+        return {"ValueReference": TermValueReference(value=operand)}
+    if isinstance(operand, Fluent):
+        return {"Fluent": CallFluent(**{k: getattr(operand, k) for k in ("supplemental_semantic_ids", "Subject")})}
+    if isinstance(operand, TermFormula):
+        return {"Formula": operand}
+    return {"Formula": formula_term(operand)}
 
 
 # ── Time points ──────────────────────────────────────────────────────────────
@@ -747,8 +825,8 @@ EffectSet_t: TypeAlias = EffectSet  # a field may share the class's id_short
 
 
 # ── Resolve forward references (the term tree is recursive) ──
-for _model in (Translation, Subjects, TermFormula, Fluent, StateRelation, StateEffect, And, Or, Not, Body, Exists, ForAll, EffectAnd, EffectBody,
-               EffectForAll, WhenCondition, WhenThen, When, Outcome, OneOfEffects, PreTerms, InvariantTerms, PostTerms,
+for _model in (CallInput, Call, Subjects, TermFormula, Fluent, StateRelation, StateEffect, And, Or, Not, Body, Exists, ForAll, EffectAnd, EffectBody,
+               EffectForAll, WhenCondition, WhenThen, When, OutcomeCondition, Outcome, OneOfEffects, PreTerms, InvariantTerms, PostTerms,
                ConditionSet, StartTerms, DuringTerms, EndTerms, EffectSet):
     _model.model_rebuild()
 

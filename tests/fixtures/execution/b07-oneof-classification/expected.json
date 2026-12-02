@@ -18,6 +18,9 @@
               {
                 "id": "InTolerance",
                 "meaning": "lab:InTolerance",
+                "condition": [
+                  {"condition": {"op": "geq", "args": [{"fluent": {"subject": {"subject": 0}, "property": "lab:FillWeight"}}, {"number": 1.9}]}}
+                ],
                 "effects": [
                   {
                     "effect": {
@@ -33,6 +36,9 @@
               {
                 "id": "OutOfTolerance",
                 "meaning": "lab:OutOfTolerance",
+                "condition": [
+                  {"condition": {"op": "lt", "args": [{"fluent": {"subject": {"subject": 0}, "property": "lab:FillWeight"}}, {"number": 1.9}]}}
+                ],
                 "effects": [
                   {
                     "effect": {

@@ -125,7 +125,7 @@ D22) and execution (the behaviour tree, through what the planner compiles).
 
 | Reads the term trees | Does not |
 |---|---|
-| modreg's check (the validator); modplan and the line planner, each with a reader of its own; the line planner's compilers (PDDL, FOND, SPARQL, call nodes) | The DMP (D2): it maps skills and writes observed state. The BT controller (D24): it runs the queries, updates and Translations the planner compiled |
+| modreg's check (the validator); modplan and the line planner, each with a reader of its own; the line planner's compilers (PDDL, FOND, SPARQL, call nodes) | The DMP (D2): it maps skills and writes observed state. The BT controller (D24): it runs the queries and updates the planner compiled, and the capabilities' Calls |
 
 Out of scope: the device contract (Skills `Conditions`, `Completion`; D21), 02020's `ConstraintSet` (D5, used for
 matching only), and how the tree is built (Phases 6 and 7).
@@ -165,7 +165,7 @@ CapabilityContainer
    ├─ EffectSet      Start · During · End      terms
    ├─ Duration       Value | Formula + Arguments    seconds (section 5.7)
    ├─ Cost           Value | Formula + Arguments    in the metric's unit (section 5.8)
-   └─ Translation    Call · Reply              Lua Blobs, for the behaviour tree (section 9)
+   └─ Call           Inputs · Success · ErrorCode   operands, for the behaviour tree (section 9)
 ```
 
 Besides capabilities, terms appear in a **Goal** (a submodel of any AAS that states one, e.g. a batch: `Subjects`,
@@ -298,7 +298,7 @@ the property's unit) from start to end.
 | `exec:Exists` | `quant1#exists` | `exists` | `Variable`, `Body` (terms) | yes | no |
 | `exec:ForAll` | `quant1#forall` | `forall` | `Variable`, `Body` (terms) | yes | yes |
 | `exec:When` | `exec-effects#when` | `when` | `Condition` (condition terms), `Then` (effect terms) | no | yes |
-| `exec:OneOf` | `exec-effects#oneOf` | `oneOf` | `Outcome`s (≥ 2), each an SMC of effect terms with its meaning as supplemental semanticId | no | End only |
+| `exec:OneOf` | `exec-effects#oneOf` | `oneOf` | `Outcome`s (≥ 2), each an SMC of effect terms with its meaning as supplemental semanticId and, since D40, the `Condition` that selects it (section 9) | no | End only |
 
 Every connective carries its symbol as a supplemental semanticId, beside its semanticId: the semanticId is what a reader
 dispatches on (the structure: the children it has), the symbol is what the term means, in a vocabulary other tools know
@@ -340,7 +340,7 @@ no name occurs twice in the list. The first column is a relation's or effect's k
 |---|---|---|---|---|---|
 | `relation1#eq`, `relation1#neq` | `eq`, `neq` | single | conditions | Fluent, any operand | the value equals / differs from the operand |
 | `relation1#lt`, `#leq`, `#gt`, `#geq` | `lt`, `leq`, `gt`, `geq` | single, number | conditions | Fluent, number | comparison: `geq` is "the value is at least the operand" |
-| `set1#in`, `set1#notin` | `in`, `notin` | set | conditions | Fluent, one value | membership: the **operand** is (not) a member of the Fluent's set (OpenMath's `in(element, set)`; the relation reads `operand in Fluent`) |
+| `set1#in`, `set1#notin` | `in`, `notin` | set | conditions | Fluent, one value | membership: the **operand** is (not) a member of the Fluent's set (OpenMath's `in(element, set)`; the relation reads `operand in Fluent`). Since D40, where the operand is a requirement subject (bound to a Range), the Fluent is a single number and the relation reads `Fluent in [min, max]` (an Outcome's Condition, section 9) |
 | `exec-conditions#unchanged` (lab) | `unchanged` | single | Invariant only [`operator.unchanged`] | Fluent | a lock: nothing else changes the value while the action runs |
 | `exec-effects#assign` (lab) | `assign` | single | effects | Fluent, any operand | the value becomes the operand |
 | `exec-effects#increase`, `#decrease` | `increase`, `decrease` | single, number | effects (not During) | Fluent, number | the value changes by the operand |
@@ -674,18 +674,35 @@ preferences: an implicit metric, which a reader makes and the reading does not w
 exists. The units of `total-time` and `total-cost` are not reconciled: the author's formula weighs them, and weighs the violations: the open-time example
 minimizes `Time + 10 * Cost + 100 * Violations`.
 
-## 9. Translation (summary; D34, D38)
+## 9. Call (D40; until D40 a Lua Translation, D34 and D38)
 
-A capability the behaviour tree runs is realized by exactly one Operation [`translation.realized-by`] and carries
-`Translation` with two Lua 5.2 Blobs in the lab's profile (D38): `call(subjects, properties)` returns a value
-for every input it sends, by the Operation's idShorts (or `{reference = …}` in a slot with `AcceptsReference`,
-D27); `reply(outputs, subjects, properties)` returns `{ok = true, outcome = <Outcome idShort>}` (`outcome` only
-where the End effects hold a OneOf) or `{ok = false, error = <SkillError idShort>}`. Scripts are pure: they never
-read or write state themselves. `call` must cover exactly the Operation's inputs and `reply` may only name declared
-outcomes and errors [`translation.coverage`]; this is checked by the line planner's compiler, where it copies the
-Translation into the tree, and on the shared test vectors (group F) by the hosts that run them; not by modreg's check,
-as nothing else in the tools runs a Translation. A capability run only as a step of a composite skill has no Translation.
-aas-model's `submodel_templates/execution.py` documents the tables the host fills.
+A capability the behaviour tree runs is realized by exactly one Operation [`call.realized-by`] and carries a `Call`
+(`exec:Call`): what the tree sends that Operation and how it reads the answer. It holds no script (D40):
+
+- **`Inputs`** (`exec:Call/Inputs`), a list of `Input`s (`exec:Call/Input`), one for every input and InOut variable of the
+  Operation that is not optional, and none for a variable it does not have [`call.coverage`]. An Input holds its
+  `Variable` (a ReferenceElement to the Operation's variable) and one operand, named as a Duration's: a `Value`, a
+  `ValueReference` (a Subjects item: the value of the element the subject is bound to, a requirement's number or Range,
+  else the subject's IRI; a property of the capability; an element of this AAS), a `Formula` over Arguments (5.5), or a
+  `Fluent` (the subject's property in the state before the call; unknown: the call is not made, a run-time error). An Input
+  with the supplemental semanticId `exec:Call/Uuid` is sent the uuid of the IRI its operand gives (`urn:uuid:<uuid>`, D35: a
+  unit's claim on a station's queue). A slot with `AcceptsReference` (D27) is sent the value all the same.
+- **`Success`** (optional): an `Output` (a ReferenceElement to an output variable) and the `Value` it answers when the call
+  succeeded (a PackML command's `State` = `SUCCESS`); any other answer is a failure with no error named.
+- **`ErrorCode`** (optional): the output variable whose code, unless 0, is the value of one of the skill's `SkillError`s:
+  the call failed with that error (a code no SkillError has: failed, no error named). With neither, the call succeeded when
+  the Operation completed. `Success` and `ErrorCode` reference output variables of the Operation [`call.coverage`].
+
+Nothing in the Call writes state. The outputs reach the state as **operands of End effects** (a ValueReference to the
+output: `FillWeight(S1) := Dispensing.Weight`); a planner reads such an assign as a value known once the action has run,
+as `measured`. Where the End effects hold a `OneOf`, each `Outcome` holds a **`Condition`** (`exec:OneOf/Outcome/Condition`):
+terms on the state after the action, its other End effects applied; the outcome that happened is the one whose Condition
+holds, and exactly one must. A requirement bound to a Range may be the operand of `in` and `notin`: the Fluent's number lies
+within it (`FillWeight(S1) in S3`; otherwise `in`'s Fluent is the set and the operand the element, 5.4). The validator
+checks the Call against the Operation statically (types and units with the operands); the behaviour tree evaluates the
+operands and terms it needs anyway for Pre. A capability run only as a step of a composite skill has no Call: the
+composite's step Bindings say what each step is sent (ARSO Skills 0.17, the same operands). Lua stays where D38 put it, in
+the DMP's protocol mappings.
 
 ## 10. Levels and specialization (Provisional, open question 13)
 
@@ -729,7 +746,7 @@ path of the element. Fixture group D holds one invalid model per code.
 | `reference.type-element` | error | an Argument that reads a run-time subject's element names an element of the subject's Type AAS that the type makes mandatory (`SMT/Cardinality` One or OneToMany, as everything above it) | 4, 5.1 |
 | `reference.meaning` | error | an Argument that reads a subject's element carries that element's meaning (a coordinate: a component of its absolute pose, `lab:AbsoluteX`, `Y` or `Z`) | 5.1 |
 | `operand.type` | error | a literal's valueType matches the first Fluent's property's value type (`xs:double`, `xs:boolean`, `xs:string`; a reference-valued property has no literal, so an `xs:anyURI` Value is a finding); a reference-valued property is compared with an individual (an ExternalReference) or a Subjects reference, and only that; a Fluent operand has that value type and is single-valued | 5.1 |
-| `operator.cardinality` | error | the operator symbol suits the first Fluent's property's cardinality and value type (`set1#in` on a set, `relation1#lt` on a number) | 5.4 |
+| `operator.cardinality` | error | the operator symbol suits the first Fluent's property's cardinality and value type (`set1#in` on a set, or on a number with a requirement subject as the operand; `relation1#lt` on a number) | 5.4 |
 | `operator.unchanged` | error | `exec-conditions#unchanged` only in Invariant | 5.4 |
 | `operator.during` | error | During only `exec-effects#assign` | 5.4 |
 | `operator.equal-measured` | warning | no `relation1#eq` on a measured property | 5.4 |
@@ -753,8 +770,8 @@ path of the element. Fixture group D holds one invalid model per code.
 | `derivation.missing` | error | every derived variable other than `lab:Location` has a Derivation | 7.2 |
 | `goal.time` | error | a `Within`'s Time is a positive number | 8.1 |
 | `metric.unknown` | error | every Argument of a Metric (or its single ValueReference) is total-time, total-cost, a preference of the Goal, or a subject's state | 8.3 |
-| `translation.realized-by` | error | a capability with a Translation is realized by exactly one Operation | 9 |
-| `translation.coverage` | error | Call covers the inputs; Reply names declared outcomes and errors (the line planner's compiler) | 9 |
+| `call.realized-by` | error | a capability with a Call is realized by exactly one Operation | 9 |
+| `call.coverage` | error | a Call has one Input for every input of the Operation that is not optional and none for a variable it lacks; Success and ErrorCode name its outputs | 9 |
 | `level.widening` | error | a specialization only narrows and adds | 10 |
 | `level.incomplete` | warning (error from Phase 13) | a specialization carries every general term | 10 |
 | `level.derived` | error (from Phase 5) | a derived capability re-derives | 10 |
@@ -850,12 +867,11 @@ FillingModule.Filling           [S0 This module · S1 Unit being filled → Liqu
   Pre        S1.ContentVolume = 0.0
   Invariant  S1.HeldBy = S4 · S4.Location = Coordinates/TransferPoint · S0.OccupiedBy = S1
   End        S1.ContentVolume += Dispensing.Volume  rate (the dosing step's FlowRate)
-             S1.Weighed := true · S1.FillWeight measured
-             OneOf lab:FillResult   InTolerance:    S1.FillResult := lab:InTolerance
-                                    OutOfTolerance: S1.FillResult := lab:OutOfTolerance
+             S1.Weighed := true · S1.FillWeight := Dispensing.Weight
+             OneOf lab:FillResult   InTolerance    (S1.FillWeight in S3):    S1.FillResult := lab:InTolerance
+                                    OutOfTolerance (S1.FillWeight notin S3): S1.FillResult := lab:OutOfTolerance
   Duration   2 · Position / Speed + Volume / FlowRate + Weighing
-  Translation  call: { Volume = subjects[3].value }
-               reply: ErrorID ≠ 0 → error · Weight within subjects[4].value → InTolerance, else OutOfTolerance
+  Call       Volume := S2 · ErrorCode Dispensing.ErrorID (≠ 0: the skill's error with that code)
 
 FillingModule.Releasing         [S0 This module · S1 Transfer point · S2 Collecting shuttle · S3 Unit released]
   Pre        S2.Location = S1 · S3.HeldBy = S2 · S0.OccupiedBy = S3
@@ -877,7 +893,7 @@ retract, weigh; Phase 5 makes modplan compose write it):
 |---|---|
 | End `ContentVolume += Volume` rate FlowRate | the pump's Dosing End effect, with the step's bound FlowRate |
 | End `Weighed := true` | Dosing sets false, Weighing sets true afterwards: the later one wins |
-| End `FillWeight measured` | the scale's Weighing |
+| End `FillWeight := Dispensing.Weight` | the scale's Weighing measures it; the composite's output Weight carries it (D40) |
 | Invariant `HeldBy = S4`, `S4.Location = TransferPoint`, `OccupiedBy = S1` | composition rule: the unit stays on the shuttle under the needle, served by the module, throughout (plan 4.2.5; draft 10: custody at the carrier) |
 | Duration | the steps in sequence: two needle moves (`Position / Speed` each), dosing (`Volume / FlowRate`), weighing |
 | the needle's Pre and Invariants | internal: established and kept by the steps; the needle starts and ends at rest |
@@ -938,7 +954,8 @@ these paths unique across its AASs (a reader of a whole line keys by AAS id and 
   the length of the list, and a reader dispatches on `op` alone. `op` is the **name of the operator's symbol in its content dictionary**
   (draft 4; the table below), not the IRI and no longer draft 3's word. Connectives: `{"and": [terms]}`, `{"or": […]}`, `{"not": term}`,
   `{"exists": {"variable": V, "body": […]}}`, `{"forall": {…}}`, `{"when": {"if": […], "then": […]}}`,
-  `{"oneOf": {"meaning": IRI, "outcomes": [{"id": idShort, "meaning": IRI, "effects": […]}]}}`. A quantifier's
+  `{"oneOf": {"meaning": IRI, "outcomes": [{"id": idShort, "meaning": IRI, "condition": […], "effects": […]}]}}` (`condition`, the
+  Outcome's Condition as a list of condition terms, only where it has one: D40). A quantifier's
   `V` is `{"id": "v0", "name": "…", "standsFor": IRI}`, numbered in the reading's order across the capability
   (phases Pre to End, terms by idShort, depth first).
 - **Names** (draft 4). The reading never writes an IRI of a symbol: it writes its name in the dictionary, as written there, and the
@@ -1138,4 +1155,4 @@ these paths unique across its AASs (a reader of a whole line keys by AAS id and 
 | — | draft 10: the shuttles' mount height (0 until measured); whether a validator checks a formula's meaning and unit against what it is compared with; a planner's types from the Type AASs' tree; the readers and the validator on draft 10 (modplan, modreg, the line planner) | the ports (phase 13) |
 | — | draft 2's choices on the ARSO owners' table: a Process's Rate being a constant of the AAS (`lab:OpenRate`) rather than a literal, the order in which simultaneous events apply (7.1), a preference over the trajectory (8.2), PDDL3's `always-within`, `hold-during` and `hold-after` (8.1), and how a planner without derived predicates expands a Derivation | Phase 3 (the line planner's PDDL compiler) |
 | — | draft 4: the lab's content dictionaries (`exec-conditions`, `exec-effects`, `exec-temporal`) are experimental and served nowhere: `https://smartproductionlab.aau.dk/cd/<cd>.ocd` should resolve to the files of `docs/cd/` (the site's job); whether to propose the update and trajectory symbols to the OpenMath society | when the site publishes them |
-| — | this spec's terms (Subjects, ConditionSet, EffectSet, Duration, Translation, the term kinds) in ARSO's capabilities module: `ARSO/Modules/capabilities.ttl` (0.14) describes only 02020's structure | Phase 0 agreement |
+| — | this spec's terms (Subjects, ConditionSet, EffectSet, Duration, Call, the term kinds) in ARSO's capabilities module: `ARSO/Modules/capabilities.ttl` (0.14) describes only 02020's structure | Phase 0 agreement |

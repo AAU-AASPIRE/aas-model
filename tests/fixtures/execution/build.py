@@ -60,7 +60,7 @@ from aas_model.submodel_templates.execution import (  # noqa: E402
     ExecutionDuration, ExecutionSubject, Exists, ForAll, Fluent, FormulaOperand,
     InvariantTerms, Not, OneOfEffects, Or, Outcome, PlaceSubject, PostTerms, PreTerms, QuantifiedVariable,
     RequirementSubject, SelfSubject, StartTerms, StateRelation, Subjects, TermFormula, TermValue, TermValueReference,
-    Translation, UnitSubject, When, WhenCondition, WhenThen, IndexedFormula, formula_fields, individual,
+    Call, OutcomeCondition, UnitSubject, When, WhenCondition, WhenThen, IndexedFormula, formula_fields, individual,
     SubjectElement, THIS_AAS, type_element,
 )
 from aas_model.submodel_templates.execution import condition as exec_condition  # noqa: E402
@@ -172,7 +172,7 @@ class Cap:
         return ModelReference(key=(*self.key, Key(type_="Capability", value="Capability")))
 
     def build(self, subjects=(), *, pre=(), invariant=(), post=(), start=(), during=(), end=(), duration=None,
-              properties=None, skill=None, general=None, translation=None, constraints=None,
+              properties=None, skill=None, general=None, call=None, constraints=None,
               relations=True, cost=None) -> "Cap":
         """The container: ``subjects`` and the terms of each phase (lists), ``properties`` (name -> value, meaning),
         the ``skill`` that realizes it, the capability it is ``general``ized by."""
@@ -192,7 +192,7 @@ class Cap:
                 "GeneralizedBy": CapabilityGeneralizedBy(first=self.capability_key, second=general.capability_key)})}
             if general else {},
             ConstraintSet=constraints or {}, Subjects=Subjects(value=list(subjects)) if subjects else None,
-            ConditionSet=conditions, EffectSet=effects, Duration=duration, Cost=cost, Translation=translation)
+            ConditionSet=conditions, EffectSet=effects, Duration=duration, Cost=cost, Call=call)
         self.container = ModuleCapabilityContainer(
             Capability=Capability(semantic_id=IDTA_CAPABILITY, supplemental_semantic_ids=[self.meaning]),
             PropertySet={"PropertySet": StatedPropertySet(PropertyContainer={
@@ -346,9 +346,11 @@ def when(name: str, if_: list, then: list) -> When:
 
 
 def one_of(name: str, meaning: str, **outcomes) -> OneOfEffects:
-    """``outcomes``: idShort -> (meaning, effects)."""
+    """``outcomes``: idShort -> (meaning, effects) or (meaning, effects, the conditions that select it: D40)."""
     return OneOfEffects(description=name, supplemental_semantic_ids=[EXEC_ONE_OF, meaning], outcome={
-        id_short: Outcome(supplemental_semantic_ids=[m], term=terms(effects)) for id_short, (m, effects) in outcomes.items()})
+        id_short: Outcome(supplemental_semantic_ids=[m], term=terms(effects),
+                          Condition=OutcomeCondition(term=terms(selects[0])) if selects else None)
+        for id_short, (m, effects, *selects) in outcomes.items()})
 
 
 def duration(operand) -> ExecutionDuration:
@@ -725,9 +727,11 @@ def b07(name):
     cap.build([unit("Unit being filled")], end=[
         effect("Unit's weight known", FILL_WEIGHT, vial, "measured"),
         one_of("Fill classified", FILL_RESULT,
-               InTolerance=(IN_TOLERANCE, [effect("Fill in tolerance", FILL_RESULT, vial, "assign", iri(IN_TOLERANCE))]),
+               InTolerance=(IN_TOLERANCE, [effect("Fill in tolerance", FILL_RESULT, vial, "assign", iri(IN_TOLERANCE))],
+                            [condition("Heavy enough", FILL_WEIGHT, vial, "geq", number(1.9))]),
                OutOfTolerance=(OUT_OF_TOLERANCE, [
-                   effect("Fill out of tolerance", FILL_RESULT, vial, "assign", iri(OUT_OF_TOLERANCE))]))])
+                   effect("Fill out of tolerance", FILL_RESULT, vial, "assign", iri(OUT_OF_TOLERANCE))],
+                   [condition("Too light", FILL_WEIGHT, vial, "lt", number(1.9))]))])
     return one(name, cap)
 
 
@@ -1332,23 +1336,24 @@ def d39(name):
     return dosing(name, build)
 
 
-LUA_CALL = "function call(subjects, properties)\n  return { Volume = 1.0 }\nend\n"
-LUA_REPLY = "function reply(outputs, subjects, properties)\n  return { ok = true }\nend\n"
-LUA_REPLY_UNKNOWN_ERROR = ("function reply(outputs, subjects, properties)\n"
-                           "  if outputs.ErrorID ~= 0 then return { ok = false, error = \"Jammed\" } end\n"
-                           "  return { ok = true }\nend\n")
+def dispense_volume(name: str) -> ModelReference:
+    """The Volume input of the fixture's Dispense skill."""
+    return ModelReference(key=(sm_key(aas_id(name), "Skills"), smc("Dispense"), smc("Start"),
+                               Key(type_="Operation", value="Start"), Key(type_="Property", value="Volume")))
 
 
-@fixture("d26-translation-realized-by")
+@fixture("d26-call-realized-by")
 def d26(name):
-    return dosing(name, lambda cap: cap.build([unit()], translation=Translation.lua(LUA_CALL, LUA_REPLY)))
+    """A Call, and no skill realizes the capability (the module has the skill): there is no Operation to call."""
+    return dosing(name, lambda cap: cap.build([unit()], call=Call.of([(dispense_volume(name), number(1.0))])),
+                  skills=skills(("Dispense", [("Volume", lab("Volume"))])))
 
 
-@fixture("d27-translation-coverage")
+@fixture("d27-call-coverage")
 def d27(name):
-    return dosing(name, lambda cap: cap.build(
-        [unit()], skill="Dispense", translation=Translation.lua(LUA_CALL, LUA_REPLY_UNKNOWN_ERROR)),
-        skills=skills(("Dispense", [("Volume", lab("Volume"))]), errors={"NoContainer": "No container in the nest"}))
+    """A Call that sends Dispense nothing, though it takes a Volume."""
+    return dosing(name, lambda cap: cap.build([unit()], skill="Dispense", call=Call()),
+                  skills=skills(("Dispense", [("Volume", lab("Volume"))]), errors={"NoContainer": "No container in the nest"}))
 
 
 @fixture("d28-level-widening")

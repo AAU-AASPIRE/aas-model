@@ -193,11 +193,20 @@ EXECUTION_WHEN_THEN = f"{BASE_URL}/execution/When/Then/1/0"
 EXECUTION_ONE_OF = f"{BASE_URL}/execution/OneOf/1/0"
 EXECUTION_OUTCOME = f"{BASE_URL}/execution/OneOf/Outcome/1/0"
 
-# How the behaviour tree calls the realizing skill and reads its answer (D34): two Lua scripts in the capability's
-# CapabilityRelations, beside its Subjects, conditions and effects.
-EXECUTION_TRANSLATION = f"{BASE_URL}/execution/Translation/1/0"
-EXECUTION_TRANSLATION_CALL = f"{BASE_URL}/execution/Translation/Call/1/0"
-EXECUTION_TRANSLATION_REPLY = f"{BASE_URL}/execution/Translation/Reply/1/0"
+# What selects an Outcome of a OneOf (D40): conditions on the state after the action.
+EXECUTION_OUTCOME_CONDITION = f"{BASE_URL}/execution/OneOf/Outcome/Condition/1/0"
+
+# How the behaviour tree calls the realizing skill and reads its answer (D40, replacing D34's Lua Translation): one
+# operand per input of the realizing Operation, and which outputs say that it succeeded or why it failed.
+EXECUTION_CALL = f"{BASE_URL}/execution/Call/1/0"
+EXECUTION_CALL_INPUTS = f"{BASE_URL}/execution/Call/Inputs/1/0"
+EXECUTION_CALL_INPUT = f"{BASE_URL}/execution/Call/Input/1/0"
+EXECUTION_CALL_VARIABLE = f"{BASE_URL}/execution/Call/Input/Variable/1/0"
+EXECUTION_CALL_SUCCESS = f"{BASE_URL}/execution/Call/Success/1/0"
+EXECUTION_CALL_OUTPUT = f"{BASE_URL}/execution/Call/Output/1/0"
+EXECUTION_CALL_ERROR_CODE = f"{BASE_URL}/execution/Call/ErrorCode/1/0"
+# A reading of an input's operand (supplemental semantic id of the Input): the uuid of a unit's IRI (urn:uuid:<uuid>, D35).
+EXECUTION_CALL_UUID = f"{BASE_URL}/execution/Call/Uuid/1/0"
 
 # The role of an Operation variable (D27): a parameter the payload is built from.
 OPERATION_VARIABLE_PARAMETER = f"{BASE_URL}/aas/OperationVariable/Parameter/1/0"

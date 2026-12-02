@@ -1832,7 +1832,7 @@
                           "text": "How the behaviour tree calls the realizing skill and reads its answer."
                         }
                       ],
-                      "idShort": "Translation",
+                      "idShort": "Call",
                       "modelType": "SubmodelElementCollection",
                       "qualifiers": [
                         {
@@ -1855,22 +1855,16 @@
                         "keys": [
                           {
                             "type": "GlobalReference",
-                            "value": "https://smartproductionlab.aau.dk/execution/Translation/1/0"
+                            "value": "https://smartproductionlab.aau.dk/execution/Call/1/0"
                           }
                         ],
                         "type": "ExternalReference"
                       },
                       "value": [
                         {
-                          "contentType": "text/plain",
-                          "description": [
-                            {
-                              "language": "en",
-                              "text": "How the behaviour tree builds the inputs of the realizing Operation from the subjects and the capability's properties. Must contain a \"call(subjects, properties)\" function in Lua."
-                            }
-                          ],
-                          "idShort": "Call",
-                          "modelType": "Blob",
+                          "idShort": "Inputs",
+                          "modelType": "SubmodelElementList",
+                          "orderRelevant": true,
                           "qualifiers": [
                             {
                               "kind": "TemplateQualifier",
@@ -1892,23 +1886,132 @@
                             "keys": [
                               {
                                 "type": "GlobalReference",
-                                "value": "https://smartproductionlab.aau.dk/execution/Translation/Call/1/0"
+                                "value": "https://smartproductionlab.aau.dk/execution/Call/Inputs/1/0"
                               }
                             ],
                             "type": "ExternalReference"
                           },
-                          "value": "bG9jYWwgZnVuY3Rpb24gdW5pdF91dWlkKHN1YmplY3QpCiAgbG9jYWwgdXVpZCA9IHN0cmluZy5tYXRjaChzdWJqZWN0LmlkLCAiXnVybjp1dWlkOiguKykkIikKICBpZiB1dWlkID09IG5pbCB0aGVuIGVycm9yKCJub3QgYSB1bml0IElSSTogIiAuLiB0b3N0cmluZyhzdWJqZWN0LmlkKSkgZW5kCiAgcmV0dXJuIHV1aWQKZW5kCmZ1bmN0aW9uIGNhbGwoc3ViamVjdHMsIHByb3BlcnRpZXMpCiAgcmV0dXJuIHsgVXVpZCA9IHVuaXRfdXVpZChzdWJqZWN0c1s0XSkgfQplbmQK"
+                          "semanticIdListElement": {
+                            "keys": [
+                              {
+                                "type": "GlobalReference",
+                                "value": "https://smartproductionlab.aau.dk/execution/Call/Input/1/0"
+                              }
+                            ],
+                            "type": "ExternalReference"
+                          },
+                          "typeValueListElement": "SubmodelElementCollection",
+                          "value": [
+                            {
+                              "modelType": "SubmodelElementCollection",
+                              "semanticId": {
+                                "keys": [
+                                  {
+                                    "type": "GlobalReference",
+                                    "value": "https://smartproductionlab.aau.dk/execution/Call/Input/1/0"
+                                  }
+                                ],
+                                "type": "ExternalReference"
+                              },
+                              "supplementalSemanticIds": [
+                                {
+                                  "keys": [
+                                    {
+                                      "type": "GlobalReference",
+                                      "value": "https://smartproductionlab.aau.dk/execution/Call/Uuid/1/0"
+                                    }
+                                  ],
+                                  "type": "ExternalReference"
+                                }
+                              ],
+                              "value": [
+                                {
+                                  "idShort": "Variable",
+                                  "modelType": "ReferenceElement",
+                                  "semanticId": {
+                                    "keys": [
+                                      {
+                                        "type": "GlobalReference",
+                                        "value": "https://smartproductionlab.aau.dk/execution/Call/Input/Variable/1/0"
+                                      }
+                                    ],
+                                    "type": "ExternalReference"
+                                  },
+                                  "value": {
+                                    "keys": [
+                                      {
+                                        "type": "Submodel",
+                                        "value": "https://smartproductionlab.aau.dk/aas/types/Shuttle/submodels/Skills"
+                                      },
+                                      {
+                                        "type": "SubmodelElementCollection",
+                                        "value": "Occupy"
+                                      },
+                                      {
+                                        "type": "SubmodelElementCollection",
+                                        "value": "Start"
+                                      },
+                                      {
+                                        "type": "Operation",
+                                        "value": "Start"
+                                      },
+                                      {
+                                        "type": "Property",
+                                        "value": "Uuid"
+                                      }
+                                    ],
+                                    "type": "ModelReference"
+                                  }
+                                },
+                                {
+                                  "idShort": "ValueReference",
+                                  "modelType": "ReferenceElement",
+                                  "semanticId": {
+                                    "keys": [
+                                      {
+                                        "type": "GlobalReference",
+                                        "value": "https://smartproductionlab.aau.dk/execution/Term/ValueReference/1/0"
+                                      }
+                                    ],
+                                    "type": "ExternalReference"
+                                  },
+                                  "value": {
+                                    "keys": [
+                                      {
+                                        "type": "Submodel",
+                                        "value": "https://smartproductionlab.aau.dk/aas/types/Shuttle/submodels/CapabilityDescription"
+                                      },
+                                      {
+                                        "type": "SubmodelElementCollection",
+                                        "value": "ModuleControl"
+                                      },
+                                      {
+                                        "type": "SubmodelElementCollection",
+                                        "value": "Occupying"
+                                      },
+                                      {
+                                        "type": "SubmodelElementCollection",
+                                        "value": "CapabilityRelations"
+                                      },
+                                      {
+                                        "type": "SubmodelElementList",
+                                        "value": "Subjects"
+                                      },
+                                      {
+                                        "type": "ReferenceElement",
+                                        "value": "3"
+                                      }
+                                    ],
+                                    "type": "ModelReference"
+                                  }
+                                }
+                              ]
+                            }
+                          ]
                         },
                         {
-                          "contentType": "text/plain",
-                          "description": [
-                            {
-                              "language": "en",
-                              "text": "How the behaviour tree reads the realizing Operation's outputs: whether the action succeeded, which of its outcomes happened, or which of the skill's errors it failed with. Must contain a \"reply(outputs, subjects, properties)\" function in Lua."
-                            }
-                          ],
-                          "idShort": "Reply",
-                          "modelType": "Blob",
+                          "idShort": "Success",
+                          "modelType": "SubmodelElementCollection",
                           "qualifiers": [
                             {
                               "kind": "TemplateQualifier",
@@ -1930,12 +2033,100 @@
                             "keys": [
                               {
                                 "type": "GlobalReference",
-                                "value": "https://smartproductionlab.aau.dk/execution/Translation/Reply/1/0"
+                                "value": "https://smartproductionlab.aau.dk/execution/Call/Success/1/0"
                               }
                             ],
                             "type": "ExternalReference"
                           },
-                          "value": "ZnVuY3Rpb24gcmVwbHkob3V0cHV0cywgc3ViamVjdHMsIHByb3BlcnRpZXMpCiAgcmV0dXJuIHsgb2sgPSBvdXRwdXRzLlN0YXRlID09ICJTVUNDRVNTIiB9CmVuZAo="
+                          "value": [
+                            {
+                              "idShort": "Output",
+                              "modelType": "ReferenceElement",
+                              "qualifiers": [
+                                {
+                                  "kind": "TemplateQualifier",
+                                  "semanticId": {
+                                    "keys": [
+                                      {
+                                        "type": "GlobalReference",
+                                        "value": "https://admin-shell.io/SubmodelTemplates/Cardinality/1/0"
+                                      }
+                                    ],
+                                    "type": "ExternalReference"
+                                  },
+                                  "type": "SMT/Cardinality",
+                                  "value": "ZeroToOne",
+                                  "valueType": "xs:string"
+                                }
+                              ],
+                              "semanticId": {
+                                "keys": [
+                                  {
+                                    "type": "GlobalReference",
+                                    "value": "https://smartproductionlab.aau.dk/execution/Call/Output/1/0"
+                                  }
+                                ],
+                                "type": "ExternalReference"
+                              },
+                              "value": {
+                                "keys": [
+                                  {
+                                    "type": "Submodel",
+                                    "value": "https://smartproductionlab.aau.dk/aas/types/Shuttle/submodels/Skills"
+                                  },
+                                  {
+                                    "type": "SubmodelElementCollection",
+                                    "value": "Occupy"
+                                  },
+                                  {
+                                    "type": "SubmodelElementCollection",
+                                    "value": "Start"
+                                  },
+                                  {
+                                    "type": "Operation",
+                                    "value": "Start"
+                                  },
+                                  {
+                                    "type": "Property",
+                                    "value": "State"
+                                  }
+                                ],
+                                "type": "ModelReference"
+                              }
+                            },
+                            {
+                              "idShort": "Value",
+                              "modelType": "Property",
+                              "qualifiers": [
+                                {
+                                  "kind": "TemplateQualifier",
+                                  "semanticId": {
+                                    "keys": [
+                                      {
+                                        "type": "GlobalReference",
+                                        "value": "https://admin-shell.io/SubmodelTemplates/Cardinality/1/0"
+                                      }
+                                    ],
+                                    "type": "ExternalReference"
+                                  },
+                                  "type": "SMT/Cardinality",
+                                  "value": "ZeroToOne",
+                                  "valueType": "xs:string"
+                                }
+                              ],
+                              "semanticId": {
+                                "keys": [
+                                  {
+                                    "type": "GlobalReference",
+                                    "value": "https://smartproductionlab.aau.dk/execution/Term/Value/1/0"
+                                  }
+                                ],
+                                "type": "ExternalReference"
+                              },
+                              "value": "SUCCESS",
+                              "valueType": "xs:string"
+                            }
+                          ]
                         }
                       ]
                     }
@@ -3668,7 +3859,7 @@
                           "text": "How the behaviour tree calls the realizing skill and reads its answer."
                         }
                       ],
-                      "idShort": "Translation",
+                      "idShort": "Call",
                       "modelType": "SubmodelElementCollection",
                       "qualifiers": [
                         {
@@ -3691,22 +3882,16 @@
                         "keys": [
                           {
                             "type": "GlobalReference",
-                            "value": "https://smartproductionlab.aau.dk/execution/Translation/1/0"
+                            "value": "https://smartproductionlab.aau.dk/execution/Call/1/0"
                           }
                         ],
                         "type": "ExternalReference"
                       },
                       "value": [
                         {
-                          "contentType": "text/plain",
-                          "description": [
-                            {
-                              "language": "en",
-                              "text": "How the behaviour tree builds the inputs of the realizing Operation from the subjects and the capability's properties. Must contain a \"call(subjects, properties)\" function in Lua."
-                            }
-                          ],
-                          "idShort": "Call",
-                          "modelType": "Blob",
+                          "idShort": "Inputs",
+                          "modelType": "SubmodelElementList",
+                          "orderRelevant": true,
                           "qualifiers": [
                             {
                               "kind": "TemplateQualifier",
@@ -3728,23 +3913,132 @@
                             "keys": [
                               {
                                 "type": "GlobalReference",
-                                "value": "https://smartproductionlab.aau.dk/execution/Translation/Call/1/0"
+                                "value": "https://smartproductionlab.aau.dk/execution/Call/Inputs/1/0"
                               }
                             ],
                             "type": "ExternalReference"
                           },
-                          "value": "bG9jYWwgZnVuY3Rpb24gdW5pdF91dWlkKHN1YmplY3QpCiAgbG9jYWwgdXVpZCA9IHN0cmluZy5tYXRjaChzdWJqZWN0LmlkLCAiXnVybjp1dWlkOiguKykkIikKICBpZiB1dWlkID09IG5pbCB0aGVuIGVycm9yKCJub3QgYSB1bml0IElSSTogIiAuLiB0b3N0cmluZyhzdWJqZWN0LmlkKSkgZW5kCiAgcmV0dXJuIHV1aWQKZW5kCmZ1bmN0aW9uIGNhbGwoc3ViamVjdHMsIHByb3BlcnRpZXMpCiAgcmV0dXJuIHsgVXVpZCA9IHVuaXRfdXVpZChzdWJqZWN0c1s0XSkgfQplbmQK"
+                          "semanticIdListElement": {
+                            "keys": [
+                              {
+                                "type": "GlobalReference",
+                                "value": "https://smartproductionlab.aau.dk/execution/Call/Input/1/0"
+                              }
+                            ],
+                            "type": "ExternalReference"
+                          },
+                          "typeValueListElement": "SubmodelElementCollection",
+                          "value": [
+                            {
+                              "modelType": "SubmodelElementCollection",
+                              "semanticId": {
+                                "keys": [
+                                  {
+                                    "type": "GlobalReference",
+                                    "value": "https://smartproductionlab.aau.dk/execution/Call/Input/1/0"
+                                  }
+                                ],
+                                "type": "ExternalReference"
+                              },
+                              "supplementalSemanticIds": [
+                                {
+                                  "keys": [
+                                    {
+                                      "type": "GlobalReference",
+                                      "value": "https://smartproductionlab.aau.dk/execution/Call/Uuid/1/0"
+                                    }
+                                  ],
+                                  "type": "ExternalReference"
+                                }
+                              ],
+                              "value": [
+                                {
+                                  "idShort": "Variable",
+                                  "modelType": "ReferenceElement",
+                                  "semanticId": {
+                                    "keys": [
+                                      {
+                                        "type": "GlobalReference",
+                                        "value": "https://smartproductionlab.aau.dk/execution/Call/Input/Variable/1/0"
+                                      }
+                                    ],
+                                    "type": "ExternalReference"
+                                  },
+                                  "value": {
+                                    "keys": [
+                                      {
+                                        "type": "Submodel",
+                                        "value": "https://smartproductionlab.aau.dk/aas/types/Shuttle/submodels/Skills"
+                                      },
+                                      {
+                                        "type": "SubmodelElementCollection",
+                                        "value": "Release"
+                                      },
+                                      {
+                                        "type": "SubmodelElementCollection",
+                                        "value": "Start"
+                                      },
+                                      {
+                                        "type": "Operation",
+                                        "value": "Start"
+                                      },
+                                      {
+                                        "type": "Property",
+                                        "value": "Uuid"
+                                      }
+                                    ],
+                                    "type": "ModelReference"
+                                  }
+                                },
+                                {
+                                  "idShort": "ValueReference",
+                                  "modelType": "ReferenceElement",
+                                  "semanticId": {
+                                    "keys": [
+                                      {
+                                        "type": "GlobalReference",
+                                        "value": "https://smartproductionlab.aau.dk/execution/Term/ValueReference/1/0"
+                                      }
+                                    ],
+                                    "type": "ExternalReference"
+                                  },
+                                  "value": {
+                                    "keys": [
+                                      {
+                                        "type": "Submodel",
+                                        "value": "https://smartproductionlab.aau.dk/aas/types/Shuttle/submodels/CapabilityDescription"
+                                      },
+                                      {
+                                        "type": "SubmodelElementCollection",
+                                        "value": "ModuleControl"
+                                      },
+                                      {
+                                        "type": "SubmodelElementCollection",
+                                        "value": "Releasing"
+                                      },
+                                      {
+                                        "type": "SubmodelElementCollection",
+                                        "value": "CapabilityRelations"
+                                      },
+                                      {
+                                        "type": "SubmodelElementList",
+                                        "value": "Subjects"
+                                      },
+                                      {
+                                        "type": "ReferenceElement",
+                                        "value": "3"
+                                      }
+                                    ],
+                                    "type": "ModelReference"
+                                  }
+                                }
+                              ]
+                            }
+                          ]
                         },
                         {
-                          "contentType": "text/plain",
-                          "description": [
-                            {
-                              "language": "en",
-                              "text": "How the behaviour tree reads the realizing Operation's outputs: whether the action succeeded, which of its outcomes happened, or which of the skill's errors it failed with. Must contain a \"reply(outputs, subjects, properties)\" function in Lua."
-                            }
-                          ],
-                          "idShort": "Reply",
-                          "modelType": "Blob",
+                          "idShort": "Success",
+                          "modelType": "SubmodelElementCollection",
                           "qualifiers": [
                             {
                               "kind": "TemplateQualifier",
@@ -3766,12 +4060,100 @@
                             "keys": [
                               {
                                 "type": "GlobalReference",
-                                "value": "https://smartproductionlab.aau.dk/execution/Translation/Reply/1/0"
+                                "value": "https://smartproductionlab.aau.dk/execution/Call/Success/1/0"
                               }
                             ],
                             "type": "ExternalReference"
                           },
-                          "value": "ZnVuY3Rpb24gcmVwbHkob3V0cHV0cywgc3ViamVjdHMsIHByb3BlcnRpZXMpCiAgcmV0dXJuIHsgb2sgPSBvdXRwdXRzLlN0YXRlID09ICJTVUNDRVNTIiB9CmVuZAo="
+                          "value": [
+                            {
+                              "idShort": "Output",
+                              "modelType": "ReferenceElement",
+                              "qualifiers": [
+                                {
+                                  "kind": "TemplateQualifier",
+                                  "semanticId": {
+                                    "keys": [
+                                      {
+                                        "type": "GlobalReference",
+                                        "value": "https://admin-shell.io/SubmodelTemplates/Cardinality/1/0"
+                                      }
+                                    ],
+                                    "type": "ExternalReference"
+                                  },
+                                  "type": "SMT/Cardinality",
+                                  "value": "ZeroToOne",
+                                  "valueType": "xs:string"
+                                }
+                              ],
+                              "semanticId": {
+                                "keys": [
+                                  {
+                                    "type": "GlobalReference",
+                                    "value": "https://smartproductionlab.aau.dk/execution/Call/Output/1/0"
+                                  }
+                                ],
+                                "type": "ExternalReference"
+                              },
+                              "value": {
+                                "keys": [
+                                  {
+                                    "type": "Submodel",
+                                    "value": "https://smartproductionlab.aau.dk/aas/types/Shuttle/submodels/Skills"
+                                  },
+                                  {
+                                    "type": "SubmodelElementCollection",
+                                    "value": "Release"
+                                  },
+                                  {
+                                    "type": "SubmodelElementCollection",
+                                    "value": "Start"
+                                  },
+                                  {
+                                    "type": "Operation",
+                                    "value": "Start"
+                                  },
+                                  {
+                                    "type": "Property",
+                                    "value": "State"
+                                  }
+                                ],
+                                "type": "ModelReference"
+                              }
+                            },
+                            {
+                              "idShort": "Value",
+                              "modelType": "Property",
+                              "qualifiers": [
+                                {
+                                  "kind": "TemplateQualifier",
+                                  "semanticId": {
+                                    "keys": [
+                                      {
+                                        "type": "GlobalReference",
+                                        "value": "https://admin-shell.io/SubmodelTemplates/Cardinality/1/0"
+                                      }
+                                    ],
+                                    "type": "ExternalReference"
+                                  },
+                                  "type": "SMT/Cardinality",
+                                  "value": "ZeroToOne",
+                                  "valueType": "xs:string"
+                                }
+                              ],
+                              "semanticId": {
+                                "keys": [
+                                  {
+                                    "type": "GlobalReference",
+                                    "value": "https://smartproductionlab.aau.dk/execution/Term/Value/1/0"
+                                  }
+                                ],
+                                "type": "ExternalReference"
+                              },
+                              "value": "SUCCESS",
+                              "valueType": "xs:string"
+                            }
+                          ]
                         }
                       ]
                     }

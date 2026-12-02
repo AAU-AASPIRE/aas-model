@@ -33,10 +33,10 @@ from aas_model.submodel_templates.capability_description import (
 )
 from aas_model.submodel_templates.execution import (
     condition, ConditionSet, effect, EffectSet, EndTerms, ExecutionDuration, PlaceSubject, PreTerms,
-    RequirementSubject, SelfSubject, Subjects, TermValue, Translation, UnitSubject,
+    RequirementSubject, SelfSubject, Subjects, TermValue, UnitSubject, fluent,
 )
 from aas_model.submodel_templates.knowledge import Knowledge, StateVariable
-from aas_model.resource_template.translations import COMMAND_STATE_REPLY, LAB_PREFIX, UNIT_UUID
+from aas_model.resource_template.calls import packml_call
 from aas_model.submodel_templates.aid import DmpAssetInterfacesDescription
 from aas_model.submodel_templates.skills import ModuleSkills
 from aas_model.submodel_templates.hierarchical_structures import ResourceHierarchicalStructures
@@ -217,7 +217,7 @@ class CappingStation(Station):
 
 class DispensingStation(Station):
     """Fills a unit (the lab's Filling): it needs the unit empty. What the unit ends holding, and how a call is built
-    (the Translation), is the instance's, whose Operation it is; the volume is what the unit's product requires."""
+    (the Call), is the instance's, whose Operation it is; the volume is what the unit's product requires."""
     asset_type: str = f"{MODULE_TYPE}/DispensingStation"
     derived_from: str = f"{TYPE_AAS}DispensingStation"
     capability_description: ModuleCapabilityDescription = OperationalCapabilityDescription(
@@ -338,16 +338,12 @@ class Shuttle(Resource):
 # MoveToPosition's call: the place's pose in the line's frame (its projected AbsoluteX/Y), on behalf of the unit the
 # shuttle serves (the head of its queue, whose uuid every command it runs for the unit carries). The table's frame is
 # the line's; the heading stays 0 until places state one.
-MOVE_TO_PLACE_CALL = LAB_PREFIX + UNIT_UUID + """function call(subjects, properties)
-  local shuttle, place = subjects[1], subjects[2]
-  local unit = shuttle.state[LAB .. "OccupiedBy"]
-  if unit == nil then error("the shuttle serves no unit") end
-  return {
-    Uuid = unit_uuid({ id = unit }), ProductID = unit,
-    X = place.state[LAB .. "AbsoluteX"], Y = place.state[LAB .. "AbsoluteY"], Theta = 0.0,
-  }
-end
-"""
+def _move_to_place_call():
+    shuttle, place = (subject_ref(AUXILIARY_CAPABILITIES, "MoveToPosition", i) for i in (0, 1))
+    return packml_call("MoveToPosition", {
+        "Uuid": fluent(f"{LAB}OccupiedBy", shuttle), "ProductID": fluent(f"{LAB}OccupiedBy", shuttle),
+        "X": fluent(f"{LAB}AbsoluteX", place), "Y": fluent(f"{LAB}AbsoluteY", place),
+        "Theta": TermValue(value="0.0", value_type="xs:double")})
 
 
 class PlanarShuttle(Shuttle):
@@ -378,7 +374,7 @@ class PlanarShuttle(Shuttle):
                                                                                  description="Shuttle at the target place")})),
                         # Nominal, until the time series says how long moves take (D11).
                         Duration=ExecutionDuration(Value=TermValue(value="3.0", value_type="xs:double")),
-                        Translation=Translation.lua(MOVE_TO_PLACE_CALL, COMMAND_STATE_REPLY),
+                        Call=_move_to_place_call(),
                     ),
                 ),
             }),

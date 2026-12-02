@@ -106,13 +106,15 @@ def test_module_control_states_what_it_needs_and_changes_in_its_relations():
     assert "Serves the unit" in pre
     end = {t.description["en"]: t for t in releasing.get_referable(["EffectSet", "End"]).value}
     assert _operator(end["Free again"]) == "clear" and len(end["Free again"].value) == 1      # unary: the Fluent only
-    # The skill's Operation is the device's command and nothing more; the Translation builds it from the subjects.
+    # The skill's Operation is the device's command and nothing more; the Call builds it from the subjects (D40).
     occupy = RESOURCE_FACTORIES["dispensingStation"]().skills.Skill["Occupy"].Start.SkillOperation["Start"]
     assert not occupy.input_variable and [v.id_short for v in occupy.in_output_variable] == ["Uuid"]
     assert [v.id_short for v in occupy.output_variable] == ["State"]
-    translation = relations.get_referable("Translation")
-    assert b"function call(" in translation.get_referable("Call").value
-    assert b"function reply(" in translation.get_referable("Reply").value
+    call = relations.get_referable("Call")
+    (sent,) = call.get_referable("Inputs").value                                  # the unit's uuid, its claim
+    assert sent.get_referable("Variable").value.key[-1].value == "Uuid"
+    assert sent.get_referable("ValueReference").value.resolve(store).display_name["en"] == "Unit received"
+    assert call.get_referable(["Success", "Value"]).value == "SUCCESS"
 
 
 def test_dispensing_binds_the_unit_and_the_volume_of_its_operation():
@@ -135,7 +137,8 @@ def test_dispensing_binds_the_unit_and_the_volume_of_its_operation():
     required = relations.Subjects.value[2]                                # the volume the product requires
     assert EXECUTION_SUBJECT_REQUIREMENT in required.supplemental_semantic_ids
     assert required.value.type_ == "ExternalReference" and required.value.key[0].value == f"{LAB}FillVolume"
-    assert relations.Translation is not None                              # the call: unit's uuid, that volume
+    sent = {i.Variable.value.key[-1].value: i.ValueReference.value.key[-1].value for i in relations.Call.Inputs.value}
+    assert sent == {"Uuid": "1", "Volume": "2"}                           # the call: the unit's uuid, that volume
 
     operation = resource.skills.Skill["Dispensing"].Start.SkillOperation["Start"]
     variables = {v.id_short: v for v in operation.input_variable}
@@ -147,7 +150,7 @@ def test_dispensing_binds_the_unit_and_the_volume_of_its_operation():
 
 def test_a_shuttle_move_takes_the_shuttle_to_a_place_the_call_names():
     """MoveToPosition's subjects are the shuttle and the target place; it ends with the shuttle at that place. The
-    place is the call's: the Translation sends the device the place's pose, and nothing else of the call."""
+    place is the call's: the Call sends the device the place's pose, and nothing else of the call."""
     from aas_model.submodel_templates.coordinates import VAR_COORDINATE
 
     resource = RESOURCE_FACTORIES["planarShuttle1"]()
@@ -166,7 +169,9 @@ def test_a_shuttle_move_takes_the_shuttle_to_a_place_the_call_names():
 
     operation = resource.skills.Skill["MoveToPosition"].Start.SkillOperation["Start"]
     assert [v.id_short for v in operation.input_variable] == ["X", "Y", "Theta"]
-    assert relations.Translation is not None
+    sent = {i.Variable.value.key[-1].value: i for i in relations.Call.Inputs.value}
+    assert sent["X"].Fluent.supplemental_semantic_ids == [f"{LAB}AbsoluteX"]                 # the place's pose
+    assert [k.value for k in sent["X"].Fluent.Subject.value.key[-2:]] == ["Subjects", "1"]
 
 
 def test_the_filling_modules_transfer_point_is_a_place_a_shuttle_can_be_sent_to():

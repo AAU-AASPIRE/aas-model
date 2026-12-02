@@ -65,9 +65,9 @@ from aas_model.submodel_templates.skills import (
 from aas_model.submodel_templates.variables import LogGroup, StateGroup, Variables
 from aas_model.submodel_templates.execution import (
     CarrierSubject, condition, ConditionSet, effect, EffectSet, EndTerms, ExecutionDuration, PlaceSubject, PreTerms,
-    SelfSubject, Subjects, TermValue, Translation, UnitSubject,
+    SelfSubject, Subjects, TermValue, UnitSubject,
 )
-from aas_model.resource_template.translations import COMMAND_STATE_REPLY, command_for_unit
+from aas_model.resource_template.calls import packml_call
 from aas_pydantic.submodel_templates.time_series import Name
 from aas_model.submodel_templates.time_series import (
     DmpLinkedSegment, InfluxDb2Target, RecordField, RecordReference, TimeSeriesCollection, TimeSeriesMetadata,
@@ -162,7 +162,7 @@ class ModuleControlCapabilities(ModuleCapabilitySet):
 
     The transfer point is the device's own coordinate: an instance that declares it binds the subject to it (a
     ModelReference), as the filling module does; until then it is a place, bound at run time. Both calls carry the
-    unit's uuid (the Translation), the claim the station queues."""
+    unit's uuid (the Call), the claim the station queues."""
     CapabilityContainer: Dict[str, ModuleCapabilityContainer] = {
         "Occupying": ModuleCapabilityContainer(
             Capability=Capability(supplemental_semantic_ids=[f"{LAB}Occupying"]),
@@ -191,7 +191,7 @@ class ModuleControlCapabilities(ModuleCapabilitySet):
                                       subject_ref(MODULE_CONTROL, "Occupying", 3), description="Serves the unit"),
                 })),
                 Duration=ExecutionDuration(Value=TermValue(value="2.0", value_type="xs:double")),   # nominal, s
-                Translation=Translation.lua(command_for_unit(3), COMMAND_STATE_REPLY),
+                Call=packml_call("Occupy", {"Uuid": subject_ref(MODULE_CONTROL, "Occupying", 3)}),
             ),
         ),
         "Releasing": ModuleCapabilityContainer(
@@ -222,7 +222,7 @@ class ModuleControlCapabilities(ModuleCapabilitySet):
                                       description="Free again"),
                 })),
                 Duration=ExecutionDuration(Value=TermValue(value="2.0", value_type="xs:double")),   # nominal, s
-                Translation=Translation.lua(command_for_unit(3), COMMAND_STATE_REPLY),
+                Call=packml_call("Release", {"Uuid": subject_ref(MODULE_CONTROL, "Releasing", 3)}),
             ),
         ),
     }

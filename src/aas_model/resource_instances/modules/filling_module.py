@@ -66,10 +66,9 @@ from aas_model.submodel_templates.skills import SkillConditions, SkillTimeout, s
 from aas_model.submodel_templates.execution import (
     CarrierSubject, condition, ConditionSet, DuringTerms, effect, EffectSet, EndTerms, ExecutionDuration,
     ExecutionSubject, FormulaOperand, formula_fields, InvariantTerms, OneOfEffects, Outcome, PostTerms, PreTerms,
-    RequirementSubject, SelfSubject, StateRelation, SubjectElement, Subjects, TermValue, THIS_AAS, Translation,
+    RequirementSubject, SelfSubject, StateRelation, SubjectElement, Subjects, TermValue, THIS_AAS, Call, OutcomeCondition,
     UnitSubject, individual, type_element,
 )
-from aas_model.resource_template.translations import COMPLETED_REPLY, NO_INPUTS_CALL
 from aas_model.submodel_templates import Aimc, AimcMappingConfiguration, AimcMappingConfigurations
 from aas_pydantic.submodel_templates.asset_interfaces_mapping_configuration import SinksItem, SourcesItem
 from aas_model.submodel_templates.knowledge import Knowledge, StateVariable
@@ -137,30 +136,13 @@ WEIGHING = (MODULE_CAPABILITIES, Key(type_=SMC, value=AUXILIARY), Key(type_=SMC,
 FILLING = (MODULE_CAPABILITIES, Key(type_=SMC, value=OFFERED_CAPABILITIES), Key(type_=SMC, value="Filling"))
 
 # The errors the module's answer can carry (its ErrorID): each is an outcome a FOND plan branches on, beside success
-# (D23). Codes as the module's program reports them; Filling's reply names them.
+# (D23). Codes as the module's program reports them in Dispensing's ErrorID (Filling's Call, D40).
 ERRORS = (
     ("NoContainer", "1", "No container in the nest"),
     ("AxisFault", "2", "The needle axis did not reach its position"),
     ("PumpFault", "3", "The pump did not deliver the volume"),
     ("ScaleUnstable", "4", "The scale did not settle"),
 )
-
-# Filling's Translation: the module is sent the volume the unit's product requires; its answer is a failure where it
-# reports an error, and otherwise the unit's weight classified against the weight the product requires.
-FILLING_CALL = """function call(subjects, properties)
-  return { Volume = subjects[3].value }
-end
-"""
-FILLING_REPLY = "local ERRORS = { " + ", ".join(f'[{code}] = "{name}"' for name, code, _ in ERRORS) + """ }
-function reply(outputs, subjects, properties)
-  if outputs.ErrorID ~= 0 then return { ok = false, error = ERRORS[outputs.ErrorID] } end
-  local required = subjects[4].value
-  if outputs.Weight >= required.min and outputs.Weight <= required.max then
-    return { ok = true, outcome = "InTolerance" }
-  end
-  return { ok = true, outcome = "OutOfTolerance" }
-end
-"""
 
 # The axis as a part of the module, and the record of where it is.
 # The module's state, and the Lua that composes its transfer point into the line's frame (the base's pose, then the
@@ -542,7 +524,7 @@ def filling_module() -> Module:
     # what they add up to for the unit, the components' state hidden (every cycle starts and ends at rest): the
     # unit empty and in the module's custody, then holding the volume it was given, dosed at the station's flow
     # rate (the step's constant), and its weight known, which classifies the fill against what the product requires
-    # (the outcomes: in or out of tolerance, the Translation's reply says which). Written by hand until modplan's
+    # (the outcomes: in or out of tolerance, each with the Condition that selects it). Written by hand until modplan's
     # compose derives it; the validator re-derives it from the parts (ComposedOf) and the steps (RealizedBy) and
     # compares. The volume and the weight the product requires are subjects, bound when the behaviour tree is built.
     fill_unit = _subject(FILLING, 1)
@@ -600,12 +582,20 @@ def filling_module() -> Module:
                                              Key(type_="Property", value="Value")))),
                 "Term_02": effect(f"{LAB}Weighed", fill_unit, "assign",
                                   TermValue(value="true", value_type="xs:boolean"), description="Unit weighed"),
-                "Term_01": effect(f"{LAB}FillWeight", fill_unit, "measured", description="Unit's weight known"),
+                # The weight the module answers (D40: an output reaches the state as an End effect's operand).
+                "Term_01": effect(f"{LAB}FillWeight", fill_unit, "assign",
+                                  ModelReference(key=(*DISPENSING_START, Key(type_="Property", value="Weight"))),
+                                  description="Unit's weight known"),
+                # In tolerance where the weight lies within the Range the product requires, else out of it.
                 "Term_03": OneOfEffects(description="Fill classified", outcome={
-                    result: Outcome(supplemental_semantic_ids=[f"{LAB}{result}"], term={"Term_00": effect(
+                    result: Outcome(supplemental_semantic_ids=[f"{LAB}{result}"],
+                                    Condition=OutcomeCondition(term={"Term_00": condition(
+                                        f"{LAB}FillWeight", fill_unit, op, _subject(FILLING, 3), description=text)}),
+                                    term={"Term_00": effect(
                         f"{LAB}FillResult", fill_unit, "assign",
                         individual(f"{LAB}{result}"), description=text)})
-                    for result, text in (("InTolerance", "Fill in tolerance"), ("OutOfTolerance", "Fill out of tolerance"))
+                    for result, op, text in (("InTolerance", "in", "Fill in tolerance"),
+                                             ("OutOfTolerance", "notin", "Fill out of tolerance"))
                 }),
             })),
             # The steps one after the other: the needle down to the fill position and up again at the axis's speed,
@@ -624,7 +614,9 @@ def filling_module() -> Module:
                     *SCALE_WEIGHING, Key(type_=SMC, value="CapabilityRelations"),
                     Key(type_=SMC, value="Duration"), Key(type_="Property", value="Value"))))),
             ),
-            Translation=Translation.lua(FILLING_CALL, FILLING_REPLY),
+            # The module is sent the volume the unit's product requires; it fails where it answers an error code.
+            Call=Call.of([(ModelReference(key=(*DISPENSING_START, Key(type_="Property", value="Volume"))), _subject(FILLING, 2))],
+                         error_code=ModelReference(key=(*DISPENSING_START, Key(type_="Property", value="ErrorID")))),
         ),
     )
 
@@ -649,7 +641,7 @@ def filling_module() -> Module:
                 ConditionSet=ConditionSet(Pre=PreTerms(term=pre)),
                 EffectSet=EffectSet(End=EndTerms(term=end)),
                 Duration=ExecutionDuration(Value=TermValue(value="2.0", value_type="xs:double")),   # nominal, s
-                Translation=Translation.lua(NO_INPUTS_CALL, COMPLETED_REPLY),
+                Call=Call(),               # takes nothing; succeeded when it completed
             ),
         )
 
@@ -729,7 +721,7 @@ def filling_module() -> Module:
                                           qualifiers=[AcceptsReference()], description="Fill volume, mL"),
                     ], output_variable=[
                         # The module's answer: its error code (0, or one of its Errors) and what the unit weighed,
-                        # which Filling's reply classifies (D23, D34).
+                        # which becomes the unit's FillWeight and classifies the fill (D23, D40).
                         Property(id_short="ErrorID", value_type="xs:int",
                                  description="0, or the code of one of the module's Errors"),
                         Property(id_short="Weight", value_type="xs:double", supplemental_semantic_ids=[f"{LAB}Weight"],

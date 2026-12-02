@@ -1,0 +1,9 @@
+{
+  "findings": [
+    {
+      "code": "call.realized-by",
+      "severity": "error",
+      "path": "CapabilityDescription/AuxiliaryCapabilities/Dosing/CapabilityRelations/Call"
+    }
+  ]
+}
