@@ -1,0 +1,9 @@
+{
+  "findings": [
+    {
+      "code": "call.range",
+      "severity": "error",
+      "path": "CapabilityDescription/AuxiliaryCapabilities/Dosing/CapabilityRelations/Call/Inputs/1"
+    }
+  ]
+}

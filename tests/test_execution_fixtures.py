@@ -116,7 +116,7 @@ def test_duration_cost_and_metric_carry_a_semantic_id_of_their_own():
 
 def test_the_codes_and_features_are_read_from_the_specification():
     # draft 10 adds reference.type-element, reference.meaning and declaration.type (a warning)
-    assert len(_finding_codes()) == 42 and _finding_codes()["level.incomplete"] == "warning"
+    assert len(_finding_codes()) == 43 and _finding_codes()["level.incomplete"] == "warning"
     assert _finding_codes()["declaration.type"] == "warning" and _finding_codes()["reference.type-element"] == "error"
     assert len(_features()) == 19 and {"non-deterministic", "action-costs", "trajectory-constraints", "preferences", "metric",
                                        "processes", "events", "derived"} <= _features()

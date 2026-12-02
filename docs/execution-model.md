@@ -693,6 +693,20 @@ A capability the behaviour tree runs is realized by exactly one Operation [`call
   the call failed with that error (a code no SkillError has: failed, no error named). With neither, the call succeeded when
   the Operation completed. `Success` and `ErrorCode` reference output variables of the Operation [`call.coverage`].
 
+**What kind an input is** follows from what its operand links, never from a tag (D40):
+
+| The operand links | Kind | Its value |
+|---|---|---|
+| nothing: a `Value` | constant | pinned by this capability, or by the type it was written for |
+| a unit or carrier subject, its element or its Fluent; a requirement | determined | follows from what the planner binds |
+| a property of the capability with one value (a `Property`), an element of an AAS | station constant | changed by reconfiguration |
+| a property of the capability that is a `Range` | free | chosen by the planner within the Range |
+
+A Formula is free if one of its Arguments is, else determined if one is, else a station constant if one is, else a
+constant. A free input reaches the planner where its property appears in a term, the Duration or the Cost; elsewhere
+nothing the planner weighs depends on it, and the Operation input's `Default` is sent. A free input's Range lies within
+the Operation input's `Minimum` and `Maximum` (qualifiers) [`call.range`].
+
 Nothing in the Call writes state. The outputs reach the state as **operands of End effects** (a ValueReference to the
 output: `FillWeight(S1) := Dispensing.Weight`); a planner reads such an assign as a value known once the action has run,
 as `measured`. Where the End effects hold a `OneOf`, each `Outcome` holds a **`Condition`** (`exec:OneOf/Outcome/Condition`):
@@ -772,6 +786,7 @@ path of the element. Fixture group D holds one invalid model per code.
 | `metric.unknown` | error | every Argument of a Metric (or its single ValueReference) is total-time, total-cost, a preference of the Goal, or a subject's state | 8.3 |
 | `call.realized-by` | error | a capability with a Call is realized by exactly one Operation | 9 |
 | `call.coverage` | error | a Call has one Input for every input of the Operation that is not optional and none for a variable it lacks; Success and ErrorCode name its outputs | 9 |
+| `call.range` | error | a free Input (a property of the capability that is a Range) lies within the Minimum and Maximum of the Operation input it is sent to | 9 |
 | `level.widening` | error | a specialization only narrows and adds | 10 |
 | `level.incomplete` | warning (error from Phase 13) | a specialization carries every general term | 10 |
 | `level.derived` | error (from Phase 5) | a derived capability re-derives | 10 |

@@ -22,11 +22,11 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 sys.path.insert(0, str(ROOT / "src"))
 
-from aas_pydantic import Capability, ExternalReference, Key, ModelReference  # noqa: E402
+from aas_pydantic import Capability, ExternalReference, Key, ModelReference, Qualifier  # noqa: E402
 from aas_pydantic.submodel_templates.asset_interfaces_mapping_configuration import SinksItem, SourcesItem  # noqa: E402
 from aas_pydantic.submodel_templates.capability_description import (  # noqa: E402
     BasicConstraint, CapabilityGeneralizedBy, ConstraintHasProperty, ConstraintPropertyRelations, ConstraintType,
-    GeneralizedBySet, PropertyConditionalType, PropertyProperty,
+    GeneralizedBySet, PropertyConditionalType, PropertyProperty, PropertyRange,
 )
 from basyx.aas import model  # noqa: E402
 from basyx.aas.adapter.json import json_serialization  # noqa: E402
@@ -157,9 +157,9 @@ class Cap:
         return ModelReference(key=(*self.key, smc("CapabilityRelations"), Key(type_=SML, value="Subjects"),
                                    Key(type_="ReferenceElement", value=str(index))))
 
-    def prop(self, name: str) -> ModelReference:
-        """The value of one of the capability's properties."""
-        return ModelReference(key=(*self.key, smc("PropertySet"), smc(name), Key(type_="Property", value="Value")))
+    def prop(self, name: str, leaf: str = "Property") -> ModelReference:
+        """The value of one of the capability's properties (``leaf`` Range for a range)."""
+        return ModelReference(key=(*self.key, smc("PropertySet"), smc(name), Key(type_=leaf, value="Value")))
 
     def inside(self, path: str, leaf: str = "ReferenceElement") -> ModelReference:
         """An element of the CapabilityRelations (``ConditionSet/Pre/Term_00/Variable``)."""
@@ -210,7 +210,11 @@ def describe(*caps: Cap) -> ModuleCapabilityDescription:
         name: ModuleCapabilitySet(CapabilityContainer=containers) for name, containers in sets.items()})
 
 
-def number_property(value: float, meaning: str) -> StatedProperty:
+def number_property(value, meaning: str) -> StatedProperty:
+    """A number, or a Range where ``value`` is (min, max)."""
+    if isinstance(value, tuple):
+        return StatedProperty(PropertyRange={"Value": PropertyRange(
+            min=repr(float(value[0])), max=repr(float(value[1])), value_type="xs:double", supplemental_semantic_ids=[meaning])})
     return StatedProperty(PropertyProperty={"Value": PropertyProperty(
         value=repr(float(value)), value_type="xs:double", supplemental_semantic_ids=[meaning])})
 
@@ -364,7 +368,7 @@ def cost(operand) -> ExecutionCost:
 # ── Skills, variables, mappings ──────────────────────────────────────────────────────────────────────────────
 
 def skills(*named: tuple, errors: dict | None = None) -> ModuleSkills:
-    """``named``: (skill, [(input, meaning)]); ``errors``: the skill errors' idShorts and descriptions."""
+    """``named``: (skill, [(input, meaning[, (minimum, maximum)])]); ``errors``: the skill errors' idShorts and descriptions."""
     return ModuleSkills(
         id_short="Skills",
         **({"Errors": s.Errors(SkillError={name: s.SkillError(value=str(i + 1), description=text)
@@ -374,7 +378,8 @@ def skills(*named: tuple, errors: dict | None = None) -> ModuleSkills:
             Start=s.Start(semantic_id=f"{SKILL}/Start", SkillOperation={"Start": s.SkillOperation(
                 id_short="Start", semantic_id=f"{SKILL}/Start", input_variable=[
                     ParameterVariable(id_short=var, value="1.0", value_type="xs:double",
-                                      supplemental_semantic_ids=[meaning]) for var, meaning in inputs])}))
+                                      supplemental_semantic_ids=[meaning], qualifiers=limits(*rest))
+                    for var, meaning, *rest in inputs])}))
             for name, inputs in named})
 
 
@@ -994,6 +999,12 @@ def c04(name):
 
 # Group D: one invalid model per code of section 11 -------------------------------------------------------------
 
+def limits(bounds: tuple | None = None) -> list[Qualifier]:
+    """An Operation input's Minimum and Maximum, as a module's skills declare them (qualifiers)."""
+    return [] if bounds is None else [Qualifier(type_=kind, value=repr(float(v)), value_type="xs:double", kind="ConceptQualifier")
+                                      for kind, v in zip(("Minimum", "Maximum"), bounds)]
+
+
 def dosing(name: str, build, **submodels) -> list:
     """A Dosing capability the ``build`` function fills in, given the capability."""
     cap = Cap(aas_id(name), "Dosing", lab("Dosing"))
@@ -1354,6 +1365,20 @@ def d27(name):
     """A Call that sends Dispense nothing, though it takes a Volume."""
     return dosing(name, lambda cap: cap.build([unit()], skill="Dispense", call=Call()),
                   skills=skills(("Dispense", [("Volume", lab("Volume"))]), errors={"NoContainer": "No container in the nest"}))
+
+
+@fixture("d51-call-range")
+def d51(name):
+    """A Call that sends Dispense's FlowRate the capability's Range of 0.1 to 20 mL/s (a free input, chosen by the planner),
+    though Dispense takes at most 5."""
+    flow_rate = ModelReference(key=(sm_key(aas_id(name), "Skills"), smc("Dispense"), smc("Start"),
+                                    Key(type_="Operation", value="Start"), Key(type_="Property", value="FlowRate")))
+
+    def build(cap):
+        return cap.build([unit()], skill="Dispense", properties={"FlowRate": ((0.1, 20.0), lab("FlowRate"))},
+                         call=Call.of([(dispense_volume(name), number(1.0)), (flow_rate, cap.prop("FlowRate", "Range"))]))
+    return dosing(name, build, skills=skills(("Dispense", [("Volume", lab("Volume"), (0.5, 10.0)),
+                                                           ("FlowRate", lab("FlowRate"), (0.1, 5.0))])))
 
 
 @fixture("d28-level-widening")
