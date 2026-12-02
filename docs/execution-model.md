@@ -703,8 +703,8 @@ A capability the behaviour tree runs is realized by exactly one Operation [`call
 | a property of the capability that is a `Range` | free | chosen by the planner within the Range |
 
 A Formula is free if one of its Arguments is, else determined if one is, else a station constant if one is, else a
-constant. A free input reaches the planner where its property appears in a term, the Duration or the Cost; elsewhere
-nothing the planner weighs depends on it, and the Operation input's `Default` is sent. A free input's Range lies within
+constant. A planner that weighs time or cost may choose a free input where its property appears in a term, the Duration or the Cost;
+otherwise, and until a planner does, the Operation input's `Default` is sent. A free input's Range lies within
 the Operation input's `Minimum` and `Maximum` (qualifiers) [`call.range`].
 
 An operand the behaviour tree cannot evaluate at run time, as a coordinate's absolute position read through the frame
