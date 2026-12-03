@@ -116,12 +116,13 @@ class ResultReference(ReferenceElement):
 
 class StepOutput(SubmodelElementCollection):
     semantic_id: str = "https://smartproductionlab.aau.dk/ProductionSequence/Output/1/0"
-    description: str = "One result: OutputId names the output variable of the command's Operation, ResultReference the result of the step's skill it is."
+    description: str = "One result: OutputId names the output variable of the command's Operation; it is the result of the step's skill (ResultReference) or computed as the step has ended (Formula, v0.15)."
     Name: Optional[Name_t] = None
     OutputId: OutputId_t
     DataType: Optional[DataType_t] = None
     Unit: Optional[Unit_t] = None
     ResultReference: Optional[ResultReference_t] = None
+    Formula: Optional[Formula_t] = None
 
 class Outputs(SubmodelElementCollection):
     id_short: AasIdString = "Outputs"
