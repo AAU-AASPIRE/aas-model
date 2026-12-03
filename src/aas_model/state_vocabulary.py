@@ -31,6 +31,7 @@ STATE_PROPERTIES: dict[str, tuple[str, str]] = {
         ("InnerDiameter", "number", "single"),
         ("InnerBottomHeight", "number", "single"),
         ("RimHeight", "number", "single"),
+        ("Density", "number", "single"),
         ("Referenced", "boolean", "single"),
         ("Moving", "boolean", "single"),
         ("AtHome", "boolean", "single"),
