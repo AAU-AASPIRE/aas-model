@@ -843,7 +843,11 @@ The store is Oxigraph (execution plan 4.1, chosen 26 Nov), reached with SPARQL 1
 
 - **Values.** number: `xsd:double`; boolean: `xsd:boolean`; string: `xsd:string`; reference: an IRI. A
   single-valued variable has at most one triple; a set-valued one a triple per member. No triple: unknown. Subjects
-  are the AAS id, the element's IRI, or a unit's `urn:uuid:<uuid>` (D35).
+  are the AAS id, the element's IRI, or a unit's `urn:uuid:<uuid>` (D35). An element's IRI is
+  `<submodel id>#<idShortPath>`, the idShortPath as the AAS API defines it (IDTA-01002, `IdShortPath`, `PathItem`):
+  idShorts joined by `.`, an item of a SubmodelElementList as `[n]` (`…/submodels/Variables#Measurements.Coordinates.TransferPoint`,
+  `…#Steps[0].Value`); a path within one AAS (`{"element": "Variables/Measurements/…"}`) keeps `/` and starts with the
+  submodel's idShort.
 - **Provenance record** `urn:dmp:state:<sha-256(subject, newline, property)>` (as the DMP writes it today,
   namespace `https://smartproductionlab.aau.dk/dmp/state#`): `subject`, `property`, `writer`, `source` (the
   mapping, or the call), `session`, `time`. **Provisional:** the behaviour tree writes the same record with writer

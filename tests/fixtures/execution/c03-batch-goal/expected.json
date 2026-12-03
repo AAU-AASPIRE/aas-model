@@ -10,7 +10,7 @@
           "args": [
             {"fluent": {"subject": {"subject": 0}, "property": "lab:ContentVolume"}},
             {
-              "element": "https://smartproductionlab.aau.dk/aas/fixtures/c03-batch-goal/product/submodels/CapabilityDescription#RequiredCapabilities/Filling/PropertySet/FillVolume/Value"
+              "element": "https://smartproductionlab.aau.dk/aas/fixtures/c03-batch-goal/product/submodels/CapabilityDescription#RequiredCapabilities.Filling.PropertySet.FillVolume.Value"
             }
           ]
         }

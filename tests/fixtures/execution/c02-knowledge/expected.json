@@ -22,7 +22,7 @@
     },
     {
       "aas": "https://smartproductionlab.aau.dk/aas/fixtures/c02-knowledge",
-      "subject": "https://smartproductionlab.aau.dk/aas/fixtures/c02-knowledge/submodels/Variables#Measurements/Coordinates/TransferPoint",
+      "subject": "https://smartproductionlab.aau.dk/aas/fixtures/c02-knowledge/submodels/Variables#Measurements.Coordinates.TransferPoint",
       "property": "lab:AbsoluteX",
       "valueType": "number",
       "cardinality": "single",

@@ -8,7 +8,7 @@
         {"name": "Needle axis", "fixed": "https://smartproductionlab.aau.dk/aas/fixtures/c01-subjects-every-kind/axis"},
         {
           "name": "Own transfer point",
-          "fixed": "https://smartproductionlab.aau.dk/aas/fixtures/c01-subjects-every-kind/submodels/Variables#Measurements/Coordinates/TransferPoint"
+          "fixed": "https://smartproductionlab.aau.dk/aas/fixtures/c01-subjects-every-kind/submodels/Variables#Measurements.Coordinates.TransferPoint"
         },
         {"name": "Unit being filled", "standsFor": "https://smartproductionlab.aau.dk/aas/types/LiquidProduct"},
         {"name": "Delivering shuttle", "standsFor": "https://smartproductionlab.aau.dk/aas/types/Shuttle"},
