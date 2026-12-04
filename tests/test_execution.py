@@ -149,16 +149,20 @@ def test_dispensing_binds_the_unit_and_the_volume_of_its_operation():
 
 
 def test_a_shuttle_move_takes_the_shuttle_to_a_place_the_call_names():
-    """MoveToPosition's subjects are the shuttle and the target place; it ends with the shuttle at that place. The
-    place is the call's: the Call sends the device the place's pose, and nothing else of the call."""
+    """MoveToPosition's subjects are the shuttle, the target place and the unit it serves; the shuttle must be occupied
+    by that unit, and it ends at that place. The place is the call's: the Call sends the device the place's pose."""
     from aas_model.submodel_templates.coordinates import VAR_COORDINATE
 
     resource = RESOURCE_FACTORIES["planarShuttle1"]()
     container = resource.capability_description.CapabilitySet["AuxiliaryCapabilities"].CapabilityContainer["MoveToPosition"]
     assert container.Capability.supplemental_semantic_ids == [f"{LAB}Transporting"]
     relations = container.CapabilityRelations
-    shuttle, place = relations.Subjects.value
-    assert [s.display_name["en"] for s in (shuttle, place)] == ["This shuttle", "Target place"]
+    shuttle, place, unit = relations.Subjects.value
+    assert [s.display_name["en"] for s in (shuttle, place, unit)] == ["This shuttle", "Target place", "Unit served"]
+    (pre,) = relations.ConditionSet.Pre.term.values()
+    assert (operator_name(pre), pre.Term_00.supplemental_semantic_ids) == ("eq", [f"{LAB}OccupiedBy"])
+    assert [k.value for k in pre.Term_00.Subject.value.key[-2:]] == ["Subjects", "0"]
+    assert [k.value for k in pre.Term_01.value.key[-2:]] == ["Subjects", "2"]
     assert place.value.type_ == "ExternalReference" and place.value.key[0].value == f"{LAB}ProcessingPoint"
     (end,) = relations.EffectSet.End.term.values()
     assert (operator_name(end), end.Term_00.supplemental_semantic_ids) == ("assign", [f"{LAB}Location"])

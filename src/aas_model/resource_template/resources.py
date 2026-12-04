@@ -354,8 +354,10 @@ class PlanarShuttle(Shuttle):
     asset_type: str = f"{SHUTTLE_ASSET_TYPE}/PlanarShuttle"
     derived_from: str = f"{TYPE_AAS}PlanarShuttle"
     # A move takes the shuttle to a place: the shuttle is at that place when it ends. Where a unit it carries is
-    # follows from custody (the unit is held by the shuttle), so the unit takes no part. The place is a coordinate
-    # of the line (a module's ProcessingPoint); the pose the device is sent to is that place's, in the table's frame.
+    # follows from custody (the unit is held by the shuttle). The move is made on behalf of the unit the shuttle serves
+    # (its Call sends that unit's uuid, the head of the shuttle's queue), so the shuttle has to serve it: Occupying
+    # comes first. The place is a coordinate of the line (a module's ProcessingPoint); the pose the device is sent to
+    # is that place's, in the table's frame.
     capability_description: ModuleCapabilityDescription = OperationalCapabilityDescription(
         id_short="CapabilityDescription",
         CapabilitySet={
@@ -366,7 +368,11 @@ class PlanarShuttle(Shuttle):
                     ),
                     CapabilityRelations=ModuleCapabilityRelations(
                         Subjects=Subjects(value=[SelfSubject(display_name={"en": "This shuttle"}),
-                                                PlaceSubject(display_name={"en": "Target place"})]),
+                                                PlaceSubject(display_name={"en": "Target place"}),
+                                                UnitSubject(display_name={"en": "Unit served"})]),
+                        ConditionSet=ConditionSet(Pre=PreTerms(term={"Term_00": condition(
+                            f"{LAB}OccupiedBy", subject_ref(AUXILIARY_CAPABILITIES, "MoveToPosition", 0), "eq",
+                            subject_ref(AUXILIARY_CAPABILITIES, "MoveToPosition", 2), description="Serves the unit")})),
                         EffectSet=EffectSet(End=EndTerms(term={"Term_00": effect(f"{LAB}Location",
                                                                                  subject_ref(AUXILIARY_CAPABILITIES, "MoveToPosition", 0),
                                                                                  "assign",

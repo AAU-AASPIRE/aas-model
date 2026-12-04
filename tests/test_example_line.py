@@ -745,8 +745,12 @@ def test_a_shuttle_brings_a_vial_the_module_takes_it_and_fills_it():
     with pytest.raises(AssertionError, match="Shuttle under the needle"):
         line.apply(module.get_referable(["OfferedCapabilities", "Filling"]), filling, {"Volume": 2.0, "Weight": 1.95},
                    "InTolerance")                                           # not there yet
-    line.apply(move, [shuttle.id, place])                                   # the shuttle drives to the module
-    assert state[(shuttle.id, f"{LAB}Location")] == place
+    with pytest.raises(AssertionError, match="Serves the unit"):
+        line.apply(move, [shuttle.id, place, vial])                         # the shuttle serves no unit yet
+    served = _submodel(store, shuttle.id, "CapabilityDescription").get_referable(["ModuleControl", "Occupying"])
+    line.apply(served, [shuttle.id, shuttle.id, vial])                      # the shuttle serves the vial it carries
+    line.apply(move, [shuttle.id, place, vial])                             # the shuttle drives to the module for it
+    assert state[(shuttle.id, f"{LAB}Location")] == place and state[(vial, f"{LAB}HeldBy")] == shuttle.id
     line.apply(module.get_referable(["OfferedCapabilities", "Filling"]), filling, {"Volume": 2.0, "Weight": 1.95},
                "InTolerance")                                               # the call sent 2.0 mL; it answered 1.95 g
     assert state[(vial, f"{LAB}ContentVolume")] == 2.0 and state[(vial, f"{LAB}FillWeight")] == 1.95
