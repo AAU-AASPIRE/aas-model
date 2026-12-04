@@ -791,13 +791,14 @@ def filling_module() -> Module:
                     RelativeTo=CoordinateRelativeTo(value=ModelReference(key=MODULE_BASE)),
                     Y=CoordinateY(value="60.0")),
                 # Where the needle's axis is fixed, at its zero (the limit switch), above the fill point: the
-                # needle's tip is Position mm below it (a placeholder until the station is measured, as the old
-                # NestPosition of 70 mm was: the axis' zero 70 mm above the face the container stands on).
+                # needle's tip is Position mm below it (a placeholder until the station is measured): 100 mm above
+                # the table, so 70 mm above the face the container stands on (a shuttle's Mount, 30 mm), the old
+                # NestPosition.
                 "LinearAxisOrigin": RelativeCoordinate(
                     id_short="LinearAxisOrigin", display_name={"en": "Needle axis origin"},
                     supplemental_semantic_ids=[f"{LAB}AxisOrigin"],
                     RelativeTo=CoordinateRelativeTo(value=ModelReference(key=FILL_POINT)),
-                    Z=CoordinateZ(value="70.0")),
+                    Z=CoordinateZ(value="100.0")),
             }),
             "LinearAxis": TimeSeriesCollection(
                 Metadata=TimeSeriesMetadata(Name=Name(value={"en": "Needle position"}), Record=TimeSeriesRecord(

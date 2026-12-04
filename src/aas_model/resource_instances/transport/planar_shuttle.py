@@ -29,7 +29,7 @@ from aas_model.submodel_templates.time_series import (
     DmpLinkedSegment, InfluxDb2Target, RecordField, TimeSeriesCollection, TimeSeriesMetadata, TimeSeriesRecord,
     TimeSeriesSegments,
 )
-from aas_model.submodel_templates.coordinates import CoordinateRelativeTo
+from aas_model.submodel_templates.coordinates import CoordinateRelativeTo, CoordinateZ
 
 
 def planar_shuttle_1() -> PlanarShuttle:
@@ -74,6 +74,8 @@ def _planar_shuttle(number: int, x: float) -> PlanarShuttle:
     mqtt.title.value = "Planar Motors Shuttle"
     mqtt.EndpointMetadata.base.value = f"{BROKER}/{SITE}/Planar/Xbot{number}/"
     resource.parameters.parameter["Location"].x.parameter.value = x
+    # The face a container stands on: the nest's top, 30 mm above the mover on the lab's shuttles.
+    resource.variables.Measurements.value["Coordinates"].coordinate["Mount"].Z = CoordinateZ(value="30.0")
     interaction = mqtt.InteractionMetadata
     mappings = resource.asset_interfaces_mapping_configuration.MappingConfigurations.value
 

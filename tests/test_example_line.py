@@ -126,6 +126,12 @@ def _absolute_z(store, coordinate) -> float:
     return z
 
 
+def _shuttle_mount_z() -> float:
+    """The face a unit stands on, on the lab's planar shuttles: their Mount's Z (above a mover at the table's Z, 0)."""
+    from aas_model.resource_instances.transport.planar_shuttle import planar_shuttle_1
+    return float(planar_shuttle_1().variables.Measurements.value["Coordinates"].coordinate["Mount"].Z.value)
+
+
 def _formula(term):
     """A relation's or effect's Formula operand: its Text and its Arguments (draft 10: inside the Formula)."""
     formula = _operand(term)
@@ -566,7 +572,9 @@ def _evaluate(store, term, unit: dict) -> float:
     values = {}
     for index, use in enumerate(arguments):
         used = use.second.resolve(store)
-        if _meaning(use) == f"{LAB}AbsoluteZ":                 # a coordinate: its absolute Z (a shuttle's mount: its type's)
+        if _meaning(use) == f"{LAB}AbsoluteZ" and used.id_short == "Mount":   # the mount of the shuttle holding it
+            values[f"a{index}"] = _shuttle_mount_z()
+        elif _meaning(use) == f"{LAB}AbsoluteZ":               # a coordinate: its absolute Z
             values[f"a{index}"] = _absolute_z(store, used)
         elif _semantic_id(used) == STATE_VARIABLE:            # a unit's state, through its type: the vial's value
             values[f"a{index}"] = unit[_meaning(use)]
@@ -821,7 +829,7 @@ def test_every_capability_of_the_line_says_how_long_it_takes():
               if isinstance(getattr(use.second.resolve(store), "value", None), (int, float, str))}
     # Bound at run time (D40): the 2 mL vial's rim, 35 mm; the face it stands on, 70 mm down the axis (the axis's zero less
     # the Mount of the shuttle that holds it); the call's volume. The needle goes 40 mm down, as it did as a constant.
-    values.update(AxisOrigin=70.0, Mount=0.0, RimHeight=35.0, Volume=2.0)
+    values.update(AxisOrigin=100.0, Mount=30.0, RimHeight=35.0, Volume=2.0)
     assert values["InsertDepth"] == 5.0 and values["Speed"] == 12.5 and values["Weighing"] == 0.2
     assert [use.display_name["en"] for use in arguments] == [
         "AxisOrigin", "Mount", "RimHeight", "InsertDepth", "Speed", "Volume", "FlowRate", "Weighing"]
