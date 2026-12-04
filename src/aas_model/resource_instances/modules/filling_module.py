@@ -22,10 +22,10 @@ Who says what:
   own LinearAxisOrigin. Each is a specialization of the component's: carried
   out by the same primitive, it inherits the component's properties, conditions and effects, narrows their values
   and adds conditions, never widens or contradicts them (``tests/test_example_line.py`` checks this).
-- **Module control**: the module starts serving the unit on a shuttle at its transfer point (Occupying, realized by
-  Occupy) and stops (Releasing, by Release). Custody (HeldBy) stays at the shuttle: the container stands on its mount
-  under the needle (D39). A shuttle's move to the transfer point, Occupying and Filling chain: each one's
-  preconditions are what the one before made true.
+- **Module control**: the module starts serving the unit on a shuttle (Occupying, realized by Occupy) and stops
+  (Releasing, by Release). Custody (HeldBy) stays at the shuttle: the container stands on its mount under the needle
+  (D39). Where the shuttle waits is the planar controller's (it queues them); Filling needs it at the Fill point, so a
+  shuttle's move there, Occupying and Filling chain: each one's preconditions are what the one before made true.
 - **What the module offers**, Filling, realized by Dispensing and composed of the module's three capabilities,
   with conditions and effects **derived** from theirs and the composite's steps: the net effect, and as
   preconditions what no step provides. modplan's compose is to write it; here it is written out by hand.
@@ -66,7 +66,7 @@ from aas_model.submodel_templates.skills import SkillConditions, SkillTimeout, s
 from aas_model.submodel_templates.execution import (
     CarrierSubject, condition, ConditionSet, DuringTerms, effect, EffectSet, EndTerms, ExecutionDuration,
     ExecutionSubject, FormulaOperand, formula_fields, InvariantTerms, OneOfEffects, Outcome, PostTerms, PreTerms,
-    RequirementSubject, SelfSubject, StateRelation, SubjectElement, Subjects, TermValue, THIS_AAS, Call, OutcomeCondition,
+    RequirementSubject, SelfSubject, SubjectElement, Subjects, TermValue, THIS_AAS, Call, OutcomeCondition,
     UnitSubject, formula_term, individual, type_element,
 )
 from aas_model.submodel_templates import Aimc, AimcMappingConfiguration, AimcMappingConfigurations
@@ -145,24 +145,24 @@ ERRORS = (
 )
 
 # The axis as a part of the module, and the record of where it is.
-# The module's state, and the Lua that composes its transfer point into the line's frame (the base's pose, then the
+# The module's state, and the Lua that composes its fill point into the line's frame (the base's pose, then the
 # point relative to it; yaw in degrees).
 MODULE_KNOWLEDGE = (MODULE_VARIABLES, Key(type_=SMC, value="Knowledge"))
-TRANSFER_POINT_TRANSFORMATION = """function aimc_main(sources)
-  local base, point = sources.ModuleBase, sources.TransferPoint
+FILL_POINT_TRANSFORMATION = """function aimc_main(sources)
+  local base, point = sources.ModuleBase, sources.Fill
   local yaw = math.rad(tonumber(base.Yaw) or 0)
   local x, y = tonumber(point.X) or 0, tonumber(point.Y) or 0
   return {
-    TransferPointX = (tonumber(base.X) or 0) + x * math.cos(yaw) - y * math.sin(yaw),
-    TransferPointY = (tonumber(base.Y) or 0) + x * math.sin(yaw) + y * math.cos(yaw),
+    FillX = (tonumber(base.X) or 0) + x * math.cos(yaw) - y * math.sin(yaw),
+    FillY = (tonumber(base.Y) or 0) + x * math.sin(yaw) + y * math.cos(yaw),
   }
 end
 """
 
-# The module's coordinates: its base, and the transfer point a shuttle is sent to.
+# The module's coordinates: its base, and the point a shuttle is sent to for filling (a processing point).
 COORDINATES = (MODULE_VARIABLES, Key(type_=SMC, value="Measurements"), Key(type_=SMC, value="Coordinates"))
 MODULE_BASE = (*COORDINATES, Key(type_=SMC, value="ModuleBase"))
-TRANSFER_POINT = (*COORDINATES, Key(type_=SMC, value="TransferPoint"))
+FILL_POINT = (*COORDINATES, Key(type_=SMC, value="Fill"))
 # Where the needle's axis is fixed, at its zero (the limit switch): the needle's tip is Position mm below it.
 AXIS_ORIGIN = (*COORDINATES, Key(type_=SMC, value="LinearAxisOrigin"))
 AXIS_KNOWLEDGE = (Key(type_="Submodel", value=f"{LINEAR_AXIS}/submodels/Variables"), Key(type_=SMC, value="Knowledge"))
@@ -424,7 +424,7 @@ def filling_module() -> Module:
         return {
             "Term_01": condition(f"{LAB}HeldBy", _subject(capability, 1), "eq", _subject(capability, 2),
                                  description="Container on the shuttle"),
-            "Term_02": condition(f"{LAB}Location", _subject(capability, 2), "eq", ModelReference(key=TRANSFER_POINT),
+            "Term_02": condition(f"{LAB}Location", _subject(capability, 2), "eq", ModelReference(key=FILL_POINT),
                                  description="Shuttle under the needle"),
         }
 
@@ -572,7 +572,7 @@ def filling_module() -> Module:
                     "Term_00": condition(f"{LAB}HeldBy", fill_unit, "eq", _subject(FILLING, 4),
                                          description="Unit on the shuttle"),
                     "Term_01": condition(f"{LAB}Location", _subject(FILLING, 4), "eq",
-                                         ModelReference(key=TRANSFER_POINT), description="Shuttle under the needle"),
+                                         ModelReference(key=FILL_POINT), description="Shuttle under the needle"),
                     "Term_02": condition(f"{LAB}OccupiedBy", _subject(FILLING, 0), "eq", fill_unit,
                                          description="Serves the unit"),
                 }),
@@ -631,13 +631,11 @@ def filling_module() -> Module:
         ),
     )
 
-    # Module control: the module starts serving the unit on the shuttle at its transfer point (Occupying) and stops
-    # (Releasing). Custody stays at the shuttle (D39: the vial stands on it under the needle); the module serves one
-    # unit at a time. The
-    # transfer point is the module's own coordinate, so its subject is fixed; who the shuttle and the unit are, the
-    # behaviour tree binds as the planner chose. The module's Occupy and Release take and answer nothing.
-    transfer_point = ExecutionSubject(display_name={"en": "Transfer point"},
-                                      value=ModelReference(key=TRANSFER_POINT))
+    # Module control: the module starts serving the unit on the shuttle (Occupying) and stops (Releasing). Custody stays
+    # at the shuttle (D39: the vial stands on it under the needle); the module serves one unit at a time. Where the
+    # shuttle stands is not its condition: the planar controller queues the shuttles, and Filling needs the shuttle at
+    # the Fill point. Who the shuttle and the unit are, the behaviour tree binds as the planner chose. The module's
+    # Occupy and Release take and answer nothing.
 
     def handover(capability: tuple, skill: tuple, carrier: str, unit: str, pre: dict, end: dict,
                  meaning: str) -> ModuleCapabilityContainer:
@@ -646,7 +644,7 @@ def filling_module() -> Module:
             CapabilityRelations=ModuleCapabilityRelations(
                 CapabilityRealizedBy={"RealizedBy": RealizedBySkill(first=ModelReference(key=(*capability, CAPABILITY)),
                                                                     second=ModelReference(key=skill))},
-                Subjects=Subjects(value=[SelfSubject(display_name={"en": "This module"}), transfer_point,
+                Subjects=Subjects(value=[SelfSubject(display_name={"en": "This module"}),
                                          CarrierSubject(display_name={"en": carrier}),
                                          UnitSubject(display_name={"en": unit})]),
                 ConditionSet=ConditionSet(Pre=PreTerms(term=pre)),
@@ -656,29 +654,23 @@ def filling_module() -> Module:
             ),
         )
 
-    def at_transfer_point(capability: tuple) -> StateRelation:
-        return condition(f"{LAB}Location", _subject(capability, 2), "eq", _subject(capability, 1),
-                         description="Shuttle at the transfer point")
-
     occupying = handover(
         OCCUPYING, OCCUPY, "Delivering shuttle", "Unit received", meaning=f"{LAB}Occupying",
         pre={
-            "Term_00": at_transfer_point(OCCUPYING),
-            "Term_01": condition(f"{LAB}HeldBy", _subject(OCCUPYING, 3), "eq", _subject(OCCUPYING, 2),
+            "Term_00": condition(f"{LAB}HeldBy", _subject(OCCUPYING, 2), "eq", _subject(OCCUPYING, 1),
                                  description="Unit on the shuttle"),
         },
         end={
-            "Term_00": effect(f"{LAB}OccupiedBy", _subject(OCCUPYING, 0), "assign", _subject(OCCUPYING, 3),
+            "Term_00": effect(f"{LAB}OccupiedBy", _subject(OCCUPYING, 0), "assign", _subject(OCCUPYING, 2),
                               description="Serves the unit"),
         },
     )
     releasing = handover(
         RELEASING, RELEASE, "Collecting shuttle", "Unit released", meaning=f"{LAB}Releasing",
         pre={
-            "Term_00": at_transfer_point(RELEASING),
-            "Term_01": condition(f"{LAB}HeldBy", _subject(RELEASING, 3), "eq", _subject(RELEASING, 2),
+            "Term_00": condition(f"{LAB}HeldBy", _subject(RELEASING, 2), "eq", _subject(RELEASING, 1),
                                  description="Unit on the shuttle"),
-            "Term_02": condition(f"{LAB}OccupiedBy", _subject(RELEASING, 0), "eq", _subject(RELEASING, 3),
+            "Term_01": condition(f"{LAB}OccupiedBy", _subject(RELEASING, 0), "eq", _subject(RELEASING, 2),
                                  description="Serves the unit"),
         },
         end={
@@ -689,17 +681,17 @@ def filling_module() -> Module:
     return Module(
         id_short="FillingModuleAAS", id=MODULE, asset_type=f"{MODULE_TYPE}/FillingModule",
         nameplate=lab_nameplate("Filling module of the AP2030 filling line"),
-        # The transfer point's position in the line's frame, into the state store: the coordinate and the base it is
+        # The fill point's position in the line's frame, into the state store: the coordinate and the base it is
         # relative to are the mapping's sources (static elements, read again when one changes), composed in its Lua.
         asset_interfaces_mapping_configuration=Aimc(
             id_short="AssetInterfacesMappingConfiguration", MappingConfigurations=AimcMappingConfigurations(value=[
                 AimcMappingConfiguration(
-                    id_short="TransferPoint", DefaultPollingInterval="0.0",
-                    Sources=[SourcesItem(SourceId="TransferPoint", Source=ModelReference(key=TRANSFER_POINT)),
+                    id_short="Fill", DefaultPollingInterval="0.0",
+                    Sources=[SourcesItem(SourceId="Fill", Source=ModelReference(key=FILL_POINT)),
                              SourcesItem(SourceId="ModuleBase", Source=ModelReference(key=MODULE_BASE))],
-                    Sinks=[SinksItem(SinkId=f"TransferPoint{axis}", Sink=ModelReference(key=(
-                        *MODULE_KNOWLEDGE, Key(type_=SMC, value=f"TransferPoint{axis}")))) for axis in ("X", "Y")],
-                    Transformation=TRANSFER_POINT_TRANSFORMATION,
+                    Sinks=[SinksItem(SinkId=f"Fill{axis}", Sink=ModelReference(key=(
+                        *MODULE_KNOWLEDGE, Key(type_=SMC, value=f"Fill{axis}")))) for axis in ("X", "Y")],
+                    Transformation=FILL_POINT_TRANSFORMATION,
                 ),
             ])),
         hierarchical_structures=LocatedStructures(EntryNode=LocatedEntryNode(Node={
@@ -785,25 +777,26 @@ def filling_module() -> Module:
 
         # ── Variables: where the needle is, what the scale weighs, and what is known of the module ───────────
         variables=Variables(id_short="Variables", Measurements=MeasurementsGroup(value={
-            # Where the module and its transfer point are. The base is to be relative to the planar table's base once
+            # Where the module and its fill point are. The base is to be relative to the planar table's base once
             # the table declares one (the line's root); the values are placeholders until the station is measured.
-            # The TransferPoint is the place a shuttle is sent to (the Target place of its MoveToPosition).
+            # Fill is the place a shuttle is sent to (the Target place of its MoveToPosition): a processing point, where the
+            # vial stands under the needle.
             "Coordinates": Coordinates(coordinate={
                 "ModuleBase": RelativeCoordinate(
                     id_short="ModuleBase", supplemental_semantic_ids=[f"{LAB}ModuleBase"],
                     X=CoordinateX(value="240.0"), Y=CoordinateY(value="720.0"), Yaw=CoordinateYaw(value="180.0")),
-                "TransferPoint": RelativeCoordinate(
-                    id_short="TransferPoint", display_name={"en": "Filling module transfer point"},
-                    supplemental_semantic_ids=[f"{LAB}TransferPoint"],
+                "Fill": RelativeCoordinate(
+                    id_short="Fill", display_name={"en": "Where a shuttle stands for filling"},
+                    supplemental_semantic_ids=[f"{LAB}ProcessingPoint"],
                     RelativeTo=CoordinateRelativeTo(value=ModelReference(key=MODULE_BASE)),
                     Y=CoordinateY(value="60.0")),
-                # Where the needle's axis is fixed, at its zero (the limit switch), above the transfer point: the
+                # Where the needle's axis is fixed, at its zero (the limit switch), above the fill point: the
                 # needle's tip is Position mm below it (a placeholder until the station is measured, as the old
                 # NestPosition of 70 mm was: the axis' zero 70 mm above the face the container stands on).
                 "LinearAxisOrigin": RelativeCoordinate(
                     id_short="LinearAxisOrigin", display_name={"en": "Needle axis origin"},
                     supplemental_semantic_ids=[f"{LAB}AxisOrigin"],
-                    RelativeTo=CoordinateRelativeTo(value=ModelReference(key=TRANSFER_POINT)),
+                    RelativeTo=CoordinateRelativeTo(value=ModelReference(key=FILL_POINT)),
                     Z=CoordinateZ(value="70.0")),
             }),
             "LinearAxis": TimeSeriesCollection(
@@ -821,12 +814,12 @@ def filling_module() -> Module:
                     "Live": DmpLinkedSegment(InfluxDb2Target=InfluxDb2Target(Measurement="filling_weight"))}),
             ),
         }), Knowledge=Knowledge(variable={
-            # What is known of the module: who it serves, and where its transfer point is in the line's frame
-            # (observed: the TransferPoint mapping above sinks it, so a query can tell whether a shuttle is at it;
+            # What is known of the module: who it serves, and where its fill point is in the line's frame
+            # (observed: the Fill mapping above sinks it, so a query can tell whether a shuttle is at it;
             # D36). The module reports no process queue, so who it serves is asserted by the tree that occupies it
             # until it does (plan, open question 24).
             "OccupiedBy": StateVariable.own(f"{LAB}OccupiedBy"),
-            **{f"TransferPoint{axis}": StateVariable.about(f"{LAB}Absolute{axis}", ModelReference(key=TRANSFER_POINT))
+            **{f"Fill{axis}": StateVariable.about(f"{LAB}Absolute{axis}", ModelReference(key=FILL_POINT))
                for axis in ("X", "Y")},
         })),
 

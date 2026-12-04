@@ -1152,39 +1152,6 @@
                           "description": [
                             {
                               "language": "en",
-                              "text": "A transfer point."
-                            }
-                          ],
-                          "displayName": [
-                            {
-                              "language": "en",
-                              "text": "Transfer point"
-                            }
-                          ],
-                          "modelType": "ReferenceElement",
-                          "semanticId": {
-                            "keys": [
-                              {
-                                "type": "GlobalReference",
-                                "value": "https://smartproductionlab.aau.dk/execution/Subject/1/0"
-                              }
-                            ],
-                            "type": "ExternalReference"
-                          },
-                          "value": {
-                            "keys": [
-                              {
-                                "type": "GlobalReference",
-                                "value": "https://smartproductionlab.aau.dk/semantics/TransferPoint"
-                              }
-                            ],
-                            "type": "ExternalReference"
-                          }
-                        },
-                        {
-                          "description": [
-                            {
-                              "language": "en",
                               "text": "A carrier."
                             }
                           ],
@@ -1325,246 +1292,6 @@
                               "description": [
                                 {
                                   "language": "en",
-                                  "text": "Shuttle at the transfer point"
-                                }
-                              ],
-                              "displayName": [
-                                {
-                                  "language": "en",
-                                  "text": "Equals"
-                                }
-                              ],
-                              "idShort": "Term_00",
-                              "modelType": "SubmodelElementCollection",
-                              "qualifiers": [
-                                {
-                                  "kind": "TemplateQualifier",
-                                  "semanticId": {
-                                    "keys": [
-                                      {
-                                        "type": "GlobalReference",
-                                        "value": "https://admin-shell.io/SubmodelTemplates/Cardinality/1/0"
-                                      }
-                                    ],
-                                    "type": "ExternalReference"
-                                  },
-                                  "type": "SMT/Cardinality",
-                                  "value": "ZeroToOne",
-                                  "valueType": "xs:string"
-                                }
-                              ],
-                              "semanticId": {
-                                "keys": [
-                                  {
-                                    "type": "GlobalReference",
-                                    "value": "https://smartproductionlab.aau.dk/execution/Relation/1/0"
-                                  }
-                                ],
-                                "type": "ExternalReference"
-                              },
-                              "supplementalSemanticIds": [
-                                {
-                                  "keys": [
-                                    {
-                                      "type": "GlobalReference",
-                                      "value": "http://www.openmath.org/cd/relation1#eq"
-                                    }
-                                  ],
-                                  "type": "ExternalReference"
-                                }
-                              ],
-                              "value": [
-                                {
-                                  "displayName": [
-                                    {
-                                      "language": "en",
-                                      "text": "Location"
-                                    }
-                                  ],
-                                  "idShort": "Term_00",
-                                  "modelType": "SubmodelElementCollection",
-                                  "qualifiers": [
-                                    {
-                                      "kind": "TemplateQualifier",
-                                      "semanticId": {
-                                        "keys": [
-                                          {
-                                            "type": "GlobalReference",
-                                            "value": "https://admin-shell.io/SubmodelTemplates/Cardinality/1/0"
-                                          }
-                                        ],
-                                        "type": "ExternalReference"
-                                      },
-                                      "type": "SMT/Cardinality",
-                                      "value": "ZeroToOne",
-                                      "valueType": "xs:string"
-                                    }
-                                  ],
-                                  "semanticId": {
-                                    "keys": [
-                                      {
-                                        "type": "GlobalReference",
-                                        "value": "https://smartproductionlab.aau.dk/execution/Fluent/1/0"
-                                      }
-                                    ],
-                                    "type": "ExternalReference"
-                                  },
-                                  "supplementalSemanticIds": [
-                                    {
-                                      "keys": [
-                                        {
-                                          "type": "GlobalReference",
-                                          "value": "https://smartproductionlab.aau.dk/semantics/Location"
-                                        }
-                                      ],
-                                      "type": "ExternalReference"
-                                    }
-                                  ],
-                                  "value": [
-                                    {
-                                      "description": [
-                                        {
-                                          "language": "en",
-                                          "text": "The subject whose property the Fluent is about: an item of Subjects."
-                                        }
-                                      ],
-                                      "displayName": [
-                                        {
-                                          "language": "en",
-                                          "text": "Delivering shuttle"
-                                        }
-                                      ],
-                                      "idShort": "Subject",
-                                      "modelType": "ReferenceElement",
-                                      "qualifiers": [
-                                        {
-                                          "kind": "TemplateQualifier",
-                                          "semanticId": {
-                                            "keys": [
-                                              {
-                                                "type": "GlobalReference",
-                                                "value": "https://admin-shell.io/SubmodelTemplates/Cardinality/1/0"
-                                              }
-                                            ],
-                                            "type": "ExternalReference"
-                                          },
-                                          "type": "SMT/Cardinality",
-                                          "value": "ZeroToOne",
-                                          "valueType": "xs:string"
-                                        }
-                                      ],
-                                      "semanticId": {
-                                        "keys": [
-                                          {
-                                            "type": "GlobalReference",
-                                            "value": "https://smartproductionlab.aau.dk/execution/Term/Subject/1/0"
-                                          }
-                                        ],
-                                        "type": "ExternalReference"
-                                      },
-                                      "value": {
-                                        "keys": [
-                                          {
-                                            "type": "Submodel",
-                                            "value": "https://smartproductionlab.aau.dk/aas/types/DispensingStation/submodels/CapabilityDescription"
-                                          },
-                                          {
-                                            "type": "SubmodelElementCollection",
-                                            "value": "ModuleControl"
-                                          },
-                                          {
-                                            "type": "SubmodelElementCollection",
-                                            "value": "Occupying"
-                                          },
-                                          {
-                                            "type": "SubmodelElementCollection",
-                                            "value": "CapabilityRelations"
-                                          },
-                                          {
-                                            "type": "SubmodelElementList",
-                                            "value": "Subjects"
-                                          },
-                                          {
-                                            "type": "ReferenceElement",
-                                            "value": "2"
-                                          }
-                                        ],
-                                        "type": "ModelReference"
-                                      }
-                                    }
-                                  ]
-                                },
-                                {
-                                  "displayName": [
-                                    {
-                                      "language": "en",
-                                      "text": "Transfer point"
-                                    }
-                                  ],
-                                  "idShort": "Term_01",
-                                  "modelType": "ReferenceElement",
-                                  "qualifiers": [
-                                    {
-                                      "kind": "TemplateQualifier",
-                                      "semanticId": {
-                                        "keys": [
-                                          {
-                                            "type": "GlobalReference",
-                                            "value": "https://admin-shell.io/SubmodelTemplates/Cardinality/1/0"
-                                          }
-                                        ],
-                                        "type": "ExternalReference"
-                                      },
-                                      "type": "SMT/Cardinality",
-                                      "value": "ZeroToOne",
-                                      "valueType": "xs:string"
-                                    }
-                                  ],
-                                  "semanticId": {
-                                    "keys": [
-                                      {
-                                        "type": "GlobalReference",
-                                        "value": "https://smartproductionlab.aau.dk/execution/Term/ValueReference/1/0"
-                                      }
-                                    ],
-                                    "type": "ExternalReference"
-                                  },
-                                  "value": {
-                                    "keys": [
-                                      {
-                                        "type": "Submodel",
-                                        "value": "https://smartproductionlab.aau.dk/aas/types/DispensingStation/submodels/CapabilityDescription"
-                                      },
-                                      {
-                                        "type": "SubmodelElementCollection",
-                                        "value": "ModuleControl"
-                                      },
-                                      {
-                                        "type": "SubmodelElementCollection",
-                                        "value": "Occupying"
-                                      },
-                                      {
-                                        "type": "SubmodelElementCollection",
-                                        "value": "CapabilityRelations"
-                                      },
-                                      {
-                                        "type": "SubmodelElementList",
-                                        "value": "Subjects"
-                                      },
-                                      {
-                                        "type": "ReferenceElement",
-                                        "value": "1"
-                                      }
-                                    ],
-                                    "type": "ModelReference"
-                                  }
-                                }
-                              ]
-                            },
-                            {
-                              "description": [
-                                {
-                                  "language": "en",
                                   "text": "Unit on the shuttle"
                                 }
                               ],
@@ -1574,7 +1301,7 @@
                                   "text": "Equals"
                                 }
                               ],
-                              "idShort": "Term_01",
+                              "idShort": "Term_00",
                               "modelType": "SubmodelElementCollection",
                               "qualifiers": [
                                 {
@@ -1726,7 +1453,7 @@
                                           },
                                           {
                                             "type": "ReferenceElement",
-                                            "value": "3"
+                                            "value": "2"
                                           }
                                         ],
                                         "type": "ModelReference"
@@ -1793,7 +1520,7 @@
                                       },
                                       {
                                         "type": "ReferenceElement",
-                                        "value": "2"
+                                        "value": "1"
                                       }
                                     ],
                                     "type": "ModelReference"
@@ -2042,7 +1769,7 @@
                                           },
                                           {
                                             "type": "ReferenceElement",
-                                            "value": "3"
+                                            "value": "2"
                                           }
                                         ],
                                         "type": "ModelReference"
@@ -2349,7 +2076,7 @@
                                       },
                                       {
                                         "type": "ReferenceElement",
-                                        "value": "3"
+                                        "value": "2"
                                       }
                                     ],
                                     "type": "ModelReference"
@@ -2611,7 +2338,7 @@
                                       },
                                       {
                                         "type": "ReferenceElement",
-                                        "value": "3"
+                                        "value": "2"
                                       }
                                     ],
                                     "type": "ModelReference"
@@ -3004,39 +2731,6 @@
                           "description": [
                             {
                               "language": "en",
-                              "text": "A transfer point."
-                            }
-                          ],
-                          "displayName": [
-                            {
-                              "language": "en",
-                              "text": "Transfer point"
-                            }
-                          ],
-                          "modelType": "ReferenceElement",
-                          "semanticId": {
-                            "keys": [
-                              {
-                                "type": "GlobalReference",
-                                "value": "https://smartproductionlab.aau.dk/execution/Subject/1/0"
-                              }
-                            ],
-                            "type": "ExternalReference"
-                          },
-                          "value": {
-                            "keys": [
-                              {
-                                "type": "GlobalReference",
-                                "value": "https://smartproductionlab.aau.dk/semantics/TransferPoint"
-                              }
-                            ],
-                            "type": "ExternalReference"
-                          }
-                        },
-                        {
-                          "description": [
-                            {
-                              "language": "en",
                               "text": "A carrier."
                             }
                           ],
@@ -3177,246 +2871,6 @@
                               "description": [
                                 {
                                   "language": "en",
-                                  "text": "Shuttle at the transfer point"
-                                }
-                              ],
-                              "displayName": [
-                                {
-                                  "language": "en",
-                                  "text": "Equals"
-                                }
-                              ],
-                              "idShort": "Term_00",
-                              "modelType": "SubmodelElementCollection",
-                              "qualifiers": [
-                                {
-                                  "kind": "TemplateQualifier",
-                                  "semanticId": {
-                                    "keys": [
-                                      {
-                                        "type": "GlobalReference",
-                                        "value": "https://admin-shell.io/SubmodelTemplates/Cardinality/1/0"
-                                      }
-                                    ],
-                                    "type": "ExternalReference"
-                                  },
-                                  "type": "SMT/Cardinality",
-                                  "value": "ZeroToOne",
-                                  "valueType": "xs:string"
-                                }
-                              ],
-                              "semanticId": {
-                                "keys": [
-                                  {
-                                    "type": "GlobalReference",
-                                    "value": "https://smartproductionlab.aau.dk/execution/Relation/1/0"
-                                  }
-                                ],
-                                "type": "ExternalReference"
-                              },
-                              "supplementalSemanticIds": [
-                                {
-                                  "keys": [
-                                    {
-                                      "type": "GlobalReference",
-                                      "value": "http://www.openmath.org/cd/relation1#eq"
-                                    }
-                                  ],
-                                  "type": "ExternalReference"
-                                }
-                              ],
-                              "value": [
-                                {
-                                  "displayName": [
-                                    {
-                                      "language": "en",
-                                      "text": "Location"
-                                    }
-                                  ],
-                                  "idShort": "Term_00",
-                                  "modelType": "SubmodelElementCollection",
-                                  "qualifiers": [
-                                    {
-                                      "kind": "TemplateQualifier",
-                                      "semanticId": {
-                                        "keys": [
-                                          {
-                                            "type": "GlobalReference",
-                                            "value": "https://admin-shell.io/SubmodelTemplates/Cardinality/1/0"
-                                          }
-                                        ],
-                                        "type": "ExternalReference"
-                                      },
-                                      "type": "SMT/Cardinality",
-                                      "value": "ZeroToOne",
-                                      "valueType": "xs:string"
-                                    }
-                                  ],
-                                  "semanticId": {
-                                    "keys": [
-                                      {
-                                        "type": "GlobalReference",
-                                        "value": "https://smartproductionlab.aau.dk/execution/Fluent/1/0"
-                                      }
-                                    ],
-                                    "type": "ExternalReference"
-                                  },
-                                  "supplementalSemanticIds": [
-                                    {
-                                      "keys": [
-                                        {
-                                          "type": "GlobalReference",
-                                          "value": "https://smartproductionlab.aau.dk/semantics/Location"
-                                        }
-                                      ],
-                                      "type": "ExternalReference"
-                                    }
-                                  ],
-                                  "value": [
-                                    {
-                                      "description": [
-                                        {
-                                          "language": "en",
-                                          "text": "The subject whose property the Fluent is about: an item of Subjects."
-                                        }
-                                      ],
-                                      "displayName": [
-                                        {
-                                          "language": "en",
-                                          "text": "Collecting shuttle"
-                                        }
-                                      ],
-                                      "idShort": "Subject",
-                                      "modelType": "ReferenceElement",
-                                      "qualifiers": [
-                                        {
-                                          "kind": "TemplateQualifier",
-                                          "semanticId": {
-                                            "keys": [
-                                              {
-                                                "type": "GlobalReference",
-                                                "value": "https://admin-shell.io/SubmodelTemplates/Cardinality/1/0"
-                                              }
-                                            ],
-                                            "type": "ExternalReference"
-                                          },
-                                          "type": "SMT/Cardinality",
-                                          "value": "ZeroToOne",
-                                          "valueType": "xs:string"
-                                        }
-                                      ],
-                                      "semanticId": {
-                                        "keys": [
-                                          {
-                                            "type": "GlobalReference",
-                                            "value": "https://smartproductionlab.aau.dk/execution/Term/Subject/1/0"
-                                          }
-                                        ],
-                                        "type": "ExternalReference"
-                                      },
-                                      "value": {
-                                        "keys": [
-                                          {
-                                            "type": "Submodel",
-                                            "value": "https://smartproductionlab.aau.dk/aas/types/DispensingStation/submodels/CapabilityDescription"
-                                          },
-                                          {
-                                            "type": "SubmodelElementCollection",
-                                            "value": "ModuleControl"
-                                          },
-                                          {
-                                            "type": "SubmodelElementCollection",
-                                            "value": "Releasing"
-                                          },
-                                          {
-                                            "type": "SubmodelElementCollection",
-                                            "value": "CapabilityRelations"
-                                          },
-                                          {
-                                            "type": "SubmodelElementList",
-                                            "value": "Subjects"
-                                          },
-                                          {
-                                            "type": "ReferenceElement",
-                                            "value": "2"
-                                          }
-                                        ],
-                                        "type": "ModelReference"
-                                      }
-                                    }
-                                  ]
-                                },
-                                {
-                                  "displayName": [
-                                    {
-                                      "language": "en",
-                                      "text": "Transfer point"
-                                    }
-                                  ],
-                                  "idShort": "Term_01",
-                                  "modelType": "ReferenceElement",
-                                  "qualifiers": [
-                                    {
-                                      "kind": "TemplateQualifier",
-                                      "semanticId": {
-                                        "keys": [
-                                          {
-                                            "type": "GlobalReference",
-                                            "value": "https://admin-shell.io/SubmodelTemplates/Cardinality/1/0"
-                                          }
-                                        ],
-                                        "type": "ExternalReference"
-                                      },
-                                      "type": "SMT/Cardinality",
-                                      "value": "ZeroToOne",
-                                      "valueType": "xs:string"
-                                    }
-                                  ],
-                                  "semanticId": {
-                                    "keys": [
-                                      {
-                                        "type": "GlobalReference",
-                                        "value": "https://smartproductionlab.aau.dk/execution/Term/ValueReference/1/0"
-                                      }
-                                    ],
-                                    "type": "ExternalReference"
-                                  },
-                                  "value": {
-                                    "keys": [
-                                      {
-                                        "type": "Submodel",
-                                        "value": "https://smartproductionlab.aau.dk/aas/types/DispensingStation/submodels/CapabilityDescription"
-                                      },
-                                      {
-                                        "type": "SubmodelElementCollection",
-                                        "value": "ModuleControl"
-                                      },
-                                      {
-                                        "type": "SubmodelElementCollection",
-                                        "value": "Releasing"
-                                      },
-                                      {
-                                        "type": "SubmodelElementCollection",
-                                        "value": "CapabilityRelations"
-                                      },
-                                      {
-                                        "type": "SubmodelElementList",
-                                        "value": "Subjects"
-                                      },
-                                      {
-                                        "type": "ReferenceElement",
-                                        "value": "1"
-                                      }
-                                    ],
-                                    "type": "ModelReference"
-                                  }
-                                }
-                              ]
-                            },
-                            {
-                              "description": [
-                                {
-                                  "language": "en",
                                   "text": "Unit held here"
                                 }
                               ],
@@ -3426,7 +2880,7 @@
                                   "text": "Equals"
                                 }
                               ],
-                              "idShort": "Term_01",
+                              "idShort": "Term_00",
                               "modelType": "SubmodelElementCollection",
                               "qualifiers": [
                                 {
@@ -3578,7 +3032,7 @@
                                           },
                                           {
                                             "type": "ReferenceElement",
-                                            "value": "3"
+                                            "value": "2"
                                           }
                                         ],
                                         "type": "ModelReference"
@@ -3666,7 +3120,7 @@
                                   "text": "Equals"
                                 }
                               ],
-                              "idShort": "Term_02",
+                              "idShort": "Term_01",
                               "modelType": "SubmodelElementCollection",
                               "qualifiers": [
                                 {
@@ -3885,7 +3339,7 @@
                                       },
                                       {
                                         "type": "ReferenceElement",
-                                        "value": "3"
+                                        "value": "2"
                                       }
                                     ],
                                     "type": "ModelReference"
@@ -4134,7 +3588,7 @@
                                           },
                                           {
                                             "type": "ReferenceElement",
-                                            "value": "3"
+                                            "value": "2"
                                           }
                                         ],
                                         "type": "ModelReference"
@@ -4201,7 +3655,7 @@
                                       },
                                       {
                                         "type": "ReferenceElement",
-                                        "value": "2"
+                                        "value": "1"
                                       }
                                     ],
                                     "type": "ModelReference"
@@ -4638,7 +4092,7 @@
                                       },
                                       {
                                         "type": "ReferenceElement",
-                                        "value": "3"
+                                        "value": "2"
                                       }
                                     ],
                                     "type": "ModelReference"

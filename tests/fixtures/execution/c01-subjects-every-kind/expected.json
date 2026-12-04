@@ -12,7 +12,7 @@
         },
         {"name": "Unit being filled", "standsFor": "https://smartproductionlab.aau.dk/aas/types/LiquidProduct"},
         {"name": "Delivering shuttle", "standsFor": "https://smartproductionlab.aau.dk/aas/types/Shuttle"},
-        {"name": "Target place", "standsFor": "lab:TransferPoint"},
+        {"name": "Target place", "standsFor": "lab:ProcessingPoint"},
         {"name": "Required fill volume", "requirement": "lab:FillVolume"}
       ],
       "pre": [

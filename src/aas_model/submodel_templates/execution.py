@@ -146,12 +146,13 @@ class CarrierSubject(ExecutionSubject):
 
 
 class PlaceSubject(ExecutionSubject):
-    """A place a shuttle stops at to hand a container over, known only at run time: what it stands for is a
-    transfer point (``lab:TransferPoint``, the meaning of such a coordinate in a module's Coordinates), so a module's
-    base or mount is no place to send a shuttle to; which transfer point it is, the behaviour tree binds as the
-    planner chose."""
-    description: str = "A transfer point."
-    value: ExternalReference = ExternalReference(key=(Key(type_="GlobalReference", value=f"{LAB}TransferPoint"),))
+    """A place a shuttle is sent to, known only at run time: what it stands for is a processing point
+    (``lab:ProcessingPoint``, the meaning of such a coordinate in a module's Coordinates: where the module's process acts
+    on the container), so a module's base or mount is no place to send a shuttle to; which point it is, the behaviour tree
+    binds as the planner chose. A transfer point is no target since vocabulary 0.17: the planar table queues the moves to
+    a station's points itself."""
+    description: str = "A processing point."
+    value: ExternalReference = ExternalReference(key=(Key(type_="GlobalReference", value=f"{LAB}ProcessingPoint"),))
 
 
 class RequirementSubject(ExecutionSubject):

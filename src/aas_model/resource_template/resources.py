@@ -355,7 +355,7 @@ class PlanarShuttle(Shuttle):
     derived_from: str = f"{TYPE_AAS}PlanarShuttle"
     # A move takes the shuttle to a place: the shuttle is at that place when it ends. Where a unit it carries is
     # follows from custody (the unit is held by the shuttle), so the unit takes no part. The place is a coordinate
-    # of the line (a module's TransferPoint); the pose the device is sent to is that place's, in the table's frame.
+    # of the line (a module's ProcessingPoint); the pose the device is sent to is that place's, in the table's frame.
     capability_description: ModuleCapabilityDescription = OperationalCapabilityDescription(
         id_short="CapabilityDescription",
         CapabilitySet={

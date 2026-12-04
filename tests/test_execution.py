@@ -90,7 +90,7 @@ def test_module_control_states_what_it_needs_and_changes_in_its_relations():
     store = build_from_model(RESOURCE_FACTORIES["dispensingStation"]())
     relations = _capability_description(store).get_referable([MODULE_CONTROL, "Occupying", "CapabilityRelations"])
     pre = {t.description["en"]: t for t in relations.get_referable(["ConditionSet", "Pre"]).value}
-    assert set(pre) == {"Shuttle at the transfer point", "Unit on the shuttle"}         # the queue arbitrates
+    assert set(pre) == {"Unit on the shuttle"}         # where the shuttle stands is the planar controller's (it queues)
     held = pre["Unit on the shuttle"]                                                   # generated: each node its own name
     assert [held.display_name["en"], held.get_referable("Term_00").display_name["en"],
             held.get_referable(["Term_00", "Subject"]).display_name["en"], held.get_referable("Term_01").display_name["en"]] == [
@@ -159,7 +159,7 @@ def test_a_shuttle_move_takes_the_shuttle_to_a_place_the_call_names():
     relations = container.CapabilityRelations
     shuttle, place = relations.Subjects.value
     assert [s.display_name["en"] for s in (shuttle, place)] == ["This shuttle", "Target place"]
-    assert place.value.type_ == "ExternalReference" and place.value.key[0].value == f"{LAB}TransferPoint"
+    assert place.value.type_ == "ExternalReference" and place.value.key[0].value == f"{LAB}ProcessingPoint"
     (end,) = relations.EffectSet.End.term.values()
     assert (operator_name(end), end.Term_00.supplemental_semantic_ids) == ("assign", [f"{LAB}Location"])
     assert [k.value for k in end.Term_00.Subject.value.key[-2:]] == ["Subjects", "0"]
@@ -174,11 +174,11 @@ def test_a_shuttle_move_takes_the_shuttle_to_a_place_the_call_names():
     assert [k.value for k in sent["X"].Fluent.Subject.value.key[-2:]] == ["Subjects", "1"]
 
 
-def test_the_filling_modules_transfer_point_is_a_place_a_shuttle_can_be_sent_to():
-    """What a planner grounds the Target place with: a coordinate of the line, here the filling module's
-    TransferPoint, relative to the module's base."""
+def test_the_filling_modules_fill_point_is_a_place_a_shuttle_can_be_sent_to():
+    """What a planner grounds the Target place with: a coordinate of the line, here the filling module's Fill point (a
+    processing point), relative to the module's base."""
     from aas_model.resource_instances.modules import MODULE_FACTORIES
-    from aas_model.resource_instances.modules.filling_module import TRANSFER_POINT
+    from aas_model.resource_instances.modules.filling_module import FILL_POINT
     from aas_model.submodel_templates.coordinates import VAR_COORDINATE
     from aas_pydantic import ModelReference
     from aas_pydantic.convert_pydantic_model import _make_basyx_reference
@@ -187,9 +187,9 @@ def test_the_filling_modules_transfer_point_is_a_place_a_shuttle_can_be_sent_to(
     for factory in (MODULE_FACTORIES["fillingModule"], RESOURCE_FACTORIES["planarShuttle1"]):
         for identifiable in build_from_model(factory()):
             store.add(identifiable)
-    point = _make_basyx_reference(ModelReference(key=TRANSFER_POINT)).resolve(store)
+    point = _make_basyx_reference(ModelReference(key=FILL_POINT)).resolve(store)
     assert point.semantic_id.key[0].value == VAR_COORDINATE
-    assert point.supplemental_semantic_id[0].key[0].value == f"{LAB}TransferPoint"   # what a place subject is
+    assert point.supplemental_semantic_id[0].key[0].value == f"{LAB}ProcessingPoint"   # what a place subject is
     assert point.get_referable("RelativeTo").value.resolve(store).id_short == "ModuleBase"
 
 

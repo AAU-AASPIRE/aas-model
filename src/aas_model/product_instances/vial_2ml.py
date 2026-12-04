@@ -224,6 +224,10 @@ def vial_2ml() -> LiquidProduct:
                             min="0.0", max="0.1", value_type="xs:double",
                             supplemental_semantic_ids=[f"{LAB}AbsoluteFillError"],
                             qualifiers=[Qualifier(type_="Unit", value=ML, kind="ConceptQualifier")])}),
+                        # The liquid's density: what turns the weighed fill into its volume (vocabulary 0.17).
+                        "Density": StatedProperty(PropertyProperty={"Value": PropertyProperty(
+                            value="1.0", value_type="xs:double", supplemental_semantic_ids=[f"{LAB}Density"],
+                            qualifiers=[Qualifier(type_="Unit", value="g/mL", kind="ConceptQualifier")])}),
                         # The result a filled vial is checked against: what its weight may be (2.0 mL of a liquid of
                         # density 1.0 g/mL, at most 0.1 mL off). A planner classifies the measured FillWeight against
                         # it (FillResult: in or out of tolerance), the outcomes its plan branches on (D23).

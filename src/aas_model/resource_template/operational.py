@@ -64,7 +64,7 @@ from aas_model.submodel_templates.skills import (
 )
 from aas_model.submodel_templates.variables import LogGroup, StateGroup, Variables
 from aas_model.submodel_templates.execution import (
-    CarrierSubject, condition, ConditionSet, effect, EffectSet, EndTerms, ExecutionDuration, PlaceSubject, PreTerms,
+    CarrierSubject, condition, ConditionSet, effect, EffectSet, EndTerms, ExecutionDuration, PreTerms,
     SelfSubject, Subjects, TermValue, UnitSubject,
 )
 from aas_model.resource_template.calls import packml_call
@@ -155,14 +155,13 @@ class OperationalVariables(Variables):
 # ── Capabilities: what Occupy and Release need and change ───────────────────
 
 class ModuleControlCapabilities(ModuleCapabilitySet):
-    """Occupying (Occupy) and Releasing (Release): the device takes a unit off the
-    shuttle at its transfer point, or puts it back on one. Custody (HeldBy, asserted: the unit's) moves between the
-    shuttle and the device; who the device serves (OccupiedBy, observed: the head of its process queue) is the unit
-    until it is released. The station's queue makes one unit wait for another, so occupying needs no free device.
-
-    The transfer point is the device's own coordinate: an instance that declares it binds the subject to it (a
-    ModelReference), as the filling module does; until then it is a place, bound at run time. Both calls carry the
-    unit's uuid (the Call), the claim the station queues."""
+    """Occupying (Occupy) and Releasing (Release): the device takes a unit off the shuttle, or puts it back on one.
+    Custody (HeldBy, asserted: the unit's) moves between the shuttle and the device; who the device serves (OccupiedBy,
+    observed: the head of its process queue) is the unit until it is released. The station's queue makes one unit wait
+    for another, so occupying needs no free device. Where the unit has to be is said by the capability that works on it
+    (a Pre on the Location of the shuttle holding it, at one of the device's processing points), not here: the planar
+    table queues a shuttle's move to a station's points (vocabulary 0.17). Both calls carry the unit's uuid (the Call),
+    the claim the station queues."""
     CapabilityContainer: Dict[str, ModuleCapabilityContainer] = {
         "Occupying": ModuleCapabilityContainer(
             Capability=Capability(supplemental_semantic_ids=[f"{LAB}Occupying"]),
@@ -172,26 +171,22 @@ class ModuleControlCapabilities(ModuleCapabilitySet):
                 )},
                 Subjects=Subjects(value=[
                     SelfSubject(display_name={"en": "This device"}),
-                    PlaceSubject(display_name={"en": "Transfer point"}),
                     CarrierSubject(display_name={"en": "Delivering shuttle"}),
                     UnitSubject(display_name={"en": "Unit received"}),
                 ]),
                 ConditionSet=ConditionSet(Pre=PreTerms(term={
-                    "Term_00": condition(f"{LAB}Location", subject_ref(MODULE_CONTROL, "Occupying", 2), "eq",
+                    "Term_00": condition(f"{LAB}HeldBy", subject_ref(MODULE_CONTROL, "Occupying", 2), "eq",
                                          subject_ref(MODULE_CONTROL, "Occupying", 1),
-                                         description="Shuttle at the transfer point"),
-                    "Term_01": condition(f"{LAB}HeldBy", subject_ref(MODULE_CONTROL, "Occupying", 3), "eq",
-                                         subject_ref(MODULE_CONTROL, "Occupying", 2),
                                          description="Unit on the shuttle"),
                 })),
                 EffectSet=EffectSet(End=EndTerms(term={
-                    "Term_00": effect(f"{LAB}HeldBy", subject_ref(MODULE_CONTROL, "Occupying", 3), "assign",
+                    "Term_00": effect(f"{LAB}HeldBy", subject_ref(MODULE_CONTROL, "Occupying", 2), "assign",
                                       subject_ref(MODULE_CONTROL, "Occupying", 0), description="Unit held here"),
                     "Term_01": effect(f"{LAB}OccupiedBy", subject_ref(MODULE_CONTROL, "Occupying", 0), "assign",
-                                      subject_ref(MODULE_CONTROL, "Occupying", 3), description="Serves the unit"),
+                                      subject_ref(MODULE_CONTROL, "Occupying", 2), description="Serves the unit"),
                 })),
                 Duration=ExecutionDuration(Value=TermValue(value="2.0", value_type="xs:double")),   # nominal, s
-                Call=packml_call("Occupy", {"Uuid": subject_ref(MODULE_CONTROL, "Occupying", 3)}),
+                Call=packml_call("Occupy", {"Uuid": subject_ref(MODULE_CONTROL, "Occupying", 2)}),
             ),
         ),
         "Releasing": ModuleCapabilityContainer(
@@ -202,27 +197,23 @@ class ModuleControlCapabilities(ModuleCapabilitySet):
                 )},
                 Subjects=Subjects(value=[
                     SelfSubject(display_name={"en": "This device"}),
-                    PlaceSubject(display_name={"en": "Transfer point"}),
                     CarrierSubject(display_name={"en": "Collecting shuttle"}),
                     UnitSubject(display_name={"en": "Unit released"}),
                 ]),
                 ConditionSet=ConditionSet(Pre=PreTerms(term={
-                    "Term_00": condition(f"{LAB}Location", subject_ref(MODULE_CONTROL, "Releasing", 2), "eq",
-                                         subject_ref(MODULE_CONTROL, "Releasing", 1),
-                                         description="Shuttle at the transfer point"),
-                    "Term_01": condition(f"{LAB}HeldBy", subject_ref(MODULE_CONTROL, "Releasing", 3), "eq",
+                    "Term_00": condition(f"{LAB}HeldBy", subject_ref(MODULE_CONTROL, "Releasing", 2), "eq",
                                          subject_ref(MODULE_CONTROL, "Releasing", 0), description="Unit held here"),
-                    "Term_02": condition(f"{LAB}OccupiedBy", subject_ref(MODULE_CONTROL, "Releasing", 0), "eq",
-                                         subject_ref(MODULE_CONTROL, "Releasing", 3), description="Serves the unit"),
+                    "Term_01": condition(f"{LAB}OccupiedBy", subject_ref(MODULE_CONTROL, "Releasing", 0), "eq",
+                                         subject_ref(MODULE_CONTROL, "Releasing", 2), description="Serves the unit"),
                 })),
                 EffectSet=EffectSet(End=EndTerms(term={
-                    "Term_00": effect(f"{LAB}HeldBy", subject_ref(MODULE_CONTROL, "Releasing", 3), "assign",
-                                      subject_ref(MODULE_CONTROL, "Releasing", 2), description="Unit on the shuttle"),
+                    "Term_00": effect(f"{LAB}HeldBy", subject_ref(MODULE_CONTROL, "Releasing", 2), "assign",
+                                      subject_ref(MODULE_CONTROL, "Releasing", 1), description="Unit on the shuttle"),
                     "Term_01": effect(f"{LAB}OccupiedBy", subject_ref(MODULE_CONTROL, "Releasing", 0), "clear",
                                       description="Free again"),
                 })),
                 Duration=ExecutionDuration(Value=TermValue(value="2.0", value_type="xs:double")),   # nominal, s
-                Call=packml_call("Release", {"Uuid": subject_ref(MODULE_CONTROL, "Releasing", 3)}),
+                Call=packml_call("Release", {"Uuid": subject_ref(MODULE_CONTROL, "Releasing", 2)}),
             ),
         ),
     }

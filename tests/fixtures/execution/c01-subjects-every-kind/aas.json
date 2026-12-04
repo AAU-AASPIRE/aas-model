@@ -373,7 +373,7 @@
                           "description": [
                             {
                               "language": "en",
-                              "text": "A transfer point."
+                              "text": "A processing point."
                             }
                           ],
                           "displayName": [
@@ -396,7 +396,7 @@
                             "keys": [
                               {
                                 "type": "GlobalReference",
-                                "value": "https://smartproductionlab.aau.dk/semantics/TransferPoint"
+                                "value": "https://smartproductionlab.aau.dk/semantics/ProcessingPoint"
                               }
                             ],
                             "type": "ExternalReference"

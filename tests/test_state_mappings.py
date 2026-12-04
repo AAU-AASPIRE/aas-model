@@ -102,10 +102,10 @@ def test_a_shuttle_sinks_its_reported_position_beside_the_series_row():
     assert (out["X"], out["Y"]) == (240.0, 660.0) and out["Live"]["yaw"] == 0.5
 
 
-def test_the_transfer_points_position_is_composed_with_its_base():
+def test_the_fill_points_position_is_composed_with_its_base():
     """Base at (240, 720) turned by 180°, the point 60 mm along the base's Y: (240, 660) in the line's frame, the
     pose MoveToPosition's call sends a shuttle to."""
-    mapping = _mapping(dict(_stores())["fillingModule"], "TransferPointX")
+    mapping = _mapping(dict(_stores())["fillingModule"], "FillX")
     out = _transform(mapping, {"ModuleBase": {"X": "240.0", "Y": "720.0", "Yaw": "180.0"},
-                               "TransferPoint": {"Y": "60.0"}})
-    assert out["TransferPointX"] == pytest.approx(PLACE_X) and out["TransferPointY"] == pytest.approx(PLACE_Y)
+                               "Fill": {"Y": "60.0"}})
+    assert out["FillX"] == pytest.approx(PLACE_X) and out["FillY"] == pytest.approx(PLACE_Y)

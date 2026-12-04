@@ -325,8 +325,8 @@ def test_every_state_variable_is_typed_and_a_resources_names_its_subject():
 
 
 def test_places_and_shuttles_project_their_positions_and_location_is_derived():
-    """Linked projections (D36): the state store is one more sink of a mapping. The filling module's TransferPoint
-    mapping composes the coordinate with the base it is relative to into the transfer point's position; the shuttle's
+    """Linked projections (D36): the state store is one more sink of a mapping. The filling module's Fill
+    mapping composes the coordinate with the base it is relative to into the fill point's position; the shuttle's
     Location mapping sinks its reported position beside the series row, its station-state mapping who it serves. The
     shuttle's Location is derived from the positions by query, never sunk."""
     from aas_model.resource_instances import RESOURCE_FACTORIES
@@ -346,8 +346,8 @@ def test_places_and_shuttles_project_their_positions_and_location_is_derived():
         mapping = sunk[projected.id_short]
         sources = {s.get_referable("SourceId").value: s.get_referable("Source").value.resolve(store)
                    for s in mapping.get_referable("Sources").value}
-        assert {_meaning(c) for c in sources.values()} == {f"{LAB}TransferPoint", f"{LAB}ModuleBase"}
-        assert projected.get_referable("Subject").value.resolve(store) is sources["TransferPoint"]  # the place
+        assert {_meaning(c) for c in sources.values()} == {f"{LAB}ProcessingPoint", f"{LAB}ModuleBase"}
+        assert projected.get_referable("Subject").value.resolve(store) is sources["Fill"]  # the place
     own, sunk = variables(shuttle.id), _state_sinks(store, shuttle.id)
     def sink_ids(mapping) -> set:
         return {s.get_referable("SinkId").value for s in mapping.get_referable("Sinks").value}
@@ -369,7 +369,7 @@ def test_every_term_has_a_generated_display_name_and_says_what_it_states_in_its_
                     assert term.description and term.display_name["en"] in SYMBOL_LABELS.values()
                     assert term.get_referable("Term_00").display_name["en"] == _term_meaning(term).rsplit("/", 1)[-1]
                 terms += 1
-    assert terms == 30
+    assert terms == 28
 
 
 def test_display_names_are_generated_from_the_terms():
@@ -714,19 +714,20 @@ class _Ground:
 
 def test_a_shuttle_brings_a_vial_the_module_takes_it_and_fills_it():
     """The line's predicates chain: each step's preconditions are what the steps before made true, matched by the
-    properties' semantic ids and the subjects' identities. MoveToPosition puts the shuttle at the filling module's
-    transfer point; Occupying needs exactly that and the vial on the shuttle, and has the module serve it; Filling
-    needs the vial on that shuttle under the needle, served by the module (draft 10: custody stays at the shuttle)."""
+    properties' semantic ids and the subjects' identities. Occupying needs the vial on the shuttle and has the module
+    serve it, wherever the shuttle waits (the planar controller queues them); MoveToPosition puts the shuttle at the
+    filling module's Fill point; Filling needs the vial on that shuttle there, under the needle, served by the module
+    (draft 10: custody stays at the shuttle)."""
     from aas_model.resource_instances import RESOURCE_FACTORIES
     from aas_model.batch_instances.vial_2ml_batch import AAS_ID as BATCH
-    from aas_model.resource_instances.modules.filling_module import MODULE, TRANSFER_POINT
+    from aas_model.resource_instances.modules.filling_module import MODULE, FILL_POINT
     from aas_pydantic import ModelReference
 
     store = _store()
     shuttle = RESOURCE_FACTORIES["planarShuttle1"]()
     for identifiable in build_from_model(shuttle):
         store.add(identifiable)
-    vial, place = "urn:uuid:7f3a9c2e-5b1d-4e8a-9f60-2d4c8b1a0e57", _reference_key(ModelReference(key=TRANSFER_POINT))
+    vial, place = "urn:uuid:7f3a9c2e-5b1d-4e8a-9f60-2d4c8b1a0e57", _reference_key(ModelReference(key=FILL_POINT))
     state_initial = {(vial, f"{LAB}Weighed"): False}
     module = _submodel(store, MODULE, "CapabilityDescription")
     move = _submodel(store, shuttle.id, "CapabilityDescription").get_referable(["AuxiliaryCapabilities", "MoveToPosition"])
@@ -735,18 +736,17 @@ def test_a_shuttle_brings_a_vial_the_module_takes_it_and_fills_it():
 
     # Each call's Grounding: who the capability's subjects are, in their order (fixed ones as the model states them).
     occupying = module.get_referable(["ModuleControl", "Occupying"])
-    handover = [MODULE, place, shuttle.id, vial]
-    with pytest.raises(AssertionError, match="Shuttle at the transfer point"):
-        line.apply(occupying, handover)                                     # not there yet
-    with pytest.raises(AssertionError, match="Transfer point"):
-        line.apply(occupying, [MODULE, "elsewhere", shuttle.id, vial])      # a fixed subject given otherwise
-    line.apply(move, [shuttle.id, place])                                   # the shuttle drives to the module
-    assert state[(shuttle.id, f"{LAB}Location")] == place
+    handover = [MODULE, shuttle.id, vial]
     line.apply(occupying, handover)                                         # the module serves the vial
     assert state[(vial, f"{LAB}HeldBy")] == shuttle.id and state[(MODULE, f"{LAB}OccupiedBy")] == vial
     # Filling's subjects include what the vial requires (bound when the tree is built) and the shuttle holding it; the
     # reply chose the outcome.
     filling = [MODULE, vial, "vial:RequiredFillVolume", "vial:RequiredFillWeight", shuttle.id]
+    with pytest.raises(AssertionError, match="Shuttle under the needle"):
+        line.apply(module.get_referable(["OfferedCapabilities", "Filling"]), filling, {"Volume": 2.0, "Weight": 1.95},
+                   "InTolerance")                                           # not there yet
+    line.apply(move, [shuttle.id, place])                                   # the shuttle drives to the module
+    assert state[(shuttle.id, f"{LAB}Location")] == place
     line.apply(module.get_referable(["OfferedCapabilities", "Filling"]), filling, {"Volume": 2.0, "Weight": 1.95},
                "InTolerance")                                               # the call sent 2.0 mL; it answered 1.95 g
     assert state[(vial, f"{LAB}ContentVolume")] == 2.0 and state[(vial, f"{LAB}FillWeight")] == 1.95
@@ -775,7 +775,7 @@ def test_the_batch_names_its_product_how_many_and_the_goal_each_unit_is_to_reach
     (each,) = goal.get_referable("Subjects").value
     assert _is_unit(each) and each.display_name["en"] == "The unit"
     terms = list(goal.get_referable("Condition").value)
-    assert {_term_meaning(t) for t in terms} == {f"{LAB}ContentVolume", f"{LAB}Weighed"}
+    assert {_term_meaning(t) for t in terms} == {f"{LAB}ContentVolume", f"{LAB}Weighed", f"{LAB}FillResult"}
     assert all(_subject(store, t) is each for t in terms)
     assert _semantic_id(terms[1]) == EXECUTION_RELATION and terms[1].display_name["en"] == "Equals"     # no bare Fluent
     assert terms[1].get_referable("Term_01").value is True and terms[1].get_referable("Term_01").display_name["en"] == "True"
