@@ -1358,6 +1358,56 @@ The validator of the graph (4.14 step 5) reports these with section 11's codes, 
 | `graph.claim-twice` | error | no claim scope lies inside one of the same resource | 17.4 |
 | `graph.claim-narrow` | error | a Claim written in the graph covers the range the pass computes | 17.4 |
 
+The graph's reader reports the rules the graph alone decides: `graph.leaf`, `graph.precedes-siblings`, `graph.cycle`,
+`graph.guard-outcome` (the leaf is the first node or inside it), `graph.guard-condition` (the Guard is one of the node
+holding the edge, its terms valid), `graph.alternatives`, `graph.binding` and `graph.claim-twice`. The rest needs the
+resources' capabilities (an Outcome the bound capability has, an Until an effect can change) or the claim pass
+(`graph.claim-cross`, `graph.claim-narrow`), and is checked beside the reader.
+
+### 17.9 The canonical reading of the graph (fixtures, group G)
+
+What a reader must read from a ProcessStructure and the Bindings of its AAS, in the manner of section 15: idShort paths
+from the submodel, IRIs with their prefixes, keys absent where they do not apply, findings as section 15 has them.
+
+```json
+{
+  "graphs": {
+    "ProcessStructure": {
+      "aas": "https://smartproductionlab.aau.dk/aas/fixtures/g01-claims-and-outcome-guards",
+      "root": "ProcessStructure/EntryNode",
+      "nodes": {
+        "ProcessStructure/EntryNode/Scope": {
+          "kind": "composite",
+          "children": ["ProcessStructure/EntryNode/Scope/Module", "ProcessStructure/EntryNode/Scope/ToBad", "…"],
+          "edges": [
+            {"first": "ProcessStructure/EntryNode/Scope/Module", "second": "ProcessStructure/EntryNode/Scope/ToBad",
+             "outcome": "lab:OutOfTolerance", "leaf": "ProcessStructure/EntryNode/Scope/Module/Fill"},
+            {"first": "ProcessStructure/EntryNode/Scope/ToModule", "second": "ProcessStructure/EntryNode/Scope/Module"}
+          ],
+          "claim": {"candidates": ["https://…/shuttle1", "https://…/shuttle2"]}
+        },
+        "ProcessStructure/EntryNode/Scope/Module/Fill": {
+          "kind": "leaf", "capability": "lab:Filling", "binding": {"resource": "https://…/module"}
+        }
+      }
+    }
+  },
+  "findings": []
+}
+```
+
+- **graphs**: one per ProcessStructure, keyed by its submodel's idShort (by its id where two have the same); `aas` the
+  AAS holding it, `root` the EntryNode's path; **nodes** keyed by path, sorted.
+- A **node**: `kind` `leaf` (no sub-nodes) or `composite`; `children` their paths, sorted; `edges` the Precedes it holds,
+  sorted by idShort, each `first` and `second` (paths) and, guarded, `outcome` (the meaning, an IRI) with `leaf` (a path)
+  or `condition` (the path of the Guard); `guards` its Guards by idShort, each `{"subjects": […], "terms": […]}` read as a
+  capability's subjects and condition terms (section 15); `composition` `"alternatives"` only for Alternatives (All is the
+  default and absent); `claim` `{"resource": AAS id}` or `{"candidates": [AAS ids]}`; `repeat` with `count`, `countFrom`
+  (an identity, section 13) and `until` (as a Guard), each only where given; `onlyIf` `{"parameter": identity, "equals":
+  text}`; `capability` the meaning of a leaf's required capability; `binding` of a leaf `{"resource": AAS id}`,
+  `{"claim": path}` (the enclosing claim scope) or `{"candidates": [AAS ids]}`; `refines` an identity, `processType` an IRI.
+- **Invalid** fixtures (`g1n-graph-<code>`) hold `{"findings": [one finding]}` with a code of 17.8.
+
 ## 18. Left open (for later phases)
 
 | Question | What remains | Needed by |
