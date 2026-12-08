@@ -1,0 +1,130 @@
+{
+  "capabilities": {
+    "CapabilityDescription/ModuleControl/Occupying": {
+      "aas": "https://smartproductionlab.aau.dk/aas/fixtures/a19-implied-occupancy",
+      "meaning": "lab:Occupying",
+      "subjects": [
+        {
+          "name": "This module",
+          "fixed": "https://smartproductionlab.aau.dk/aas/fixtures/a19-implied-occupancy"
+        },
+        {
+          "name": "Unit received",
+          "standsFor": "https://smartproductionlab.aau.dk/aas/types/LiquidProduct"
+        }
+      ],
+      "pre": [],
+      "invariant": [],
+      "post": [],
+      "start": [],
+      "during": [],
+      "end": [
+        {
+          "effect": {
+            "op": "assign",
+            "args": [
+              {
+                "fluent": {
+                  "subject": {
+                    "subject": 0
+                  },
+                  "property": "lab:OccupiedBy"
+                }
+              },
+              {
+                "subject": 1
+              }
+            ]
+          }
+        }
+      ],
+      "duration": null,
+      "features": []
+    },
+    "CapabilityDescription/OfferedCapabilities/Filling": {
+      "aas": "https://smartproductionlab.aau.dk/aas/fixtures/a19-implied-occupancy",
+      "meaning": "lab:Filling",
+      "subjects": [
+        {
+          "name": "This module",
+          "fixed": "https://smartproductionlab.aau.dk/aas/fixtures/a19-implied-occupancy"
+        },
+        {
+          "name": "Unit being filled",
+          "standsFor": "https://smartproductionlab.aau.dk/aas/types/LiquidProduct"
+        }
+      ],
+      "pre": [
+        {
+          "condition": {
+            "op": "geq",
+            "args": [
+              {
+                "fluent": {
+                  "subject": {
+                    "subject": 0
+                  },
+                  "property": "lab:Position"
+                }
+              },
+              {
+                "number": 40.0
+              }
+            ]
+          }
+        }
+      ],
+      "invariant": [
+        {
+          "condition": {
+            "op": "eq",
+            "args": [
+              {
+                "fluent": {
+                  "subject": {
+                    "subject": 0
+                  },
+                  "property": "lab:OccupiedBy"
+                }
+              },
+              {
+                "subject": 1
+              }
+            ]
+          }
+        }
+      ],
+      "post": [],
+      "start": [],
+      "during": [],
+      "end": [],
+      "duration": null,
+      "features": [
+        "durative",
+        "numeric"
+      ]
+    }
+  },
+  "goal": null,
+  "knowledge": [
+    {
+      "aas": "https://smartproductionlab.aau.dk/aas/fixtures/a19-implied-occupancy",
+      "subject": "https://smartproductionlab.aau.dk/aas/fixtures/a19-implied-occupancy",
+      "property": "lab:OccupiedBy",
+      "valueType": "reference",
+      "cardinality": "single",
+      "initial": null,
+      "kind": "asserted"
+    },
+    {
+      "aas": "https://smartproductionlab.aau.dk/aas/fixtures/a19-implied-occupancy",
+      "subject": "https://smartproductionlab.aau.dk/aas/fixtures/a19-implied-occupancy",
+      "property": "lab:Position",
+      "valueType": "number",
+      "cardinality": "single",
+      "initial": null,
+      "kind": "asserted"
+    }
+  ],
+  "findings": []
+}

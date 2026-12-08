@@ -977,6 +977,11 @@ these paths unique across its AASs (a reader of a whole line keys by AAS id and 
 
 - **IRIs** are written with the prefixes `lab:` (`https://smartproductionlab.aau.dk/semantics/`), `exec:` (the
   execution model's, without the version suffix) and `fixture:` (`urn:fixture:`); any other IRI in full.
+- **The implied occupancy** (draft 11, D45, 17.4): the Invariant of every capability but Occupying of a resource
+  that offers Occupying, with the resource's own AAS and a unit among its subjects, ends with `{"condition": {"op": "eq", "args": [{"fluent": {"subject":
+  <the resource>, "property": "lab:OccupiedBy"}}, {"subject": <the unit>}]}}`, unless the model wrote that term itself; so
+  such a capability is `durative` (section 12). A unit is a run-time subject that stands for the Product type or a kind
+  below it.
 - **Terms** are in idShort order. A **Fluent** is `{"fluent": {"subject": ref, "property": IRI}}` with the subject a reference
   (`{"subject": i}` or `{"variable": "v0"}`); it is an argument of a relation or effect and never a term of its own (draft 8: a boolean condition is the
   relation `{"condition": {"op": "eq", "args": [{"fluent": …}, {"boolean": true}]}}`, like every relation). A **relation** is
@@ -1249,8 +1254,11 @@ Outcome, and a branch the goal does not need is simply not there.
 preparation occupies it as `prep` before Reset and Start). The occupied resource is the one that offers the capability:
 occupying the filling module covers its axis, pump and scale, which it drives itself; a shuttle's move occupies the shuttle,
 not the planar table. The condition is **implied**: the reader adds `OccupiedBy(this resource) = occupant` to the
-Invariant of every capability but Occupying, so the planner, the claim pass and the run-time check see the same term
-without a model writing it. Capacity is 1: a resource serves one occupant at a time.
+Invariant of every other capability of a resource that offers Occupying (one with a unit among its subjects), so the planner,
+the claim pass and the run-time check see the same term without a model writing it. A component the module drives offers no
+Occupying, so its capabilities have none: occupying the module covers them. The resource's Occupying already checks the
+declaration of `OccupiedBy`, so `declaration.missing` is not reported for the implied term, and each level occupies its own
+resource, so the comparison of levels (section 10) leaves it out. Capacity is 1: a resource serves one occupant at a time.
 
 **A claim scope** is a Claim node: its children are its body, and it names its resource (`Resource`, an AAS) or leaves
 it open (`Candidates`, 17.5). It has no Occupying or Releasing children: each executor runs it as a **decorator**, as an

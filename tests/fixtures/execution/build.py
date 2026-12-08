@@ -508,6 +508,20 @@ def a05(name):
     return one(name, cap)
 
 
+@fixture("a19-implied-occupancy")
+def a19(name):
+    """The implied occupancy (D45): a module that offers Occupying; its Filling reads OccupiedBy(this module) = the unit as the last
+    term of its Invariant, and so is durative."""
+    occupying = Cap(aas_id(name), "Occupying", lab("Occupying"), CONTROL)
+    occupying.build([this("This module"), unit("Unit received")], end=[
+        effect("Serves the unit", OCCUPIED_BY, occupying.subject(0), "assign", occupying.subject(1))])
+    filling = Cap(aas_id(name), "Filling", lab("Filling"), OFFERED)
+    filling.build([this("This module"), unit("Unit being filled")], pre=[
+        condition("Needle at fill depth", POSITION, filling.subject(0), "geq", number(40.0))])
+    return [make_aas(aas_id(name), capability_description=describe(occupying, filling),
+                     variables=knowledge(POSITION, OCCUPIED_BY))]
+
+
 @fixture("a06-formula-arguments")
 def a06(name):
     cap = Cap(aas_id(name), "Dosing", lab("Dosing"))

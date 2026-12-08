@@ -31,6 +31,10 @@ other readers later are tested against the same files. The contract is section 1
   [one finding]}`). The codes that need the resources or the claim pass (`graph.until`, `graph.claim-cross`,
   `graph.claim-narrow`) have none yet.
 
+Since draft 11 the reader adds the implied occupancy (D45) as the last term of the Invariant of every capability but
+Occupying of a resource that offers Occupying, with its own AAS and a unit among its subjects, which makes it `durative`
+(a19). The other fixtures offer no Occupying beside their capability, so their readings are unchanged.
+
 The reading's keys that draft 2 adds (a capability's `cost`, a goal's `constraints`, `preferences`, `metric` and `features`, a
 Knowledge entry's `derivation`, the top level's `dynamics`) are absent where they do not apply, so the fixtures of draft 1
 are unchanged.
