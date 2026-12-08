@@ -5,6 +5,8 @@
 - **Bindings**: per step of the recipe, the resource and the skill that carry it out and what each
   input of the skill is handed.
 - **Validation**: whether the bound recipe fits the line, and what the check found.
+- **ProcessStructure** (optional): the graph a unit goes through, its processes, their order and guards, and the
+  claim scopes (execution model, section 17); its leaves are bound in Bindings.
 
 Why apart from the product AAS: a reconfiguration of the line changes the resources and at most the
 process AAS, never the product; one product on two lines is two process AASs and one product AAS;
@@ -14,7 +16,7 @@ carries the product's and the line's asset ids as specific asset ids, so it is f
 
 from __future__ import annotations
 
-from typing import ClassVar
+from typing import ClassVar, Optional
 
 from aas_pydantic import AAS
 
@@ -22,6 +24,7 @@ from aas_model.constants import PROCESS_ASSET_TYPE, TYPE_AAS
 from aas_model.submodel_templates.process.bindings import ProcessBindings
 from aas_model.submodel_templates.process.process_information import ProcessInformation
 from aas_model.submodel_templates.process.validation import Validation
+from aas_model.submodel_templates.process_structure import ProcessStructure
 
 
 class Process(AAS):
@@ -34,3 +37,5 @@ class Process(AAS):
     process_information: ProcessInformation
     bindings: ProcessBindings
     validation: Validation
+    # The graph a unit goes through (execution model, section 17); a process bound step by step to a recipe has none.
+    process_structure: Optional[ProcessStructure] = None

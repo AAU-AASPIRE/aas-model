@@ -33,6 +33,7 @@ TEMPLATES = (
     "aas_model.submodel_templates.aid:DmpAssetInterfacesDescription",
     "aas_model.submodel_templates.aimc:DmpAimc",
     "aas_model.submodel_templates.time_series:TimeSeriesSubmodel",
+    "aas_model.submodel_templates.process_structure:ProcessStructure",
 )
 
 
