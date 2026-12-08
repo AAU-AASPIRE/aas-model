@@ -513,7 +513,7 @@
                           "displayName": [
                             {
                               "language": "en",
-                              "text": "This device"
+                              "text": "This shuttle"
                             }
                           ],
                           "modelType": "ReferenceElement",
@@ -540,46 +540,13 @@
                           "description": [
                             {
                               "language": "en",
-                              "text": "A carrier."
-                            }
-                          ],
-                          "displayName": [
-                            {
-                              "language": "en",
-                              "text": "Delivering shuttle"
-                            }
-                          ],
-                          "modelType": "ReferenceElement",
-                          "semanticId": {
-                            "keys": [
-                              {
-                                "type": "GlobalReference",
-                                "value": "https://smartproductionlab.aau.dk/execution/Subject/1/0"
-                              }
-                            ],
-                            "type": "ExternalReference"
-                          },
-                          "value": {
-                            "keys": [
-                              {
-                                "type": "GlobalReference",
-                                "value": "https://smartproductionlab.aau.dk/aas/types/Shuttle"
-                              }
-                            ],
-                            "type": "ExternalReference"
-                          }
-                        },
-                        {
-                          "description": [
-                            {
-                              "language": "en",
                               "text": "A unit of a product."
                             }
                           ],
                           "displayName": [
                             {
                               "language": "en",
-                              "text": "Unit received"
+                              "text": "Unit served"
                             }
                           ],
                           "modelType": "ReferenceElement",
@@ -601,322 +568,6 @@
                             ],
                             "type": "ExternalReference"
                           }
-                        }
-                      ]
-                    },
-                    {
-                      "description": [
-                        {
-                          "language": "en",
-                          "text": "What must hold of the subjects: at the start, throughout, at the end."
-                        }
-                      ],
-                      "idShort": "ConditionSet",
-                      "modelType": "SubmodelElementCollection",
-                      "qualifiers": [
-                        {
-                          "kind": "TemplateQualifier",
-                          "semanticId": {
-                            "keys": [
-                              {
-                                "type": "GlobalReference",
-                                "value": "https://admin-shell.io/SubmodelTemplates/Cardinality/1/0"
-                              }
-                            ],
-                            "type": "ExternalReference"
-                          },
-                          "type": "SMT/Cardinality",
-                          "value": "ZeroToOne",
-                          "valueType": "xs:string"
-                        }
-                      ],
-                      "semanticId": {
-                        "keys": [
-                          {
-                            "type": "GlobalReference",
-                            "value": "https://smartproductionlab.aau.dk/execution/ConditionSet/1/0"
-                          }
-                        ],
-                        "type": "ExternalReference"
-                      },
-                      "value": [
-                        {
-                          "description": [
-                            {
-                              "language": "en",
-                              "text": "What holds when the action starts."
-                            }
-                          ],
-                          "idShort": "Pre",
-                          "modelType": "SubmodelElementCollection",
-                          "qualifiers": [
-                            {
-                              "kind": "TemplateQualifier",
-                              "semanticId": {
-                                "keys": [
-                                  {
-                                    "type": "GlobalReference",
-                                    "value": "https://admin-shell.io/SubmodelTemplates/Cardinality/1/0"
-                                  }
-                                ],
-                                "type": "ExternalReference"
-                              },
-                              "type": "SMT/Cardinality",
-                              "value": "ZeroToOne",
-                              "valueType": "xs:string"
-                            }
-                          ],
-                          "semanticId": {
-                            "keys": [
-                              {
-                                "type": "GlobalReference",
-                                "value": "https://smartproductionlab.aau.dk/execution/ConditionSet/Pre/1/0"
-                              }
-                            ],
-                            "type": "ExternalReference"
-                          },
-                          "value": [
-                            {
-                              "description": [
-                                {
-                                  "language": "en",
-                                  "text": "Unit on the shuttle"
-                                }
-                              ],
-                              "displayName": [
-                                {
-                                  "language": "en",
-                                  "text": "Equals"
-                                }
-                              ],
-                              "idShort": "Term_00",
-                              "modelType": "SubmodelElementCollection",
-                              "qualifiers": [
-                                {
-                                  "kind": "TemplateQualifier",
-                                  "semanticId": {
-                                    "keys": [
-                                      {
-                                        "type": "GlobalReference",
-                                        "value": "https://admin-shell.io/SubmodelTemplates/Cardinality/1/0"
-                                      }
-                                    ],
-                                    "type": "ExternalReference"
-                                  },
-                                  "type": "SMT/Cardinality",
-                                  "value": "ZeroToOne",
-                                  "valueType": "xs:string"
-                                }
-                              ],
-                              "semanticId": {
-                                "keys": [
-                                  {
-                                    "type": "GlobalReference",
-                                    "value": "https://smartproductionlab.aau.dk/execution/Relation/1/0"
-                                  }
-                                ],
-                                "type": "ExternalReference"
-                              },
-                              "supplementalSemanticIds": [
-                                {
-                                  "keys": [
-                                    {
-                                      "type": "GlobalReference",
-                                      "value": "http://www.openmath.org/cd/relation1#eq"
-                                    }
-                                  ],
-                                  "type": "ExternalReference"
-                                }
-                              ],
-                              "value": [
-                                {
-                                  "displayName": [
-                                    {
-                                      "language": "en",
-                                      "text": "HeldBy"
-                                    }
-                                  ],
-                                  "idShort": "Term_00",
-                                  "modelType": "SubmodelElementCollection",
-                                  "qualifiers": [
-                                    {
-                                      "kind": "TemplateQualifier",
-                                      "semanticId": {
-                                        "keys": [
-                                          {
-                                            "type": "GlobalReference",
-                                            "value": "https://admin-shell.io/SubmodelTemplates/Cardinality/1/0"
-                                          }
-                                        ],
-                                        "type": "ExternalReference"
-                                      },
-                                      "type": "SMT/Cardinality",
-                                      "value": "ZeroToOne",
-                                      "valueType": "xs:string"
-                                    }
-                                  ],
-                                  "semanticId": {
-                                    "keys": [
-                                      {
-                                        "type": "GlobalReference",
-                                        "value": "https://smartproductionlab.aau.dk/execution/Fluent/1/0"
-                                      }
-                                    ],
-                                    "type": "ExternalReference"
-                                  },
-                                  "supplementalSemanticIds": [
-                                    {
-                                      "keys": [
-                                        {
-                                          "type": "GlobalReference",
-                                          "value": "https://smartproductionlab.aau.dk/semantics/HeldBy"
-                                        }
-                                      ],
-                                      "type": "ExternalReference"
-                                    }
-                                  ],
-                                  "value": [
-                                    {
-                                      "description": [
-                                        {
-                                          "language": "en",
-                                          "text": "The subject whose property the Fluent is about: an item of Subjects."
-                                        }
-                                      ],
-                                      "displayName": [
-                                        {
-                                          "language": "en",
-                                          "text": "Unit received"
-                                        }
-                                      ],
-                                      "idShort": "Subject",
-                                      "modelType": "ReferenceElement",
-                                      "qualifiers": [
-                                        {
-                                          "kind": "TemplateQualifier",
-                                          "semanticId": {
-                                            "keys": [
-                                              {
-                                                "type": "GlobalReference",
-                                                "value": "https://admin-shell.io/SubmodelTemplates/Cardinality/1/0"
-                                              }
-                                            ],
-                                            "type": "ExternalReference"
-                                          },
-                                          "type": "SMT/Cardinality",
-                                          "value": "ZeroToOne",
-                                          "valueType": "xs:string"
-                                        }
-                                      ],
-                                      "semanticId": {
-                                        "keys": [
-                                          {
-                                            "type": "GlobalReference",
-                                            "value": "https://smartproductionlab.aau.dk/execution/Term/Subject/1/0"
-                                          }
-                                        ],
-                                        "type": "ExternalReference"
-                                      },
-                                      "value": {
-                                        "keys": [
-                                          {
-                                            "type": "Submodel",
-                                            "value": "https://smartproductionlab.aau.dk/aas/types/Shuttle/submodels/CapabilityDescription"
-                                          },
-                                          {
-                                            "type": "SubmodelElementCollection",
-                                            "value": "ModuleControl"
-                                          },
-                                          {
-                                            "type": "SubmodelElementCollection",
-                                            "value": "Occupying"
-                                          },
-                                          {
-                                            "type": "SubmodelElementCollection",
-                                            "value": "CapabilityRelations"
-                                          },
-                                          {
-                                            "type": "SubmodelElementList",
-                                            "value": "Subjects"
-                                          },
-                                          {
-                                            "type": "ReferenceElement",
-                                            "value": "2"
-                                          }
-                                        ],
-                                        "type": "ModelReference"
-                                      }
-                                    }
-                                  ]
-                                },
-                                {
-                                  "displayName": [
-                                    {
-                                      "language": "en",
-                                      "text": "Delivering shuttle"
-                                    }
-                                  ],
-                                  "idShort": "Term_01",
-                                  "modelType": "ReferenceElement",
-                                  "qualifiers": [
-                                    {
-                                      "kind": "TemplateQualifier",
-                                      "semanticId": {
-                                        "keys": [
-                                          {
-                                            "type": "GlobalReference",
-                                            "value": "https://admin-shell.io/SubmodelTemplates/Cardinality/1/0"
-                                          }
-                                        ],
-                                        "type": "ExternalReference"
-                                      },
-                                      "type": "SMT/Cardinality",
-                                      "value": "ZeroToOne",
-                                      "valueType": "xs:string"
-                                    }
-                                  ],
-                                  "semanticId": {
-                                    "keys": [
-                                      {
-                                        "type": "GlobalReference",
-                                        "value": "https://smartproductionlab.aau.dk/execution/Term/ValueReference/1/0"
-                                      }
-                                    ],
-                                    "type": "ExternalReference"
-                                  },
-                                  "value": {
-                                    "keys": [
-                                      {
-                                        "type": "Submodel",
-                                        "value": "https://smartproductionlab.aau.dk/aas/types/Shuttle/submodels/CapabilityDescription"
-                                      },
-                                      {
-                                        "type": "SubmodelElementCollection",
-                                        "value": "ModuleControl"
-                                      },
-                                      {
-                                        "type": "SubmodelElementCollection",
-                                        "value": "Occupying"
-                                      },
-                                      {
-                                        "type": "SubmodelElementCollection",
-                                        "value": "CapabilityRelations"
-                                      },
-                                      {
-                                        "type": "SubmodelElementList",
-                                        "value": "Subjects"
-                                      },
-                                      {
-                                        "type": "ReferenceElement",
-                                        "value": "1"
-                                      }
-                                    ],
-                                    "type": "ModelReference"
-                                  }
-                                }
-                              ]
-                            }
-                          ]
                         }
                       ]
                     },
@@ -996,246 +647,6 @@
                               "description": [
                                 {
                                   "language": "en",
-                                  "text": "Unit held here"
-                                }
-                              ],
-                              "displayName": [
-                                {
-                                  "language": "en",
-                                  "text": "Assign"
-                                }
-                              ],
-                              "idShort": "Term_00",
-                              "modelType": "SubmodelElementCollection",
-                              "qualifiers": [
-                                {
-                                  "kind": "TemplateQualifier",
-                                  "semanticId": {
-                                    "keys": [
-                                      {
-                                        "type": "GlobalReference",
-                                        "value": "https://admin-shell.io/SubmodelTemplates/Cardinality/1/0"
-                                      }
-                                    ],
-                                    "type": "ExternalReference"
-                                  },
-                                  "type": "SMT/Cardinality",
-                                  "value": "ZeroToOne",
-                                  "valueType": "xs:string"
-                                }
-                              ],
-                              "semanticId": {
-                                "keys": [
-                                  {
-                                    "type": "GlobalReference",
-                                    "value": "https://smartproductionlab.aau.dk/execution/Effect/1/0"
-                                  }
-                                ],
-                                "type": "ExternalReference"
-                              },
-                              "supplementalSemanticIds": [
-                                {
-                                  "keys": [
-                                    {
-                                      "type": "GlobalReference",
-                                      "value": "https://smartproductionlab.aau.dk/cd/exec-effects#assign"
-                                    }
-                                  ],
-                                  "type": "ExternalReference"
-                                }
-                              ],
-                              "value": [
-                                {
-                                  "displayName": [
-                                    {
-                                      "language": "en",
-                                      "text": "HeldBy"
-                                    }
-                                  ],
-                                  "idShort": "Term_00",
-                                  "modelType": "SubmodelElementCollection",
-                                  "qualifiers": [
-                                    {
-                                      "kind": "TemplateQualifier",
-                                      "semanticId": {
-                                        "keys": [
-                                          {
-                                            "type": "GlobalReference",
-                                            "value": "https://admin-shell.io/SubmodelTemplates/Cardinality/1/0"
-                                          }
-                                        ],
-                                        "type": "ExternalReference"
-                                      },
-                                      "type": "SMT/Cardinality",
-                                      "value": "ZeroToOne",
-                                      "valueType": "xs:string"
-                                    }
-                                  ],
-                                  "semanticId": {
-                                    "keys": [
-                                      {
-                                        "type": "GlobalReference",
-                                        "value": "https://smartproductionlab.aau.dk/execution/Fluent/1/0"
-                                      }
-                                    ],
-                                    "type": "ExternalReference"
-                                  },
-                                  "supplementalSemanticIds": [
-                                    {
-                                      "keys": [
-                                        {
-                                          "type": "GlobalReference",
-                                          "value": "https://smartproductionlab.aau.dk/semantics/HeldBy"
-                                        }
-                                      ],
-                                      "type": "ExternalReference"
-                                    }
-                                  ],
-                                  "value": [
-                                    {
-                                      "description": [
-                                        {
-                                          "language": "en",
-                                          "text": "The subject whose property the Fluent is about: an item of Subjects."
-                                        }
-                                      ],
-                                      "displayName": [
-                                        {
-                                          "language": "en",
-                                          "text": "Unit received"
-                                        }
-                                      ],
-                                      "idShort": "Subject",
-                                      "modelType": "ReferenceElement",
-                                      "qualifiers": [
-                                        {
-                                          "kind": "TemplateQualifier",
-                                          "semanticId": {
-                                            "keys": [
-                                              {
-                                                "type": "GlobalReference",
-                                                "value": "https://admin-shell.io/SubmodelTemplates/Cardinality/1/0"
-                                              }
-                                            ],
-                                            "type": "ExternalReference"
-                                          },
-                                          "type": "SMT/Cardinality",
-                                          "value": "ZeroToOne",
-                                          "valueType": "xs:string"
-                                        }
-                                      ],
-                                      "semanticId": {
-                                        "keys": [
-                                          {
-                                            "type": "GlobalReference",
-                                            "value": "https://smartproductionlab.aau.dk/execution/Term/Subject/1/0"
-                                          }
-                                        ],
-                                        "type": "ExternalReference"
-                                      },
-                                      "value": {
-                                        "keys": [
-                                          {
-                                            "type": "Submodel",
-                                            "value": "https://smartproductionlab.aau.dk/aas/types/Shuttle/submodels/CapabilityDescription"
-                                          },
-                                          {
-                                            "type": "SubmodelElementCollection",
-                                            "value": "ModuleControl"
-                                          },
-                                          {
-                                            "type": "SubmodelElementCollection",
-                                            "value": "Occupying"
-                                          },
-                                          {
-                                            "type": "SubmodelElementCollection",
-                                            "value": "CapabilityRelations"
-                                          },
-                                          {
-                                            "type": "SubmodelElementList",
-                                            "value": "Subjects"
-                                          },
-                                          {
-                                            "type": "ReferenceElement",
-                                            "value": "2"
-                                          }
-                                        ],
-                                        "type": "ModelReference"
-                                      }
-                                    }
-                                  ]
-                                },
-                                {
-                                  "displayName": [
-                                    {
-                                      "language": "en",
-                                      "text": "This device"
-                                    }
-                                  ],
-                                  "idShort": "Term_01",
-                                  "modelType": "ReferenceElement",
-                                  "qualifiers": [
-                                    {
-                                      "kind": "TemplateQualifier",
-                                      "semanticId": {
-                                        "keys": [
-                                          {
-                                            "type": "GlobalReference",
-                                            "value": "https://admin-shell.io/SubmodelTemplates/Cardinality/1/0"
-                                          }
-                                        ],
-                                        "type": "ExternalReference"
-                                      },
-                                      "type": "SMT/Cardinality",
-                                      "value": "ZeroToOne",
-                                      "valueType": "xs:string"
-                                    }
-                                  ],
-                                  "semanticId": {
-                                    "keys": [
-                                      {
-                                        "type": "GlobalReference",
-                                        "value": "https://smartproductionlab.aau.dk/execution/Term/ValueReference/1/0"
-                                      }
-                                    ],
-                                    "type": "ExternalReference"
-                                  },
-                                  "value": {
-                                    "keys": [
-                                      {
-                                        "type": "Submodel",
-                                        "value": "https://smartproductionlab.aau.dk/aas/types/Shuttle/submodels/CapabilityDescription"
-                                      },
-                                      {
-                                        "type": "SubmodelElementCollection",
-                                        "value": "ModuleControl"
-                                      },
-                                      {
-                                        "type": "SubmodelElementCollection",
-                                        "value": "Occupying"
-                                      },
-                                      {
-                                        "type": "SubmodelElementCollection",
-                                        "value": "CapabilityRelations"
-                                      },
-                                      {
-                                        "type": "SubmodelElementList",
-                                        "value": "Subjects"
-                                      },
-                                      {
-                                        "type": "ReferenceElement",
-                                        "value": "0"
-                                      }
-                                    ],
-                                    "type": "ModelReference"
-                                  }
-                                }
-                              ]
-                            },
-                            {
-                              "description": [
-                                {
-                                  "language": "en",
                                   "text": "Serves the unit"
                                 }
                               ],
@@ -1245,7 +656,7 @@
                                   "text": "Assign"
                                 }
                               ],
-                              "idShort": "Term_01",
+                              "idShort": "Term_00",
                               "modelType": "SubmodelElementCollection",
                               "qualifiers": [
                                 {
@@ -1342,7 +753,7 @@
                                       "displayName": [
                                         {
                                           "language": "en",
-                                          "text": "This device"
+                                          "text": "This shuttle"
                                         }
                                       ],
                                       "idShort": "Subject",
@@ -1409,7 +820,7 @@
                                   "displayName": [
                                     {
                                       "language": "en",
-                                      "text": "Unit received"
+                                      "text": "Unit served"
                                     }
                                   ],
                                   "idShort": "Term_01",
@@ -1464,7 +875,7 @@
                                       },
                                       {
                                         "type": "ReferenceElement",
-                                        "value": "2"
+                                        "value": "1"
                                       }
                                     ],
                                     "type": "ModelReference"
@@ -1726,7 +1137,7 @@
                                       },
                                       {
                                         "type": "ReferenceElement",
-                                        "value": "2"
+                                        "value": "1"
                                       }
                                     ],
                                     "type": "ModelReference"
@@ -2092,7 +1503,7 @@
                           "displayName": [
                             {
                               "language": "en",
-                              "text": "This device"
+                              "text": "This shuttle"
                             }
                           ],
                           "modelType": "ReferenceElement",
@@ -2113,39 +1524,6 @@
                               }
                             ],
                             "type": "ModelReference"
-                          }
-                        },
-                        {
-                          "description": [
-                            {
-                              "language": "en",
-                              "text": "A carrier."
-                            }
-                          ],
-                          "displayName": [
-                            {
-                              "language": "en",
-                              "text": "Collecting shuttle"
-                            }
-                          ],
-                          "modelType": "ReferenceElement",
-                          "semanticId": {
-                            "keys": [
-                              {
-                                "type": "GlobalReference",
-                                "value": "https://smartproductionlab.aau.dk/execution/Subject/1/0"
-                              }
-                            ],
-                            "type": "ExternalReference"
-                          },
-                          "value": {
-                            "keys": [
-                              {
-                                "type": "GlobalReference",
-                                "value": "https://smartproductionlab.aau.dk/aas/types/Shuttle"
-                              }
-                            ],
-                            "type": "ExternalReference"
                           }
                         },
                         {
@@ -2259,246 +1637,6 @@
                               "description": [
                                 {
                                   "language": "en",
-                                  "text": "Unit held here"
-                                }
-                              ],
-                              "displayName": [
-                                {
-                                  "language": "en",
-                                  "text": "Equals"
-                                }
-                              ],
-                              "idShort": "Term_00",
-                              "modelType": "SubmodelElementCollection",
-                              "qualifiers": [
-                                {
-                                  "kind": "TemplateQualifier",
-                                  "semanticId": {
-                                    "keys": [
-                                      {
-                                        "type": "GlobalReference",
-                                        "value": "https://admin-shell.io/SubmodelTemplates/Cardinality/1/0"
-                                      }
-                                    ],
-                                    "type": "ExternalReference"
-                                  },
-                                  "type": "SMT/Cardinality",
-                                  "value": "ZeroToOne",
-                                  "valueType": "xs:string"
-                                }
-                              ],
-                              "semanticId": {
-                                "keys": [
-                                  {
-                                    "type": "GlobalReference",
-                                    "value": "https://smartproductionlab.aau.dk/execution/Relation/1/0"
-                                  }
-                                ],
-                                "type": "ExternalReference"
-                              },
-                              "supplementalSemanticIds": [
-                                {
-                                  "keys": [
-                                    {
-                                      "type": "GlobalReference",
-                                      "value": "http://www.openmath.org/cd/relation1#eq"
-                                    }
-                                  ],
-                                  "type": "ExternalReference"
-                                }
-                              ],
-                              "value": [
-                                {
-                                  "displayName": [
-                                    {
-                                      "language": "en",
-                                      "text": "HeldBy"
-                                    }
-                                  ],
-                                  "idShort": "Term_00",
-                                  "modelType": "SubmodelElementCollection",
-                                  "qualifiers": [
-                                    {
-                                      "kind": "TemplateQualifier",
-                                      "semanticId": {
-                                        "keys": [
-                                          {
-                                            "type": "GlobalReference",
-                                            "value": "https://admin-shell.io/SubmodelTemplates/Cardinality/1/0"
-                                          }
-                                        ],
-                                        "type": "ExternalReference"
-                                      },
-                                      "type": "SMT/Cardinality",
-                                      "value": "ZeroToOne",
-                                      "valueType": "xs:string"
-                                    }
-                                  ],
-                                  "semanticId": {
-                                    "keys": [
-                                      {
-                                        "type": "GlobalReference",
-                                        "value": "https://smartproductionlab.aau.dk/execution/Fluent/1/0"
-                                      }
-                                    ],
-                                    "type": "ExternalReference"
-                                  },
-                                  "supplementalSemanticIds": [
-                                    {
-                                      "keys": [
-                                        {
-                                          "type": "GlobalReference",
-                                          "value": "https://smartproductionlab.aau.dk/semantics/HeldBy"
-                                        }
-                                      ],
-                                      "type": "ExternalReference"
-                                    }
-                                  ],
-                                  "value": [
-                                    {
-                                      "description": [
-                                        {
-                                          "language": "en",
-                                          "text": "The subject whose property the Fluent is about: an item of Subjects."
-                                        }
-                                      ],
-                                      "displayName": [
-                                        {
-                                          "language": "en",
-                                          "text": "Unit released"
-                                        }
-                                      ],
-                                      "idShort": "Subject",
-                                      "modelType": "ReferenceElement",
-                                      "qualifiers": [
-                                        {
-                                          "kind": "TemplateQualifier",
-                                          "semanticId": {
-                                            "keys": [
-                                              {
-                                                "type": "GlobalReference",
-                                                "value": "https://admin-shell.io/SubmodelTemplates/Cardinality/1/0"
-                                              }
-                                            ],
-                                            "type": "ExternalReference"
-                                          },
-                                          "type": "SMT/Cardinality",
-                                          "value": "ZeroToOne",
-                                          "valueType": "xs:string"
-                                        }
-                                      ],
-                                      "semanticId": {
-                                        "keys": [
-                                          {
-                                            "type": "GlobalReference",
-                                            "value": "https://smartproductionlab.aau.dk/execution/Term/Subject/1/0"
-                                          }
-                                        ],
-                                        "type": "ExternalReference"
-                                      },
-                                      "value": {
-                                        "keys": [
-                                          {
-                                            "type": "Submodel",
-                                            "value": "https://smartproductionlab.aau.dk/aas/types/Shuttle/submodels/CapabilityDescription"
-                                          },
-                                          {
-                                            "type": "SubmodelElementCollection",
-                                            "value": "ModuleControl"
-                                          },
-                                          {
-                                            "type": "SubmodelElementCollection",
-                                            "value": "Releasing"
-                                          },
-                                          {
-                                            "type": "SubmodelElementCollection",
-                                            "value": "CapabilityRelations"
-                                          },
-                                          {
-                                            "type": "SubmodelElementList",
-                                            "value": "Subjects"
-                                          },
-                                          {
-                                            "type": "ReferenceElement",
-                                            "value": "2"
-                                          }
-                                        ],
-                                        "type": "ModelReference"
-                                      }
-                                    }
-                                  ]
-                                },
-                                {
-                                  "displayName": [
-                                    {
-                                      "language": "en",
-                                      "text": "This device"
-                                    }
-                                  ],
-                                  "idShort": "Term_01",
-                                  "modelType": "ReferenceElement",
-                                  "qualifiers": [
-                                    {
-                                      "kind": "TemplateQualifier",
-                                      "semanticId": {
-                                        "keys": [
-                                          {
-                                            "type": "GlobalReference",
-                                            "value": "https://admin-shell.io/SubmodelTemplates/Cardinality/1/0"
-                                          }
-                                        ],
-                                        "type": "ExternalReference"
-                                      },
-                                      "type": "SMT/Cardinality",
-                                      "value": "ZeroToOne",
-                                      "valueType": "xs:string"
-                                    }
-                                  ],
-                                  "semanticId": {
-                                    "keys": [
-                                      {
-                                        "type": "GlobalReference",
-                                        "value": "https://smartproductionlab.aau.dk/execution/Term/ValueReference/1/0"
-                                      }
-                                    ],
-                                    "type": "ExternalReference"
-                                  },
-                                  "value": {
-                                    "keys": [
-                                      {
-                                        "type": "Submodel",
-                                        "value": "https://smartproductionlab.aau.dk/aas/types/Shuttle/submodels/CapabilityDescription"
-                                      },
-                                      {
-                                        "type": "SubmodelElementCollection",
-                                        "value": "ModuleControl"
-                                      },
-                                      {
-                                        "type": "SubmodelElementCollection",
-                                        "value": "Releasing"
-                                      },
-                                      {
-                                        "type": "SubmodelElementCollection",
-                                        "value": "CapabilityRelations"
-                                      },
-                                      {
-                                        "type": "SubmodelElementList",
-                                        "value": "Subjects"
-                                      },
-                                      {
-                                        "type": "ReferenceElement",
-                                        "value": "0"
-                                      }
-                                    ],
-                                    "type": "ModelReference"
-                                  }
-                                }
-                              ]
-                            },
-                            {
-                              "description": [
-                                {
-                                  "language": "en",
                                   "text": "Serves the unit"
                                 }
                               ],
@@ -2508,7 +1646,7 @@
                                   "text": "Equals"
                                 }
                               ],
-                              "idShort": "Term_01",
+                              "idShort": "Term_00",
                               "modelType": "SubmodelElementCollection",
                               "qualifiers": [
                                 {
@@ -2605,7 +1743,7 @@
                                       "displayName": [
                                         {
                                           "language": "en",
-                                          "text": "This device"
+                                          "text": "This shuttle"
                                         }
                                       ],
                                       "idShort": "Subject",
@@ -2727,11 +1865,306 @@
                                       },
                                       {
                                         "type": "ReferenceElement",
-                                        "value": "2"
+                                        "value": "1"
                                       }
                                     ],
                                     "type": "ModelReference"
                                   }
+                                }
+                              ]
+                            },
+                            {
+                              "description": [
+                                {
+                                  "language": "en",
+                                  "text": "Unit no longer held here"
+                                }
+                              ],
+                              "displayName": [
+                                {
+                                  "language": "en",
+                                  "text": "Not"
+                                }
+                              ],
+                              "idShort": "Term_01",
+                              "modelType": "SubmodelElementCollection",
+                              "qualifiers": [
+                                {
+                                  "kind": "TemplateQualifier",
+                                  "semanticId": {
+                                    "keys": [
+                                      {
+                                        "type": "GlobalReference",
+                                        "value": "https://admin-shell.io/SubmodelTemplates/Cardinality/1/0"
+                                      }
+                                    ],
+                                    "type": "ExternalReference"
+                                  },
+                                  "type": "SMT/Cardinality",
+                                  "value": "ZeroToOne",
+                                  "valueType": "xs:string"
+                                }
+                              ],
+                              "semanticId": {
+                                "keys": [
+                                  {
+                                    "type": "GlobalReference",
+                                    "value": "https://smartproductionlab.aau.dk/execution/Not/1/0"
+                                  }
+                                ],
+                                "type": "ExternalReference"
+                              },
+                              "supplementalSemanticIds": [
+                                {
+                                  "keys": [
+                                    {
+                                      "type": "GlobalReference",
+                                      "value": "http://www.openmath.org/cd/logic1#not"
+                                    }
+                                  ],
+                                  "type": "ExternalReference"
+                                }
+                              ],
+                              "value": [
+                                {
+                                  "description": [
+                                    {
+                                      "language": "en",
+                                      "text": "Unit held here"
+                                    }
+                                  ],
+                                  "displayName": [
+                                    {
+                                      "language": "en",
+                                      "text": "Equals"
+                                    }
+                                  ],
+                                  "idShort": "Term_00",
+                                  "modelType": "SubmodelElementCollection",
+                                  "qualifiers": [
+                                    {
+                                      "kind": "TemplateQualifier",
+                                      "semanticId": {
+                                        "keys": [
+                                          {
+                                            "type": "GlobalReference",
+                                            "value": "https://admin-shell.io/SubmodelTemplates/Cardinality/1/0"
+                                          }
+                                        ],
+                                        "type": "ExternalReference"
+                                      },
+                                      "type": "SMT/Cardinality",
+                                      "value": "ZeroToOne",
+                                      "valueType": "xs:string"
+                                    }
+                                  ],
+                                  "semanticId": {
+                                    "keys": [
+                                      {
+                                        "type": "GlobalReference",
+                                        "value": "https://smartproductionlab.aau.dk/execution/Relation/1/0"
+                                      }
+                                    ],
+                                    "type": "ExternalReference"
+                                  },
+                                  "supplementalSemanticIds": [
+                                    {
+                                      "keys": [
+                                        {
+                                          "type": "GlobalReference",
+                                          "value": "http://www.openmath.org/cd/relation1#eq"
+                                        }
+                                      ],
+                                      "type": "ExternalReference"
+                                    }
+                                  ],
+                                  "value": [
+                                    {
+                                      "displayName": [
+                                        {
+                                          "language": "en",
+                                          "text": "HeldBy"
+                                        }
+                                      ],
+                                      "idShort": "Term_00",
+                                      "modelType": "SubmodelElementCollection",
+                                      "qualifiers": [
+                                        {
+                                          "kind": "TemplateQualifier",
+                                          "semanticId": {
+                                            "keys": [
+                                              {
+                                                "type": "GlobalReference",
+                                                "value": "https://admin-shell.io/SubmodelTemplates/Cardinality/1/0"
+                                              }
+                                            ],
+                                            "type": "ExternalReference"
+                                          },
+                                          "type": "SMT/Cardinality",
+                                          "value": "ZeroToOne",
+                                          "valueType": "xs:string"
+                                        }
+                                      ],
+                                      "semanticId": {
+                                        "keys": [
+                                          {
+                                            "type": "GlobalReference",
+                                            "value": "https://smartproductionlab.aau.dk/execution/Fluent/1/0"
+                                          }
+                                        ],
+                                        "type": "ExternalReference"
+                                      },
+                                      "supplementalSemanticIds": [
+                                        {
+                                          "keys": [
+                                            {
+                                              "type": "GlobalReference",
+                                              "value": "https://smartproductionlab.aau.dk/semantics/HeldBy"
+                                            }
+                                          ],
+                                          "type": "ExternalReference"
+                                        }
+                                      ],
+                                      "value": [
+                                        {
+                                          "description": [
+                                            {
+                                              "language": "en",
+                                              "text": "The subject whose property the Fluent is about: an item of Subjects."
+                                            }
+                                          ],
+                                          "displayName": [
+                                            {
+                                              "language": "en",
+                                              "text": "Unit released"
+                                            }
+                                          ],
+                                          "idShort": "Subject",
+                                          "modelType": "ReferenceElement",
+                                          "qualifiers": [
+                                            {
+                                              "kind": "TemplateQualifier",
+                                              "semanticId": {
+                                                "keys": [
+                                                  {
+                                                    "type": "GlobalReference",
+                                                    "value": "https://admin-shell.io/SubmodelTemplates/Cardinality/1/0"
+                                                  }
+                                                ],
+                                                "type": "ExternalReference"
+                                              },
+                                              "type": "SMT/Cardinality",
+                                              "value": "ZeroToOne",
+                                              "valueType": "xs:string"
+                                            }
+                                          ],
+                                          "semanticId": {
+                                            "keys": [
+                                              {
+                                                "type": "GlobalReference",
+                                                "value": "https://smartproductionlab.aau.dk/execution/Term/Subject/1/0"
+                                              }
+                                            ],
+                                            "type": "ExternalReference"
+                                          },
+                                          "value": {
+                                            "keys": [
+                                              {
+                                                "type": "Submodel",
+                                                "value": "https://smartproductionlab.aau.dk/aas/types/Shuttle/submodels/CapabilityDescription"
+                                              },
+                                              {
+                                                "type": "SubmodelElementCollection",
+                                                "value": "ModuleControl"
+                                              },
+                                              {
+                                                "type": "SubmodelElementCollection",
+                                                "value": "Releasing"
+                                              },
+                                              {
+                                                "type": "SubmodelElementCollection",
+                                                "value": "CapabilityRelations"
+                                              },
+                                              {
+                                                "type": "SubmodelElementList",
+                                                "value": "Subjects"
+                                              },
+                                              {
+                                                "type": "ReferenceElement",
+                                                "value": "1"
+                                              }
+                                            ],
+                                            "type": "ModelReference"
+                                          }
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "displayName": [
+                                        {
+                                          "language": "en",
+                                          "text": "This shuttle"
+                                        }
+                                      ],
+                                      "idShort": "Term_01",
+                                      "modelType": "ReferenceElement",
+                                      "qualifiers": [
+                                        {
+                                          "kind": "TemplateQualifier",
+                                          "semanticId": {
+                                            "keys": [
+                                              {
+                                                "type": "GlobalReference",
+                                                "value": "https://admin-shell.io/SubmodelTemplates/Cardinality/1/0"
+                                              }
+                                            ],
+                                            "type": "ExternalReference"
+                                          },
+                                          "type": "SMT/Cardinality",
+                                          "value": "ZeroToOne",
+                                          "valueType": "xs:string"
+                                        }
+                                      ],
+                                      "semanticId": {
+                                        "keys": [
+                                          {
+                                            "type": "GlobalReference",
+                                            "value": "https://smartproductionlab.aau.dk/execution/Term/ValueReference/1/0"
+                                          }
+                                        ],
+                                        "type": "ExternalReference"
+                                      },
+                                      "value": {
+                                        "keys": [
+                                          {
+                                            "type": "Submodel",
+                                            "value": "https://smartproductionlab.aau.dk/aas/types/Shuttle/submodels/CapabilityDescription"
+                                          },
+                                          {
+                                            "type": "SubmodelElementCollection",
+                                            "value": "ModuleControl"
+                                          },
+                                          {
+                                            "type": "SubmodelElementCollection",
+                                            "value": "Releasing"
+                                          },
+                                          {
+                                            "type": "SubmodelElementCollection",
+                                            "value": "CapabilityRelations"
+                                          },
+                                          {
+                                            "type": "SubmodelElementList",
+                                            "value": "Subjects"
+                                          },
+                                          {
+                                            "type": "ReferenceElement",
+                                            "value": "0"
+                                          }
+                                        ],
+                                        "type": "ModelReference"
+                                      }
+                                    }
+                                  ]
                                 }
                               ]
                             }
@@ -2815,246 +2248,6 @@
                               "description": [
                                 {
                                   "language": "en",
-                                  "text": "Unit on the shuttle"
-                                }
-                              ],
-                              "displayName": [
-                                {
-                                  "language": "en",
-                                  "text": "Assign"
-                                }
-                              ],
-                              "idShort": "Term_00",
-                              "modelType": "SubmodelElementCollection",
-                              "qualifiers": [
-                                {
-                                  "kind": "TemplateQualifier",
-                                  "semanticId": {
-                                    "keys": [
-                                      {
-                                        "type": "GlobalReference",
-                                        "value": "https://admin-shell.io/SubmodelTemplates/Cardinality/1/0"
-                                      }
-                                    ],
-                                    "type": "ExternalReference"
-                                  },
-                                  "type": "SMT/Cardinality",
-                                  "value": "ZeroToOne",
-                                  "valueType": "xs:string"
-                                }
-                              ],
-                              "semanticId": {
-                                "keys": [
-                                  {
-                                    "type": "GlobalReference",
-                                    "value": "https://smartproductionlab.aau.dk/execution/Effect/1/0"
-                                  }
-                                ],
-                                "type": "ExternalReference"
-                              },
-                              "supplementalSemanticIds": [
-                                {
-                                  "keys": [
-                                    {
-                                      "type": "GlobalReference",
-                                      "value": "https://smartproductionlab.aau.dk/cd/exec-effects#assign"
-                                    }
-                                  ],
-                                  "type": "ExternalReference"
-                                }
-                              ],
-                              "value": [
-                                {
-                                  "displayName": [
-                                    {
-                                      "language": "en",
-                                      "text": "HeldBy"
-                                    }
-                                  ],
-                                  "idShort": "Term_00",
-                                  "modelType": "SubmodelElementCollection",
-                                  "qualifiers": [
-                                    {
-                                      "kind": "TemplateQualifier",
-                                      "semanticId": {
-                                        "keys": [
-                                          {
-                                            "type": "GlobalReference",
-                                            "value": "https://admin-shell.io/SubmodelTemplates/Cardinality/1/0"
-                                          }
-                                        ],
-                                        "type": "ExternalReference"
-                                      },
-                                      "type": "SMT/Cardinality",
-                                      "value": "ZeroToOne",
-                                      "valueType": "xs:string"
-                                    }
-                                  ],
-                                  "semanticId": {
-                                    "keys": [
-                                      {
-                                        "type": "GlobalReference",
-                                        "value": "https://smartproductionlab.aau.dk/execution/Fluent/1/0"
-                                      }
-                                    ],
-                                    "type": "ExternalReference"
-                                  },
-                                  "supplementalSemanticIds": [
-                                    {
-                                      "keys": [
-                                        {
-                                          "type": "GlobalReference",
-                                          "value": "https://smartproductionlab.aau.dk/semantics/HeldBy"
-                                        }
-                                      ],
-                                      "type": "ExternalReference"
-                                    }
-                                  ],
-                                  "value": [
-                                    {
-                                      "description": [
-                                        {
-                                          "language": "en",
-                                          "text": "The subject whose property the Fluent is about: an item of Subjects."
-                                        }
-                                      ],
-                                      "displayName": [
-                                        {
-                                          "language": "en",
-                                          "text": "Unit released"
-                                        }
-                                      ],
-                                      "idShort": "Subject",
-                                      "modelType": "ReferenceElement",
-                                      "qualifiers": [
-                                        {
-                                          "kind": "TemplateQualifier",
-                                          "semanticId": {
-                                            "keys": [
-                                              {
-                                                "type": "GlobalReference",
-                                                "value": "https://admin-shell.io/SubmodelTemplates/Cardinality/1/0"
-                                              }
-                                            ],
-                                            "type": "ExternalReference"
-                                          },
-                                          "type": "SMT/Cardinality",
-                                          "value": "ZeroToOne",
-                                          "valueType": "xs:string"
-                                        }
-                                      ],
-                                      "semanticId": {
-                                        "keys": [
-                                          {
-                                            "type": "GlobalReference",
-                                            "value": "https://smartproductionlab.aau.dk/execution/Term/Subject/1/0"
-                                          }
-                                        ],
-                                        "type": "ExternalReference"
-                                      },
-                                      "value": {
-                                        "keys": [
-                                          {
-                                            "type": "Submodel",
-                                            "value": "https://smartproductionlab.aau.dk/aas/types/Shuttle/submodels/CapabilityDescription"
-                                          },
-                                          {
-                                            "type": "SubmodelElementCollection",
-                                            "value": "ModuleControl"
-                                          },
-                                          {
-                                            "type": "SubmodelElementCollection",
-                                            "value": "Releasing"
-                                          },
-                                          {
-                                            "type": "SubmodelElementCollection",
-                                            "value": "CapabilityRelations"
-                                          },
-                                          {
-                                            "type": "SubmodelElementList",
-                                            "value": "Subjects"
-                                          },
-                                          {
-                                            "type": "ReferenceElement",
-                                            "value": "2"
-                                          }
-                                        ],
-                                        "type": "ModelReference"
-                                      }
-                                    }
-                                  ]
-                                },
-                                {
-                                  "displayName": [
-                                    {
-                                      "language": "en",
-                                      "text": "Collecting shuttle"
-                                    }
-                                  ],
-                                  "idShort": "Term_01",
-                                  "modelType": "ReferenceElement",
-                                  "qualifiers": [
-                                    {
-                                      "kind": "TemplateQualifier",
-                                      "semanticId": {
-                                        "keys": [
-                                          {
-                                            "type": "GlobalReference",
-                                            "value": "https://admin-shell.io/SubmodelTemplates/Cardinality/1/0"
-                                          }
-                                        ],
-                                        "type": "ExternalReference"
-                                      },
-                                      "type": "SMT/Cardinality",
-                                      "value": "ZeroToOne",
-                                      "valueType": "xs:string"
-                                    }
-                                  ],
-                                  "semanticId": {
-                                    "keys": [
-                                      {
-                                        "type": "GlobalReference",
-                                        "value": "https://smartproductionlab.aau.dk/execution/Term/ValueReference/1/0"
-                                      }
-                                    ],
-                                    "type": "ExternalReference"
-                                  },
-                                  "value": {
-                                    "keys": [
-                                      {
-                                        "type": "Submodel",
-                                        "value": "https://smartproductionlab.aau.dk/aas/types/Shuttle/submodels/CapabilityDescription"
-                                      },
-                                      {
-                                        "type": "SubmodelElementCollection",
-                                        "value": "ModuleControl"
-                                      },
-                                      {
-                                        "type": "SubmodelElementCollection",
-                                        "value": "Releasing"
-                                      },
-                                      {
-                                        "type": "SubmodelElementCollection",
-                                        "value": "CapabilityRelations"
-                                      },
-                                      {
-                                        "type": "SubmodelElementList",
-                                        "value": "Subjects"
-                                      },
-                                      {
-                                        "type": "ReferenceElement",
-                                        "value": "1"
-                                      }
-                                    ],
-                                    "type": "ModelReference"
-                                  }
-                                }
-                              ]
-                            },
-                            {
-                              "description": [
-                                {
-                                  "language": "en",
                                   "text": "Free again"
                                 }
                               ],
@@ -3064,7 +2257,7 @@
                                   "text": "Clear"
                                 }
                               ],
-                              "idShort": "Term_01",
+                              "idShort": "Term_00",
                               "modelType": "SubmodelElementCollection",
                               "qualifiers": [
                                 {
@@ -3161,7 +2354,7 @@
                                       "displayName": [
                                         {
                                           "language": "en",
-                                          "text": "This device"
+                                          "text": "This shuttle"
                                         }
                                       ],
                                       "idShort": "Subject",
@@ -3480,7 +2673,7 @@
                                       },
                                       {
                                         "type": "ReferenceElement",
-                                        "value": "2"
+                                        "value": "1"
                                       }
                                     ],
                                     "type": "ModelReference"

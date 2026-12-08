@@ -11,7 +11,7 @@ from basyx.aas import model
 from aas_model import build_from_model
 from aas_model.submodel_templates.execution import SYMBOL_NAMES
 from aas_model.constants import (
-    EXECUTION_AND, EXECUTION_DURING, EXECUTION_EFFECT, EXECUTION_FLUENT, EXECUTION_ONE_OF, EXECUTION_RELATION,
+    EXECUTION_AND, EXECUTION_DURING, EXECUTION_EFFECT, EXECUTION_FLUENT, EXECUTION_NOT, EXECUTION_ONE_OF, EXECUTION_RELATION,
     EXECUTION_SUBJECT, EXECUTION_TERM_FORMULA, EXECUTION_TERM_VALUE_REFERENCE, LAB,
     STATE_VARIABLE, TYPE_AAS,
 )
@@ -658,6 +658,9 @@ class _Ground:
 
     def _holds(self, subjects, grounding: list, term, parameters: dict) -> bool:
         """A bare Fluent holds where its boolean value is known true; a relation compares the Fluent with its operand."""
+        if _semantic_id(term) == EXECUTION_NOT:                                  # holds where its one term does not
+            (inner,) = term.get_referable("term").value if _has(term, "term") else term.value
+            return not self._holds(subjects, grounding, inner, parameters)
         have = self.state.get(self._key(subjects, grounding, term))
         if _semantic_id(term) == EXECUTION_FLUENT:
             return have is True
@@ -756,7 +759,7 @@ def test_a_shuttle_brings_a_vial_the_module_takes_it_and_fills_it():
     with pytest.raises(AssertionError, match="Serves the unit"):
         line.apply(move, [shuttle.id, place, vial])                         # the shuttle serves no unit yet
     served = _submodel(store, shuttle.id, "CapabilityDescription").get_referable(["ModuleControl", "Occupying"])
-    line.apply(served, [shuttle.id, shuttle.id, vial])                      # the shuttle serves the vial it carries
+    line.apply(served, [shuttle.id, vial])                                  # the shuttle serves the vial it carries
     line.apply(move, [shuttle.id, place, vial])                             # the shuttle drives to the module for it
     assert state[(shuttle.id, f"{LAB}Location")] == place and state[(vial, f"{LAB}HeldBy")] == shuttle.id
     line.apply(module.get_referable(["OfferedCapabilities", "Filling"]), filling, {"Volume": 2.0, "Weight": 1.95},
@@ -768,6 +771,24 @@ def test_a_shuttle_brings_a_vial_the_module_takes_it_and_fills_it():
     # The batch's goal, applied to this unit, now holds; for a unit that was not filled, it does not.
     goal = _submodel(store, BATCH, "Goal")
     assert line.holds(goal, [vial]) and not line.holds(goal, ["urn:uuid:00000000-0000-4000-8000-000000000018"])
+
+    # The shuttle lets the vial go only once it no longer holds it (plan D43, D45): the unloading station takes it off
+    # (its Occupying: custody to the station) and out of the line (Unloading: custody cleared), and is released with
+    # no shuttle to hand it back to; then the shuttle is free.
+    released = _submodel(store, shuttle.id, "CapabilityDescription").get_referable(["ModuleControl", "Releasing"])
+    with pytest.raises(AssertionError, match="Unit no longer held here"):
+        line.apply(released, [shuttle.id, vial])                            # the vial is still on it
+    station = RESOURCE_FACTORIES["unloadingStation"]()
+    for identifiable in build_from_model(station):
+        store.add(identifiable)
+    unloading = _submodel(store, station.id, "CapabilityDescription")
+    line.apply(unloading.get_referable(["ModuleControl", "Occupying"]), [station.id, shuttle.id, vial])
+    assert state[(vial, f"{LAB}HeldBy")] == station.id and state[(station.id, f"{LAB}OccupiedBy")] == vial
+    line.apply(unloading.get_referable(["OfferedCapabilities", "Unloading"]), [station.id, vial])
+    assert (vial, f"{LAB}HeldBy") not in state                              # out of the line
+    line.apply(unloading.get_referable(["ModuleControl", "Releasing"]), [station.id, vial])
+    line.apply(released, [shuttle.id, vial])
+    assert (station.id, f"{LAB}OccupiedBy") not in state and (shuttle.id, f"{LAB}OccupiedBy") not in state
 
 
 def test_the_batch_names_its_product_how_many_and_the_goal_each_unit_is_to_reach():

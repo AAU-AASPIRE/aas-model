@@ -12,8 +12,9 @@ from aas_model.constants import SCHEMA_BASE
 from aas_model.json_schema_aid import datapoint_from_schema, load_schema
 from aas_model.submodel_templates import AimcMappingConfiguration, DmpResponseSink, DmpResponseSource
 from aas_model.resource_template.references import (
-    MQTT_INTERFACE, action_member_ref, affordance_ref, capability_ref, operation_variable_ref, skill_ref,
+    MQTT_INTERFACE, action_member_ref, affordance_ref, capability_ref, operation_variable_ref, skill_ref, subject_ref,
 )
+from aas_model.resource_template.calls import packml_call
 from aas_model.submodel_templates.control_component_instance import (
     SkillOperation, OptionalVariable,
 )
@@ -90,11 +91,11 @@ def unloading_station() -> UnloadingStation:
                            for member in ("Uuid", "State", "Outcome")],
         ))
         container = resource.capability_description.CapabilitySet[OFFERED_CAPABILITIES].CapabilityContainer[name]
-        container.CapabilityRelations = ModuleCapabilityRelations(
-            CapabilityRealizedBy={
-                f"RealizedBy_{name}": RealizedBySkill(
-                    first=capability_ref(OFFERED_CAPABILITIES, name), second=skill_ref(name)
-                )
-            }
-        )
+        if container.CapabilityRelations is None:
+            container.CapabilityRelations = ModuleCapabilityRelations()
+        container.CapabilityRelations.CapabilityRealizedBy[f"RealizedBy_{name}"] = RealizedBySkill(
+            id_short=f"RealizedBy_{name}", first=capability_ref(OFFERED_CAPABILITIES, name), second=skill_ref(name))
+        if name == "Unloading":
+            # The command carries the unit's uuid: the unit the station takes out of the line.
+            container.CapabilityRelations.Call = packml_call(name, {"Uuid": subject_ref(OFFERED_CAPABILITIES, name, 1)})
     return resource

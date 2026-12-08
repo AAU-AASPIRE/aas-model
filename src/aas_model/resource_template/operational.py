@@ -64,7 +64,7 @@ from aas_model.submodel_templates.skills import (
 )
 from aas_model.submodel_templates.variables import LogGroup, StateGroup, Variables
 from aas_model.submodel_templates.execution import (
-    CarrierSubject, condition, ConditionSet, effect, EffectSet, EndTerms, ExecutionDuration, PreTerms,
+    CarrierSubject, condition, ConditionSet, effect, EffectSet, EndTerms, ExecutionDuration, Not, PreTerms,
     SelfSubject, Subjects, TermValue, UnitSubject,
 )
 from aas_model.resource_template.calls import packml_call
@@ -216,6 +216,61 @@ class ModuleControlCapabilities(ModuleCapabilitySet):
                 Call=packml_call("Release", {"Uuid": subject_ref(MODULE_CONTROL, "Releasing", 2)}),
             ),
         ),
+    }
+
+
+def releasing_without_handover(this: str, unit: str) -> ModuleCapabilityContainer:
+    """Releasing (Release) where the unit is not handed back: the device stops serving a unit it no longer holds. A
+    shuttle is released once the unit has left it (a station took it), the unloading station once the unit has left
+    the line. Pre: it serves the unit, and the unit is not known to be held here (`Not(Equals(HeldBy, this))`, true
+    also where custody was cleared, 5.6); End: it is free again."""
+    at = lambda i: subject_ref(MODULE_CONTROL, "Releasing", i)                                       # noqa: E731
+    return ModuleCapabilityContainer(
+        Capability=Capability(supplemental_semantic_ids=[f"{LAB}Releasing"]),
+        CapabilityRelations=ModuleCapabilityRelations(
+            CapabilityRealizedBy={"RealizedBy_Release": RealizedBySkill(
+                first=capability_ref(MODULE_CONTROL, "Releasing"), second=skill_ref("Release"),
+            )},
+            Subjects=Subjects(value=[SelfSubject(display_name={"en": this}),
+                                     UnitSubject(display_name={"en": "Unit released"})]),
+            ConditionSet=ConditionSet(Pre=PreTerms(term={
+                "Term_00": condition(f"{LAB}OccupiedBy", at(0), "eq", at(1), description="Serves the unit"),
+                "Term_01": Not(description="Unit no longer held here", term={
+                    "Term_00": condition(f"{LAB}HeldBy", at(1), "eq", at(0), description="Unit held here")}),
+            })),
+            EffectSet=EffectSet(End=EndTerms(term={
+                "Term_00": effect(f"{LAB}OccupiedBy", at(0), "clear", description="Free again"),
+            })),
+            Duration=ExecutionDuration(Value=TermValue(value="2.0", value_type="xs:double")),   # nominal, s
+            Call=packml_call("Release", {"Uuid": at(1)}),
+        ),
+    )
+
+
+class CarrierControlCapabilities(ModuleCapabilitySet):
+    """A carrier's Occupying (Occupy) and Releasing (Release): the shuttle starts serving the unit it carries, and stops
+    once the unit has left it. No custody moves: the unit is put on the shuttle by a station (or admitted on it, D35)
+    and taken off by one (its Occupying), so the shuttle's Releasing needs only that it no longer holds the unit
+    (plan D43, D45: the shuttle's claim scope ends after the station that took the unit). Who the shuttle serves
+    (OccupiedBy, observed: the head of its queue) is the unit its moves are made for."""
+    CapabilityContainer: Dict[str, ModuleCapabilityContainer] = {
+        "Occupying": ModuleCapabilityContainer(
+            Capability=Capability(supplemental_semantic_ids=[f"{LAB}Occupying"]),
+            CapabilityRelations=ModuleCapabilityRelations(
+                CapabilityRealizedBy={"RealizedBy_Occupy": RealizedBySkill(
+                    first=capability_ref(MODULE_CONTROL, "Occupying"), second=skill_ref("Occupy"),
+                )},
+                Subjects=Subjects(value=[SelfSubject(display_name={"en": "This shuttle"}),
+                                         UnitSubject(display_name={"en": "Unit served"})]),
+                EffectSet=EffectSet(End=EndTerms(term={
+                    "Term_00": effect(f"{LAB}OccupiedBy", subject_ref(MODULE_CONTROL, "Occupying", 0), "assign",
+                                      subject_ref(MODULE_CONTROL, "Occupying", 1), description="Serves the unit"),
+                })),
+                Duration=ExecutionDuration(Value=TermValue(value="2.0", value_type="xs:double")),   # nominal, s
+                Call=packml_call("Occupy", {"Uuid": subject_ref(MODULE_CONTROL, "Occupying", 1)}),
+            ),
+        ),
+        "Releasing": releasing_without_handover("This shuttle", "Unit released"),
     }
 
 

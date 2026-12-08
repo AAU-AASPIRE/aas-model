@@ -45,7 +45,10 @@ from aas_model.submodel_templates.coordinates import (
     Coordinates, CoordinateRelativeTo, CoordinateSource, RelativeCoordinate,
 )
 from aas_model.submodel_templates.variables import MeasurementsGroup, Variables
-from aas_model.resource_template.operational import OperationalCapabilityDescription
+from aas_model.resource_template.operational import (
+    CarrierControlCapabilities, ModuleControlCapabilities, OperationalCapabilityDescription, releasing_without_handover,
+)
+from aas_model.submodel_templates.capability_description import MODULE_CONTROL_CAPABILITIES as MODULE_CONTROL
 from aas_model.resource_template.references import coordinate_ref, state_variable_ref, subject_ref
 
 
@@ -260,16 +263,37 @@ class LoadingStation(Station):
 
 
 class UnloadingStation(Station):
+    """Where a unit leaves the line: its Occupying takes the unit off the shuttle (module control: custody moves to the
+    station), Unloading takes it out of the line (custody cleared: the unit is held by nothing the line knows), and its
+    Releasing needs no shuttle to hand it back to. So a unit's plan ends here, and the shuttle's claim scope ends
+    after the station's (plan D43, D45). The Call is the instance's, whose Operation it is."""
     asset_type: str = f"{MODULE_TYPE}/UnloadingStation"
     derived_from: str = f"{TYPE_AAS}UnloadingStation"
     # Scrap has no meaning in the lab vocabulary yet.
     capability_description: ModuleCapabilityDescription = OperationalCapabilityDescription(
         id_short="CapabilityDescription",
         CapabilitySet={
+            MODULE_CONTROL: ModuleControlCapabilities(id_short=MODULE_CONTROL, CapabilityContainer={
+                **ModuleControlCapabilities.model_fields["CapabilityContainer"].default,
+                "Releasing": releasing_without_handover("This device", "Unit released"),
+            }),
             OFFERED_CAPABILITIES: ModuleCapabilitySet(CapabilityContainer={
-                "Unloading": ModuleCapabilityContainer(Capability=Capability(
-                    semantic_id=f"{CSSX}#Unloading", supplemental_semantic_ids=[f"{LAB}Unloading"],
-                )),
+                "Unloading": ModuleCapabilityContainer(
+                    Capability=Capability(
+                        semantic_id=f"{CSSX}#Unloading", supplemental_semantic_ids=[f"{LAB}Unloading"],
+                    ),
+                    CapabilityRelations=ModuleCapabilityRelations(
+                        Subjects=Subjects(value=[SelfSubject(display_name={"en": "This station"}),
+                                                 UnitSubject(display_name={"en": "Unit unloaded"})]),
+                        ConditionSet=ConditionSet(Pre=PreTerms(term={"Term_00": condition(
+                            f"{LAB}HeldBy", subject_ref(OFFERED_CAPABILITIES, "Unloading", 1), "eq",
+                            subject_ref(OFFERED_CAPABILITIES, "Unloading", 0), description="Unit held here")})),
+                        EffectSet=EffectSet(End=EndTerms(term={"Term_00": effect(
+                            f"{LAB}HeldBy", subject_ref(OFFERED_CAPABILITIES, "Unloading", 1), "clear",
+                            description="Unit leaves the line")})),
+                        Duration=ExecutionDuration(Value=TermValue(value="2.0", value_type="xs:double")),  # nominal, s
+                    ),
+                ),
                 "Scrap": ModuleCapabilityContainer(Capability=Capability(semantic_id=f"{CSSX}#Scrap")),
             }),
         },
@@ -301,6 +325,7 @@ class Shuttle(Resource):
     parameters: ResourceParameters = ResourceParameters(id_short="Parameters")
     capability_description: ModuleCapabilityDescription = OperationalCapabilityDescription(
         id_short="CapabilityDescription",
+        CapabilitySet={MODULE_CONTROL: CarrierControlCapabilities(id_short=MODULE_CONTROL)},
     )
 
     # Who the shuttle serves (the head of its process queue), and where it is: its reported position, sunk into the
@@ -361,6 +386,7 @@ class PlanarShuttle(Shuttle):
     capability_description: ModuleCapabilityDescription = OperationalCapabilityDescription(
         id_short="CapabilityDescription",
         CapabilitySet={
+            MODULE_CONTROL: CarrierControlCapabilities(id_short=MODULE_CONTROL),
             AUXILIARY_CAPABILITIES: ModuleCapabilitySet(CapabilityContainer={
                 "MoveToPosition": ModuleCapabilityContainer(
                     Capability=Capability(
