@@ -1,0 +1,9 @@
+{
+  "findings": [
+    {
+      "code": "graph.claim-twice",
+      "severity": "error",
+      "path": "ProcessStructure/EntryNode/Outer/Inner"
+    }
+  ]
+}

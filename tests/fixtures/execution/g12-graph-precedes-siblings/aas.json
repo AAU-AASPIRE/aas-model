@@ -1,0 +1,852 @@
+{
+  "assetAdministrationShells": [
+    {
+      "assetInformation": {
+        "assetKind": "Type",
+        "assetType": "https://smartproductionlab.aau.dk/Process",
+        "globalAssetId": "https://smartproductionlab.aau.dk/aas/fixtures/g12-graph-precedes-siblings"
+      },
+      "derivedFrom": {
+        "keys": [
+          {
+            "type": "AssetAdministrationShell",
+            "value": "https://smartproductionlab.aau.dk/aas/types/Process"
+          }
+        ],
+        "type": "ModelReference"
+      },
+      "id": "https://smartproductionlab.aau.dk/aas/fixtures/g12-graph-precedes-siblings",
+      "idShort": "g12_graph_precedes_siblings",
+      "modelType": "AssetAdministrationShell",
+      "submodels": [
+        {
+          "keys": [
+            {
+              "type": "Submodel",
+              "value": "https://smartproductionlab.aau.dk/aas/fixtures/g12-graph-precedes-siblings/submodels/Bindings"
+            }
+          ],
+          "type": "ModelReference"
+        },
+        {
+          "keys": [
+            {
+              "type": "Submodel",
+              "value": "https://smartproductionlab.aau.dk/aas/fixtures/g12-graph-precedes-siblings/submodels/ProcessInformation"
+            }
+          ],
+          "type": "ModelReference"
+        },
+        {
+          "keys": [
+            {
+              "type": "Submodel",
+              "value": "https://smartproductionlab.aau.dk/aas/fixtures/g12-graph-precedes-siblings/submodels/ProcessStructure"
+            }
+          ],
+          "type": "ModelReference"
+        },
+        {
+          "keys": [
+            {
+              "type": "Submodel",
+              "value": "https://smartproductionlab.aau.dk/aas/fixtures/g12-graph-precedes-siblings/submodels/Validation"
+            }
+          ],
+          "type": "ModelReference"
+        }
+      ]
+    }
+  ],
+  "submodels": [
+    {
+      "description": [
+        {
+          "language": "en",
+          "text": "The recipe bound to the line: per step of the product's recipe, the resource and the skill that carry it out and what each input of the skill is handed."
+        }
+      ],
+      "id": "https://smartproductionlab.aau.dk/aas/fixtures/g12-graph-precedes-siblings/submodels/Bindings",
+      "idShort": "Bindings",
+      "modelType": "Submodel",
+      "semanticId": {
+        "keys": [
+          {
+            "type": "GlobalReference",
+            "value": "https://smartproductionlab.aau.dk/ProcessBindings/1/0/Submodel"
+          }
+        ],
+        "type": "ExternalReference"
+      },
+      "submodelElements": [
+        {
+          "description": [
+            {
+              "language": "en",
+              "text": "The binding of one step of the recipe, named by the step's NodeId."
+            }
+          ],
+          "idShort": "Inner",
+          "modelType": "SubmodelElementCollection",
+          "semanticId": {
+            "keys": [
+              {
+                "type": "GlobalReference",
+                "value": "https://smartproductionlab.aau.dk/ProcessBindings/StepBinding/1/0"
+              }
+            ],
+            "type": "ExternalReference"
+          },
+          "value": [
+            {
+              "description": [
+                {
+                  "language": "en",
+                  "text": "The NodeId of the step in the recipe."
+                }
+              ],
+              "idShort": "NodeId",
+              "modelType": "Property",
+              "semanticId": {
+                "keys": [
+                  {
+                    "type": "GlobalReference",
+                    "value": "https://smartproductionlab.aau.dk/ProductionSequence/NodeId/1/0"
+                  }
+                ],
+                "type": "ExternalReference"
+              },
+              "value": "Inner",
+              "valueType": "xs:string"
+            },
+            {
+              "description": [
+                {
+                  "language": "en",
+                  "text": "The step in the product's recipe (Production Sequence)."
+                }
+              ],
+              "idShort": "Step",
+              "modelType": "ReferenceElement",
+              "semanticId": {
+                "keys": [
+                  {
+                    "type": "GlobalReference",
+                    "value": "https://smartproductionlab.aau.dk/ProcessBindings/Step/1/0"
+                  }
+                ],
+                "type": "ExternalReference"
+              },
+              "value": {
+                "keys": [
+                  {
+                    "type": "Submodel",
+                    "value": "https://smartproductionlab.aau.dk/aas/fixtures/g12-graph-precedes-siblings/submodels/ProcessStructure"
+                  },
+                  {
+                    "type": "Entity",
+                    "value": "EntryNode"
+                  },
+                  {
+                    "type": "Entity",
+                    "value": "A"
+                  },
+                  {
+                    "type": "Entity",
+                    "value": "Inner"
+                  }
+                ],
+                "type": "ModelReference"
+              }
+            },
+            {
+              "description": [
+                {
+                  "language": "en",
+                  "text": "The resource that carries the step out (a model reference to its AAS); none for a manual step."
+                }
+              ],
+              "idShort": "Resource",
+              "modelType": "ReferenceElement",
+              "semanticId": {
+                "keys": [
+                  {
+                    "type": "GlobalReference",
+                    "value": "https://smartproductionlab.aau.dk/ProductionSequence/Resource/1/0"
+                  }
+                ],
+                "type": "ExternalReference"
+              },
+              "value": {
+                "keys": [
+                  {
+                    "type": "AssetAdministrationShell",
+                    "value": "https://smartproductionlab.aau.dk/aas/fixtures/g12-graph-precedes-siblings/station"
+                  }
+                ],
+                "type": "ModelReference"
+              }
+            },
+            {
+              "description": [
+                {
+                  "language": "en",
+                  "text": "How the step is carried out: station (by a resource's skill) or manual."
+                }
+              ],
+              "idShort": "ExecutionMode",
+              "modelType": "Property",
+              "semanticId": {
+                "keys": [
+                  {
+                    "type": "GlobalReference",
+                    "value": "https://smartproductionlab.aau.dk/ProductionSequence/ExecutionMode/1/0"
+                  }
+                ],
+                "type": "ExternalReference"
+              },
+              "value": "station",
+              "valueType": "xs:string"
+            }
+          ]
+        },
+        {
+          "description": [
+            {
+              "language": "en",
+              "text": "The binding of one step of the recipe, named by the step's NodeId."
+            }
+          ],
+          "idShort": "B",
+          "modelType": "SubmodelElementCollection",
+          "semanticId": {
+            "keys": [
+              {
+                "type": "GlobalReference",
+                "value": "https://smartproductionlab.aau.dk/ProcessBindings/StepBinding/1/0"
+              }
+            ],
+            "type": "ExternalReference"
+          },
+          "value": [
+            {
+              "description": [
+                {
+                  "language": "en",
+                  "text": "The NodeId of the step in the recipe."
+                }
+              ],
+              "idShort": "NodeId",
+              "modelType": "Property",
+              "semanticId": {
+                "keys": [
+                  {
+                    "type": "GlobalReference",
+                    "value": "https://smartproductionlab.aau.dk/ProductionSequence/NodeId/1/0"
+                  }
+                ],
+                "type": "ExternalReference"
+              },
+              "value": "B",
+              "valueType": "xs:string"
+            },
+            {
+              "description": [
+                {
+                  "language": "en",
+                  "text": "The step in the product's recipe (Production Sequence)."
+                }
+              ],
+              "idShort": "Step",
+              "modelType": "ReferenceElement",
+              "semanticId": {
+                "keys": [
+                  {
+                    "type": "GlobalReference",
+                    "value": "https://smartproductionlab.aau.dk/ProcessBindings/Step/1/0"
+                  }
+                ],
+                "type": "ExternalReference"
+              },
+              "value": {
+                "keys": [
+                  {
+                    "type": "Submodel",
+                    "value": "https://smartproductionlab.aau.dk/aas/fixtures/g12-graph-precedes-siblings/submodels/ProcessStructure"
+                  },
+                  {
+                    "type": "Entity",
+                    "value": "EntryNode"
+                  },
+                  {
+                    "type": "Entity",
+                    "value": "B"
+                  }
+                ],
+                "type": "ModelReference"
+              }
+            },
+            {
+              "description": [
+                {
+                  "language": "en",
+                  "text": "The resource that carries the step out (a model reference to its AAS); none for a manual step."
+                }
+              ],
+              "idShort": "Resource",
+              "modelType": "ReferenceElement",
+              "semanticId": {
+                "keys": [
+                  {
+                    "type": "GlobalReference",
+                    "value": "https://smartproductionlab.aau.dk/ProductionSequence/Resource/1/0"
+                  }
+                ],
+                "type": "ExternalReference"
+              },
+              "value": {
+                "keys": [
+                  {
+                    "type": "AssetAdministrationShell",
+                    "value": "https://smartproductionlab.aau.dk/aas/fixtures/g12-graph-precedes-siblings/station"
+                  }
+                ],
+                "type": "ModelReference"
+              }
+            },
+            {
+              "description": [
+                {
+                  "language": "en",
+                  "text": "How the step is carried out: station (by a resource's skill) or manual."
+                }
+              ],
+              "idShort": "ExecutionMode",
+              "modelType": "Property",
+              "semanticId": {
+                "keys": [
+                  {
+                    "type": "GlobalReference",
+                    "value": "https://smartproductionlab.aau.dk/ProductionSequence/ExecutionMode/1/0"
+                  }
+                ],
+                "type": "ExternalReference"
+              },
+              "value": "station",
+              "valueType": "xs:string"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "description": [
+        {
+          "language": "en",
+          "text": "What the process AAS binds: the product, the line and the recipe it binds, and the state of the binding."
+        }
+      ],
+      "id": "https://smartproductionlab.aau.dk/aas/fixtures/g12-graph-precedes-siblings/submodels/ProcessInformation",
+      "idShort": "ProcessInformation",
+      "modelType": "Submodel",
+      "semanticId": {
+        "keys": [
+          {
+            "type": "GlobalReference",
+            "value": "https://smartproductionlab.aau.dk/ProcessInformation/1/0/Submodel"
+          }
+        ],
+        "type": "ExternalReference"
+      },
+      "submodelElements": [
+        {
+          "description": [
+            {
+              "language": "en",
+              "text": "The revision of the recipe the bindings were made for; a newer recipe needs binding again."
+            }
+          ],
+          "idShort": "RecipeRevision",
+          "modelType": "Property",
+          "semanticId": {
+            "keys": [
+              {
+                "type": "GlobalReference",
+                "value": "https://smartproductionlab.aau.dk/ProcessInformation/RecipeRevision/1/0"
+              }
+            ],
+            "type": "ExternalReference"
+          },
+          "value": "0",
+          "valueType": "xs:nonNegativeInteger"
+        },
+        {
+          "description": [
+            {
+              "language": "en",
+              "text": "Where the binding stands: Draft, Approved or Withdrawn."
+            }
+          ],
+          "idShort": "Status",
+          "modelType": "Property",
+          "semanticId": {
+            "keys": [
+              {
+                "type": "GlobalReference",
+                "value": "https://smartproductionlab.aau.dk/ProcessInformation/Status/1/0"
+              }
+            ],
+            "type": "ExternalReference"
+          },
+          "value": "Draft",
+          "valueType": "xs:string"
+        }
+      ]
+    },
+    {
+      "description": [
+        {
+          "language": "en",
+          "text": "The graph a unit goes through: its processes, their order and guards, and the claim scopes."
+        }
+      ],
+      "id": "https://smartproductionlab.aau.dk/aas/fixtures/g12-graph-precedes-siblings/submodels/ProcessStructure",
+      "idShort": "ProcessStructure",
+      "modelType": "Submodel",
+      "semanticId": {
+        "keys": [
+          {
+            "type": "GlobalReference",
+            "value": "https://smartproductionlab.aau.dk/ProcessStructure/1/0/Submodel"
+          }
+        ],
+        "type": "ExternalReference"
+      },
+      "submodelElements": [
+        {
+          "description": [
+            {
+              "language": "en",
+              "text": "Base entry point for the Entity tree in this Submodel, this must be a Self-managed Entity reflecting the Assets administrated in the AAS this Submodel is part of."
+            }
+          ],
+          "entityType": "SelfManagedEntity",
+          "globalAssetId": "https://smartproductionlab.aau.dk/aas/fixtures/g12-graph-precedes-siblings/asset",
+          "idShort": "EntryNode",
+          "modelType": "Entity",
+          "semanticId": {
+            "keys": [
+              {
+                "type": "GlobalReference",
+                "value": "https://admin-shell.io/idta/HierarchicalStructures/EntryNode/1/0"
+              }
+            ],
+            "type": "ExternalReference"
+          },
+          "specificAssetIds": [],
+          "statements": [
+            {
+              "description": [
+                {
+                  "language": "en",
+                  "text": "A process: a composite with its sub-processes, or a leaf that requires one capability."
+                }
+              ],
+              "entityType": "CoManagedEntity",
+              "idShort": "A",
+              "modelType": "Entity",
+              "semanticId": {
+                "keys": [
+                  {
+                    "type": "GlobalReference",
+                    "value": "https://admin-shell.io/idta/HierarchicalStructures/Node/1/0"
+                  }
+                ],
+                "type": "ExternalReference"
+              },
+              "specificAssetIds": [],
+              "statements": [
+                {
+                  "description": [
+                    {
+                      "language": "en",
+                      "text": "A process: a composite with its sub-processes, or a leaf that requires one capability."
+                    }
+                  ],
+                  "entityType": "CoManagedEntity",
+                  "idShort": "Inner",
+                  "modelType": "Entity",
+                  "semanticId": {
+                    "keys": [
+                      {
+                        "type": "GlobalReference",
+                        "value": "https://admin-shell.io/idta/HierarchicalStructures/Node/1/0"
+                      }
+                    ],
+                    "type": "ExternalReference"
+                  },
+                  "specificAssetIds": [],
+                  "statements": [
+                    {
+                      "description": [
+                        {
+                          "language": "en",
+                          "text": "A Container for one capability and all its additional descriptive elements."
+                        }
+                      ],
+                      "idShort": "RequiredCapability",
+                      "modelType": "SubmodelElementCollection",
+                      "semanticId": {
+                        "keys": [
+                          {
+                            "type": "GlobalReference",
+                            "value": "https://admin-shell.io/idta/CapabilityDescription/CapabilityContainer/1/0"
+                          }
+                        ],
+                        "type": "ExternalReference"
+                      },
+                      "value": [
+                        {
+                          "idShort": "Capability",
+                          "modelType": "Capability",
+                          "qualifiers": [
+                            {
+                              "kind": "ConceptQualifier",
+                              "semanticId": {
+                                "keys": [
+                                  {
+                                    "type": "GlobalReference",
+                                    "value": "https://admin-shell.io/idta/CapabilityDescription/CapabilityRoleQualifier/Required/1/0"
+                                  }
+                                ],
+                                "type": "ExternalReference"
+                              },
+                              "type": "CapabilityRoleQualifier/Required",
+                              "value": "true",
+                              "valueType": "xs:string"
+                            }
+                          ],
+                          "semanticId": {
+                            "keys": [
+                              {
+                                "type": "GlobalReference",
+                                "value": "https://admin-shell.io/idta/CapabilityDescription/Capability/1/0"
+                              }
+                            ],
+                            "type": "ExternalReference"
+                          },
+                          "supplementalSemanticIds": [
+                            {
+                              "keys": [
+                                {
+                                  "type": "GlobalReference",
+                                  "value": "https://smartproductionlab.aau.dk/semantics/Filling"
+                                }
+                              ],
+                              "type": "ExternalReference"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ],
+                  "supplementalSemanticIds": [
+                    {
+                      "keys": [
+                        {
+                          "type": "GlobalReference",
+                          "value": "http://www.w3id.org/hsu-aut/css#Process"
+                        }
+                      ],
+                      "type": "ExternalReference"
+                    }
+                  ]
+                }
+              ],
+              "supplementalSemanticIds": [
+                {
+                  "keys": [
+                    {
+                      "type": "GlobalReference",
+                      "value": "http://www.w3id.org/hsu-aut/css#Process"
+                    }
+                  ],
+                  "type": "ExternalReference"
+                }
+              ]
+            },
+            {
+              "description": [
+                {
+                  "language": "en",
+                  "text": "A process: a composite with its sub-processes, or a leaf that requires one capability."
+                }
+              ],
+              "entityType": "CoManagedEntity",
+              "idShort": "B",
+              "modelType": "Entity",
+              "semanticId": {
+                "keys": [
+                  {
+                    "type": "GlobalReference",
+                    "value": "https://admin-shell.io/idta/HierarchicalStructures/Node/1/0"
+                  }
+                ],
+                "type": "ExternalReference"
+              },
+              "specificAssetIds": [],
+              "statements": [
+                {
+                  "description": [
+                    {
+                      "language": "en",
+                      "text": "A Container for one capability and all its additional descriptive elements."
+                    }
+                  ],
+                  "idShort": "RequiredCapability",
+                  "modelType": "SubmodelElementCollection",
+                  "semanticId": {
+                    "keys": [
+                      {
+                        "type": "GlobalReference",
+                        "value": "https://admin-shell.io/idta/CapabilityDescription/CapabilityContainer/1/0"
+                      }
+                    ],
+                    "type": "ExternalReference"
+                  },
+                  "value": [
+                    {
+                      "idShort": "Capability",
+                      "modelType": "Capability",
+                      "qualifiers": [
+                        {
+                          "kind": "ConceptQualifier",
+                          "semanticId": {
+                            "keys": [
+                              {
+                                "type": "GlobalReference",
+                                "value": "https://admin-shell.io/idta/CapabilityDescription/CapabilityRoleQualifier/Required/1/0"
+                              }
+                            ],
+                            "type": "ExternalReference"
+                          },
+                          "type": "CapabilityRoleQualifier/Required",
+                          "value": "true",
+                          "valueType": "xs:string"
+                        }
+                      ],
+                      "semanticId": {
+                        "keys": [
+                          {
+                            "type": "GlobalReference",
+                            "value": "https://admin-shell.io/idta/CapabilityDescription/Capability/1/0"
+                          }
+                        ],
+                        "type": "ExternalReference"
+                      },
+                      "supplementalSemanticIds": [
+                        {
+                          "keys": [
+                            {
+                              "type": "GlobalReference",
+                              "value": "https://smartproductionlab.aau.dk/semantics/Unloading"
+                            }
+                          ],
+                          "type": "ExternalReference"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "supplementalSemanticIds": [
+                {
+                  "keys": [
+                    {
+                      "type": "GlobalReference",
+                      "value": "http://www.w3id.org/hsu-aut/css#Process"
+                    }
+                  ],
+                  "type": "ExternalReference"
+                }
+              ]
+            },
+            {
+              "description": [
+                {
+                  "language": "en",
+                  "text": "First ends before second starts; guarded, second runs only if the guard held then."
+                }
+              ],
+              "first": {
+                "keys": [
+                  {
+                    "type": "Submodel",
+                    "value": "https://smartproductionlab.aau.dk/aas/fixtures/g12-graph-precedes-siblings/submodels/ProcessStructure"
+                  },
+                  {
+                    "type": "Entity",
+                    "value": "EntryNode"
+                  },
+                  {
+                    "type": "Entity",
+                    "value": "A"
+                  },
+                  {
+                    "type": "Entity",
+                    "value": "Inner"
+                  }
+                ],
+                "type": "ModelReference"
+              },
+              "idShort": "Inner_B",
+              "modelType": "AnnotatedRelationshipElement",
+              "second": {
+                "keys": [
+                  {
+                    "type": "Submodel",
+                    "value": "https://smartproductionlab.aau.dk/aas/fixtures/g12-graph-precedes-siblings/submodels/ProcessStructure"
+                  },
+                  {
+                    "type": "Entity",
+                    "value": "EntryNode"
+                  },
+                  {
+                    "type": "Entity",
+                    "value": "B"
+                  }
+                ],
+                "type": "ModelReference"
+              },
+              "semanticId": {
+                "keys": [
+                  {
+                    "type": "GlobalReference",
+                    "value": "https://smartproductionlab.aau.dk/ProcessStructure/Precedes/1/0"
+                  }
+                ],
+                "type": "ExternalReference"
+              },
+              "supplementalSemanticIds": [
+                {
+                  "keys": [
+                    {
+                      "type": "GlobalReference",
+                      "value": "https://w3id.org/2025/pprl#directlyPrecedes"
+                    }
+                  ],
+                  "type": "ExternalReference"
+                }
+              ]
+            }
+          ],
+          "supplementalSemanticIds": [
+            {
+              "keys": [
+                {
+                  "type": "GlobalReference",
+                  "value": "http://www.w3id.org/hsu-aut/css#Process"
+                }
+              ],
+              "type": "ExternalReference"
+            }
+          ]
+        },
+        {
+          "description": [
+            {
+              "language": "en",
+              "text": "ArcheType of the Submodel, there are three allowed enumeration entries: 1. “Full”, 2. “OneDown” and 3. “OneUp”. "
+            }
+          ],
+          "idShort": "ArcheType",
+          "modelType": "Property",
+          "semanticId": {
+            "keys": [
+              {
+                "type": "GlobalReference",
+                "value": "https://admin-shell.io/idta/HierarchicalStructures/ArcheType/1/0"
+              }
+            ],
+            "type": "ExternalReference"
+          },
+          "value": "Full",
+          "valueType": "xs:string"
+        }
+      ],
+      "supplementalSemanticIds": [
+        {
+          "keys": [
+            {
+              "type": "GlobalReference",
+              "value": "https://admin-shell.io/idta/HierarchicalStructures/1/1/Submodel"
+            }
+          ],
+          "type": "ExternalReference"
+        }
+      ]
+    },
+    {
+      "description": [
+        {
+          "language": "en",
+          "text": "Whether the bound recipe fits the line: the result of the plan check and what it found."
+        }
+      ],
+      "id": "https://smartproductionlab.aau.dk/aas/fixtures/g12-graph-precedes-siblings/submodels/Validation",
+      "idShort": "Validation",
+      "modelType": "Submodel",
+      "semanticId": {
+        "keys": [
+          {
+            "type": "GlobalReference",
+            "value": "https://smartproductionlab.aau.dk/ProcessValidation/1/0/Submodel"
+          }
+        ],
+        "type": "ExternalReference"
+      },
+      "submodelElements": [
+        {
+          "description": [
+            {
+              "language": "en",
+              "text": "Fits, or DoesNotFit."
+            }
+          ],
+          "idShort": "Result",
+          "modelType": "Property",
+          "semanticId": {
+            "keys": [
+              {
+                "type": "GlobalReference",
+                "value": "https://smartproductionlab.aau.dk/ProcessValidation/Result/1/0"
+              }
+            ],
+            "type": "ExternalReference"
+          },
+          "valueType": "xs:string"
+        },
+        {
+          "description": [
+            {
+              "language": "en",
+              "text": "The check that gave the result."
+            }
+          ],
+          "idShort": "CheckedBy",
+          "modelType": "Property",
+          "semanticId": {
+            "keys": [
+              {
+                "type": "GlobalReference",
+                "value": "https://smartproductionlab.aau.dk/ProcessValidation/CheckedBy/1/0"
+              }
+            ],
+            "type": "ExternalReference"
+          },
+          "valueType": "xs:string"
+        }
+      ]
+    }
+  ]
+}

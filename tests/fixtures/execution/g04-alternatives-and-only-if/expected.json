@@ -1,0 +1,57 @@
+{
+  "graphs": {
+    "ProcessStructure": {
+      "aas": "https://smartproductionlab.aau.dk/aas/fixtures/g04-alternatives-and-only-if",
+      "root": "ProcessStructure/EntryNode",
+      "nodes": {
+        "ProcessStructure/EntryNode": {
+          "kind": "composite",
+          "children": [
+            "ProcessStructure/EntryNode/Close",
+            "ProcessStructure/EntryNode/Inspect"
+          ],
+          "edges": [
+            {
+              "first": "ProcessStructure/EntryNode/Close",
+              "second": "ProcessStructure/EntryNode/Inspect"
+            }
+          ]
+        },
+        "ProcessStructure/EntryNode/Close": {
+          "kind": "composite",
+          "children": [
+            "ProcessStructure/EntryNode/Close/Cap",
+            "ProcessStructure/EntryNode/Close/Stopper"
+          ],
+          "composition": "alternatives"
+        },
+        "ProcessStructure/EntryNode/Close/Cap": {
+          "kind": "leaf",
+          "capability": "lab:Capping",
+          "binding": {
+            "resource": "https://smartproductionlab.aau.dk/aas/fixtures/g04-alternatives-and-only-if/capper"
+          }
+        },
+        "ProcessStructure/EntryNode/Close/Stopper": {
+          "kind": "leaf",
+          "capability": "lab:Stoppering",
+          "binding": {
+            "resource": "https://smartproductionlab.aau.dk/aas/fixtures/g04-alternatives-and-only-if/stopperer"
+          }
+        },
+        "ProcessStructure/EntryNode/Inspect": {
+          "kind": "leaf",
+          "onlyIf": {
+            "parameter": "https://smartproductionlab.aau.dk/aas/fixtures/g04-alternatives-and-only-if/product/submodels/ProcessParameters#Parameters.InspectionRequired",
+            "equals": "true"
+          },
+          "capability": "lab:Inspection",
+          "binding": {
+            "resource": "https://smartproductionlab.aau.dk/aas/fixtures/g04-alternatives-and-only-if/camera"
+          }
+        }
+      }
+    }
+  },
+  "findings": []
+}

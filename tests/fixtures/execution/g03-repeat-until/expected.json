@@ -1,0 +1,61 @@
+{
+  "graphs": {
+    "ProcessStructure": {
+      "aas": "https://smartproductionlab.aau.dk/aas/fixtures/g03-repeat-until",
+      "root": "ProcessStructure/EntryNode",
+      "nodes": {
+        "ProcessStructure/EntryNode": {
+          "kind": "composite",
+          "children": [
+            "ProcessStructure/EntryNode/Dose"
+          ]
+        },
+        "ProcessStructure/EntryNode/Dose": {
+          "kind": "composite",
+          "children": [
+            "ProcessStructure/EntryNode/Dose/Dispense"
+          ],
+          "repeat": {
+            "count": 3,
+            "until": {
+              "subjects": [
+                {
+                  "name": "Unit",
+                  "standsFor": "https://smartproductionlab.aau.dk/aas/types/LiquidProduct"
+                }
+              ],
+              "terms": [
+                {
+                  "condition": {
+                    "op": "geq",
+                    "args": [
+                      {
+                        "fluent": {
+                          "subject": {
+                            "subject": 0
+                          },
+                          "property": "lab:FillWeight"
+                        }
+                      },
+                      {
+                        "number": 2.0
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        },
+        "ProcessStructure/EntryNode/Dose/Dispense": {
+          "kind": "leaf",
+          "capability": "lab:Dosing",
+          "binding": {
+            "resource": "https://smartproductionlab.aau.dk/aas/fixtures/g03-repeat-until/pump"
+          }
+        }
+      }
+    }
+  },
+  "findings": []
+}

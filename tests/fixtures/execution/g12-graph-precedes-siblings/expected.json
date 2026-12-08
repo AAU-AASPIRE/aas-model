@@ -1,0 +1,9 @@
+{
+  "findings": [
+    {
+      "code": "graph.precedes-siblings",
+      "severity": "error",
+      "path": "ProcessStructure/EntryNode/Inner_B"
+    }
+  ]
+}

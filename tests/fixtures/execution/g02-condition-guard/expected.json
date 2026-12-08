@@ -1,0 +1,81 @@
+{
+  "graphs": {
+    "ProcessStructure": {
+      "aas": "https://smartproductionlab.aau.dk/aas/fixtures/g02-condition-guard",
+      "root": "ProcessStructure/EntryNode",
+      "nodes": {
+        "ProcessStructure/EntryNode": {
+          "kind": "composite",
+          "children": [
+            "ProcessStructure/EntryNode/Log",
+            "ProcessStructure/EntryNode/Pass",
+            "ProcessStructure/EntryNode/Weigh"
+          ],
+          "edges": [
+            {
+              "first": "ProcessStructure/EntryNode/Weigh",
+              "second": "ProcessStructure/EntryNode/Log"
+            },
+            {
+              "first": "ProcessStructure/EntryNode/Weigh",
+              "second": "ProcessStructure/EntryNode/Pass",
+              "condition": "ProcessStructure/EntryNode/Heavy"
+            }
+          ],
+          "guards": {
+            "Heavy": {
+              "subjects": [
+                {
+                  "name": "Unit",
+                  "standsFor": "https://smartproductionlab.aau.dk/aas/types/LiquidProduct"
+                }
+              ],
+              "terms": [
+                {
+                  "condition": {
+                    "op": "geq",
+                    "args": [
+                      {
+                        "fluent": {
+                          "subject": {
+                            "subject": 0
+                          },
+                          "property": "lab:FillWeight"
+                        }
+                      },
+                      {
+                        "number": 2.0
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        },
+        "ProcessStructure/EntryNode/Log": {
+          "kind": "leaf",
+          "capability": "lab:Unloading",
+          "binding": {
+            "resource": "https://smartproductionlab.aau.dk/aas/fixtures/g02-condition-guard/station"
+          }
+        },
+        "ProcessStructure/EntryNode/Pass": {
+          "kind": "leaf",
+          "capability": "lab:Unloading",
+          "binding": {
+            "resource": "https://smartproductionlab.aau.dk/aas/fixtures/g02-condition-guard/station"
+          }
+        },
+        "ProcessStructure/EntryNode/Weigh": {
+          "kind": "leaf",
+          "capability": "lab:Weighing",
+          "binding": {
+            "resource": "https://smartproductionlab.aau.dk/aas/fixtures/g02-condition-guard/station"
+          }
+        }
+      }
+    }
+  },
+  "findings": []
+}

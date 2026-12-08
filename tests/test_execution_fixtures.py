@@ -39,6 +39,17 @@ def _finding_codes() -> dict[str, str]:
     return dict(rows)
 
 
+def _graph_codes() -> dict[str, str]:
+    """Section 17.8's table: each code of the process graph and its severity."""
+    section = _spec_section("## 17. The process graph")
+    return dict(re.findall(r"^\| `(graph\.[a-z-]+)` \| (error|warning)", section.split("### 17.8")[1], re.M))
+
+
+# The graph's codes the reader reports; the others need the resources or the claim pass (17.8).
+READER_GRAPH_CODES = {"graph.leaf", "graph.precedes-siblings", "graph.cycle", "graph.guard-outcome",
+                      "graph.guard-condition", "graph.alternatives", "graph.binding", "graph.claim-twice"}
+
+
 def _features() -> set[str]:
     """Section 12's first table: the features, in its first column."""
     table = _spec_section("## 12. Features and consumer profiles").split("| Consumer |")[0]
@@ -76,7 +87,7 @@ def test_every_aas_json_reads_back_with_the_basyx_deserializer(name):
 @pytest.mark.parametrize("name", NAMES)
 def test_every_fixture_has_its_aas_and_its_expected_reading(name):
     assert (FIXTURES / name / "aas.json").is_file() and (FIXTURES / name / "expected.json").is_file()
-    assert re.fullmatch(r"[a-d]\d\d-[a-z0-9-]+", name)
+    assert re.fullmatch(r"[a-dg]\d\d-[a-z0-9-]+", name)
 
 
 def _code_of(name: str) -> str:
@@ -89,7 +100,9 @@ def _code_of(name: str) -> str:
 
 def test_the_groups_are_there():
     groups = {name[0] for name in NAMES}
-    assert groups == {"a", "b", "c", "d"}
+    assert groups == {"a", "b", "c", "d", "g"}
+    graph = {name.split("-", 2)[2] for name in NAMES if re.fullmatch(r"g1\d-.*", name)}
+    assert {f"graph.{rest}" for rest in graph} == READER_GRAPH_CODES <= set(_graph_codes())
     covered = {_code_of(name) for name in NAMES if name.startswith("d")}
     assert covered == set(_finding_codes()) - {"level.derived"}                          # every code but level.derived
 
@@ -467,9 +480,56 @@ def check_reading(reading: dict, valid: bool):
            "knowledge is sorted by aas, subject, property")
 
 
-@pytest.mark.parametrize("name", NAMES)
+@pytest.mark.parametrize("name", [n for n in NAMES if not n.startswith("g")])
 def test_every_expected_json_is_well_formed(name):
     check_reading(_load(name, "expected.json"), valid=not name.startswith("d"))
+
+
+NODE_KEYS = {"kind", "children", "edges", "guards", "composition", "claim", "repeat", "onlyIf", "capability", "binding",
+             "refines", "processType"}
+
+
+def check_graph_reading(reading: dict, valid: bool):
+    """Raise Malformed unless ``reading`` is a reading of a graph as section 17.9 states it."""
+    _check(set(reading) == ({"graphs", "findings"} if valid else {"findings"}), f"top-level keys {sorted(reading)}")
+    codes = {**_finding_codes(), **_graph_codes()}
+    for i, finding in enumerate(reading["findings"]):
+        _finding(finding, f"findings[{i}]", codes)
+    _check(not valid or reading["findings"] == [], "a valid fixture has no findings")
+    for name, graph in reading.get("graphs", {}).items():
+        _check(set(graph) == {"aas", "root", "nodes"} and graph["root"] in graph["nodes"], f"graphs/{name}: keys and root")
+        _check(list(graph["nodes"]) == sorted(graph["nodes"]), f"graphs/{name}: nodes sorted by path")
+        for path, node in graph["nodes"].items():
+            where = f"graphs/{name}/{path}"
+            _check(re.fullmatch(r"[A-Za-z0-9_]+(/[A-Za-z0-9_]+)+", path), f"{where}: an idShort path")
+            _check(set(node) <= NODE_KEYS and node["kind"] in ("leaf", "composite"), f"{where}: keys {sorted(node)}")
+            _check((node["kind"] == "leaf") == ("children" not in node), f"{where}: a leaf has no children")
+            _check(node.get("children", []) == sorted(node.get("children", [])), f"{where}: children sorted")
+            for child in node.get("children", []):
+                _check(child in graph["nodes"] and child.startswith(path + "/"), f"{where}: child {child}")
+            for edge in node.get("edges", []):
+                _check(set(edge) in ({"first", "second"}, {"first", "second", "outcome", "leaf"},
+                                     {"first", "second", "condition"}), f"{where}: edge keys {sorted(edge)}")
+                if "outcome" in edge:
+                    _iri(edge["outcome"], where)
+            if "capability" in node:
+                _iri(node["capability"], where)
+            for key in ("claim", "binding"):
+                if key in node:
+                    _check(len(node[key]) == 1 and set(node[key]) <= {"resource", "candidates", "claim"}, f"{where}: {key}")
+            _check(node.get("composition", "alternatives") == "alternatives", f"{where}: composition")
+
+
+@pytest.mark.parametrize("name", [n for n in NAMES if n.startswith("g")])
+def test_every_graph_reading_is_well_formed(name):
+    check_graph_reading(_load(name, "expected.json"), valid=not name.startswith("g1"))
+
+
+@pytest.mark.parametrize("name", [n for n in NAMES if re.fullmatch(r"g1\d-.*", n)])
+def test_an_invalid_graph_states_exactly_one_finding_named_after_its_code(name):
+    (finding,) = _load(name, "expected.json")["findings"]
+    assert finding["code"] == "graph." + name.split("-", 2)[2]
+    assert _graph_codes()[finding["code"]] == finding["severity"]
 
 
 def test_the_checker_refuses_what_section_15_does_not_allow():

@@ -1,0 +1,9 @@
+{
+  "findings": [
+    {
+      "code": "graph.guard-condition",
+      "severity": "error",
+      "path": "ProcessStructure/EntryNode/A_B"
+    }
+  ]
+}

@@ -1,0 +1,87 @@
+{
+  "graphs": {
+    "ProcessStructure": {
+      "aas": "https://smartproductionlab.aau.dk/aas/fixtures/g01-claims-and-outcome-guards",
+      "root": "ProcessStructure/EntryNode",
+      "nodes": {
+        "ProcessStructure/EntryNode": {
+          "kind": "composite",
+          "children": [
+            "ProcessStructure/EntryNode/Scope"
+          ]
+        },
+        "ProcessStructure/EntryNode/Scope": {
+          "kind": "composite",
+          "children": [
+            "ProcessStructure/EntryNode/Scope/Module",
+            "ProcessStructure/EntryNode/Scope/ToBad",
+            "ProcessStructure/EntryNode/Scope/ToGood",
+            "ProcessStructure/EntryNode/Scope/ToModule"
+          ],
+          "edges": [
+            {
+              "first": "ProcessStructure/EntryNode/Scope/Module",
+              "second": "ProcessStructure/EntryNode/Scope/ToBad",
+              "outcome": "lab:OutOfTolerance",
+              "leaf": "ProcessStructure/EntryNode/Scope/Module/Fill"
+            },
+            {
+              "first": "ProcessStructure/EntryNode/Scope/Module",
+              "second": "ProcessStructure/EntryNode/Scope/ToGood",
+              "outcome": "lab:InTolerance",
+              "leaf": "ProcessStructure/EntryNode/Scope/Module/Fill"
+            },
+            {
+              "first": "ProcessStructure/EntryNode/Scope/ToModule",
+              "second": "ProcessStructure/EntryNode/Scope/Module"
+            }
+          ],
+          "claim": {
+            "candidates": [
+              "https://smartproductionlab.aau.dk/aas/fixtures/g01-claims-and-outcome-guards/shuttle1",
+              "https://smartproductionlab.aau.dk/aas/fixtures/g01-claims-and-outcome-guards/shuttle2"
+            ]
+          }
+        },
+        "ProcessStructure/EntryNode/Scope/Module": {
+          "kind": "composite",
+          "children": [
+            "ProcessStructure/EntryNode/Scope/Module/Fill"
+          ],
+          "claim": {
+            "resource": "https://smartproductionlab.aau.dk/aas/fixtures/g01-claims-and-outcome-guards/module"
+          }
+        },
+        "ProcessStructure/EntryNode/Scope/Module/Fill": {
+          "kind": "leaf",
+          "capability": "lab:Filling",
+          "binding": {
+            "resource": "https://smartproductionlab.aau.dk/aas/fixtures/g01-claims-and-outcome-guards/module"
+          }
+        },
+        "ProcessStructure/EntryNode/Scope/ToBad": {
+          "kind": "leaf",
+          "capability": "lab:Transporting",
+          "binding": {
+            "claim": "ProcessStructure/EntryNode/Scope"
+          }
+        },
+        "ProcessStructure/EntryNode/Scope/ToGood": {
+          "kind": "leaf",
+          "capability": "lab:Transporting",
+          "binding": {
+            "claim": "ProcessStructure/EntryNode/Scope"
+          }
+        },
+        "ProcessStructure/EntryNode/Scope/ToModule": {
+          "kind": "leaf",
+          "capability": "lab:Transporting",
+          "binding": {
+            "claim": "ProcessStructure/EntryNode/Scope"
+          }
+        }
+      }
+    }
+  },
+  "findings": []
+}

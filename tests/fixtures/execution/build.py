@@ -23,6 +23,7 @@ ROOT = HERE.parents[2]
 sys.path.insert(0, str(ROOT / "src"))
 
 from aas_pydantic import Capability, ExternalReference, Key, ModelReference, Qualifier  # noqa: E402
+from aas_pydantic import ReferenceElement as ReferenceElementShell  # noqa: E402
 from aas_pydantic.submodel_templates.asset_interfaces_mapping_configuration import SinksItem, SourcesItem  # noqa: E402
 from aas_pydantic.submodel_templates.capability_description import (  # noqa: E402
     BasicConstraint, CapabilityGeneralizedBy, ConstraintHasProperty, ConstraintPropertyRelations, ConstraintType,
@@ -36,10 +37,13 @@ from aas_model.batch_template import Batch  # noqa: E402
 from aas_model.constants import (  # noqa: E402
     BASE_URL, EXEC_ONE_OF, LAB, METRIC_TOTAL_COST, METRIC_TOTAL_TIME, PRODUCT_ASSET_TYPE, RESOURCE_TYPE, TYPE_AAS,
 )
+from aas_model.process_template import Process as ProcessAAS  # noqa: E402
 from aas_model.resource_template.modules import ModuleSkill  # noqa: E402
 from aas_model.resource_template.modules.asset import ArsoResource  # noqa: E402
 from aas_model.submodel_templates import Aimc, AimcMappingConfiguration, AimcMappingConfigurations  # noqa: E402
+from aas_model.submodel_templates import process_structure as ps  # noqa: E402
 from aas_model.submodel_templates.arso import skills as s  # noqa: E402
+from aas_model.submodel_templates.process import bindings as pb, process_information as ppi, validation as pv  # noqa: E402
 from aas_model.submodel_templates.batch import (  # noqa: E402
     AlwaysConstraint, AtMostOnceConstraint, BatchInformation, BatchProductType, BatchQuantity,
     ConstraintTime, ConstraintTrigger, ConstraintWitness, Goal, GoalCondition, GoalConstraints, GoalMetric,
@@ -1392,6 +1396,177 @@ def d29(name):
 
 
 # ── The files ────────────────────────────────────────────────────────────────────────────────────────────────
+
+# Group G: process graphs (section 17) ------------------------------------------------------------------------
+# A Process AAS with its ProcessStructure and the Bindings of its leaves; the resources are named, not in the fixture.
+
+def g_structure_id(aas: str) -> str:
+    return f"{aas}/submodels/ProcessStructure"
+
+
+def g_node(aas: str, *path: str) -> ModelReference:
+    return ps.node_ref(*path, submodel_id=g_structure_id(aas))
+
+
+def g_shell(aas_id_: str) -> ModelReference:
+    return ModelReference(key=(Key(type_="AssetAdministrationShell", value=aas_id_),))
+
+
+def g_leaf(meaning: str, **kwargs) -> ps.ProcessNode:
+    return ps.ProcessNode(RequiredCapability=ps.NodeRequiredCapability(Capability=Capability(
+        semantic_id=IDTA_CAPABILITY, supplemental_semantic_ids=[meaning],
+        qualifiers=[Qualifier(type_="CapabilityRoleQualifier/Required", value="true", kind="ConceptQualifier",
+                              semantic_id="https://admin-shell.io/idta/CapabilityDescription/CapabilityRoleQualifier/Required/1/0")])),
+        **kwargs)
+
+
+def g_claim(resource: str, body: dict, **kwargs) -> ps.ProcessNode:
+    return ps.ProcessNode(Claim=ps.Claim(Resource=ps.ClaimResource(value=g_shell(resource))), Node=body, **kwargs)
+
+
+def g_unit_in(aas: str, *path: str) -> ModelReference:
+    """The first subject of the Guard or Until at ``path`` (node names, then the element's idShorts)."""
+    nodes = [p for p in path if not p.startswith("@")]
+    elements = [p[1:] for p in path if p.startswith("@")]
+    return ModelReference(key=(*g_node(aas, *nodes).key, *(Key(type_=SMC, value=e) for e in elements),
+                               Key(type_=SML, value="Subjects"), Key(type_="ReferenceElement", value="0")))
+
+
+def g_process(name: str, nodes: dict, bound: dict, **entry) -> list:
+    """The fixture's Process AAS: ``nodes`` below its EntryNode, ``bound`` each leaf's path (a tuple) to an AAS id or to
+    the path of the claim node that runs it."""
+    aas = aas_id(name)
+    steps = {}
+    for path, by in bound.items():
+        resource = g_node(aas, *by) if isinstance(by, tuple) else g_shell(by)
+        steps[path[-1]] = pb.ProcessStepBinding(
+            NodeId=pb.NodeId(value=path[-1]), Step=pb.BoundStep(value=g_node(aas, *path)),
+            Resource=pb.Resource(value=resource), ExecutionMode=pb.ExecutionMode(value="station"))
+    return [ProcessAAS(
+        id_short=name.replace("-", "_"), id=aas,
+        process_information=ppi.ProcessInformation(
+            id_short="ProcessInformation", Product=ppi.Product(), Line=ppi.Line(), Recipe=ppi.Recipe(),
+            RecipeRevision=ppi.RecipeRevision(value="0"), Status=ppi.Status(value="Draft")),
+        bindings=pb.ProcessBindings(id_short="Bindings", StepBinding=steps),
+        validation=pv.Validation(id_short="Validation", Result=pv.Result(value=""), CheckedBy=pv.CheckedBy(value="")),
+        process_structure=ps.ProcessStructure(
+            id=g_structure_id(aas), EntryNode=ps.ProcessEntryNode(global_asset_id=f"{aas}/asset", Node=nodes, **entry)))]
+
+
+def g_resource(name: str, role: str) -> str:
+    return aas_id(name, role)
+
+
+@fixture("g01-claims-and-outcome-guards")
+def g01(name):
+    shuttles = [g_resource(name, "shuttle1"), g_resource(name, "shuttle2")]
+    module = g_resource(name, "module")
+    s = ("Scope",)
+    scope = ps.ProcessNode(
+        Claim=ps.Claim(Candidates=ps.ClaimCandidates(value=[ReferenceElementShell(value=g_shell(x)) for x in shuttles])),
+        Node={"ToModule": g_leaf(lab("Transporting")), "Module": g_claim(module, {"Fill": g_leaf(lab("Filling"))}),
+              "ToGood": g_leaf(lab("Transporting")), "ToBad": g_leaf(lab("Transporting"))},
+        Precedes={"ToModule_Module": ps.precedes(s, "ToModule", "Module"),
+                  "Module_ToGood": ps.precedes(s, "Module", "ToGood", when=lab("InTolerance"), leaf=(*s, "Module", "Fill")),
+                  "Module_ToBad": ps.precedes(s, "Module", "ToBad", when=lab("OutOfTolerance"), leaf=(*s, "Module", "Fill"))})
+    return g_process(name, {"Scope": scope}, {(*s, "ToModule"): s, (*s, "Module", "Fill"): module,
+                                             (*s, "ToGood"): s, (*s, "ToBad"): s})
+
+
+@fixture("g02-condition-guard")
+def g02(name):
+    station = g_resource(name, "station")
+    aas = aas_id(name)
+    heavy = ps.Guard(Subjects=Subjects(value=[unit("Unit")]), term=terms([
+        condition("Heavy enough", FILL_WEIGHT, g_unit_in(aas, "@Heavy"), "geq", number(2.0))]))
+    return g_process(name, {"Weigh": g_leaf(lab("Weighing")), "Pass": g_leaf(lab("Unloading")), "Log": g_leaf(lab("Unloading"))},
+                     {("Weigh",): station, ("Pass",): station, ("Log",): station},
+                     Guard={"Heavy": heavy},
+                     Precedes={"Weigh_Pass": ps.precedes((), "Weigh", "Pass", condition="Heavy"),
+                               "Weigh_Log": ps.precedes((), "Weigh", "Log")})
+
+
+@fixture("g03-repeat-until")
+def g03(name):
+    pump = g_resource(name, "pump")
+    aas = aas_id(name)
+    until = ps.Until(Subjects=Subjects(value=[unit("Unit")]), term=terms([
+        condition("Full", FILL_WEIGHT, g_unit_in(aas, "Dose", "@Repeat", "@Until"), "geq", number(2.0))]))
+    dose = ps.ProcessNode(Node={"Dispense": g_leaf(lab("Dosing"))},
+                          Repeat=ps.Repeat(Count=ps.RepeatCount(value="3"), Until=until))
+    return g_process(name, {"Dose": dose}, {("Dose", "Dispense"): pump})
+
+
+@fixture("g04-alternatives-and-only-if")
+def g04(name):
+    stopper, capper, camera = (g_resource(name, r) for r in ("stopperer", "capper", "camera"))
+    aas = aas_id(name)
+    parameter = ModelReference(key=(sm_key(aas_id(name, "product"), "ProcessParameters"), smc("Parameters"),
+                                    Key(type_="Property", value="InspectionRequired")))
+    close = ps.ProcessNode(Composition=ps.Composition(value="Alternatives"),
+                           Node={"Stopper": g_leaf(lab("Stoppering")), "Cap": g_leaf(lab("Capping"))})
+    inspect = g_leaf(lab("Inspection"), OnlyIf=ps.OnlyIf(Parameter=ps.OnlyIfParameter(value=parameter),
+                                                          Equals=ps.OnlyIfEquals(value="true")))
+    return g_process(name, {"Close": close, "Inspect": inspect},
+                     {("Close", "Stopper"): stopper, ("Close", "Cap"): capper, ("Inspect",): camera},
+                     Precedes={"Close_Inspect": ps.precedes((), "Close", "Inspect")})
+
+
+def g_two(name, a=None, b=None, bound=True, **entry):
+    """Two leaves a and b at one station (the base of the invalid graphs)."""
+    station = g_resource(name, "station")
+    nodes = {"A": a or g_leaf(lab("Filling")), "B": b or g_leaf(lab("Unloading"))}
+    return g_process(name, nodes, {("A",): station, ("B",): station} if bound else {("A",): station}, **entry)
+
+
+@fixture("g11-graph-leaf")
+def g11(name):
+    return g_two(name, b=ps.ProcessNode())
+
+
+@fixture("g12-graph-precedes-siblings")
+def g12(name):
+    station = g_resource(name, "station")
+    return g_process(name, {"A": ps.ProcessNode(Node={"Inner": g_leaf(lab("Filling"))}), "B": g_leaf(lab("Unloading"))},
+                     {("A", "Inner"): station, ("B",): station},
+                     Precedes={"Inner_B": ps.Precedes(first=g_node(aas_id(name), "A", "Inner"), second=g_node(aas_id(name), "B"))})
+
+
+@fixture("g13-graph-cycle")
+def g13(name):
+    return g_two(name, Precedes={"A_B": ps.precedes((), "A", "B"), "B_A": ps.precedes((), "B", "A")})
+
+
+@fixture("g14-graph-guard-outcome")
+def g14(name):
+    return g_two(name, Precedes={"A_B": ps.precedes((), "A", "B", when=lab("InTolerance"), leaf=("B",))})
+
+
+@fixture("g15-graph-guard-condition")
+def g15(name):
+    return g_two(name, Precedes={"A_B": ps.precedes((), "A", "B", condition="Missing")})
+
+
+@fixture("g16-graph-alternatives")
+def g16(name):
+    station = g_resource(name, "station")
+    either = ps.ProcessNode(Composition=ps.Composition(value="Alternatives"),
+                            Node={"A": g_leaf(lab("Stoppering")), "B": g_leaf(lab("Capping"))},
+                            Precedes={"A_B": ps.precedes(("Either",), "A", "B")})
+    return g_process(name, {"Either": either}, {("Either", "A"): station, ("Either", "B"): station})
+
+
+@fixture("g17-graph-binding")
+def g17(name):
+    return g_two(name, bound=False)
+
+
+@fixture("g18-graph-claim-twice")
+def g18(name):
+    module = g_resource(name, "module")
+    inner = g_claim(module, {"Fill": g_leaf(lab("Filling"))})
+    return g_process(name, {"Outer": g_claim(module, {"Inner": inner})}, {("Outer", "Inner", "Fill"): module})
+
 
 def environment(aases) -> str:
     """The AASs as one AAS environment in JSON: sorted keys, and the sets BaSyx keeps in a fixed order."""

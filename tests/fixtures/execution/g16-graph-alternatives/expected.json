@@ -1,0 +1,9 @@
+{
+  "findings": [
+    {
+      "code": "graph.alternatives",
+      "severity": "error",
+      "path": "ProcessStructure/EntryNode/Either/A_B"
+    }
+  ]
+}

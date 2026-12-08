@@ -25,6 +25,12 @@ other readers later are tested against the same files. The contract is section 1
   `declaration.type`; since D40 d26 `call.realized-by`, d27 `call.coverage` and d51 `call.range`; d42 is `structure.kind` for a relation whose operator symbol is none of its kind's; d43, draft 6's `fluent.not-boolean` (a bare Fluent on a number), is gone since draft 8, which has no bare Fluent; since draft 6 d44 is a second `structure.operand`, a unary operator with an operand, and d45 a second `operand.type`, a Fluent operand of another type; since draft 7 d17 is `formula.argument` and d46 `formula.argument-name`; since draft 9 d47 is a third `operand.type`, an `xs:anyURI` Value on a reference-valued property), each breaking that one rule; `expected.json` is `{"findings": [one finding]}`. `level.derived` has none: it is checked
   from Phase 5 (modplan's compose), and needs a derived capability and its parts.
 
+- **G, process graphs** (section 17; since draft 11): a Process AAS with its ProcessStructure and Bindings, read as section
+  17.9 says: claims and outcome guards (g01), a condition guard (g02), Repeat with Count and Until (g03), Alternatives and
+  OnlyIf (g04); and one invalid graph per code the graph's reader reports (g11 to g18, `g<nn>-graph-<code>`, `{"findings":
+  [one finding]}`). The codes that need the resources or the claim pass (`graph.until`, `graph.claim-cross`,
+  `graph.claim-narrow`) have none yet.
+
 The reading's keys that draft 2 adds (a capability's `cost`, a goal's `constraints`, `preferences`, `metric` and `features`, a
 Knowledge entry's `derivation`, the top level's `dynamics`) are absent where they do not apply, so the fixtures of draft 1
 are unchanged.
