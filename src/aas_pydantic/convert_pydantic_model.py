@@ -338,6 +338,12 @@ def create_submodel_element(
         if first is None or second is None:
             # basyx requires both endpoints (References) on a relationship.
             return None
+        if isinstance(attribute_value, aas_model.AnnotatedRelationshipElement):
+            return model.AnnotatedRelationshipElement(
+                id_short=attribute_name, first=first, second=second,
+                annotation=_children(attribute_value, skip=("first", "second")),
+                semantic_id=sid or get_semantic_id(attribute_value),
+                qualifier=q, supplemental_semantic_id=s, description=d, display_name=dn)
         return model.RelationshipElement(
             id_short=attribute_name,
             first=first,
@@ -437,6 +443,7 @@ _AAS_TO_BASYX_ELEMENT = (
     (aas_model.MultiLanguageProperty, model.MultiLanguageProperty),
     (aas_model.Range, model.Range),
     (aas_model.ReferenceElement, model.ReferenceElement),
+    (aas_model.AnnotatedRelationshipElement, model.AnnotatedRelationshipElement),
     (aas_model.RelationshipElement, model.RelationshipElement),
     (aas_model.File, model.File),
     (aas_model.Blob, model.Blob),

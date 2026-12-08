@@ -782,6 +782,35 @@ class RelationshipElement(SubmodelElement):
     second: Optional[Reference] = None
 
 
+class AnnotatedRelationshipElement(RelationshipElement):
+    """A RelationshipElement with annotations: data elements (Property,
+    ReferenceElement, ...) about the relationship, held like an SMC's
+    children as DIRECT named fields and/or ``Dict[str, X]`` maps; they
+    become basyx's ``annotation``."""
+    id_short: AasIdString = "AnnotatedRelationshipElement"
+
+    @model_validator(mode="before")
+    @classmethod
+    def coerce_containers(cls, data):
+        return _coerce_container_data(cls, data)
+
+    @model_validator(mode="after")
+    def check_submodel_elements(self) -> Any:
+        _stamp_container_id_shorts(self)
+        for field_name in type(self).model_fields:
+            if field_name in ["id_short", "description", "display_name",
+                              "semantic_id", "qualifiers",
+                              "supplemental_semantic_ids", "first", "second"]:
+                continue
+            el = getattr(self, field_name)
+            if not is_valid_submodel_element(el):
+                raise ValueError(f"Field {field_name} is not a valid SubmodelElement")
+            aas_name = _aas_field_name(type(self), field_name)
+            if isinstance(el, SubmodelElement) and el.id_short != aas_name:
+                setattr(self, field_name, el.model_copy(update={"id_short": aas_name}))
+        return self
+
+
 class File(SubmodelElement):
     """A File element matching basyx (``content_type``/``value``).
 
@@ -806,7 +835,7 @@ class Blob(SubmodelElement):
 # to validate serialized (dict) elements under ``extra="forbid"``.
 _CONCRETE_ELEMENT_TYPES: tuple = (
     Property, MultiLanguageProperty, Range, ReferenceElement, RelationshipElement,
-    SubmodelElementCollection, SubmodelElementList, File, Blob, Entity,
+    AnnotatedRelationshipElement, SubmodelElementCollection, SubmodelElementList, File, Blob, Entity,
     Operation, Capability,
 )
 
@@ -832,6 +861,7 @@ _ELEMENT_TYPE_BY_MODELTYPE = {
     "Range": Range,
     "ReferenceElement": ReferenceElement,
     "RelationshipElement": RelationshipElement,
+    "AnnotatedRelationshipElement": AnnotatedRelationshipElement,
     "File": File,
     "Blob": Blob,
     "Capability": Capability,

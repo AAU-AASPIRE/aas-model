@@ -181,6 +181,11 @@ def _element(cls: type, id_short: Optional[str], stack: tuple, recursive: bool =
                                       **common)
     if issubclass(cls, aas_model.RelationshipElement):
         empty = model.ExternalReference((model.Key(model.KeyTypes.GLOBAL_REFERENCE, _INTENTIONALLY_EMPTY),))
+        if issubclass(cls, aas_model.AnnotatedRelationshipElement):
+            return model.AnnotatedRelationshipElement(
+                first=_make_basyx_reference(prototype.first) if prototype.first else empty,
+                second=_make_basyx_reference(prototype.second) if prototype.second else empty,
+                annotation=children if recursive else _children(cls, stack + (cls,)), **common)
         return model.RelationshipElement(
             first=_make_basyx_reference(prototype.first) if prototype.first else empty,
             second=_make_basyx_reference(prototype.second) if prototype.second else empty, **common)
