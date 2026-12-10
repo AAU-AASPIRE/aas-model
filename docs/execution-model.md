@@ -1282,6 +1282,22 @@ earlier version of this stack's behaviour tree did around the skills that needed
   claim is entered only once all its outside predecessors have ended); a guard on it still names its leaf. A graph that
   already has a Claim is checked instead: wider than the range is allowed (an engineer holding a module through a setup),
   narrower is refused [`graph.claim-narrow`].
+- **How the pass reads custody** (modplan's `modplan.execution.claims`). The events are the leaves (their bound
+  capability's End) and the scopes: entering one runs its resource's Occupying, leaving it its Releasing, so a station
+  whose Occupying takes custody ends the shuttle's hold at its scope's entry, and the station's scope nests in the
+  shuttle's. An End that assigns `HeldBy(unit)` to the capability's own AAS gives the resource custody, a `clear` takes it
+  from everyone; an assignment to a run-time subject is not followed. A later change overrides an earlier one where it
+  runs whenever the earlier one or the reading point does (no Alternatives branch, guarded edge or OnlyIf between).
+  Who holds the unit when the process starts is the pass's input (the shuttle it was admitted on). Since scopes move
+  custody and custody widens scopes, the pass repeats until they no longer change; ranges only grow from one round to
+  the next. On an Alternatives node each branch gets its own scope. A scope is entered when one edge into it holds
+  (17.2), so where a guarded edge enters some of its children and not all, the edge's first node joins the scope and the
+  guard stays inside (wider, never a branch that runs without its outcome). Leaves bound to the same candidates need the
+  same resource (the one that holds the unit, 17.5), and a placed scope over them becomes their binding. A resource needed
+  at the entry of a scope whose Occupying takes custody (a station) takes in that whole scope; any other entry counts as
+  the scope's first leaves and an exit as its last, so a hand-over by a leaf inside another's scope (a robot's move) shows
+  as two ranges that overlap [`graph.claim-cross`], not as one scope widened around the other. A resource whose scope
+  would cross another is not claimed. A Repeat body is followed once.
 - **Scopes nest** [`graph.claim-cross`]: two scopes of one unit are disjoint or one lies inside the other, and no scope
   lies inside one of the same resource [`graph.claim-twice`]. Every unit of a process then claims in the same order,
   outer before inner, so its instances cannot deadlock one another. A hand-over that crosses scopes (a robot moving the unit

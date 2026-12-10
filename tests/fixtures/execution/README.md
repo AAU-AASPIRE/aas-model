@@ -29,7 +29,8 @@ other readers later are tested against the same files. The contract is section 1
   17.9 says: claims and outcome guards (g01), a condition guard (g02), Repeat with Count and Until (g03), Alternatives and
   OnlyIf (g04); and one invalid graph per code the graph's reader reports (g11 to g18, `g<nn>-graph-<code>`, `{"findings":
   [one finding]}`). The codes that need the resources or the claim pass (`graph.until`, `graph.claim-cross`,
-  `graph.claim-narrow`) have none yet.
+  `graph.claim-narrow`) have none: the claim pass is tested in aaspire-tools (`tests/test_modplan_claims.py`), on the slice
+  with its resources.
 
 Since draft 11 the reader adds the implied occupancy (D45) as the last term of the Invariant of every capability but
 Occupying of a resource that offers Occupying, with its own AAS and a unit among its subjects, which makes it `durative`
