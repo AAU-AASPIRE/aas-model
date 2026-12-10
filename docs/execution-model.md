@@ -1309,8 +1309,8 @@ earlier version of this stack's behaviour tree did around the skills that needed
 
 ### 17.5 Bindings
 
-A leaf's binding (CapabilityBindings) is **bound** (a Resource), **open** (Candidates only) or **the scope's** (its
-Resource references the Claim node that encloses it). An open binding is filled by a decider: the Schedule (D44), the
+A leaf's binding (CapabilityBindings) is **bound** (a Resource), **open** (Candidates only: the step binding's
+`Candidates` list, in order of preference) or **the scope's** (its Resource references the Claim node that encloses it). An open binding is filled by a decider: the Schedule (D44), the
 bidding of the agents, or a Claim node, which on entry claims the candidate that already holds the unit (`HeldBy`, the shuttle it was admitted
 on), else the first free one, and so fixes the binding of every leaf that references it. A leaf runs only bound [`graph.binding`: every leaf has one of the three].
 
@@ -1386,7 +1386,10 @@ The graph's reader reports the rules the graph alone decides: `graph.leaf`, `gra
 `graph.guard-outcome` (the leaf is the first node or inside it), `graph.guard-condition` (the Guard is one of the node
 holding the edge, its terms valid), `graph.alternatives`, `graph.binding` and `graph.claim-twice`. The rest needs the
 resources' capabilities (an Outcome the bound capability has, an Until an effect can change) or the claim pass
-(`graph.claim-cross`, `graph.claim-narrow`), and is checked beside the reader.
+(`graph.claim-cross`, `graph.claim-narrow`), and is checked beside the reader. With the resources: an Outcome guard's
+Outcome must be one of a OneOf of the leaf's capability on every resource that may run it (its Resource, its scope's, or
+each Candidate); an Until must share a property with an effect (Start, During, End, an Outcome's) of a capability bound
+to a leaf of the body. A leaf whose resource or capability is not read is not judged.
 
 ### 17.9 The canonical reading of the graph (fixtures, group G)
 

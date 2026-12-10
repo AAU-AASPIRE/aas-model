@@ -4,9 +4,9 @@ Source: templates/process/Bindings.json
 
 from __future__ import annotations
 
-from typing import ClassVar, Dict, Optional, TypeAlias
+from typing import ClassVar, Dict, List, Optional, TypeAlias
 from aas_pydantic import (
-    Property, ReferenceElement, Submodel, SubmodelElementCollection,
+    Property, ReferenceElement, Submodel, SubmodelElementCollection, SubmodelElementList,
 )
 from pydantic import Field as _Field
 from aas_pydantic.aas_model import AasIdString
@@ -25,7 +25,21 @@ class BoundStep(ReferenceElement):
 class Resource(ReferenceElement):
     id_short: AasIdString = "Resource"
     semantic_id: str = "https://smartproductionlab.aau.dk/ProductionSequence/Resource/1/0"
-    description: str = "The resource that carries the step out (a model reference to its AAS); none for a manual step."
+    description: str = "The resource that carries the step out (a model reference to its AAS), or the Claim node of the ProcessStructure whose resource does; none for a manual step or an open binding."
+
+class CandidatesItem(ReferenceElement):
+    semantic_id: str = "https://smartproductionlab.aau.dk/ProcessBindings/Candidate/1/0"
+    description: str = "A resource that may carry the step out (a model reference to its AAS)."
+
+class Candidates(SubmodelElementList):
+    id_short: AasIdString = "Candidates"
+    semantic_id: str = "https://smartproductionlab.aau.dk/ProcessBindings/Candidates/1/0"
+    description: str = "The resources that may carry the step out (model references to their AASs), in order of preference, when the binding is open: the schedule, the agents' bidding or the enclosing Claim chooses one."
+    type_value_list_element: str = "ReferenceElement"
+    order_relevant: bool = True
+    ITEM_CARDINALITY: ClassVar[str] = 'OneToMany'
+    item_type: ClassVar = CandidatesItem
+    value: List[CandidatesItem] = []
 
 class BoundSkill(ReferenceElement):
     id_short: AasIdString = "Skill"
@@ -80,6 +94,7 @@ class ProcessStepBinding(SubmodelElementCollection):
     NodeId: NodeId_t
     Step: Step_t
     Resource: Optional[Resource_t] = None
+    Candidates: Optional[Candidates_t] = None
     Skill: Optional[Skill_t] = None
     ExecutionMode: ExecutionMode_t
     Bindings: Optional[InputBindings] = None
@@ -108,6 +123,8 @@ NodeId_t: TypeAlias = NodeId
 Step_t: TypeAlias = BoundStep
 # alias so field ``Resource_t`` can name a class of the same id_short
 Resource_t: TypeAlias = Resource
+# alias so field ``Candidates_t`` can name a class of the same id_short
+Candidates_t: TypeAlias = Candidates
 # alias so field ``Skill_t`` can name a class of the same id_short
 Skill_t: TypeAlias = BoundSkill
 # alias so field ``ExecutionMode_t`` can name a class of the same id_short
@@ -118,6 +135,8 @@ StepBinding_t: TypeAlias = ProcessStepBinding
 NodeId.model_rebuild()
 BoundStep.model_rebuild()
 Resource.model_rebuild()
+CandidatesItem.model_rebuild()
+Candidates.model_rebuild()
 BoundSkill.model_rebuild()
 ExecutionMode.model_rebuild()
 Name.model_rebuild()

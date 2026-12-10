@@ -159,7 +159,7 @@
               "description": [
                 {
                   "language": "en",
-                  "text": "The resource that carries the step out (a model reference to its AAS); none for a manual step."
+                  "text": "The resource that carries the step out (a model reference to its AAS), or the Claim node of the ProcessStructure whose resource does; none for a manual step or an open binding."
                 }
               ],
               "idShort": "Resource",

@@ -1447,15 +1447,16 @@ def g_unit_in(aas: str, *path: str) -> ModelReference:
 
 
 def g_process(name: str, nodes: dict, bound: dict, **entry) -> list:
-    """The fixture's Process AAS: ``nodes`` below its EntryNode, ``bound`` each leaf's path (a tuple) to an AAS id or to
-    the path of the claim node that runs it."""
+    """The fixture's Process AAS: ``nodes`` below its EntryNode, ``bound`` each leaf's path (a tuple) to an AAS id, to
+    the path of the claim node that runs it, or to a list of candidate AAS ids (an open binding)."""
     aas = aas_id(name)
     steps = {}
     for path, by in bound.items():
-        resource = g_node(aas, *by) if isinstance(by, tuple) else g_shell(by)
+        how = ({"Candidates": pb.Candidates(value=[pb.CandidatesItem(value=g_shell(x)) for x in by])} if isinstance(by, list)
+               else {"Resource": pb.Resource(value=g_node(aas, *by) if isinstance(by, tuple) else g_shell(by))})
         steps[path[-1]] = pb.ProcessStepBinding(
             NodeId=pb.NodeId(value=path[-1]), Step=pb.BoundStep(value=g_node(aas, *path)),
-            Resource=pb.Resource(value=resource), ExecutionMode=pb.ExecutionMode(value="station"))
+            ExecutionMode=pb.ExecutionMode(value="station"), **how)
     return [ProcessAAS(
         id_short=name.replace("-", "_"), id=aas,
         process_information=ppi.ProcessInformation(
@@ -1524,6 +1525,16 @@ def g04(name):
     return g_process(name, {"Close": close, "Inspect": inspect},
                      {("Close", "Stopper"): stopper, ("Close", "Cap"): capper, ("Inspect",): camera},
                      Precedes={"Close_Inspect": ps.precedes((), "Close", "Inspect")})
+
+
+@fixture("g05-open-binding")
+def g05(name):
+    """A move with an open binding: either shuttle may run it, chosen at run time (17.5)."""
+    shuttles = [g_resource(name, "shuttle1"), g_resource(name, "shuttle2")]
+    station = g_resource(name, "station")
+    return g_process(name, {"Move": g_leaf(lab("Transporting")), "Unload": g_leaf(lab("Unloading"))},
+                     {("Move",): shuttles, ("Unload",): station},
+                     Precedes={"Move_Unload": ps.precedes((), "Move", "Unload")})
 
 
 def g_two(name, a=None, b=None, bound=True, **entry):
