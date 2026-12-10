@@ -514,9 +514,16 @@ def check_graph_reading(reading: dict, valid: bool):
                     _iri(edge["outcome"], where)
             if "capability" in node:
                 _iri(node["capability"], where)
-            for key in ("claim", "binding"):
-                if key in node:
-                    _check(len(node[key]) == 1 and set(node[key]) <= {"resource", "candidates", "claim"}, f"{where}: {key}")
+            if "claim" in node:
+                _check(len(node["claim"]) == 1 and set(node["claim"]) <= {"resource", "candidates"}, f"{where}: claim")
+            if "binding" in node:
+                binding = node["binding"]
+                who = set(binding) & {"resource", "candidates", "claim"}
+                _check(len(who) == 1 and set(binding) <= who | {"subjects", "inputs"}, f"{where}: binding")
+                _check(all(k.isdigit() and isinstance(v, str) for k, v in binding.get("subjects", {}).items()),
+                       f"{where}: binding subjects")
+                for item in binding.get("inputs", []):
+                    _check({"name", "input"} <= set(item) <= {"name", "input", "value", "source"}, f"{where}: binding inputs")
             _check(node.get("composition", "alternatives") == "alternatives", f"{where}: composition")
 
 

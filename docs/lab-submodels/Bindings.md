@@ -5,7 +5,8 @@ out, and what each input of the skill is handed. The second submodel of a proces
 (`aas_model.process_template.Process`).
 
 Classes: `aas_model.submodel_templates.process.bindings` (generated). They have names of their own
-(`ProcessBindings`, `ProcessStepBinding`, `InputBinding`, `InputBindings`, `BoundStep`, `BoundSkill`):
+(`ProcessBindings`, `ProcessStepBinding`, `InputBinding`, `InputBindings`, `BoundStep`, `BoundSkill`,
+`BoundSubject`, `BoundSubjects`):
 the skills and the recipe have elements with the same idShorts and other content, and aas_pydantic
 reads an element back as the class its dump names.
 
@@ -14,7 +15,9 @@ reads an element back as the class its dump names.
 - **One step binding per step of the recipe,** named by the step's `NodeId`: `Step` refers to the
   step in the product's Production Sequence (in a process graph, a leaf of the ProcessStructure), `Resource` to the
   AAS of the module that carries it out (or to the Claim node whose resource does), or `Candidates` lists the
-  resources that may (an open binding, execution model 17.5); `Skill` refers to the skill in that module's [Skills](Skills.md), `ExecutionMode` says `station` (or
+  resources that may (an open binding, execution model 17.5); `Subjects` says, in the order of the capability's
+  Subjects, what each is bound to (a place, the shuttle holding the unit; empty for a fixed subject, a requirement and
+  the unit; `Subject_<nn>` after its index), and the input `Bindings` hold the values the planner resolved; `Skill` refers to the skill in that module's [Skills](Skills.md), `ExecutionMode` says `station` (or
   `manual`, with no resource and skill).
 - **One binding per input the skill is handed something:** `Name` names the input, `SourceElement`
   refers to the product's element whose value it takes (a parameter of its
@@ -57,6 +60,8 @@ the modules of the same names, handed nothing.
 | `{StepBinding}/Resource` | Ref | 0..1 | `https://smartproductionlab.aau.dk/ProductionSequence/Resource/1/0` | The resource that carries the step out (a model reference to its AAS), or the Claim node of the ProcessStructure whose resource does; none for a manual step or an open binding. |
 | `{StepBinding}/Candidates` | SML of ReferenceElement | 0..1 | `https://smartproductionlab.aau.dk/ProcessBindings/Candidates/1/0` | The resources that may carry the step out (model references to their AASs), in order of preference, when the binding is open: the schedule, the agents' bidding or the enclosing Claim chooses one. |
 | `{StepBinding}/Candidates/{Candidate}` | Ref | 1..* | `https://smartproductionlab.aau.dk/ProcessBindings/Candidate/1/0` | A resource that may carry the step out (a model reference to its AAS). |
+| `{StepBinding}/Subjects` | SMC | 0..1 | `https://smartproductionlab.aau.dk/ProcessBindings/Subjects/1/0` | What the step's capability's run-time subjects are bound to, one Subject_<nn> per subject, nn its index in the capability's Subjects: an AAS, an element (a place's coordinate) or the Claim node whose resource it is. A fixed subject, a requirement and the unit are not listed. |
+| `{StepBinding}/Subjects/{Subject}` | Ref | 1..* | `https://smartproductionlab.aau.dk/ProcessBindings/Subject/1/0` | What one subject of the capability is bound to (idShort Subject_<nn>, nn its index in the capability's Subjects). |
 | `{StepBinding}/Skill` | Ref | 0..1 | `https://smartproductionlab.aau.dk/ProductionSequence/Skill/1/0` | The skill of the resource that carries the step out; none for a manual step. |
 | `{StepBinding}/ExecutionMode` | Property (xs:string) | 1 | `https://smartproductionlab.aau.dk/ProductionSequence/ExecutionMode/1/0` | How the step is carried out: station (by a resource's skill) or manual. |
 | `{StepBinding}/Bindings` | SMC | 0..1 | `https://smartproductionlab.aau.dk/ProductionSequence/Bindings/1/0` | What the skill's inputs are handed. |

@@ -249,6 +249,80 @@
        "typeValueListElement": "ReferenceElement"
       },
       {
+       "modelType": "SubmodelElementCollection",
+       "idShort": "Subjects",
+       "semanticId": {
+        "type": "ExternalReference",
+        "keys": [
+         {
+          "type": "GlobalReference",
+          "value": "https://smartproductionlab.aau.dk/ProcessBindings/Subjects/1/0"
+         }
+        ]
+       },
+       "description": [
+        {
+         "language": "en",
+         "text": "What the step's capability's run-time subjects are bound to, one Subject_<nn> per subject, nn its index in the capability's Subjects: an AAS, an element (a place's coordinate) or the Claim node whose resource it is. A fixed subject, a requirement and the unit are not listed."
+        }
+       ],
+       "qualifiers": [
+        {
+         "type": "SMT/Cardinality",
+         "valueType": "xs:string",
+         "kind": "TemplateQualifier",
+         "value": "ZeroToOne",
+         "semanticId": {
+          "type": "ExternalReference",
+          "keys": [
+           {
+            "type": "GlobalReference",
+            "value": "https://admin-shell.io/SubmodelTemplates/Cardinality/1/0"
+           }
+          ]
+         }
+        }
+       ],
+       "value": [
+        {
+         "modelType": "ReferenceElement",
+         "idShort": "Subject__00__",
+         "semanticId": {
+          "type": "ExternalReference",
+          "keys": [
+           {
+            "type": "GlobalReference",
+            "value": "https://smartproductionlab.aau.dk/ProcessBindings/Subject/1/0"
+           }
+          ]
+         },
+         "description": [
+          {
+           "language": "en",
+           "text": "What one subject of the capability is bound to (idShort Subject_<nn>, nn its index in the capability's Subjects)."
+          }
+         ],
+         "qualifiers": [
+          {
+           "type": "SMT/Cardinality",
+           "valueType": "xs:string",
+           "kind": "TemplateQualifier",
+           "value": "OneToMany",
+           "semanticId": {
+            "type": "ExternalReference",
+            "keys": [
+             {
+              "type": "GlobalReference",
+              "value": "https://admin-shell.io/SubmodelTemplates/Cardinality/1/0"
+             }
+            ]
+           }
+          }
+         ]
+        }
+       ]
+      },
+      {
        "modelType": "ReferenceElement",
        "idShort": "Skill",
        "semanticId": {

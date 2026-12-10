@@ -24,6 +24,16 @@
             "candidates": [
               "https://smartproductionlab.aau.dk/aas/fixtures/g05-open-binding/shuttle1",
               "https://smartproductionlab.aau.dk/aas/fixtures/g05-open-binding/shuttle2"
+            ],
+            "subjects": {
+              "1": "https://smartproductionlab.aau.dk/aas/fixtures/g05-open-binding/station/submodels/Coordinates#Unload"
+            },
+            "inputs": [
+              {
+                "name": "X",
+                "input": "https://smartproductionlab.aau.dk/aas/fixtures/g05-open-binding/shuttle1/submodels/Skills#MoveToPosition.Start.Start.X",
+                "value": "0.36"
+              }
             ]
           }
         },

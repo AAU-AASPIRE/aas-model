@@ -41,6 +41,16 @@ class Candidates(SubmodelElementList):
     item_type: ClassVar = CandidatesItem
     value: List[CandidatesItem] = []
 
+class BoundSubject(ReferenceElement):
+    semantic_id: str = "https://smartproductionlab.aau.dk/ProcessBindings/Subject/1/0"
+    description: str = "What one subject of the capability is bound to (idShort Subject_<nn>, nn its index in the capability's Subjects)."
+
+class BoundSubjects(SubmodelElementCollection):
+    id_short: AasIdString = "Subjects"
+    semantic_id: str = "https://smartproductionlab.aau.dk/ProcessBindings/Subjects/1/0"
+    description: str = "What the step's capability's run-time subjects are bound to, one Subject_<nn> per subject, nn its index in the capability's Subjects: an AAS, an element (a place's coordinate) or the Claim node whose resource it is. A fixed subject, a requirement and the unit are not listed."
+    Subject: Dict[str, Subject_t] = _Field(default_factory=dict, json_schema_extra={"idta_min_cardinality": 1})
+
 class BoundSkill(ReferenceElement):
     id_short: AasIdString = "Skill"
     semantic_id: str = "https://smartproductionlab.aau.dk/ProductionSequence/Skill/1/0"
@@ -95,6 +105,7 @@ class ProcessStepBinding(SubmodelElementCollection):
     Step: Step_t
     Resource: Optional[Resource_t] = None
     Candidates: Optional[Candidates_t] = None
+    Subjects: Optional[Subjects_t] = None
     Skill: Optional[Skill_t] = None
     ExecutionMode: ExecutionMode_t
     Bindings: Optional[InputBindings] = None
@@ -107,6 +118,8 @@ class ProcessBindings(Submodel):
     REVISION: ClassVar[str] = "0"
     StepBinding: Dict[str, StepBinding_t] = {}
 
+# alias so field ``Subject_t`` can name a class of the same id_short
+Subject_t: TypeAlias = BoundSubject
 # alias so field ``Name_t`` can name a class of the same id_short
 Name_t: TypeAlias = Name
 # alias so field ``SourceElement_t`` can name a class of the same id_short
@@ -125,6 +138,8 @@ Step_t: TypeAlias = BoundStep
 Resource_t: TypeAlias = Resource
 # alias so field ``Candidates_t`` can name a class of the same id_short
 Candidates_t: TypeAlias = Candidates
+# alias so field ``Subjects_t`` can name a class of the same id_short
+Subjects_t: TypeAlias = BoundSubjects
 # alias so field ``Skill_t`` can name a class of the same id_short
 Skill_t: TypeAlias = BoundSkill
 # alias so field ``ExecutionMode_t`` can name a class of the same id_short
@@ -137,6 +152,8 @@ BoundStep.model_rebuild()
 Resource.model_rebuild()
 CandidatesItem.model_rebuild()
 Candidates.model_rebuild()
+BoundSubject.model_rebuild()
+BoundSubjects.model_rebuild()
 BoundSkill.model_rebuild()
 ExecutionMode.model_rebuild()
 Name.model_rebuild()

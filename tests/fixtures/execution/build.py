@@ -1448,12 +1448,25 @@ def g_unit_in(aas: str, *path: str) -> ModelReference:
 
 def g_process(name: str, nodes: dict, bound: dict, **entry) -> list:
     """The fixture's Process AAS: ``nodes`` below its EntryNode, ``bound`` each leaf's path (a tuple) to an AAS id, to
-    the path of the claim node that runs it, or to a list of candidate AAS ids (an open binding)."""
+    the path of the claim node that runs it, or to a list of candidate AAS ids (an open binding); or to a dict of ``by`` (one
+    of those), ``subjects`` (a ModelReference or None per subject of the capability) and ``inputs`` ((name, value,
+    ModelReference of the input) each)."""
     aas = aas_id(name)
     steps = {}
     for path, by in bound.items():
+        more = {}
+        if isinstance(by, dict):
+            if by.get("subjects"):
+                more["Subjects"] = pb.BoundSubjects(Subject={f"Subject_{i:02d}": pb.BoundSubject(value=s)
+                                                        for i, s in enumerate(by["subjects"]) if s is not None})
+            if by.get("inputs"):
+                more["Bindings"] = pb.InputBindings(Binding={f"Binding_{i:02d}": pb.InputBinding(
+                    Name=pb.Name(value=n), Value=pb.Value(value=v), InputReference=pb.InputReference(value=r))
+                    for i, (n, v, r) in enumerate(by["inputs"])})
+            by = by["by"]
         how = ({"Candidates": pb.Candidates(value=[pb.CandidatesItem(value=g_shell(x)) for x in by])} if isinstance(by, list)
                else {"Resource": pb.Resource(value=g_node(aas, *by) if isinstance(by, tuple) else g_shell(by))})
+        how.update(more)
         steps[path[-1]] = pb.ProcessStepBinding(
             NodeId=pb.NodeId(value=path[-1]), Step=pb.BoundStep(value=g_node(aas, *path)),
             ExecutionMode=pb.ExecutionMode(value="station"), **how)
@@ -1529,11 +1542,16 @@ def g04(name):
 
 @fixture("g05-open-binding")
 def g05(name):
-    """A move with an open binding: either shuttle may run it, chosen at run time (17.5)."""
+    """A move with an open binding: either shuttle may run it, chosen at run time (17.5); its second subject bound to the
+    station's place, its X the value the planner resolved."""
     shuttles = [g_resource(name, "shuttle1"), g_resource(name, "shuttle2")]
     station = g_resource(name, "station")
+    place = ModelReference(key=(sm_key(station, "Coordinates"), smc("Unload")))
+    x = ModelReference(key=(sm_key(shuttles[0], "Skills"), smc("MoveToPosition"), smc("Start"),
+                            Key(type_="Operation", value="Start"), Key(type_="Property", value="X")))
     return g_process(name, {"Move": g_leaf(lab("Transporting")), "Unload": g_leaf(lab("Unloading"))},
-                     {("Move",): shuttles, ("Unload",): station},
+                     {("Move",): {"by": shuttles, "subjects": [None, place, None], "inputs": [("X", "0.36", x)]},
+                      ("Unload",): station},
                      Precedes={"Move_Unload": ps.precedes((), "Move", "Unload")})
 
 

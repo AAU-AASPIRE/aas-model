@@ -236,6 +236,59 @@
               "description": [
                 {
                   "language": "en",
+                  "text": "What the step's capability's run-time subjects are bound to, one Subject_<nn> per subject, nn its index in the capability's Subjects: an AAS, an element (a place's coordinate) or the Claim node whose resource it is. A fixed subject, a requirement and the unit are not listed."
+                }
+              ],
+              "idShort": "Subjects",
+              "modelType": "SubmodelElementCollection",
+              "semanticId": {
+                "keys": [
+                  {
+                    "type": "GlobalReference",
+                    "value": "https://smartproductionlab.aau.dk/ProcessBindings/Subjects/1/0"
+                  }
+                ],
+                "type": "ExternalReference"
+              },
+              "value": [
+                {
+                  "description": [
+                    {
+                      "language": "en",
+                      "text": "What one subject of the capability is bound to (idShort Subject_<nn>, nn its index in the capability's Subjects)."
+                    }
+                  ],
+                  "idShort": "Subject_01",
+                  "modelType": "ReferenceElement",
+                  "semanticId": {
+                    "keys": [
+                      {
+                        "type": "GlobalReference",
+                        "value": "https://smartproductionlab.aau.dk/ProcessBindings/Subject/1/0"
+                      }
+                    ],
+                    "type": "ExternalReference"
+                  },
+                  "value": {
+                    "keys": [
+                      {
+                        "type": "Submodel",
+                        "value": "https://smartproductionlab.aau.dk/aas/fixtures/g05-open-binding/station/submodels/Coordinates"
+                      },
+                      {
+                        "type": "SubmodelElementCollection",
+                        "value": "Unload"
+                      }
+                    ],
+                    "type": "ModelReference"
+                  }
+                }
+              ]
+            },
+            {
+              "description": [
+                {
+                  "language": "en",
                   "text": "How the step is carried out: station (by a resource's skill) or manual."
                 }
               ],
@@ -252,6 +305,134 @@
               },
               "value": "station",
               "valueType": "xs:string"
+            },
+            {
+              "description": [
+                {
+                  "language": "en",
+                  "text": "What the skill's inputs are handed."
+                }
+              ],
+              "idShort": "Bindings",
+              "modelType": "SubmodelElementCollection",
+              "semanticId": {
+                "keys": [
+                  {
+                    "type": "GlobalReference",
+                    "value": "https://smartproductionlab.aau.dk/ProductionSequence/Bindings/1/0"
+                  }
+                ],
+                "type": "ExternalReference"
+              },
+              "value": [
+                {
+                  "description": [
+                    {
+                      "language": "en",
+                      "text": "What one input of the skill is handed: a process parameter of the product, or a constant."
+                    }
+                  ],
+                  "idShort": "Binding_00",
+                  "modelType": "SubmodelElementCollection",
+                  "semanticId": {
+                    "keys": [
+                      {
+                        "type": "GlobalReference",
+                        "value": "https://smartproductionlab.aau.dk/ProductionSequence/Binding/1/0"
+                      }
+                    ],
+                    "type": "ExternalReference"
+                  },
+                  "value": [
+                    {
+                      "description": [
+                        {
+                          "language": "en",
+                          "text": "The name of the skill's input."
+                        }
+                      ],
+                      "idShort": "Name",
+                      "modelType": "Property",
+                      "semanticId": {
+                        "keys": [
+                          {
+                            "type": "GlobalReference",
+                            "value": "https://smartproductionlab.aau.dk/ProductionSequence/Name/1/0"
+                          }
+                        ],
+                        "type": "ExternalReference"
+                      },
+                      "value": "X",
+                      "valueType": "xs:string"
+                    },
+                    {
+                      "description": [
+                        {
+                          "language": "en",
+                          "text": "The constant the input takes, when no SourceElement is given."
+                        }
+                      ],
+                      "idShort": "Value",
+                      "modelType": "Property",
+                      "semanticId": {
+                        "keys": [
+                          {
+                            "type": "GlobalReference",
+                            "value": "https://smartproductionlab.aau.dk/ProductionSequence/Value/1/0"
+                          }
+                        ],
+                        "type": "ExternalReference"
+                      },
+                      "value": "0.36",
+                      "valueType": "xs:string"
+                    },
+                    {
+                      "description": [
+                        {
+                          "language": "en",
+                          "text": "The input itself: a variable of the Operation of the skill's Start command."
+                        }
+                      ],
+                      "idShort": "InputReference",
+                      "modelType": "ReferenceElement",
+                      "semanticId": {
+                        "keys": [
+                          {
+                            "type": "GlobalReference",
+                            "value": "https://smartproductionlab.aau.dk/ProductionSequence/InputReference/1/0"
+                          }
+                        ],
+                        "type": "ExternalReference"
+                      },
+                      "value": {
+                        "keys": [
+                          {
+                            "type": "Submodel",
+                            "value": "https://smartproductionlab.aau.dk/aas/fixtures/g05-open-binding/shuttle1/submodels/Skills"
+                          },
+                          {
+                            "type": "SubmodelElementCollection",
+                            "value": "MoveToPosition"
+                          },
+                          {
+                            "type": "SubmodelElementCollection",
+                            "value": "Start"
+                          },
+                          {
+                            "type": "Operation",
+                            "value": "Start"
+                          },
+                          {
+                            "type": "Property",
+                            "value": "X"
+                          }
+                        ],
+                        "type": "ModelReference"
+                      }
+                    }
+                  ]
+                }
+              ]
             }
           ]
         },

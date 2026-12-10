@@ -1310,7 +1310,12 @@ earlier version of this stack's behaviour tree did around the skills that needed
 ### 17.5 Bindings
 
 A leaf's binding (CapabilityBindings) is **bound** (a Resource), **open** (Candidates only: the step binding's
-`Candidates` list, in order of preference) or **the scope's** (its Resource references the Claim node that encloses it). An open binding is filled by a decider: the Schedule (D44), the
+`Candidates` list, in order of preference) or **the scope's** (its Resource references the Claim node that encloses it).
+A binding also says **with what** the leaf runs, as the plan chose it: its `Subjects`, in the order of the capability's
+Subjects, each what that subject is bound to (an AAS, an element such as the place a move goes to, or the Claim node
+whose resource it is), empty for a fixed subject, a requirement and the unit (the capability and the instance fix
+those); and, in its input `Bindings`, the values the planner resolved of the Call (D40: an operand the executor cannot
+evaluate, such as Filling's NestPosition), each a `Value` for the input its `InputReference` names. An open binding is filled by a decider: the Schedule (D44), the
 bidding of the agents, or a Claim node, which on entry claims the candidate that already holds the unit (`HeldBy`, the shuttle it was admitted
 on), else the first free one, and so fixes the binding of every leaf that references it. A leaf runs only bound [`graph.binding`: every leaf has one of the three].
 
@@ -1432,7 +1437,10 @@ from the submodel, IRIs with their prefixes, keys absent where they do not apply
   default and absent); `claim` `{"resource": AAS id}` or `{"candidates": [AAS ids]}`; `repeat` with `count`, `countFrom`
   (an identity, section 13) and `until` (as a Guard), each only where given; `onlyIf` `{"parameter": identity, "equals":
   text}`; `capability` the meaning of a leaf's required capability; `binding` of a leaf `{"resource": AAS id}`,
-  `{"claim": path}` (the enclosing claim scope) or `{"candidates": [AAS ids]}`; `refines` an identity, `processType` an IRI.
+  `{"claim": path}` (the enclosing claim scope) or `{"candidates": [AAS ids]}`, with `subjects` (the subject's index in the
+  capability, as text, to what it is bound to: an AAS id or an identity) and `inputs` (`name`, `input` the identity of the
+  Operation's variable, and `value` or `source`, an identity) where the binding has them; `refines` an identity,
+  `processType` an IRI.
 - **Invalid** fixtures (`g1n-graph-<code>`) hold `{"findings": [one finding]}` with a code of 17.8.
 
 ## 18. Left open (for later phases)
