@@ -1,5 +1,8 @@
 # The execution model: specification
 
+> **Draft 14, 11 Dec 2026** adds what an executor records (17.10, plan D48): its tasks, the graph's nodes, the phases of a
+> leaf's call cycle and its condition checks as spans in the TSDB, a false check with the evidence the store held.
+>
 > **Draft 13, 11 Dec 2026** lets `lt` and `gt` take a Range (a requirement subject) as their operand: below its min, above its
 > max (section 9, 5.4), so a fill can be classified as in tolerance, underfilled or above tolerance.
 >
@@ -1437,6 +1440,47 @@ from the submodel, IRIs with their prefixes, keys absent where they do not apply
   Operation's variable, and `value` or `source`, an identity) where the binding has them; `refines` an identity,
   `processType` an IRI.
 - **Invalid** fixtures (`g1n-graph-<code>`) hold `{"findings": [one finding]}` with a code of 17.8.
+
+### 17.10 What an executor records (draft 14; plan D48)
+
+Every executor of the graph (the BT_Controller, the agents of AAS-MAS) records what it runs in the TSDB, in the same
+form, so that a production unit, a changeover and an agent-run unit are traced alike and their views and figures are
+computed from the records alone (plan 4.15). The device's side is the DMP's (its signals and `operation_<skill>` rows);
+the executor records the symbolic side, which only it sees: tasks, nodes, the phases of a leaf's call cycle, condition
+checks, the outcomes that decide guards. The two join on the call's invocation IRI (`$invocation`, section 9).
+
+- **Task**: one run of a graph for one occupant (17.4): a unit, or a session's job. Its **kind** is ISA-95's operation
+  type: `production`, `maintenance` (a changeover, cleaning, a module's preparation), `quality`, `inventory`. A
+  changeover is a graph like any other.
+- **Spans.** Every record is a span: a trace id (the task: the unit's IRI or the session), a span id, its parent's span id,
+  a start and an end. Written at its start (status `running`) and again at its end with the same time and tags.
+
+| Measurement | One span per | Tags | Fields |
+|---|---|---|---|
+| `exec_task` | task | task | status (`running`, `succeeded`, `failed`, `halted`; later `quarantined`, `goal-not-reached`), duration |
+| `exec_node` | node of the graph (a leaf, and later a composite) | task, node, capability, resource, role | status (`succeeded`, `failed`, `halted`, `skipped`), outcome, error, invocation, the call's status and message |
+| `exec_step` | phase of a leaf's call cycle | task, node, phase | duration; `invoke` with the invocation |
+| `exec_check` | evaluation episode of a condition | task, node, check | result, polls, the query as evaluated, on false the evidence |
+
+Every point also carries the run's tags: `process` (the Process AAS), `run`, `task_kind`, `controller` (the
+writer), `batch` where the run names one. The fields `span_id`, `parent_id`, `end_ns` and `duration_ms` are on every
+span. **Phases** (section 9's cycle): `pre`, `start-effects`, `await` (an observed effect, D36), `call` (the subjects'
+state and the Call's inputs), `invoke`, `reply`, `end-effects`, `post`, and `cond-wait` (a condition waited for,
+such as an Occupying waiting for its resource, 17.4). **Checks**: `Pre`, `Invariant`, `Post`, `Guard`, `Until`,
+`Await`, `Condition` (any other). An episode is the first evaluation to its result, or a wait to its end; a monitor
+evaluated again (an Invariant while the call runs) is recorded when its result changes, not at every evaluation.
+
+- **Evidence.** A check that is false, or a wait that times out, records what the store held of the check's subjects
+  when it was evaluated, since the store keeps no history (section 13): for each IRI bound in the check, each state
+  variable with its value and its provenance record (`writer`, `source`, `time`). The source of an asserted value is the
+  invocation that wrote it, of an observed one the DMP's mapping, so the evidence links a check to the call or the data
+  point behind it. *(Draft 14: the whole check's subjects. Once the executor compiles conditions itself (plan 4.14 step 7),
+  each term is evaluated on its own and recorded true or false with the fluent it read.)*
+- **Never in the way.** Records are written after the store's commit and never delay or fail a node; one that cannot be
+  written is a gap in history (plan D25).
+
+The scheduler's records (`exec_solve`, `exec_planned`: its inputs, and per planned span the constraint that fixes its
+start) follow with the scheduler (plan 4.15).
 
 ## 18. Left open (for later phases)
 
