@@ -1434,10 +1434,6 @@ def g_leaf(meaning: str, **kwargs) -> ps.ProcessNode:
         **kwargs)
 
 
-def g_claim(resource: str, body: dict, **kwargs) -> ps.ProcessNode:
-    return ps.ProcessNode(Claim=ps.Claim(Resource=ps.ClaimResource(value=g_shell(resource))), Node=body, **kwargs)
-
-
 def g_unit_in(aas: str, *path: str) -> ModelReference:
     """The first subject of the Guard or Until at ``path`` (node names, then the element's idShorts)."""
     nodes = [p for p in path if not p.startswith("@")]
@@ -1448,7 +1444,7 @@ def g_unit_in(aas: str, *path: str) -> ModelReference:
 
 def g_process(name: str, nodes: dict, bound: dict, **entry) -> list:
     """The fixture's Process AAS: ``nodes`` below its EntryNode, ``bound`` each leaf's path (a tuple) to an AAS id, to
-    the path of the claim node that runs it, or to a list of candidate AAS ids (an open binding); or to a dict of ``by`` (one
+    the path of the leaf whose resource runs it, or to a list of candidate AAS ids (an open binding); or to a dict of ``by`` (one
     of those), ``subjects`` (a ModelReference or None per subject of the capability) and ``inputs`` ((name, value,
     ModelReference of the input) each)."""
     aas = aas_id(name)
@@ -1485,20 +1481,26 @@ def g_resource(name: str, role: str) -> str:
     return aas_id(name, role)
 
 
-@fixture("g01-claims-and-outcome-guards")
+@fixture("g01-occupancy-and-outcome-guards")
 def g01(name):
+    """Occupying and Releasing as leaves (17.4): an open Occupying takes a shuttle, the moves run on the one it took; the
+    module occupied beside the move and released after Fill; Fill's outcome guards the moves after it."""
     shuttles = [g_resource(name, "shuttle1"), g_resource(name, "shuttle2")]
     module = g_resource(name, "module")
-    s = ("Scope",)
-    scope = ps.ProcessNode(
-        Claim=ps.Claim(Candidates=ps.ClaimCandidates(value=[ReferenceElementShell(value=g_shell(x)) for x in shuttles])),
-        Node={"ToModule": g_leaf(lab("Transporting")), "Module": g_claim(module, {"Fill": g_leaf(lab("Filling"))}),
-              "ToGood": g_leaf(lab("Transporting")), "ToBad": g_leaf(lab("Transporting"))},
-        Precedes={"ToModule_Module": ps.precedes(s, "ToModule", "Module"),
-                  "Module_ToGood": ps.precedes(s, "Module", "ToGood", when=lab("InTolerance"), leaf=(*s, "Module", "Fill")),
-                  "Module_ToBad": ps.precedes(s, "Module", "ToBad", when=lab("OutOfTolerance"), leaf=(*s, "Module", "Fill"))})
-    return g_process(name, {"Scope": scope}, {(*s, "ToModule"): s, (*s, "Module", "Fill"): module,
-                                             (*s, "ToGood"): s, (*s, "ToBad"): s})
+    shuttle = ("OccupyShuttle",)
+    nodes = {"OccupyShuttle": g_leaf(lab("Occupying")), "ToModule": g_leaf(lab("Transporting")),
+             "OccupyModule": g_leaf(lab("Occupying")), "Fill": g_leaf(lab("Filling")),
+             "ReleaseModule": g_leaf(lab("Releasing")), "ToGood": g_leaf(lab("Transporting")),
+             "ToBad": g_leaf(lab("Transporting"))}
+    return g_process(name, nodes, {
+        shuttle: shuttles, ("ToModule",): shuttle, ("OccupyModule",): module, ("Fill",): module,
+        ("ReleaseModule",): module, ("ToGood",): shuttle, ("ToBad",): shuttle},
+        Precedes={"OccupyShuttle_ToModule": ps.precedes((), "OccupyShuttle", "ToModule"),
+                  "ToModule_Fill": ps.precedes((), "ToModule", "Fill"),
+                  "OccupyModule_Fill": ps.precedes((), "OccupyModule", "Fill"),
+                  "Fill_ReleaseModule": ps.precedes((), "Fill", "ReleaseModule"),
+                  "Fill_ToGood": ps.precedes((), "Fill", "ToGood", when=lab("InTolerance"), leaf=("Fill",)),
+                  "Fill_ToBad": ps.precedes((), "Fill", "ToBad", when=lab("OutOfTolerance"), leaf=("Fill",))})
 
 
 @fixture("g02-condition-guard")
@@ -1604,11 +1606,12 @@ def g17(name):
     return g_two(name, bound=False)
 
 
-@fixture("g18-graph-claim-twice")
+@fixture("g18-graph-binding-reference")
 def g18(name):
-    module = g_resource(name, "module")
-    inner = g_claim(module, {"Fill": g_leaf(lab("Filling"))})
-    return g_process(name, {"Outer": g_claim(module, {"Inner": inner})}, {("Outer", "Inner", "Fill"): module})
+    """B runs on the resource of a node that is no leaf (17.5)."""
+    station = g_resource(name, "station")
+    return g_process(name, {"Group": ps.ProcessNode(Node={"A": g_leaf(lab("Filling"))}), "B": g_leaf(lab("Unloading"))},
+                     {("Group", "A"): station, ("B",): ("Group",)})
 
 
 def environment(aases) -> str:

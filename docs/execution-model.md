@@ -1,5 +1,11 @@
 # The execution model: specification
 
+> **Draft 12, 11 Dec 2026** drops the claim scopes of section 17 (plan D46 withdraws D43): Occupying and Releasing are leaves
+> like any other, ordered as the plan has them, so the resources a unit holds may overlap (a hand-over) instead of nesting;
+> the executor releases a failed unit's resources from the store (17.4); a leaf may be bound to another leaf's resource
+> (17.5), which replaces the scope's; the claim pass and `graph.claim-cross`, `graph.claim-twice` and `graph.claim-narrow`
+> go. Deadlock within one process is no longer settled by nesting (18, question 1).
+>
 > **Draft 11, 7 Dec 2026** adds the process graph (plan D41 to D45, 4.14 step 1): section 17 (new) says what the Process
 > AAS's process map means for an executor, so that the BT_Controller and the agents do the same with it: when a node runs or is
 > skipped (dead-path elimination, so no join types), guards on Precedes (an Outcome or a condition, evaluated on the store once
@@ -1178,7 +1184,7 @@ these paths unique across its AASs (a reader of a whole line keys by AAS id and 
   element (AASd-108 forbids a list of mixed model types), a reader needs the Type AASs to check addressing (not to read), and a Formula is one
   level deeper. The codes are 42.
 
-## 17. The process graph (draft 11; plan D41 to D45)
+## 17. The process graph (draft 12; plan D41, D42, D44 to D46)
 
 What a unit goes through is a graph in its Process AAS: AProSO's process map (the ProcessStructure submodel) with its
 CapabilityBindings (D41). Every planner writes it (pddl-planner's PDDL and FOND exporters, an engineer in the web UI, the Bill
@@ -1205,7 +1211,8 @@ form of the new elements is ontologies' (4.14 step 2) and aas-model's (step 3); 
   condition holds, at most Count times (17.3).
 - **Alternatives**: a composite whose children are ways to make the same thing; exactly one of them runs, and who
   chooses is the executor's decider (the schedule, an agent's bid), never an outcome [`graph.alternatives`].
-- **Claim**: a composite that is a **claim scope** (17.4): it names the resource it claims, or an open binding.
+- **Occupying and Releasing** are leaves like any other (17.4): the plan puts them where the unit takes and gives up a
+  resource, and the graph orders them by Precedes as it orders every other leaf.
 
 Who decides is kept apart (D42): a guard is the world's choice (what an outcome or a measurement turned out to be), an
 Alternatives node is ours. A market may bid on the second, never on the first.
@@ -1244,86 +1251,63 @@ Outcome, and a branch the goal does not need is simply not there.
   a leaf in the body [`graph.until`, warning]. A loop is always this structured node, never a Precedes back to an earlier
   sibling (`graph.cycle`), so it compiles to a BT repeat and SHACL checks it.
 - **Alternatives.** When the node runs, its decider picks one child: the Schedule's choice (D44), the agent that won the
-  bid, or, with neither, the first child whose bindings can be claimed. The chosen child runs, the others are skipped. No
+  bid, or, with neither, the first child whose resources are free. The chosen child runs, the others are skipped. No
   Precedes runs between alternatives.
 
-### 17.4 Claims (D43, D45)
+### 17.4 Occupancy (D45, D46)
 
 **The occupancy rule (D45).** Before anyone runs a skill on a resource, the resource is occupied by them: by the
 **occupant**, the one the skill runs for (a unit; or an operator's or a maintenance job's session: the module's
 preparation occupies it as `prep` before Reset and Start). The occupied resource is the one that offers the capability:
 occupying the filling module covers its axis, pump and scale, which it drives itself; a shuttle's move occupies the shuttle,
 not the planar table. The condition is **implied**: the reader adds `OccupiedBy(this resource) = occupant` to the
-Invariant of every other capability of a resource that offers Occupying (one with a unit among its subjects), so the planner,
-the claim pass and the run-time check see the same term without a model writing it. A component the module drives offers no
-Occupying, so its capabilities have none: occupying the module covers them. The resource's Occupying already checks the
-declaration of `OccupiedBy`, so `declaration.missing` is not reported for the implied term, and each level occupies its own
-resource, so the comparison of levels (section 10) leaves it out. Capacity is 1: a resource serves one occupant at a time.
+Invariant of every other capability of a resource that offers Occupying (one with a unit among its subjects), so the planner
+and the run-time check see the same term without a model writing it. A component the module drives offers no Occupying, so
+its capabilities have none: occupying the module covers them. The resource's Occupying already checks the declaration of
+`OccupiedBy`, so `declaration.missing` is not reported for the implied term, and each level occupies its own resource, so
+the comparison of levels (section 10) leaves it out. Capacity is 1: a resource serves one occupant at a time.
 
-**A claim scope** is a Claim node: its children are its body, and it names its resource (`Resource`, an AAS) or leaves
-it open (`Candidates`, 17.5). It has no Occupying or Releasing children: each executor runs it as a **decorator**, as an
-earlier version of this stack's behaviour tree did around the skills that needed the resource.
+**Occupying and Releasing are leaves.** Because of the implied term, a plan holds an Occupying of every resource the unit
+runs a skill on, and a Releasing after its last use, and the graph keeps them as leaves bound to that resource, ordered by
+the Precedes the plan's causal links give. Nothing in the graph pairs an Occupying with its Releasing or asks that the
+resources a unit holds nest: a hand-over overlaps, as the plan has it. A station whose Occupying takes custody of the unit
+(`HeldBy(unit)` set to it) is occupied before the shuttle that brought the unit is released, and the shuttle's Releasing,
+which needs `HeldBy(unit) ≠ shuttle` (4.14 step 4), may run while the station works.
 
-- **Entering** (the Claim node runs): the resource's Occupying for the occupant: wait until the store shows
-  `OccupiedBy(r)` unknown or the occupant, then its call cycle; refused with `NotPermitted` (another took it between
-  the query and the call), wait and claim again. The module decides (open question 24): the store is only a hint, as it lags
-  the device. How long to wait and how often to retry is the executor's configuration, not the graph's.
-- **Leaving** (the body succeeded): the resource's Releasing; the Claim node succeeds when it has ended.
-- **On failure** (a node of the body failed, or the instance is halted): Releasing, as `finally` does, **unless the
-  resource holds the product** (`HeldBy(unit) = r` on the store): then it is not released and the unit is quarantined
-  (plan phase 8). The failure goes on up through the enclosing scopes, innermost first, each doing the same. A Releasing
-  that fails is retried, then the unit and the resource are quarantined.
-- **Where scopes are.** The claim pass (4.14 step 5) places them; a planner or an author writes none. A unit needs r from
-  its first leaf bound to r to its last on every branch below, and while r holds the product: from the leaf whose End sets
-  `HeldBy(unit)` to r to the leaf whose End moves it elsewhere (the shuttle holds the vial between its moves). The pass
-  computes that range backwards over the graph, as a compiler computes a variable's live range, and wraps it in a Claim node
-  at the lowest node that contains it: the children of that node from the first in the range to the last, with every child
-  on a path between them. An edge that entered or left the wrapped children now enters or leaves the Claim node (so the
-  claim is entered only once all its outside predecessors have ended); a guard on it still names its leaf. A graph that
-  already has a Claim is checked instead: wider than the range is allowed (an engineer holding a module through a setup),
-  narrower is refused [`graph.claim-narrow`].
-- **How the pass reads custody** (modplan's `modplan.execution.claims`). The events are the leaves (their bound
-  capability's End) and the scopes: entering one runs its resource's Occupying, leaving it its Releasing, so a station
-  whose Occupying takes custody ends the shuttle's hold at its scope's entry, and the station's scope nests in the
-  shuttle's. An End that assigns `HeldBy(unit)` to the capability's own AAS gives the resource custody, a `clear` takes it
-  from everyone; an assignment to a run-time subject is not followed. A later change overrides an earlier one where it
-  runs whenever the earlier one or the reading point does (no Alternatives branch, guarded edge or OnlyIf between).
-  Who holds the unit when the process starts is the pass's input (the shuttle it was admitted on). Since scopes move
-  custody and custody widens scopes, the pass repeats until they no longer change; ranges only grow from one round to
-  the next. On an Alternatives node each branch gets its own scope. A scope is entered when one edge into it holds
-  (17.2), so where a guarded edge enters some of its children and not all, the edge's first node joins the scope and the
-  guard stays inside (wider, never a branch that runs without its outcome). Leaves bound to the same candidates need the
-  same resource (the one that holds the unit, 17.5), and a placed scope over them becomes their binding. A resource needed
-  at the entry of a scope whose Occupying takes custody (a station) takes in that whole scope; any other entry counts as
-  the scope's first leaves and an exit as its last, so a hand-over by a leaf inside another's scope (a robot's move) shows
-  as two ranges that overlap [`graph.claim-cross`], not as one scope widened around the other. A resource whose scope
-  would cross another is not claimed. A Repeat body is followed once.
-- **Scopes nest** [`graph.claim-cross`]: two scopes of one unit are disjoint or one lies inside the other, and no scope
-  lies inside one of the same resource [`graph.claim-twice`]. Every unit of a process then claims in the same order,
-  outer before inner, so its instances cannot deadlock one another. A hand-over that crosses scopes (a robot moving the unit
-  from one station to the next, both held during the move) is refused; a transfer step holding both resources, claimed
-  together in a fixed order, is a later extension. Instances of **different** processes on one line are not yet checked
-  against each other (18).
-- **Stations** occupy too: a station's Occupying enters its queue (its `OccupiedBy` observed at the queue's head, D36),
-  its Releasing leaves it.
+- **Running an Occupying.** It waits until the store shows `OccupiedBy(r)` unknown, nothing or the occupant, then runs its
+  call cycle; refused with `NotPermitted` (another took it between the query and the call), it waits and tries again. The
+  module decides (open question 24): the store is only a hint, as it lags the device. A Pre that does not hold yet is
+  waited for here, not a failure (17.6). How long to wait and how often to retry is the executor's configuration, not the
+  graph's. A station's Occupying enters its queue (its `OccupiedBy` observed at the queue's head, D36), its Releasing
+  leaves it.
+- **On failure** (the unit has failed, or its instance is halted, 17.6): the executor runs Releasing on every resource the
+  store shows `OccupiedBy` the unit, **unless the resource holds the product** (`HeldBy(unit) = r` on the store): then it
+  is not released and the unit is quarantined (plan phase 8). A Releasing that fails is retried, then the unit and the
+  resource are quarantined. This is the executor's rule, read from the store; the graph has no failure branch for it.
+- **Deadlock.** Units of one process occupy resources in the order its graph gives, so two of them wait for one another only
+  where their graphs take the same resources in different orders. Nothing checks this yet, within one process or across
+  processes on one line (18).
 
 ### 17.5 Bindings
 
 A leaf's binding (CapabilityBindings) is **bound** (a Resource), **open** (Candidates only: the step binding's
-`Candidates` list, in order of preference) or **the scope's** (its Resource references the Claim node that encloses it).
+`Candidates` list, in order of preference) or **another leaf's** (its Resource references a leaf of the ProcessStructure: the
+leaf runs on the resource that one runs on, such as the shuttle an open Occupying took).
 A binding also says **with what** the leaf runs, as the plan chose it: its `Subjects`, in the order of the capability's
-Subjects, each what that subject is bound to (an AAS, an element such as the place a move goes to, or the Claim node
-whose resource it is), empty for a fixed subject, a requirement and the unit (the capability and the instance fix
+Subjects, each what that subject is bound to (an AAS, an element such as the place a move goes to, or a leaf whose
+resource it is), empty for a fixed subject, a requirement and the unit (the capability and the instance fix
 those); and, in its input `Bindings`, the values the planner resolved of the Call (D40: an operand the executor cannot
 evaluate, such as Filling's NestPosition), each a `Value` for the input its `InputReference` names. An open binding is filled by a decider: the Schedule (D44), the
-bidding of the agents, or a Claim node, which on entry claims the candidate that already holds the unit (`HeldBy`, the shuttle it was admitted
-on), else the first free one, and so fixes the binding of every leaf that references it. A leaf runs only bound [`graph.binding`: every leaf has one of the three].
+bidding of the agents, or, with neither, the executor when the leaf becomes ready: the candidate that already holds the
+unit (`HeldBy`, the shuttle it was admitted on), else the first free one. Every leaf that references the leaf then runs on
+the same resource. A leaf runs only bound [`graph.binding`: every leaf has one of the three, and a referenced leaf is
+another leaf of the graph].
 
 ### 17.6 Failure and outcomes
 
 A leaf **fails** when its call fails (its Reply returns an error, 5.6), its Pre does not hold, its Invariant breaks, its
-Post does not hold, or an observed effect is not shown in time. A failed node fails its parent, through the claim scopes
-(17.4), up to the EntryNode: the unit has failed, and no edge is decided. **An outcome is never a failure**: a OneOf's
+Post does not hold, or an observed effect is not shown in time. A failed node fails its parent, up to the EntryNode: the unit
+has failed, no edge is decided, and the resources it occupies are released but the one holding it (17.4). **An outcome is never a failure**: a OneOf's
 Outcome decides the guarded edges. A skill error that a FOND compilation models as an outcome (D23) is an outcome where a
 guard names it, and a failure everywhere else. Recovery belongs in the graph (a planner's branch, which it proves reaches the
 goal); what the graph does not foresee stops the unit.
@@ -1335,39 +1319,44 @@ D35). `Rejecting` stands for any reaction to a vial out of tolerance; the exampl
 
 ```
 EntryNode  Fill a vial                                    Refines Vial2mL's Bill of Process
-└─ Claim   the shuttle                                    open: Candidates the line's shuttles
-   ├─ a  MoveToPosition (to the module)                   binding: the scope's shuttle
-   ├─ b  Claim the filling module                         Resource FillingModuleAAS
-   │     └─ Filling                                       binding: FillingModuleAAS
-   ├─ c  MoveToPosition (to unloading)                    binding: the scope's shuttle
-   ├─ d  Claim the unloading station
-   │     └─ Unloading                                     takes custody, the unit leaves the line (HeldBy cleared)
-   ├─ e  MoveToPosition (to rejection)                    binding: the scope's shuttle
-   └─ f  Claim the rejection station
-         └─ Rejecting
-   Precedes  a → b · b → c  When Filling: InTolerance · c → d
-                     b → e  When Filling: OutOfTolerance · e → f
+├─ a  OccupyShuttle      Occupying                        open: Candidates the line's shuttles
+├─ b  MoveToModule       MoveToPosition (to the module)   binding: a's resource
+├─ c  OccupyModule       Occupying                        FillingModuleAAS
+├─ d  Filling            Filling                          FillingModuleAAS
+├─ e  ReleaseModule      Releasing                        FillingModuleAAS
+├─ f  MoveToUnloading    MoveToPosition (to unloading)    binding: a's resource
+├─ g  OccupyUnloading    Occupying                        UnloadingStationAAS (takes custody)
+├─ h  Unloading          Unloading                        UnloadingStationAAS (the unit leaves the line)
+├─ i  ReleaseUnloading   Releasing                        UnloadingStationAAS
+├─ j  MoveToRejection    MoveToPosition (to rejection)    binding: a's resource
+├─ k  OccupyRejection    Occupying                        RejectionStationAAS (takes custody)
+├─ l  Rejecting          Rejecting                        RejectionStationAAS
+├─ m  ReleaseRejection   Releasing                        RejectionStationAAS
+└─ n  ReleaseShuttle     Releasing                        binding: a's resource
+   Precedes  a → b · b → d · c → d · d → e
+             d → f  When Filling: InTolerance · f → g · g → h · h → i · g → n
+             d → j  When Filling: OutOfTolerance · j → k · k → l · l → m · k → n
 ```
 
-The guards sit on edges from b, the Claim node the pass put around Filling; they name the leaf Filling. The module's scope
-is Filling alone (its only leaf bound to the module, and the module never holds the vial: it stays `HeldBy` the shuttle,
-section 14). The shuttle's scope runs from a to the end: its moves are bound to it and it holds the vial until Unloading or
-Rejecting takes it; the shuttle's Releasing needs `HeldBy(unit) ≠ shuttle` (4.14 step 4), which those make true.
+The module is occupied while the shuttle moves (c has no predecessor) and released right after Filling; it never holds the
+vial, which stays `HeldBy` the shuttle (section 14). The guards sit on the edges out of Filling. The shuttle is released
+once a station has taken the vial (g → n, k → n): its Releasing needs `HeldBy(unit) ≠ shuttle`, which the station's
+Occupying makes true, so it overlaps Unloading instead of waiting for it.
 
-- **In tolerance.** The shuttle's Claim takes the shuttle the unit was admitted on (it holds the vial); a moves it. b waits until the store shows the module free,
-  occupies it, runs Filling, releases it. Filling's End shows `FillResult = lab:InTolerance`: b → c is true, b → e
-  false. e is skipped, so e → f is false and f is skipped. c and d run (d enters the unloading station's queue, unloads,
-  leaves). The body has succeeded: the shuttle is released. The EntryNode succeeds and the goal holds.
-- **Out of tolerance.** The same to b; then e and f run and c and d are skipped.
-- **Filling fails** (its Call returns ErrorID ≠ 0). b releases the module (it does not hold the vial); the shuttle's Claim
-  does not release the shuttle (`HeldBy(unit) = shuttle`): the unit is quarantined on it.
-- **Two units at once.** Each claims its own shuttle, then the module: the same order for both, so the second waits at b
-  until the first has released the module (phase 7 measured 0.26 s from one release to the next claim), and neither can hold
-  what the other waits for.
+- **In tolerance.** a takes the shuttle the unit was admitted on (it holds the vial); b moves it while c waits until the
+  store shows the module free and occupies it. d runs Filling; its End shows `FillResult = lab:InTolerance`: d → f is
+  true, d → j false, and e releases the module. j is skipped, so are k, l and m, and k → n is false. f, g, h and i run (g
+  enters the unloading station's queue and takes the vial); g → n is true, so n runs: one true edge into it is enough
+  (17.2). The EntryNode succeeds and the goal holds.
+- **Out of tolerance.** The same to d; then j, k, l, m and n run, and f, g, h and i are skipped.
+- **Filling fails** (its Call returns ErrorID ≠ 0). The unit fails; the executor releases the module (occupied by the
+  unit, not holding it) and not the shuttle (`HeldBy(unit) = shuttle`): the unit is quarantined on it.
+- **Two units at once.** Each takes its own shuttle, then the module: the same order for both, so the second waits at c
+  until the first's e (phase 7 measured 0.26 s from one release to the next claim).
 
-A behaviour tree for this (informative; 4.14 step 7): each Claim a decorator, a series of children a Sequence, children in
-parallel a Parallel, a crossing dependency a step that waits for its predecessors' flags, the edges out of b a switch on
-Filling's outcome.
+A behaviour tree for this (informative; 4.14 step 7): every leaf an action, Occupying one that waits and retries, a series
+of children a Sequence, children in parallel a Parallel, a crossing dependency a step that waits for its predecessors'
+flags, the edges out of d a switch on Filling's outcome.
 
 ### 17.8 Validation rules of the graph
 
@@ -1382,18 +1371,14 @@ The validator of the graph (4.14 step 5) reports these with section 11's codes, 
 | `graph.guard-condition` | error | a condition guard is a valid ConditionSet (section 11's rules), its Subjects the unit or leaves' resources | 17.1 |
 | `graph.until` | warning | a Repeat's Until can be changed by an effect of a leaf in its body | 17.3 |
 | `graph.alternatives` | error | an Alternatives node has two or more children and no Precedes among them; no guard chooses among them | 17.1, 17.3 |
-| `graph.binding` | error | every leaf is bound, open with Candidates, or bound to its enclosing Claim | 17.5 |
-| `graph.claim-cross` | error | the claim scopes of a unit nest | 17.4 |
-| `graph.claim-twice` | error | no claim scope lies inside one of the same resource | 17.4 |
-| `graph.claim-narrow` | error | a Claim written in the graph covers the range the pass computes | 17.4 |
+| `graph.binding` | error | every leaf is bound, open with Candidates, or bound to another leaf's resource | 17.5 |
 
 The graph's reader reports the rules the graph alone decides: `graph.leaf`, `graph.precedes-siblings`, `graph.cycle`,
 `graph.guard-outcome` (the leaf is the first node or inside it), `graph.guard-condition` (the Guard is one of the node
-holding the edge, its terms valid), `graph.alternatives`, `graph.binding` and `graph.claim-twice`. The rest needs the
-resources' capabilities (an Outcome the bound capability has, an Until an effect can change) or the claim pass
-(`graph.claim-cross`, `graph.claim-narrow`), and is checked beside the reader. With the resources: an Outcome guard's
-Outcome must be one of a OneOf of the leaf's capability on every resource that may run it (its Resource, its scope's, or
-each Candidate); an Until must share a property with an effect (Start, During, End, an Outcome's) of a capability bound
+holding the edge, its terms valid), `graph.alternatives` and `graph.binding`. The rest needs the resources' capabilities (an Outcome the
+bound capability has, an Until an effect can change) and is checked beside the reader. With the resources: an Outcome guard's
+Outcome must be one of a OneOf of the leaf's capability on every resource that may run it (its Resource, the referenced leaf's,
+or each Candidate); an Until must share a property with an effect (Start, During, End, an Outcome's) of a capability bound
 to a leaf of the body. A leaf whose resource or capability is not read is not judged.
 
 ### 17.9 The canonical reading of the graph (fixtures, group G)
@@ -1405,21 +1390,25 @@ from the submodel, IRIs with their prefixes, keys absent where they do not apply
 {
   "graphs": {
     "ProcessStructure": {
-      "aas": "https://smartproductionlab.aau.dk/aas/fixtures/g01-claims-and-outcome-guards",
+      "aas": "https://smartproductionlab.aau.dk/aas/fixtures/g01-occupancy-and-outcome-guards",
       "root": "ProcessStructure/EntryNode",
       "nodes": {
-        "ProcessStructure/EntryNode/Scope": {
+        "ProcessStructure/EntryNode": {
           "kind": "composite",
-          "children": ["ProcessStructure/EntryNode/Scope/Module", "ProcessStructure/EntryNode/Scope/ToBad", "…"],
+          "children": ["ProcessStructure/EntryNode/Fill", "ProcessStructure/EntryNode/OccupyModule", "…"],
           "edges": [
-            {"first": "ProcessStructure/EntryNode/Scope/Module", "second": "ProcessStructure/EntryNode/Scope/ToBad",
-             "outcome": "lab:OutOfTolerance", "leaf": "ProcessStructure/EntryNode/Scope/Module/Fill"},
-            {"first": "ProcessStructure/EntryNode/Scope/ToModule", "second": "ProcessStructure/EntryNode/Scope/Module"}
-          ],
-          "claim": {"candidates": ["https://…/shuttle1", "https://…/shuttle2"]}
+            {"first": "ProcessStructure/EntryNode/Fill", "second": "ProcessStructure/EntryNode/ToBad",
+             "outcome": "lab:OutOfTolerance", "leaf": "ProcessStructure/EntryNode/Fill"},
+            {"first": "ProcessStructure/EntryNode/OccupyModule", "second": "ProcessStructure/EntryNode/Fill"}
+          ]
         },
-        "ProcessStructure/EntryNode/Scope/Module/Fill": {
-          "kind": "leaf", "capability": "lab:Filling", "binding": {"resource": "https://…/module"}
+        "ProcessStructure/EntryNode/OccupyShuttle": {
+          "kind": "leaf", "capability": "lab:Occupying",
+          "binding": {"candidates": ["https://…/shuttle1", "https://…/shuttle2"]}
+        },
+        "ProcessStructure/EntryNode/ToModule": {
+          "kind": "leaf", "capability": "lab:Transporting",
+          "binding": {"resourceOf": "ProcessStructure/EntryNode/OccupyShuttle"}
         }
       }
     }
@@ -1434,10 +1423,10 @@ from the submodel, IRIs with their prefixes, keys absent where they do not apply
   sorted by idShort, each `first` and `second` (paths) and, guarded, `outcome` (the meaning, an IRI) with `leaf` (a path)
   or `condition` (the path of the Guard); `guards` its Guards by idShort, each `{"subjects": […], "terms": […]}` read as a
   capability's subjects and condition terms (section 15); `composition` `"alternatives"` only for Alternatives (All is the
-  default and absent); `claim` `{"resource": AAS id}` or `{"candidates": [AAS ids]}`; `repeat` with `count`, `countFrom`
+  default and absent); `repeat` with `count`, `countFrom`
   (an identity, section 13) and `until` (as a Guard), each only where given; `onlyIf` `{"parameter": identity, "equals":
   text}`; `capability` the meaning of a leaf's required capability; `binding` of a leaf `{"resource": AAS id}`,
-  `{"claim": path}` (the enclosing claim scope) or `{"candidates": [AAS ids]}`, with `subjects` (the subject's index in the
+  `{"resourceOf": path}` (the leaf whose resource it runs on) or `{"candidates": [AAS ids]}`, with `subjects` (the subject's index in the
   capability, as text, to what it is bound to: an AAS id or an identity) and `inputs` (`name`, `input` the identity of the
   Operation's variable, and `value` or `source`, an identity) where the binding has them; `refines` an identity,
   `processType` an IRI.
@@ -1447,7 +1436,7 @@ from the submodel, IRIs with their prefixes, keys absent where they do not apply
 
 | Question | What remains | Needed by |
 |---|---|---|
-| 1 | deadlock between instances: within one process settled by nested claim scopes (17.4), across processes open; how long a unit waits in a queue | Phase 7 |
+| 1 | deadlock between instances: units whose graphs occupy the same resources in different orders (17.4), within one process or across processes; how long a unit waits in a queue | Phase 7 |
 | 3 | vocabulary terms for a unit's product type and batch | Phase 7 (admission) |
 | 4 | the behaviour tree's crash window; where the call journal lives | Phase 8 |
 | 5 | tick rate for Invariants; subject bindings in the tree XML | Phase 7 |
@@ -1459,5 +1448,5 @@ from the submodel, IRIs with their prefixes, keys absent where they do not apply
 | — | draft 10: the shuttles' mount height (0 until measured); whether a validator checks a formula's meaning and unit against what it is compared with; a planner's types from the Type AASs' tree; the readers and the validator on draft 10 (modplan, modreg, the line planner) | the ports (phase 13) |
 | — | draft 2's choices on the ARSO owners' table: a Process's Rate being a constant of the AAS (`lab:OpenRate`) rather than a literal, the order in which simultaneous events apply (7.1), a preference over the trajectory (8.2), PDDL3's `always-within`, `hold-during` and `hold-after` (8.1), and how a planner without derived predicates expands a Derivation | Phase 3 (the line planner's PDDL compiler) |
 | — | draft 4: the lab's content dictionaries (`exec-conditions`, `exec-effects`, `exec-temporal`) are experimental and served nowhere: `https://smartproductionlab.aau.dk/cd/<cd>.ocd` should resolve to the files of `docs/cd/` (the site's job); whether to propose the update and trajectory symbols to the OpenMath society | when the site publishes them |
-| — | draft 11: the AAS form of When, Until, Alternatives and Claim (a RelationshipElement holds no children, so a guarded Precedes needs an AnnotatedRelationshipElement or a guard beside it); the Schedule submodel (N, bindings, order, the outcomes it assumed); claims of different processes on one line checked against each other; capacity above 1; a transfer step holding two resources; how an executor journals a skipped node | 4.14 steps 2, 3, 5, 8 |
+| — | draft 11: the AAS form of When, Until, Alternatives and Claim (a RelationshipElement holds no children, so a guarded Precedes needs an AnnotatedRelationshipElement or a guard beside it); the Schedule submodel (N, bindings, order, the outcomes it assumed); capacity above 1; how an executor journals a skipped node | 4.14 steps 2, 3, 5, 8 |
 | — | this spec's terms (Subjects, ConditionSet, EffectSet, Duration, Call, the term kinds) in ARSO's capabilities module: `ARSO/Modules/capabilities.ttl` (0.14) describes only 02020's structure | Phase 0 agreement |

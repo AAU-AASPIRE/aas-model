@@ -159,7 +159,7 @@
               "description": [
                 {
                   "language": "en",
-                  "text": "The resource that carries the step out (a model reference to its AAS), or the Claim node of the ProcessStructure whose resource does; none for a manual step or an open binding."
+                  "text": "The resource that carries the step out (a model reference to its AAS), or a leaf of the ProcessStructure whose resource does (the step runs on the resource that leaf runs on); none for a manual step or an open binding."
                 }
               ],
               "idShort": "Resource",
@@ -286,7 +286,7 @@
               "description": [
                 {
                   "language": "en",
-                  "text": "The resource that carries the step out (a model reference to its AAS), or the Claim node of the ProcessStructure whose resource does; none for a manual step or an open binding."
+                  "text": "The resource that carries the step out (a model reference to its AAS), or a leaf of the ProcessStructure whose resource does (the step runs on the resource that leaf runs on); none for a manual step or an open binding."
                 }
               ],
               "idShort": "Resource",
@@ -403,7 +403,7 @@
       "description": [
         {
           "language": "en",
-          "text": "The graph a unit goes through: its processes, their order and guards, and the claim scopes."
+          "text": "The graph a unit goes through: its processes, their order and their guards."
         }
       ],
       "id": "https://smartproductionlab.aau.dk/aas/fixtures/g13-graph-cycle/submodels/ProcessStructure",

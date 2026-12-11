@@ -3,11 +3,11 @@
 An IDTA 02011 Hierarchical Structures submodel whose nodes are processes: the EntryNode is the unit's whole process, a
 Node a sub-process at any level. A node holds in its statements its sub-processes (``Node``), the Precedes between
 them (an AnnotatedRelationshipElement; with an Outcome and its Leaf, or a Condition, it is guarded), the Guards those
-name, its Composition (All or Alternatives), a Claim (the node is a claim scope), Repeat, OnlyIf, and for a leaf its
-RequiredCapability. Which resource runs a leaf is the Bindings submodel's.
+name, its Composition (All or Alternatives), Repeat, OnlyIf, and for a leaf its RequiredCapability. Which resource runs a
+leaf is the Bindings submodel's; occupying and releasing a resource are leaves like any other (section 17.4).
 
 Every element carries the template's semanticId and, as its supplemental semantic id, the concept of PPRL or CSS it
-stands for (``css:Process``, ``pprl:directlyPrecedes``, ``pprl:claims``, ...). The projection (modreg) reads the graph
+stands for (``css:Process``, ``pprl:directlyPrecedes``, ``pprl:until``, ...). The projection (modreg) reads the graph
 in those terms, and the ontology's SHACL rules check what it makes of it: the ontology says what the concepts are,
 this module how an AAS shows them.
 """
@@ -20,7 +20,6 @@ from pydantic import model_validator
 
 from aas_pydantic import (
     AnnotatedRelationshipElement, Key, ModelReference, Property, ReferenceElement, SubmodelElementCollection,
-    SubmodelElementList,
 )
 from aas_pydantic.submodel_templates.hierarchical_structures import (
     ArcheType, EntryNode, HierarchicalStructures, Node,
@@ -130,39 +129,6 @@ class Composition(Property):
     FORM_CHOICES: ClassVar[tuple] = ("All", ALTERNATIVES)
 
 
-class ClaimResource(ReferenceElement):
-    id_short: str = "Resource"
-    semantic_id: str = f"{BASE}/Claim/Resource/1/0"
-    supplemental_semantic_ids: List[str] = [f"{PPRL}claims"]
-    description: str = "The resource the scope claims (its AAS)."
-
-
-class ClaimCandidates(SubmodelElementList):
-    id_short: str = "Candidates"
-    semantic_id: str = f"{BASE}/Claim/Candidates/1/0"
-    supplemental_semantic_ids: List[str] = [f"{PPRL}claimCandidate"]
-    description: str = "The resources the scope may claim (their AASs): the one holding the unit, else the first free."
-    type_value_list_element: str = "ReferenceElement"
-    item_type: ClassVar = ReferenceElement
-    value: List[ReferenceElement] = []
-
-
-class Claim(SubmodelElementCollection):
-    """The node is a claim scope: its children run while the unit holds the resource; the executor occupies it on
-    entry and releases it on exit and on failure, unless the resource holds the product (D43, D45)."""
-    id_short: str = "Claim"
-    semantic_id: str = f"{BASE}/Claim/1/0"
-    description: str = "The node is a claim scope: its children run while the unit holds Resource or one of Candidates."
-    Resource: Optional[ClaimResource_t] = None
-    Candidates: Optional[ClaimCandidates_t] = None
-
-    @model_validator(mode="after")
-    def _resource_or_candidates(self):
-        if (self.Resource is None) == (self.Candidates is None):
-            raise ValueError("a Claim names its Resource or its Candidates, one of them")
-        return self
-
-
 class Until(SubmodelElementCollection):
     id_short: str = "Until"
     semantic_id: str = f"{BASE}/Repeat/Until/1/0"
@@ -238,14 +204,11 @@ class NodeRequiredCapability(ModuleCapabilityContainer):
 Precedes_t: TypeAlias = Precedes
 Guard_t: TypeAlias = Guard
 Composition_t: TypeAlias = Composition
-Claim_t: TypeAlias = Claim
 ProcessType_t: TypeAlias = ProcessType
 Refines_t: TypeAlias = Refines
 OnlyIf_t: TypeAlias = OnlyIf
 Repeat_t: TypeAlias = Repeat
 Until_t: TypeAlias = Until
-ClaimResource_t: TypeAlias = ClaimResource
-ClaimCandidates_t: TypeAlias = ClaimCandidates
 
 
 # ── Nodes ─────────────────────────────────────────────────────────────────────
@@ -260,7 +223,6 @@ class ProcessNode(Node):
     Precedes: Dict[str, Precedes_t] = {}
     Guard: Dict[str, Guard_t] = {}
     Composition: Optional[Composition_t] = None
-    Claim: Optional[Claim_t] = None
     ProcessType: Optional[ProcessType_t] = None
     Refines: Optional[Refines_t] = None
     RequiredCapability: Optional[NodeRequiredCapability] = None
@@ -271,8 +233,6 @@ class ProcessNode(Node):
     def _composite_or_leaf(self):
         if self.Node and self.RequiredCapability is not None:
             raise ValueError(f"node {self.id_short}: a composite requires no capability (graph.leaf)")
-        if self.Claim is not None and self.RequiredCapability is not None:
-            raise ValueError(f"node {self.id_short}: a claim scope requires no capability")
         return self
 
 
@@ -292,7 +252,7 @@ class ProcessStructure(HierarchicalStructures):
     id_short: str = "ProcessStructure"
     semantic_id: str = f"{BASE}/1/0/Submodel"
     supplemental_semantic_ids: List[str] = [HIERARCHICAL_STRUCTURES]
-    description: str = "The graph a unit goes through: its processes, their order and guards, and the claim scopes."
+    description: str = "The graph a unit goes through: its processes, their order and their guards."
     VERSION: ClassVar[str] = "1"
     REVISION: ClassVar[str] = "0"
     EntryNode: ProcessEntryNode

@@ -25,7 +25,7 @@ class BoundStep(ReferenceElement):
 class Resource(ReferenceElement):
     id_short: AasIdString = "Resource"
     semantic_id: str = "https://smartproductionlab.aau.dk/ProductionSequence/Resource/1/0"
-    description: str = "The resource that carries the step out (a model reference to its AAS), or the Claim node of the ProcessStructure whose resource does; none for a manual step or an open binding."
+    description: str = "The resource that carries the step out (a model reference to its AAS), or a leaf of the ProcessStructure whose resource does (the step runs on the resource that leaf runs on); none for a manual step or an open binding."
 
 class CandidatesItem(ReferenceElement):
     semantic_id: str = "https://smartproductionlab.aau.dk/ProcessBindings/Candidate/1/0"
@@ -34,7 +34,7 @@ class CandidatesItem(ReferenceElement):
 class Candidates(SubmodelElementList):
     id_short: AasIdString = "Candidates"
     semantic_id: str = "https://smartproductionlab.aau.dk/ProcessBindings/Candidates/1/0"
-    description: str = "The resources that may carry the step out (model references to their AASs), in order of preference, when the binding is open: the schedule, the agents' bidding or the enclosing Claim chooses one."
+    description: str = "The resources that may carry the step out (model references to their AASs), in order of preference, when the binding is open: the schedule, the agents' bidding or the executor (the one holding the unit, else the first free) chooses one."
     type_value_list_element: str = "ReferenceElement"
     order_relevant: bool = True
     ITEM_CARDINALITY: ClassVar[str] = 'OneToMany'
@@ -48,7 +48,7 @@ class BoundSubject(ReferenceElement):
 class BoundSubjects(SubmodelElementCollection):
     id_short: AasIdString = "Subjects"
     semantic_id: str = "https://smartproductionlab.aau.dk/ProcessBindings/Subjects/1/0"
-    description: str = "What the step's capability's run-time subjects are bound to, one Subject_<nn> per subject, nn its index in the capability's Subjects: an AAS, an element (a place's coordinate) or the Claim node whose resource it is. A fixed subject, a requirement and the unit are not listed."
+    description: str = "What the step's capability's run-time subjects are bound to, one Subject_<nn> per subject, nn its index in the capability's Subjects: an AAS, an element (a place's coordinate) or a leaf whose resource it is. A fixed subject, a requirement and the unit are not listed."
     Subject: Dict[str, Subject_t] = _Field(default_factory=dict, json_schema_extra={"idta_min_cardinality": 1})
 
 class BoundSkill(ReferenceElement):

@@ -14,7 +14,7 @@ reads an element back as the class its dump names.
 
 - **One step binding per step of the recipe,** named by the step's `NodeId`: `Step` refers to the
   step in the product's Production Sequence (in a process graph, a leaf of the ProcessStructure), `Resource` to the
-  AAS of the module that carries it out (or to the Claim node whose resource does), or `Candidates` lists the
+  AAS of the module that carries it out (or to a leaf whose resource does: the step runs on the resource that leaf runs on), or `Candidates` lists the
   resources that may (an open binding, execution model 17.5); `Subjects` says, in the order of the capability's
   Subjects, what each is bound to (a place, the shuttle holding the unit; empty for a fixed subject, a requirement and
   the unit; `Subject_<nn>` after its index), and the input `Bindings` hold the values the planner resolved; `Skill` refers to the skill in that module's [Skills](Skills.md), `ExecutionMode` says `station` (or
@@ -57,10 +57,10 @@ the modules of the same names, handed nothing.
 | `{StepBinding}` | SMC | 0..* | `https://smartproductionlab.aau.dk/ProcessBindings/StepBinding/1/0` | The binding of one step of the recipe, named by the step's NodeId. |
 | `{StepBinding}/NodeId` | Property (xs:string) | 1 | `https://smartproductionlab.aau.dk/ProductionSequence/NodeId/1/0` | The NodeId of the step in the recipe. |
 | `{StepBinding}/Step` | Ref | 1 | `https://smartproductionlab.aau.dk/ProcessBindings/Step/1/0` | The step in the product's recipe (Production Sequence). |
-| `{StepBinding}/Resource` | Ref | 0..1 | `https://smartproductionlab.aau.dk/ProductionSequence/Resource/1/0` | The resource that carries the step out (a model reference to its AAS), or the Claim node of the ProcessStructure whose resource does; none for a manual step or an open binding. |
-| `{StepBinding}/Candidates` | SML of ReferenceElement | 0..1 | `https://smartproductionlab.aau.dk/ProcessBindings/Candidates/1/0` | The resources that may carry the step out (model references to their AASs), in order of preference, when the binding is open: the schedule, the agents' bidding or the enclosing Claim chooses one. |
+| `{StepBinding}/Resource` | Ref | 0..1 | `https://smartproductionlab.aau.dk/ProductionSequence/Resource/1/0` | The resource that carries the step out (a model reference to its AAS), or a leaf of the ProcessStructure whose resource does (the step runs on the resource that leaf runs on); none for a manual step or an open binding. |
+| `{StepBinding}/Candidates` | SML of ReferenceElement | 0..1 | `https://smartproductionlab.aau.dk/ProcessBindings/Candidates/1/0` | The resources that may carry the step out (model references to their AASs), in order of preference, when the binding is open: the schedule, the agents' bidding or the executor (the one holding the unit, else the first free) chooses one. |
 | `{StepBinding}/Candidates/{Candidate}` | Ref | 1..* | `https://smartproductionlab.aau.dk/ProcessBindings/Candidate/1/0` | A resource that may carry the step out (a model reference to its AAS). |
-| `{StepBinding}/Subjects` | SMC | 0..1 | `https://smartproductionlab.aau.dk/ProcessBindings/Subjects/1/0` | What the step's capability's run-time subjects are bound to, one Subject_<nn> per subject, nn its index in the capability's Subjects: an AAS, an element (a place's coordinate) or the Claim node whose resource it is. A fixed subject, a requirement and the unit are not listed. |
+| `{StepBinding}/Subjects` | SMC | 0..1 | `https://smartproductionlab.aau.dk/ProcessBindings/Subjects/1/0` | What the step's capability's run-time subjects are bound to, one Subject_<nn> per subject, nn its index in the capability's Subjects: an AAS, an element (a place's coordinate) or a leaf whose resource it is. A fixed subject, a requirement and the unit are not listed. |
 | `{StepBinding}/Subjects/{Subject}` | Ref | 1..* | `https://smartproductionlab.aau.dk/ProcessBindings/Subject/1/0` | What one subject of the capability is bound to (idShort Subject_<nn>, nn its index in the capability's Subjects). |
 | `{StepBinding}/Skill` | Ref | 0..1 | `https://smartproductionlab.aau.dk/ProductionSequence/Skill/1/0` | The skill of the resource that carries the step out; none for a manual step. |
 | `{StepBinding}/ExecutionMode` | Property (xs:string) | 1 | `https://smartproductionlab.aau.dk/ProductionSequence/ExecutionMode/1/0` | How the step is carried out: station (by a resource's skill) or manual. |

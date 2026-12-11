@@ -26,12 +26,13 @@ other readers later are tested against the same files. The contract is section 1
   from Phase 5 (modplan's compose), and needs a derived capability and its parts.
 
 - **G, process graphs** (section 17; since draft 11): a Process AAS with its ProcessStructure and Bindings, read as section
-  17.9 says: claims and outcome guards (g01), a condition guard (g02), Repeat with Count and Until (g03), Alternatives and
-  OnlyIf (g04), an open binding with Candidates (g05); and one invalid graph per code the graph's reader reports (g11 to
-  g18, `g<nn>-graph-<code>`, `{"findings": [one finding]}`). The checks that need the resources or the claim pass
-  (`graph.guard-outcome` against the bound capability's outcomes, `graph.until`, `graph.claim-cross`,
-  `graph.claim-narrow`) have none: they are tested in aaspire-tools (`tests/test_modplan_bound.py`,
-  `tests/test_modplan_claims.py`), on the slice with its resources.
+  17.9 says: Occupying and Releasing as leaves, a binding to another leaf's resource and outcome guards (g01, since
+  draft 12), a condition guard (g02), Repeat with Count and Until (g03), Alternatives and OnlyIf (g04), an open binding
+  with Candidates (g05); and one invalid graph per code the graph's reader reports (g11 to g18,
+  `g<nn>-graph-<code>[-<variant>]`, `{"findings": [one finding]}`; g18, a binding to a node that is no leaf, replaces
+  draft 11's `graph.claim-twice`). The checks that need the resources (`graph.guard-outcome` against the bound
+  capability's outcomes, `graph.until`) have none: they are tested in aaspire-tools (`tests/test_modplan_bound.py`), on
+  the slice with its resources.
 
 Since draft 11 the reader adds the implied occupancy (D45) as the last term of the Invariant of every capability but
 Occupying of a resource that offers Occupying, with its own AAS and a unit among its subjects, which makes it `durative`

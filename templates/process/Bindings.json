@@ -151,7 +151,7 @@
        "description": [
         {
          "language": "en",
-         "text": "The resource that carries the step out (a model reference to its AAS), or the Claim node of the ProcessStructure whose resource does; none for a manual step or an open binding."
+         "text": "The resource that carries the step out (a model reference to its AAS), or a leaf of the ProcessStructure whose resource does (the step runs on the resource that leaf runs on); none for a manual step or an open binding."
         }
        ],
        "qualifiers": [
@@ -187,7 +187,7 @@
        "description": [
         {
          "language": "en",
-         "text": "The resources that may carry the step out (model references to their AASs), in order of preference, when the binding is open: the schedule, the agents' bidding or the enclosing Claim chooses one."
+         "text": "The resources that may carry the step out (model references to their AASs), in order of preference, when the binding is open: the schedule, the agents' bidding or the executor (the one holding the unit, else the first free) chooses one."
         }
        ],
        "qualifiers": [
@@ -263,7 +263,7 @@
        "description": [
         {
          "language": "en",
-         "text": "What the step's capability's run-time subjects are bound to, one Subject_<nn> per subject, nn its index in the capability's Subjects: an AAS, an element (a place's coordinate) or the Claim node whose resource it is. A fixed subject, a requirement and the unit are not listed."
+         "text": "What the step's capability's run-time subjects are bound to, one Subject_<nn> per subject, nn its index in the capability's Subjects: an AAS, an element (a place's coordinate) or a leaf whose resource it is. A fixed subject, a requirement and the unit are not listed."
         }
        ],
        "qualifiers": [

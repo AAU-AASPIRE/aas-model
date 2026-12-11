@@ -1,0 +1,105 @@
+{
+  "graphs": {
+    "ProcessStructure": {
+      "aas": "https://smartproductionlab.aau.dk/aas/fixtures/g01-occupancy-and-outcome-guards",
+      "root": "ProcessStructure/EntryNode",
+      "nodes": {
+        "ProcessStructure/EntryNode": {
+          "kind": "composite",
+          "children": [
+            "ProcessStructure/EntryNode/Fill",
+            "ProcessStructure/EntryNode/OccupyModule",
+            "ProcessStructure/EntryNode/OccupyShuttle",
+            "ProcessStructure/EntryNode/ReleaseModule",
+            "ProcessStructure/EntryNode/ToBad",
+            "ProcessStructure/EntryNode/ToGood",
+            "ProcessStructure/EntryNode/ToModule"
+          ],
+          "edges": [
+            {
+              "first": "ProcessStructure/EntryNode/Fill",
+              "second": "ProcessStructure/EntryNode/ReleaseModule"
+            },
+            {
+              "first": "ProcessStructure/EntryNode/Fill",
+              "second": "ProcessStructure/EntryNode/ToBad",
+              "outcome": "lab:OutOfTolerance",
+              "leaf": "ProcessStructure/EntryNode/Fill"
+            },
+            {
+              "first": "ProcessStructure/EntryNode/Fill",
+              "second": "ProcessStructure/EntryNode/ToGood",
+              "outcome": "lab:InTolerance",
+              "leaf": "ProcessStructure/EntryNode/Fill"
+            },
+            {
+              "first": "ProcessStructure/EntryNode/OccupyModule",
+              "second": "ProcessStructure/EntryNode/Fill"
+            },
+            {
+              "first": "ProcessStructure/EntryNode/OccupyShuttle",
+              "second": "ProcessStructure/EntryNode/ToModule"
+            },
+            {
+              "first": "ProcessStructure/EntryNode/ToModule",
+              "second": "ProcessStructure/EntryNode/Fill"
+            }
+          ]
+        },
+        "ProcessStructure/EntryNode/Fill": {
+          "kind": "leaf",
+          "capability": "lab:Filling",
+          "binding": {
+            "resource": "https://smartproductionlab.aau.dk/aas/fixtures/g01-occupancy-and-outcome-guards/module"
+          }
+        },
+        "ProcessStructure/EntryNode/OccupyModule": {
+          "kind": "leaf",
+          "capability": "lab:Occupying",
+          "binding": {
+            "resource": "https://smartproductionlab.aau.dk/aas/fixtures/g01-occupancy-and-outcome-guards/module"
+          }
+        },
+        "ProcessStructure/EntryNode/OccupyShuttle": {
+          "kind": "leaf",
+          "capability": "lab:Occupying",
+          "binding": {
+            "candidates": [
+              "https://smartproductionlab.aau.dk/aas/fixtures/g01-occupancy-and-outcome-guards/shuttle1",
+              "https://smartproductionlab.aau.dk/aas/fixtures/g01-occupancy-and-outcome-guards/shuttle2"
+            ]
+          }
+        },
+        "ProcessStructure/EntryNode/ReleaseModule": {
+          "kind": "leaf",
+          "capability": "lab:Releasing",
+          "binding": {
+            "resource": "https://smartproductionlab.aau.dk/aas/fixtures/g01-occupancy-and-outcome-guards/module"
+          }
+        },
+        "ProcessStructure/EntryNode/ToBad": {
+          "kind": "leaf",
+          "capability": "lab:Transporting",
+          "binding": {
+            "resourceOf": "ProcessStructure/EntryNode/OccupyShuttle"
+          }
+        },
+        "ProcessStructure/EntryNode/ToGood": {
+          "kind": "leaf",
+          "capability": "lab:Transporting",
+          "binding": {
+            "resourceOf": "ProcessStructure/EntryNode/OccupyShuttle"
+          }
+        },
+        "ProcessStructure/EntryNode/ToModule": {
+          "kind": "leaf",
+          "capability": "lab:Transporting",
+          "binding": {
+            "resourceOf": "ProcessStructure/EntryNode/OccupyShuttle"
+          }
+        }
+      }
+    }
+  },
+  "findings": []
+}

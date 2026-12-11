@@ -5,8 +5,8 @@
 - **Bindings**: per step of the recipe, the resource and the skill that carry it out and what each
   input of the skill is handed.
 - **Validation**: whether the bound recipe fits the line, and what the check found.
-- **ProcessStructure** (optional): the graph a unit goes through, its processes, their order and guards, and the
-  claim scopes (execution model, section 17); its leaves are bound in Bindings.
+- **ProcessStructure** (optional): the graph a unit goes through, its processes, their order and guards (execution
+  model, section 17); its leaves, occupying and releasing included, are bound in Bindings.
 
 Why apart from the product AAS: a reconfiguration of the line changes the resources and at most the
 process AAS, never the product; one product on two lines is two process AASs and one product AAS;

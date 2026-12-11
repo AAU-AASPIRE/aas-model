@@ -45,9 +45,9 @@ def _graph_codes() -> dict[str, str]:
     return dict(re.findall(r"^\| `(graph\.[a-z-]+)` \| (error|warning)", section.split("### 17.8")[1], re.M))
 
 
-# The graph's codes the reader reports; the others need the resources or the claim pass (17.8).
+# The graph's codes the reader reports; the others need the resources (17.8).
 READER_GRAPH_CODES = {"graph.leaf", "graph.precedes-siblings", "graph.cycle", "graph.guard-outcome",
-                      "graph.guard-condition", "graph.alternatives", "graph.binding", "graph.claim-twice"}
+                      "graph.guard-condition", "graph.alternatives", "graph.binding"}
 
 
 def _features() -> set[str]:
@@ -102,6 +102,7 @@ def test_the_groups_are_there():
     groups = {name[0] for name in NAMES}
     assert groups == {"a", "b", "c", "d", "g"}
     graph = {name.split("-", 2)[2] for name in NAMES if re.fullmatch(r"g1\d-.*", name)}
+    graph = {rest.removesuffix("-reference") for rest in graph}                      # g18 a variant of graph.binding
     assert {f"graph.{rest}" for rest in graph} == READER_GRAPH_CODES <= set(_graph_codes())
     covered = {_code_of(name) for name in NAMES if name.startswith("d")}
     assert covered == set(_finding_codes()) - {"level.derived"}                          # every code but level.derived
@@ -485,7 +486,7 @@ def test_every_expected_json_is_well_formed(name):
     check_reading(_load(name, "expected.json"), valid=not name.startswith("d"))
 
 
-NODE_KEYS = {"kind", "children", "edges", "guards", "composition", "claim", "repeat", "onlyIf", "capability", "binding",
+NODE_KEYS = {"kind", "children", "edges", "guards", "composition", "repeat", "onlyIf", "capability", "binding",
              "refines", "processType"}
 
 
@@ -514,11 +515,9 @@ def check_graph_reading(reading: dict, valid: bool):
                     _iri(edge["outcome"], where)
             if "capability" in node:
                 _iri(node["capability"], where)
-            if "claim" in node:
-                _check(len(node["claim"]) == 1 and set(node["claim"]) <= {"resource", "candidates"}, f"{where}: claim")
             if "binding" in node:
                 binding = node["binding"]
-                who = set(binding) & {"resource", "candidates", "claim"}
+                who = set(binding) & {"resource", "candidates", "resourceOf"}
                 _check(len(who) == 1 and set(binding) <= who | {"subjects", "inputs"}, f"{where}: binding")
                 _check(all(k.isdigit() and isinstance(v, str) for k, v in binding.get("subjects", {}).items()),
                        f"{where}: binding subjects")
@@ -535,7 +534,8 @@ def test_every_graph_reading_is_well_formed(name):
 @pytest.mark.parametrize("name", [n for n in NAMES if re.fullmatch(r"g1\d-.*", n)])
 def test_an_invalid_graph_states_exactly_one_finding_named_after_its_code(name):
     (finding,) = _load(name, "expected.json")["findings"]
-    assert finding["code"] == "graph." + name.split("-", 2)[2]
+    code = "graph." + name.split("-", 2)[2]
+    assert code == finding["code"] or code.startswith(finding["code"] + "-")          # g<nn>-graph-<code>[-<variant>]
     assert _graph_codes()[finding["code"]] == finding["severity"]
 
 
