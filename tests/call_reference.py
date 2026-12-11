@@ -164,5 +164,7 @@ class Evaluation:
             # A Range operand (a requirement bound to one): the Fluent's value lies within it; else the Fluent is the set.
             inside = right["min"] <= left <= right["max"] if isinstance(right, dict) else right in left
             return inside if op == OM_IN else not inside
+        if isinstance(right, dict):                         # draft 13: below a Range's min, above its max
+            return {"lt": left < right["min"], "gt": left > right["max"]}[op.rsplit("#", 1)[1]]
         return {"eq": left == right, "neq": left != right, "lt": left < right, "leq": left <= right,
                 "gt": left > right, "geq": left >= right}[op.rsplit("#", 1)[1]]

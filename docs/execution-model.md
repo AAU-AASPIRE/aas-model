@@ -1,5 +1,8 @@
 # The execution model: specification
 
+> **Draft 13, 11 Dec 2026** lets `lt` and `gt` take a Range (a requirement subject) as their operand: below its min, above its
+> max (section 9, 5.4), so a fill can be classified as in tolerance, underfilled or above tolerance.
+>
 > **Draft 12, 11 Dec 2026** drops the claim scopes of section 17 (plan D46 withdraws D43): Occupying and Releasing are leaves
 > like any other, ordered as the plan has them, so the resources a unit holds may overlap (a hand-over) instead of nesting;
 > the executor releases a failed unit's resources from the store (17.4); a leaf may be bound to another leaf's resource
@@ -354,7 +357,7 @@ no name occurs twice in the list. The first column is a relation's or effect's k
 | Symbol (`http://www.openmath.org/cd/…`) | Name | Property | Where | Children | Meaning |
 |---|---|---|---|---|---|
 | `relation1#eq`, `relation1#neq` | `eq`, `neq` | single | conditions | Fluent, any operand | the value equals / differs from the operand |
-| `relation1#lt`, `#leq`, `#gt`, `#geq` | `lt`, `leq`, `gt`, `geq` | single, number | conditions | Fluent, number | comparison: `geq` is "the value is at least the operand" |
+| `relation1#lt`, `#leq`, `#gt`, `#geq` | `lt`, `leq`, `gt`, `geq` | single, number | conditions | Fluent, number | comparison: `geq` is "the value is at least the operand". Draft 13: with a requirement subject (bound to a Range) as the operand, `lt` is "below its min" and `gt` "above its max" (an Outcome's Condition, section 9) |
 | `set1#in`, `set1#notin` | `in`, `notin` | set | conditions | Fluent, one value | membership: the **operand** is (not) a member of the Fluent's set (OpenMath's `in(element, set)`; the relation reads `operand in Fluent`). Since D40, where the operand is a requirement subject (bound to a Range), the Fluent is a single number and the relation reads `Fluent in [min, max]` (an Outcome's Condition, section 9) |
 | `exec-conditions#unchanged` (lab) | `unchanged` | single | Invariant only [`operator.unchanged`] | Fluent | a lock: nothing else changes the value while the action runs |
 | `exec-effects#assign` (lab) | `assign` | single | effects | Fluent, any operand | the value becomes the operand |
@@ -733,7 +736,8 @@ output: `FillWeight(S1) := Dispensing.Weight`); a planner reads such an assign a
 as `measured`. Where the End effects hold a `OneOf`, each `Outcome` holds a **`Condition`** (`exec:OneOf/Outcome/Condition`):
 terms on the state after the action, its other End effects applied; the outcome that happened is the one whose Condition
 holds, and exactly one must. A requirement bound to a Range may be the operand of `in` and `notin`: the Fluent's number lies
-within it (`FillWeight(S1) in S3`; otherwise `in`'s Fluent is the set and the operand the element, 5.4). The validator
+within it (`FillWeight(S1) in S3`; otherwise `in`'s Fluent is the set and the operand the element, 5.4); and of `lt` and
+`gt` (draft 13): the number lies below the Range's min, or above its max (`FillWeight(S1) lt S3`: underfilled). The validator
 checks the Call against the Operation statically (types and units with the operands); the behaviour tree evaluates the
 operands and terms it needs anyway for Pre. A capability run only as a step of a composite skill has no Call: the
 composite's step Bindings say what each step is sent (ARSO Skills 0.17, the same operands). Lua stays where D38 put it, in

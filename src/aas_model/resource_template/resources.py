@@ -32,7 +32,7 @@ from aas_model.submodel_templates.capability_description import (
     ModuleCapabilityContainer, ModuleCapabilityDescription, ModuleCapabilityRelations, ModuleCapabilitySet,
 )
 from aas_model.submodel_templates.execution import (
-    condition, ConditionSet, effect, EffectSet, EndTerms, ExecutionDuration, PlaceSubject, PreTerms,
+    condition, ConditionSet, effect, EffectSet, EndTerms, ExecutionDuration, individual, PlaceSubject, PreTerms,
     RequirementSubject, SelfSubject, Subjects, TermValue, UnitSubject, fluent,
 )
 from aas_model.submodel_templates.knowledge import Knowledge, StateVariable
@@ -269,7 +269,6 @@ class UnloadingStation(Station):
     station's Occupying has taken the unit, while it unloads (plan D46). The Call is the instance's, whose Operation it is."""
     asset_type: str = f"{MODULE_TYPE}/UnloadingStation"
     derived_from: str = f"{TYPE_AAS}UnloadingStation"
-    # Scrap has no meaning in the lab vocabulary yet.
     capability_description: ModuleCapabilityDescription = OperationalCapabilityDescription(
         id_short="CapabilityDescription",
         CapabilitySet={
@@ -294,7 +293,28 @@ class UnloadingStation(Station):
                         Duration=ExecutionDuration(Value=TermValue(value="2.0", value_type="xs:double")),  # nominal, s
                     ),
                 ),
-                "Scrap": ModuleCapabilityContainer(Capability=Capability(semantic_id=f"{CSSX}#Scrap")),
+                # Rejecting (vocabulary 0.19): a unit whose fill is out of tolerance leaves the line apart from the good
+                # ones, into the reject bin; the Scrap skill realizes it.
+                "Scrap": ModuleCapabilityContainer(
+                    Capability=Capability(semantic_id=f"{CSSX}#Scrap", supplemental_semantic_ids=[f"{LAB}Rejecting"]),
+                    CapabilityRelations=ModuleCapabilityRelations(
+                        Subjects=Subjects(value=[SelfSubject(display_name={"en": "This station"}),
+                                                 UnitSubject(display_name={"en": "Unit rejected"})]),
+                        ConditionSet=ConditionSet(Pre=PreTerms(term={
+                            "Term_00": condition(f"{LAB}HeldBy", subject_ref(OFFERED_CAPABILITIES, "Scrap", 1), "eq",
+                                                 subject_ref(OFFERED_CAPABILITIES, "Scrap", 0), description="Unit held here"),
+                            "Term_01": condition(f"{LAB}FillResult", subject_ref(OFFERED_CAPABILITIES, "Scrap", 1), "eq",
+                                                 individual(f"{LAB}OutOfTolerance"), description="Fill out of tolerance"),
+                        })),
+                        EffectSet=EffectSet(End=EndTerms(term={
+                            "Term_00": effect(f"{LAB}HeldBy", subject_ref(OFFERED_CAPABILITIES, "Scrap", 1), "clear",
+                                              description="Unit leaves the line"),
+                            "Term_01": effect(f"{LAB}Rejected", subject_ref(OFFERED_CAPABILITIES, "Scrap", 1), "assign",
+                                              TermValue(value="true", value_type="xs:boolean"), description="Unit rejected"),
+                        })),
+                        Duration=ExecutionDuration(Value=TermValue(value="2.0", value_type="xs:double")),  # nominal, s
+                    ),
+                ),
             }),
         },
     )

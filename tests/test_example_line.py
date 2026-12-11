@@ -11,7 +11,7 @@ from basyx.aas import model
 from aas_model import build_from_model
 from aas_model.submodel_templates.execution import SYMBOL_NAMES
 from aas_model.constants import (
-    EXECUTION_AND, EXECUTION_DURING, EXECUTION_EFFECT, EXECUTION_FLUENT, EXECUTION_NOT, EXECUTION_ONE_OF, EXECUTION_RELATION,
+    EXECUTION_AND, EXECUTION_OR, EXECUTION_DURING, EXECUTION_EFFECT, EXECUTION_FLUENT, EXECUTION_NOT, EXECUTION_ONE_OF, EXECUTION_RELATION,
     EXECUTION_SUBJECT, EXECUTION_TERM_FORMULA, EXECUTION_TERM_VALUE_REFERENCE, LAB,
     STATE_VARIABLE, TYPE_AAS,
 )
@@ -375,7 +375,7 @@ def test_every_term_has_a_generated_display_name_and_says_what_it_states_in_its_
                     assert term.description and term.display_name["en"] in SYMBOL_LABELS.values()
                     assert term.get_referable("Term_00").display_name["en"] == _term_meaning(term).rsplit("/", 1)[-1]
                 terms += 1
-    assert terms == 28
+    assert terms == 34                                                       # Filling's, ToppingUp's, the module control's
 
 
 def test_display_names_are_generated_from_the_terms():
@@ -661,6 +661,10 @@ class _Ground:
         if _semantic_id(term) == EXECUTION_NOT:                                  # holds where its one term does not
             (inner,) = term.get_referable("term").value if _has(term, "term") else term.value
             return not self._holds(subjects, grounding, inner, parameters)
+        if _semantic_id(term) in (EXECUTION_AND, EXECUTION_OR):                # all of its terms, or one of them
+            inner = term.get_referable("term").value if _has(term, "term") else term.value
+            held = (self._holds(subjects, grounding, t, parameters) for t in inner)
+            return all(held) if _semantic_id(term) == EXECUTION_AND else any(held)
         have = self.state.get(self._key(subjects, grounding, term))
         if _semantic_id(term) == EXECUTION_FLUENT:
             return have is True
@@ -807,16 +811,20 @@ def test_the_batch_names_its_product_how_many_and_the_goal_each_unit_is_to_reach
     goal = _submodel(store, BATCH, "Goal")
     (each,) = goal.get_referable("Subjects").value
     assert _is_unit(each) and each.display_name["en"] == "The unit"
-    terms = list(goal.get_referable("Condition").value)
+    (either,) = goal.get_referable("Condition").value                       # good, or rejected
+    assert _semantic_id(either) == EXECUTION_OR
+    good, rejected = either.value
+    assert _semantic_id(good) == EXECUTION_AND and _term_meaning(rejected) == f"{LAB}Rejected"
+    terms = list(good.value)
     assert {_term_meaning(t) for t in terms} == {f"{LAB}ContentVolume", f"{LAB}Weighed", f"{LAB}FillResult"}
     assert all(_subject(store, t) is each for t in terms)
     assert _semantic_id(terms[1]) == EXECUTION_RELATION and terms[1].display_name["en"] == "Equals"     # no bare Fluent
     assert terms[1].get_referable("Term_01").value is True and terms[1].get_referable("Term_01").display_name["en"] == "True"
     assert terms[0].display_name["en"] == "Equals" and terms[0].get_referable("Term_01").display_name["en"] == "FillVolume"
-    fill_volume = goal.get_referable(["Condition", "Term_00", "Term_01"]).value.resolve(store)
+    fill_volume = terms[0].get_referable("Term_01").value.resolve(store)
     assert fill_volume.value == 2.0 and _meaning(fill_volume) == f"{LAB}FillVolume"   # the vial's required volume
     declared = {_meaning(v) for v in _knowledge(store, VIAL)}
-    assert {_term_meaning(t) for t in terms} <= declared
+    assert {_term_meaning(t) for t in (*terms, rejected)} <= declared
 
 
 def test_every_capability_of_the_line_says_how_long_it_takes():
@@ -881,7 +889,8 @@ def test_a_fond_planner_finds_the_outcomes_a_filling_can_have():
     assert measured == {f"{LAB}FillWeight"}
     (one_of,) = [t for _, t in _terms(filling, "EffectSet") if _semantic_id(t) == EXECUTION_ONE_OF]
     results = {o.id_short: o.get_referable("Term_00").get_referable("Term_01").value.key[-1].value for o in one_of.value}   # draft 9: an ExternalReference
-    assert results == {"InTolerance": f"{LAB}InTolerance", "OutOfTolerance": f"{LAB}OutOfTolerance"}
+    assert results == {"InTolerance": f"{LAB}InTolerance", "Underfilled": f"{LAB}Underfilled",
+                       "OutOfTolerance": f"{LAB}OutOfTolerance"}
     subjects = filling.get_referable(["CapabilityRelations", "Subjects"]).value
     assert {s.value.key[0].value for s in subjects[2:4]} == {f"{LAB}FillVolume", f"{LAB}FillWeight"}
     required = _submodel(store, VIAL, "CapabilityDescription").get_referable(["RequiredCapabilities", "Filling"])

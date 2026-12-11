@@ -137,7 +137,7 @@ class LiquidProduct(Product):
         """Its container's geometry, which no effect changes (the product type states it as the Initial values), how much
         it holds (empty when a unit starts) and, while it is filled, how deep the outlet is in it; what filling and
         closing it leave known: whether it is weighed, its fill weight and how that compares with what the product
-        requires, whether it is stoppered, capped and inspected (a unit starts unweighed and open); beside a product's (draft 10:
+        requires, whether it is stoppered, capped and inspected, whether it was rejected (a unit starts unweighed and open); beside a product's (draft 10:
         what a term reads of a unit, its type declares)."""
         def boolean(name: str) -> StateVariable:
             return StateVariable(supplemental_semantic_ids=[f"{LAB}{name}"],
@@ -154,6 +154,7 @@ class LiquidProduct(Product):
             "Stoppered": boolean("Stoppered"),
             "Capped": boolean("Capped"),
             "Inspected": boolean("Inspected"),
+            "Rejected": boolean("Rejected"),
             **super().knowledge(),
         }
 

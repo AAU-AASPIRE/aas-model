@@ -134,6 +134,7 @@ POSITIONING = (MODULE_CAPABILITIES, Key(type_=SMC, value=AUXILIARY), Key(type_=S
 DOSING = (MODULE_CAPABILITIES, Key(type_=SMC, value=AUXILIARY), Key(type_=SMC, value="Dosing"))
 WEIGHING = (MODULE_CAPABILITIES, Key(type_=SMC, value=AUXILIARY), Key(type_=SMC, value="Weighing"))
 FILLING = (MODULE_CAPABILITIES, Key(type_=SMC, value=OFFERED_CAPABILITIES), Key(type_=SMC, value="Filling"))
+TOPPING_UP = (MODULE_CAPABILITIES, Key(type_=SMC, value=OFFERED_CAPABILITIES), Key(type_=SMC, value="ToppingUp"))
 
 # The errors the module's answer can carry (its ErrorID): each is an outcome a FOND plan branches on, beside success
 # (D23). Codes as the module's program reports them in Dispensing's ErrorID (Filling's Call, D40).
@@ -591,7 +592,8 @@ def filling_module() -> Module:
                 "Term_01": effect(f"{LAB}FillWeight", fill_unit, "assign",
                                   ModelReference(key=(*DISPENSING_START, Key(type_="Property", value="Weight"))),
                                   description="Unit's weight known"),
-                # In tolerance where the weight lies within the Range the product requires, else out of it.
+                # In tolerance where the weight lies within the Range the product requires; below it the unit is
+                # underfilled (ToppingUp doses the shortfall once); above it, out of tolerance (rejected).
                 "Term_03": OneOfEffects(description="Fill classified", outcome={
                     result: Outcome(supplemental_semantic_ids=[f"{LAB}{result}"],
                                     Condition=OutcomeCondition(term={"Term_00": condition(
@@ -600,7 +602,8 @@ def filling_module() -> Module:
                         f"{LAB}FillResult", fill_unit, "assign",
                         individual(f"{LAB}{result}"), description=text)})
                     for result, op, text in (("InTolerance", "in", "Fill in tolerance"),
-                                             ("OutOfTolerance", "notin", "Fill out of tolerance"))
+                                             ("Underfilled", "lt", "Fill below tolerance"),
+                                             ("OutOfTolerance", "gt", "Fill above tolerance"))
                 }),
             })),
             # The steps one after the other: the needle down InsertDepth below the unit's rim and up again at the axis's
@@ -626,6 +629,65 @@ def filling_module() -> Module:
                           (start("NestPosition"), FormulaOperand.of("AxisOrigin - Mount", AxisOrigin=origin_z(),
                                                                     Mount=mount_z(FILLING, 4))),
                           (start("RimHeight"), FormulaOperand.of("RimHeight", RimHeight=vial(FILLING, "RimHeight"))),
+                          (start("InsertDepth"), _property(DOSING, "InsertDepth"))],
+                         error_code=start("ErrorID")),
+        ),
+    )
+
+    # Topping up: an underfilled unit, still under the needle, gets the shortfall (the required volume less what its
+    # weight says it holds) from the same composite, and is weighed again: within the range now, or out of tolerance.
+    # Only an Underfilled unit is topped up, and topping up never leaves one Underfilled: once at most. The planner
+    # keeps ContentVolume at the required volume (Filling's), so topping up changes no volume it plans with.
+    topping_up_unit = _subject(TOPPING_UP, 1)
+    topping_up = ModuleCapabilityContainer(
+        Capability=Capability(supplemental_semantic_ids=[f"{LAB}ToppingUp"]),
+        CapabilityRelations=ModuleCapabilityRelations(
+            CapabilityRealizedBy={"RealizedBy": RealizedBySkill(
+                first=ModelReference(key=(*TOPPING_UP, CAPABILITY)), second=ModelReference(key=DISPENSING))},
+            Subjects=Subjects(value=[
+                SelfSubject(display_name={"en": "This module"}),
+                UnitSubject.of_type("LiquidProduct", display_name={"en": "Unit topped up"}),
+                RequirementSubject.of(f"{LAB}FillVolume", display_name={"en": "Required fill volume"}),
+                RequirementSubject.of(f"{LAB}FillWeight", display_name={"en": "Required fill weight"}),
+                CarrierSubject(display_name={"en": "Shuttle holding it"}),
+                RequirementSubject.of(f"{LAB}Density", display_name={"en": "Density of the liquid"}),
+            ]),
+            ConditionSet=ConditionSet(
+                Pre=PreTerms(term={"Term_00": condition(f"{LAB}FillResult", topping_up_unit, "eq",
+                                                        individual(f"{LAB}Underfilled"), description="Unit underfilled")}),
+                Invariant=InvariantTerms(term={
+                    "Term_00": condition(f"{LAB}HeldBy", topping_up_unit, "eq", _subject(TOPPING_UP, 4),
+                                         description="Unit on the shuttle"),
+                    "Term_01": condition(f"{LAB}Location", _subject(TOPPING_UP, 4), "eq",
+                                         ModelReference(key=FILL_POINT), description="Shuttle under the needle"),
+                    "Term_02": condition(f"{LAB}OccupiedBy", _subject(TOPPING_UP, 0), "eq", topping_up_unit,
+                                         description="Serves the unit"),
+                }),
+            ),
+            EffectSet=EffectSet(End=EndTerms(term={
+                "Term_00": effect(f"{LAB}FillWeight", topping_up_unit, "assign",
+                                  ModelReference(key=(*DISPENSING_START, Key(type_="Property", value="Weight"))),
+                                  description="Unit's weight known again"),
+                "Term_01": OneOfEffects(description="Fill classified again", outcome={
+                    result: Outcome(supplemental_semantic_ids=[f"{LAB}{result}"],
+                                    Condition=OutcomeCondition(term={"Term_00": condition(
+                                        f"{LAB}FillWeight", topping_up_unit, op, _subject(TOPPING_UP, 3),
+                                        description=text)}),
+                                    term={"Term_00": effect(f"{LAB}FillResult", topping_up_unit, "assign",
+                                                            individual(f"{LAB}{result}"), description=text)})
+                    for result, op, text in (("InTolerance", "in", "Fill in tolerance"),
+                                             ("OutOfTolerance", "notin", "Fill out of tolerance"))
+                }),
+            })),
+            Duration=ExecutionDuration(Value=TermValue(value="5.0", value_type="xs:double")),   # nominal, s
+            Call=Call.of([(start("Volume"), FormulaOperand.of(
+                              "Volume - Weight / Density", Volume=_subject(TOPPING_UP, 2),
+                              Weight=SubjectElement(topping_up_unit, type_element(
+                                  "LiquidProduct", "Variables", "Knowledge", "FillWeight"), f"{LAB}FillWeight"),
+                              Density=_subject(TOPPING_UP, 5))),
+                          (start("NestPosition"), FormulaOperand.of("AxisOrigin - Mount", AxisOrigin=origin_z(),
+                                                                    Mount=mount_z(TOPPING_UP, 4))),
+                          (start("RimHeight"), FormulaOperand.of("RimHeight", RimHeight=vial(TOPPING_UP, "RimHeight"))),
                           (start("InsertDepth"), _property(DOSING, "InsertDepth"))],
                          error_code=start("ErrorID")),
         ),
@@ -825,7 +887,7 @@ def filling_module() -> Module:
         })),
 
         capability_description=ModuleCapabilityDescription(id_short="CapabilityDescription", CapabilitySet={
-            OFFERED_CAPABILITIES: ModuleCapabilitySet(CapabilityContainer={"Filling": filling}),
+            OFFERED_CAPABILITIES: ModuleCapabilitySet(CapabilityContainer={"Filling": filling, "ToppingUp": topping_up}),
             AUXILIARY: ModuleCapabilitySet(CapabilityContainer={
                 "Positioning": positioning, "Dosing": dosing, "Weighing": weighing}),
             MODULE_CONTROL: ModuleCapabilitySet(CapabilityContainer={"Occupying": occupying, "Releasing": releasing}),

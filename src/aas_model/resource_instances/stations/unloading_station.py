@@ -95,7 +95,7 @@ def unloading_station() -> UnloadingStation:
             container.CapabilityRelations = ModuleCapabilityRelations()
         container.CapabilityRelations.CapabilityRealizedBy[f"RealizedBy_{name}"] = RealizedBySkill(
             id_short=f"RealizedBy_{name}", first=capability_ref(OFFERED_CAPABILITIES, name), second=skill_ref(name))
-        if name == "Unloading":
-            # The command carries the unit's uuid: the unit the station takes out of the line.
+        if name in ("Unloading", "Scrap"):
+            # The command carries the unit's uuid: the unit the station takes out of the line (to the reject bin).
             container.CapabilityRelations.Call = packml_call(name, {"Uuid": subject_ref(OFFERED_CAPABILITIES, name, 1)})
     return resource

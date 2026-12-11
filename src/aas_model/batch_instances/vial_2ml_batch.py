@@ -3,7 +3,9 @@ and weighed, its fill in tolerance. The units are not listed; each BT instance m
 
 The goal is what the filling line of the example can reach (a shuttle brings a vial to the filling module, which
 takes it, fills and weighs it): the vial's further processes (stoppering, capping, inspection) are not yet
-modelled with what they need and change, so the goal does not ask for them yet.
+modelled with what they need and change, so the goal does not ask for them yet. A unit whose fill stays out of
+tolerance is rejected, which also ends it: the goal is the good unit or the rejected one, and the batch makes up its
+Quantity with more units (plan D47: how many run is the scheduler's).
 """
 
 from aas_pydantic import Key, ModelReference
@@ -14,7 +16,7 @@ from aas_model.product_instances.vial_2ml import AAS_ID as VIAL, REQUIRED_SET
 from aas_model.submodel_templates.batch import (
     BatchInformation, BatchProductType, BatchQuantity, Goal, GoalCondition,
 )
-from aas_model.submodel_templates.execution import Subjects, TermValue, UnitSubject, condition, individual
+from aas_model.submodel_templates.execution import And, Or, Subjects, TermValue, UnitSubject, condition, individual
 
 AAS_ID = f"{BASE_URL}/aas/Vial2mLBatch0001AAS"
 QUANTITY = 3
@@ -36,16 +38,21 @@ def vial_2ml_batch() -> Batch:
                 Key(type_="AssetAdministrationShell", value=VIAL),))),
             Quantity=BatchQuantity(value=str(QUANTITY)),
         ),
-        # The unit filled with the vial's fill volume, weighed, and its weight in tolerance; it holds for every unit of the batch.
+        # The unit filled with the vial's fill volume, weighed, and its weight in tolerance, or else rejected; it holds
+        # for every unit of the batch.
         goal=Goal(
             Subjects=Subjects(value=[UnitSubject(display_name={"en": "The unit"})]),
-            Condition=GoalCondition(term={
-                "Term_00": condition(f"{LAB}ContentVolume", THE_UNIT, "eq", REQUIRED_FILL_VOLUME,
-                                     description="Filled with the fill volume"),
-                "Term_01": condition(f"{LAB}Weighed", THE_UNIT, "eq", TermValue(value="true", value_type="xs:boolean"),
-                                     description="Weighed"),
-                "Term_02": condition(f"{LAB}FillResult", THE_UNIT, "eq", individual(f"{LAB}InTolerance"),
-                                     description="Fill in tolerance"),
-            }),
+            Condition=GoalCondition(term={"Term_00": Or(description="Good, or rejected", term={
+                "Term_00": And(description="Good", term={
+                    "Term_00": condition(f"{LAB}ContentVolume", THE_UNIT, "eq", REQUIRED_FILL_VOLUME,
+                                         description="Filled with the fill volume"),
+                    "Term_01": condition(f"{LAB}Weighed", THE_UNIT, "eq",
+                                         TermValue(value="true", value_type="xs:boolean"), description="Weighed"),
+                    "Term_02": condition(f"{LAB}FillResult", THE_UNIT, "eq", individual(f"{LAB}InTolerance"),
+                                         description="Fill in tolerance"),
+                }),
+                "Term_01": condition(f"{LAB}Rejected", THE_UNIT, "eq", TermValue(value="true", value_type="xs:boolean"),
+                                     description="Rejected"),
+            })}),
         ),
     )

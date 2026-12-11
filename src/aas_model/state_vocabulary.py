@@ -28,6 +28,7 @@ STATE_PROPERTIES: dict[str, tuple[str, str]] = {
         ("Stoppered", "boolean", "single"),
         ("Capped", "boolean", "single"),
         ("Inspected", "boolean", "single"),
+        ("Rejected", "boolean", "single"),
         ("InnerDiameter", "number", "single"),
         ("InnerBottomHeight", "number", "single"),
         ("RimHeight", "number", "single"),
