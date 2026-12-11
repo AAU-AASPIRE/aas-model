@@ -69,8 +69,9 @@ class LabAddressInformation(AddressInformation):
     NationalCode: NationalCode_t = NationalCode(value={"en": "DK"})
 
 
-# The AP2030 logo, an asset of the package (``aas_model/assets``): registration uploads it as the attachment of each
-# CompanyLogo that names it.
+# The AP2030 logo, an asset of the package (``aas_model/assets``, ``aas_model.attachments``): publishing the AAS
+# (``modreg.service.AasServer.publish``) uploads it as the attachment of each CompanyLogo that names it; without the
+# upload the AAS server has no content for the File and the web UI shows only its name.
 AP2030_LOGO = "AP2030-logo.png"
 
 
