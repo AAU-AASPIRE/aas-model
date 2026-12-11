@@ -251,7 +251,7 @@ class CarrierControlCapabilities(ModuleCapabilitySet):
     """A carrier's Occupying (Occupy) and Releasing (Release): the shuttle starts serving the unit it carries, and stops
     once the unit has left it. No custody moves: the unit is put on the shuttle by a station (or admitted on it, D35)
     and taken off by one (its Occupying), so the shuttle's Releasing needs only that it no longer holds the unit
-    (plan D43, D45: the shuttle's claim scope ends after the station that took the unit). Who the shuttle serves
+    (plan D46: the shuttle is released once the station that took the unit has occupied it). Who the shuttle serves
     (OccupiedBy, observed: the head of its queue) is the unit its moves are made for."""
     CapabilityContainer: Dict[str, ModuleCapabilityContainer] = {
         "Occupying": ModuleCapabilityContainer(

@@ -265,8 +265,8 @@ class LoadingStation(Station):
 class UnloadingStation(Station):
     """Where a unit leaves the line: its Occupying takes the unit off the shuttle (module control: custody moves to the
     station), Unloading takes it out of the line (custody cleared: the unit is held by nothing the line knows), and its
-    Releasing needs no shuttle to hand it back to. So a unit's plan ends here, and the shuttle's claim scope ends
-    after the station's (plan D43, D45). The Call is the instance's, whose Operation it is."""
+    Releasing needs no shuttle to hand it back to. So a unit's plan ends here, and the shuttle can be released once the
+    station's Occupying has taken the unit, while it unloads (plan D46). The Call is the instance's, whose Operation it is."""
     asset_type: str = f"{MODULE_TYPE}/UnloadingStation"
     derived_from: str = f"{TYPE_AAS}UnloadingStation"
     # Scrap has no meaning in the lab vocabulary yet.

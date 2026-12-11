@@ -1280,7 +1280,8 @@ which needs `HeldBy(unit) ≠ shuttle` (4.14 step 4), may run while the station 
   waited for here, not a failure (17.6). How long to wait and how often to retry is the executor's configuration, not the
   graph's. A station's Occupying enters its queue (its `OccupiedBy` observed at the queue's head, D36), its Releasing
   leaves it.
-- **On failure** (the unit has failed, or its instance is halted, 17.6): the executor runs Releasing on every resource the
+- **On failure** (the unit has failed: a node failed, 17.6, or the EntryNode ended without the goal, 17.2, as when an
+  outcome the plan assumed did not come and the rest was skipped; or its instance is halted): the executor runs Releasing on every resource the
   store shows `OccupiedBy` the unit, **unless the resource holds the product** (`HeldBy(unit) = r` on the store): then it
   is not released and the unit is quarantined (plan phase 8). A Releasing that fails is retried, then the unit and the
   resource are quarantined. This is the executor's rule, read from the store; the graph has no failure branch for it.
@@ -1301,7 +1302,8 @@ evaluate, such as Filling's NestPosition), each a `Value` for the input its `Inp
 bidding of the agents, or, with neither, the executor when the leaf becomes ready: the candidate that already holds the
 unit (`HeldBy`, the shuttle it was admitted on), else the first free one. Every leaf that references the leaf then runs on
 the same resource. A leaf runs only bound [`graph.binding`: every leaf has one of the three, and a referenced leaf is
-another leaf of the graph].
+another leaf of the graph that comes before it in the order (a Precedes path between them or between nodes that contain
+them), so that its resource is chosen by the time the leaf runs].
 
 ### 17.6 Failure and outcomes
 
@@ -1371,7 +1373,7 @@ The validator of the graph (4.14 step 5) reports these with section 11's codes, 
 | `graph.guard-condition` | error | a condition guard is a valid ConditionSet (section 11's rules), its Subjects the unit or leaves' resources | 17.1 |
 | `graph.until` | warning | a Repeat's Until can be changed by an effect of a leaf in its body | 17.3 |
 | `graph.alternatives` | error | an Alternatives node has two or more children and no Precedes among them; no guard chooses among them | 17.1, 17.3 |
-| `graph.binding` | error | every leaf is bound, open with Candidates, or bound to another leaf's resource | 17.5 |
+| `graph.binding` | error | every leaf is bound, open with Candidates, or bound to the resource of a leaf before it | 17.5 |
 
 The graph's reader reports the rules the graph alone decides: `graph.leaf`, `graph.precedes-siblings`, `graph.cycle`,
 `graph.guard-outcome` (the leaf is the first node or inside it), `graph.guard-condition` (the Guard is one of the node
