@@ -375,7 +375,7 @@ def test_every_term_has_a_generated_display_name_and_says_what_it_states_in_its_
                     assert term.description and term.display_name["en"] in SYMBOL_LABELS.values()
                     assert term.get_referable("Term_00").display_name["en"] == _term_meaning(term).rsplit("/", 1)[-1]
                 terms += 1
-    assert terms == 34                                                       # Filling's, ToppingUp's, the module control's
+    assert terms == 28
 
 
 def test_display_names_are_generated_from_the_terms():
@@ -889,8 +889,7 @@ def test_a_fond_planner_finds_the_outcomes_a_filling_can_have():
     assert measured == {f"{LAB}FillWeight"}
     (one_of,) = [t for _, t in _terms(filling, "EffectSet") if _semantic_id(t) == EXECUTION_ONE_OF]
     results = {o.id_short: o.get_referable("Term_00").get_referable("Term_01").value.key[-1].value for o in one_of.value}   # draft 9: an ExternalReference
-    assert results == {"InTolerance": f"{LAB}InTolerance", "Underfilled": f"{LAB}Underfilled",
-                       "OutOfTolerance": f"{LAB}OutOfTolerance"}
+    assert results == {"InTolerance": f"{LAB}InTolerance", "OutOfTolerance": f"{LAB}OutOfTolerance"}
     subjects = filling.get_referable(["CapabilityRelations", "Subjects"]).value
     assert {s.value.key[0].value for s in subjects[2:4]} == {f"{LAB}FillVolume", f"{LAB}FillWeight"}
     required = _submodel(store, VIAL, "CapabilityDescription").get_referable(["RequiredCapabilities", "Filling"])

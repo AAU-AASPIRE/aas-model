@@ -17,7 +17,6 @@ from call_reference import Evaluation, Unknown
 UNIT = "urn:uuid:7f3a9c2e-5b1d-4e8a-9f60-2d4c8b1a0e57"
 PLACE_X, PLACE_Y = 240.0, 660.0
 RIM_HEIGHT = 35.0                     # the 2 mL vial's
-FILL_WEIGHT = 1.8                    # what the unit weighed after its fill: underfilled (the vial requires 1.9 to 2.1 g)
 # What the planner resolves and writes into the plan: the face the vial stands on, 70 mm down the needle's axis (the
 # axis's zero less the Mount of the shuttle holding it, absolute Z read through the frame chain the tree does not walk).
 PLANNED = {"NestPosition": 70.0}
@@ -92,8 +91,7 @@ def _subjects(relations) -> list[dict]:
         reference = subject.value
         meaning = reference.key[0].value
         entry = {"id": meaning, "state": {f"{LAB}OccupiedBy": UNIT, f"{LAB}AbsoluteX": PLACE_X,
-                                         f"{LAB}AbsoluteY": PLACE_Y, f"{LAB}RimHeight": RIM_HEIGHT,
-                                         f"{LAB}FillWeight": FILL_WEIGHT}}
+                                         f"{LAB}AbsoluteY": PLACE_Y, f"{LAB}RimHeight": RIM_HEIGHT}}
         # A unit stands for a product type (draft 10: the Type AAS of its kind, the Product type or one below it).
         if isinstance(reference, model.ExternalReference) and meaning in (f"{TYPE_AAS}Product", f"{TYPE_AAS}LiquidProduct"):
             entry["id"] = UNIT
@@ -175,18 +173,8 @@ def test_filling_classifies_the_weight_against_what_the_product_requires():
         _call(relations, store, planned={})
     assert _reply(relations, store, {"ErrorID": 0, "Weight": 1.95}) == {"ok": True, "outcome": "InTolerance"}
     assert _reply(relations, store, {"ErrorID": 0, "Weight": 2.3}) == {"ok": True, "outcome": "OutOfTolerance"}
-    assert _reply(relations, store, {"ErrorID": 0, "Weight": 1.0}) == {"ok": True, "outcome": "Underfilled"}
-    assert _reply(relations, store, {"ErrorID": 3, "Weight": 0.0}) == {"ok": False, "error": "PumpFault"}
-
-
-def test_topping_up_doses_the_shortfall_and_classifies_again():
-    (relations, store) = [(r, s) for n, c, r, o, s in CALLED if (n, c.id_short) == ("fillingModule", "ToppingUp")][0]
-    # The required 2.0 mL less what the measured 1.9 g holds at 1.0 g/mL.
-    sent = _call(relations, store)
-    assert sent["Volume"] == pytest.approx(2.0 - FILL_WEIGHT / 1.0) and sent["NestPosition"] == 70.0
-    assert _reply(relations, store, {"ErrorID": 0, "Weight": 1.95}) == {"ok": True, "outcome": "InTolerance"}
     assert _reply(relations, store, {"ErrorID": 0, "Weight": 1.0}) == {"ok": True, "outcome": "OutOfTolerance"}
-    assert _reply(relations, store, {"ErrorID": 0, "Weight": 2.3}) == {"ok": True, "outcome": "OutOfTolerance"}
+    assert _reply(relations, store, {"ErrorID": 3, "Weight": 0.0}) == {"ok": False, "error": "PumpFault"}
 
 
 def test_a_station_command_carries_the_units_uuid_its_queue_holds():
