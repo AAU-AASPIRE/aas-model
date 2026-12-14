@@ -29,3 +29,13 @@ def test_steps_side_by_side_are_refused_for_now():
     product.production_sequence.Steps.Step["Step_0001"].Order.value = "0"
     with pytest.raises(NotPlannable, match="share an Order"):
         process_from_product(product, "urn:line")
+
+
+def test_two_steps_of_one_nodeid_are_refused_and_a_step_without_one_is_named_by_its_idshort():
+    product = vial_2ml()
+    product.production_sequence.Steps.Step["Step_0001"].NodeId.value = "Filling"
+    with pytest.raises(NotPlannable, match="share a NodeId"):
+        process_from_product(product, "urn:line")
+    product = vial_2ml()
+    product.production_sequence.Steps.Step["Step_0001"].NodeId = None
+    assert list(process_from_product(product, "urn:line").process_structure.EntryNode.Node)[1] == "Step_0001"

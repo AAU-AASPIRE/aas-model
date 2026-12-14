@@ -54,10 +54,15 @@ def _steps(sequence) -> list[tuple[str, str, object]]:
         kind = step.Kind.value if step.Kind is not None else "step"
         if kind != "step":
             raise NotPlannable(f"{key}: a {kind} node; the generator takes only steps one after another yet")
-        found.append((float(step.Order.value or 0), key, step.NodeId.value, step))
+        order = float(step.Order.value or 0) if step.Order is not None else 0.0
+        node = step.NodeId.value if step.NodeId is not None and step.NodeId.value else key     # as the planner reads it
+        found.append((order, key, node, step))
     orders = [o for o, *_ in found]
     if len(set(orders)) != len(orders):
         raise NotPlannable("two steps share an Order: steps side by side are not generated yet")
+    names = [node for _, _, node, _ in found]
+    if len(set(names)) != len(names):
+        raise NotPlannable(f"two steps share a NodeId: {sorted({n for n in names if names.count(n) > 1})}")
     return [(key, node, step) for _, key, node, step in sorted(found, key=lambda f: f[0])]
 
 
@@ -105,7 +110,7 @@ def process_from_product(product, line_id: str) -> Process:
                 global_asset_id=f"{BASE_URL}/assets/{name}Process", display_name={"en": f"Make a {name}"},
                 Refines=Refines(value=ModelReference(key=(Key(type_="Submodel", value=sequence.id),))),
                 Node=nodes,
-                Precedes={f"{a}_{b_}": precedes((), a, b_) for a, b_ in zip(order, order[1:])})))
+                Precedes={f"Precedes_{k:02d}": precedes((), a, b_) for k, (a, b_) in enumerate(zip(order, order[1:]))})))
 
 
 __all__ = ["NotPlannable", "process_from_product", "process_id"]
