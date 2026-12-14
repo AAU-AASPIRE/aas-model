@@ -1,0 +1,57 @@
+"""The stations after Filling (plan 4.14 step 6f): what Stoppering, Capping and Inspection need and change, on their types;
+the instances keep it and add their Call (and Inspection the End effect that writes the station's verdict)."""
+
+from aas_model.resource_instances.stations.capping_station import capping_station
+from aas_model.resource_instances.stations.inspection_station import inspection_station
+from aas_model.resource_instances.stations.stoppering_station import stoppering_station
+from aas_model.submodel_templates.capability_description import OFFERED_CAPABILITIES
+from aas_model.submodel_templates.execution import OneOfEffects
+
+
+def _relations(resource, name):
+    return resource.capability_description.CapabilitySet[OFFERED_CAPABILITIES].CapabilityContainer[name].CapabilityRelations
+
+
+def _properties(terms):
+    return [t.Term_00.supplemental_semantic_ids[0].rsplit("/", 1)[-1] for t in terms.values()]
+
+
+def test_stoppering_needs_the_unit_held_filled_and_open_and_stoppers_it():
+    relations = _relations(stoppering_station(), "Stoppering")
+    assert _properties(relations.ConditionSet.Pre.term) == ["HeldBy", "ContentVolume", "Stoppered"]
+    assert _properties(relations.EffectSet.End.term) == ["Stoppered"]
+    assert relations.Call is not None and relations.CapabilityRealizedBy
+
+
+def test_capping_needs_the_unit_stoppered_and_not_capped_and_caps_it():
+    relations = _relations(capping_station(), "Capping")
+    assert _properties(relations.ConditionSet.Pre.term) == ["HeldBy", "Stoppered", "Capped"]
+    assert _properties(relations.EffectSet.End.term) == ["Capped"]
+
+
+def test_inspection_writes_the_stations_verdict_and_branches_on_it():
+    resource = inspection_station()
+    relations = _relations(resource, "Capture")
+    end = relations.EffectSet.End.term
+    verdict = end["Term_02"]
+    assert verdict.Term_01.value.key[-1].value == "Result"                  # the Operation's output
+    one_of = end["Term_01"]
+    assert isinstance(one_of, OneOfEffects) and set(one_of.outcome) == {"Passed", "Failed"}
+    mapping = next(m for m in resource.asset_interfaces_mapping_configuration.MappingConfigurations.value
+                   if m.id_short == "Capture")
+    lua = mapping.ResponseTransformation.value.decode("utf-8")
+    assert "Passed" in lua and "Failed" in lua
+
+
+def test_the_inspection_mapping_translates_the_stations_answer_and_nothing_more():
+    """Ok is Passed, any other word Failed, and nothing while the command runs (Lua as the DMP runs it)."""
+    import pytest
+    pytest.importorskip("lupa.lua52")
+    from test_state_mappings import _load, _py, _table
+    mapping = next(m for m in inspection_station().asset_interfaces_mapping_configuration.MappingConfigurations.value
+                   if m.id_short == "Capture")
+    main = _load(mapping.ResponseTransformation.value.decode("utf-8"), "ResponseTransformation").aimc_main
+    answer = lambda **reply: _py(main(_table({"Reply": {"Uuid": "u", **reply}})))
+    assert answer(State="SUCCESS", Result="Ok")["Result"].endswith("Passed")
+    assert answer(State="SUCCESS", Result="NotOk")["Result"].endswith("Failed")
+    assert "Result" not in answer(State="RUNNING")

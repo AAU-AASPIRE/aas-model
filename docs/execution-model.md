@@ -772,7 +772,9 @@ Nothing in the Call writes state. The outputs reach the state as **operands of E
 output: `FillWeight(S1) := Dispensing.Weight`); a planner reads such an assign as a value known once the action has run,
 as `measured`. Where the End effects hold a `OneOf`, each `Outcome` holds a **`Condition`** (`exec:OneOf/Outcome/Condition`):
 terms on the state after the action, its other End effects applied; the outcome that happened is the one whose Condition
-holds, and exactly one must. A requirement bound to a Range may be the operand of `in` and `notin`: the Fluent's number lies
+holds, and exactly one must. An Outcome's effect may restate what its own Condition says holds (the verdict an End effect
+wrote from an output, `InspectionResult(S1) = Passed`): it changes nothing at run time and tells a planner, which cannot know
+the output, what the branch leaves; it is no `effect.conflict` with the End effect that wrote it. A requirement bound to a Range may be the operand of `in` and `notin`: the Fluent's number lies
 within it (`FillWeight(S1) in S3`; otherwise `in`'s Fluent is the set and the operand the element, 5.4); and of `lt` and
 `gt` (draft 13): the number lies below the Range's min, or above its max (`FillWeight(S1) lt S3`: underfilled). The validator
 checks the Call against the Operation statically (types and units with the operands); the behaviour tree evaluates the

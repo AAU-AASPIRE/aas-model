@@ -33,7 +33,7 @@ from aas_model.submodel_templates.capability_description import (
 )
 from aas_model.submodel_templates.execution import (
     condition, ConditionSet, effect, EffectSet, EndTerms, ExecutionDuration, individual, OccupantSubject, PlaceSubject, PreTerms,
-    RequirementSubject, SelfSubject, Subjects, TermValue, UnitSubject, fluent,
+    RequirementSubject, SelfSubject, Subjects, TermValue, UnitSubject, fluent, OneOfEffects, Outcome, OutcomeCondition,
 )
 from aas_model.submodel_templates.knowledge import Knowledge, StateVariable
 from aas_model.resource_template.calls import packml_call
@@ -189,7 +189,7 @@ class Station(Resource):
 
 
 def _closing(name: str, meaning: str, unit_text: str, pre: list, done: str, done_text: str,
-             seconds: float) -> ModuleCapabilityContainer:
+             seconds: float, outcomes: OneOfEffects | None = None) -> ModuleCapabilityContainer:
     """A station's closing step on the unit it holds (its Occupying took it off the shuttle): the conditions ``pre`` (each
     (property, op, value, text) on the unit), then ``done`` true of the unit; a nominal duration in seconds. Subjects: the
     station, the unit (a liquid product: what is read of it, LiquidProduct declares), the task it serves (D50)."""
@@ -205,8 +205,10 @@ def _closing(name: str, meaning: str, unit_text: str, pre: list, done: str, done
                                      UnitSubject.of_type("LiquidProduct", display_name={"en": unit_text}),
                                      OccupantSubject(display_name={"en": "Task served"})]),
             ConditionSet=ConditionSet(Pre=PreTerms(term=terms)),
-            EffectSet=EffectSet(End=EndTerms(term={"Term_00": effect(
-                f"{LAB}{done}", unit, "assign", TermValue(value="true", value_type="xs:boolean"), description=done_text)})),
+            EffectSet=EffectSet(End=EndTerms(term={
+                "Term_00": effect(f"{LAB}{done}", unit, "assign", TermValue(value="true", value_type="xs:boolean"),
+                                  description=done_text),
+                **({"Term_01": outcomes} if outcomes is not None else {})})),
             Duration=ExecutionDuration(Value=TermValue(value=str(seconds), value_type="xs:double")),   # nominal, s
         ),
     )
@@ -359,16 +361,34 @@ class UnloadingStation(Station):
     )
 
 
+def _verdict(name: str) -> OneOfEffects:
+    """The inspection's two outcomes, told apart by the verdict the station answers, which the instance's End effect writes
+    to the unit's InspectionResult (its DMP mapping translates the station's answer: Ok is Passed, anything else Failed).
+    Each outcome restates its value, so the planner, which cannot know the answer, has an effect per branch."""
+    unit = subject_ref(OFFERED_CAPABILITIES, name, 1)
+    return OneOfEffects(description="Unit judged", outcome={
+        result: Outcome(supplemental_semantic_ids=[f"{LAB}{result}"],
+                        Condition=OutcomeCondition(term={"Term_00": condition(
+                            f"{LAB}InspectionResult", unit, "eq", individual(f"{LAB}{result}"), description=text)}),
+                        term={"Term_00": effect(f"{LAB}InspectionResult", unit, "assign", individual(f"{LAB}{result}"),
+                                                description=text)})
+        for result, text in (("Passed", "Inspection passed"), ("Failed", "Inspection failed"))})
+
+
 class InspectionStation(Station):
+    """Inspects the unit it holds as it is programmed to (the lab's Inspection): the unit is inspected, and passed or failed
+    by the station's own verdict; the product's requirements are not the station's (a resource never reads them). The
+    Call and the End effect that writes the verdict are the instance's, whose Operation it is."""
     asset_type: str = f"{MODULE_TYPE}/InspectionStation"
     derived_from: str = f"{TYPE_AAS}InspectionStation"
     capability_description: ModuleCapabilityDescription = OperationalCapabilityDescription(
         id_short="CapabilityDescription",
         CapabilitySet={
             OFFERED_CAPABILITIES: ModuleCapabilitySet(CapabilityContainer={
-                "Capture": ModuleCapabilityContainer(Capability=Capability(
-                    semantic_id=f"{CSSX}#Capture", supplemental_semantic_ids=[f"{LAB}Inspection"],
-                )),
+                "Capture": _closing(
+                    "Capture", f"{LAB}Inspection", "Unit inspected",
+                    [("Inspected", "eq", _boolean(False), "Unit not inspected")],
+                    "Inspected", "Unit inspected", 3.0, outcomes=_verdict("Capture")),
             }),
         },
     )

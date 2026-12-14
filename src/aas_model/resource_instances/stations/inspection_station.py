@@ -1,7 +1,7 @@
 """The inspection station (a camera)."""
 
 from aas_pydantic import Property
-from aas_model.constants import CSSX, SCHEMA_BASE
+from aas_model.constants import CSSX, LAB, SCHEMA_BASE
 from aas_model.constants import BASE_URL, BROKER, SITE
 from aas_model.resource_template.modules import lab_nameplate
 from aas_pydantic.submodel_templates.hierarchical_structures import EntryNode, Node
@@ -11,8 +11,10 @@ from aas_model.resource_template.operational import (
 from aas_model.resource_template.resources import InspectionStation
 from aas_pydantic.submodel_templates.asset_interfaces_mapping_configuration import SourcesItem, SinksItem
 from aas_model.submodel_templates import AimcMappingConfiguration, DmpResponseSink, DmpResponseSource
+from aas_model.resource_template.calls import packml_call
+from aas_model.submodel_templates.execution import EndTerms, effect, name_capability_terms
 from aas_model.resource_template.references import (
-    MQTT_INTERFACE, action_member_ref, affordance_ref, capability_ref, operation_variable_ref, series_segment_ref,
+    MQTT_INTERFACE, subject_ref, action_member_ref, affordance_ref, capability_ref, operation_variable_ref, series_segment_ref,
     skill_ref, variable_ref,
 )
 from aas_model.submodel_templates.control_component_instance import (
@@ -77,6 +79,9 @@ def inspection_station() -> InspectionStation:
             output_variable=[
                 Property(id_short="State", description="The state of the command being executed"),
                 Property(id_short="Outcome", value="0", value_type="xs:integer", qualifiers=[OptionalVariable()]),
+                # The station's verdict, as its DMP mapping translates it: the IRI of lab:Passed or lab:Failed.
+                Property(id_short="Result", value_type="xs:string", supplemental_semantic_ids=[f"{LAB}InspectionResult"],
+                         qualifiers=[OptionalVariable()], description="The station's verdict on the unit"),
             ],
         ),
     )
@@ -90,19 +95,29 @@ def inspection_station() -> InspectionStation:
             f"function aimc_main(sources) return {{ {name} = {{ Uuid = sources.Uuid }} }} end"
         ),
         ResponseSources=[DmpResponseSource(SourceId="Reply", Source=action_member_ref(MQTT_INTERFACE, name, "output"))],
+        # The station answers Ok or another word; the mapping translates it, no more (it knows no product): Ok is Passed,
+        # anything else Failed, and nothing while the command runs.
         ResponseTransformation=(
-            "function aimc_main(sources) local reply = sources.Reply "
-            "return { Uuid = reply.Uuid, State = reply.State, Outcome = reply.Outcome } end"
+            "function aimc_main(sources) local reply = sources.Reply local result = nil "
+            "if reply.State == 'SUCCESS' then "
+            f"if reply.Result == 'Ok' then result = '{LAB}Passed' else result = '{LAB}Failed' end end "
+            "return { Uuid = reply.Uuid, State = reply.State, Outcome = reply.Outcome, Result = result } end"
         ),
         ResponseSinks=[DmpResponseSink(SinkId=member, Sink=operation_variable_ref(name, member))
-                       for member in ("Uuid", "State", "Outcome")],
+                       for member in ("Uuid", "State", "Outcome", "Result")],
     ))
     container = resource.capability_description.CapabilitySet[OFFERED_CAPABILITIES].CapabilityContainer[name]
-    container.CapabilityRelations = ModuleCapabilityRelations(
-        CapabilityRealizedBy={
-            f"RealizedBy_{name}": RealizedBySkill(first=capability_ref(OFFERED_CAPABILITIES, name), second=skill_ref(name))
-        }
-    )
+    # The type's model stays; the instance adds the skill that realizes it, the End effect that writes the verdict the
+    # Operation answers to the unit (D40: an output reaches the state as an End effect's operand; the type's OneOf then
+    # tells the outcomes apart by it), and the Call, whose command carries the Session: the task served (D50).
+    relations = container.CapabilityRelations
+    relations.CapabilityRealizedBy[f"RealizedBy_{name}"] = RealizedBySkill(
+        id_short=f"RealizedBy_{name}", first=capability_ref(OFFERED_CAPABILITIES, name), second=skill_ref(name))
+    relations.EffectSet.End = EndTerms(term={**relations.EffectSet.End.term, "Term_02": effect(
+        f"{LAB}InspectionResult", subject_ref(OFFERED_CAPABILITIES, name, 1), "assign",
+        operation_variable_ref(name, "Result"), description="The station's verdict")})
+    name_capability_terms(relations)                    # the added effect's display names, as when the relations were built
+    relations.Call = packml_call(name, {"Uuid": subject_ref(OFFERED_CAPABILITIES, name, 2)}, uuid=())
 
     for observation in ("Image", "QualityResult"):
         url = f"{SCHEMA_BASE}/{observation[0].lower() + observation[1:]}.schema.json"
