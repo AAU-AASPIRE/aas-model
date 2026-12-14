@@ -1,5 +1,8 @@
 # The execution model: specification
 
+> **Draft 15, 14 Dec 2026** adds the goal a product's steps give (8.4, plan D49): each required capability's `Post`, generated
+> from the vocabulary's posts, what the step leaves the unit with; a batch without a Goal is planned to the product's.
+>
 > **Draft 14, 11 Dec 2026** adds what an executor records (17.10, plan D48): its tasks, the graph's nodes, the phases of a
 > leaf's call cycle and its condition checks as spans in the TSDB, a false check with the evidence the store held.
 >
@@ -694,6 +697,30 @@ An Argument that is none of these (an unknown external reference, a preference t
 preferences: an implicit metric, which a reader makes and the reading does not write, 15). A preference no Argument refers to adds nothing where a Metric
 exists. The units of `total-time` and `total-cost` are not reconciled: the author's formula weighs them, and weighs the violations: the open-time example
 minimizes `Time + 10 * Cost + 100 * Violations`.
+
+### 8.4 The goal a product's steps give (draft 15, plan D49)
+
+What a step of a product's Bill of Process leaves the unit with is stated on the capability it requires: the product's
+required capability (`RequiredCapabilities/<step>`, role Required) has `CapabilityRelations` with one Subject, the unit (a
+`UnitSubject`), and a `ConditionSet/Post` of condition terms over it (5). They are generated, not authored: the `=` posts of
+the capability class in the lab vocabulary (`pprl:post` of `lab:Filling`: `ContentVolume = FillVolume`, the operand the step's
+own requirement property, `RequiredCapabilities/Filling/PropertySet/FillVolume/Value`), and, for each classification the
+capability carries (`lab:characterizes`), its conforming value (`lab:conformingValue`: `FillResult = lab:InTolerance`) where the
+classification judges a property the requirement states (`lab:classifies lab:FillWeight`, a FillWeight in the PropertySet) or
+judges none (`InspectionResult = lab:Passed`). A required capability has no Pre, effects, Duration or Call: it is a
+requirement, never planned with (only offered, module-control and transport capabilities are). For the 2 mL vial:
+
+```
+Filling      ContentVolume = RequiredCapabilities/Filling/PropertySet/FillVolume · FillResult = lab:InTolerance
+Stoppering   Stoppered = true
+Capping      Capped = true
+Inspection   Inspected = true · InspectionResult = lab:Passed
+```
+
+**The product's goal** is the state the steps' Posts reach in the Production Sequence's order (a later Post on the same
+property replaces an earlier one), or the unit rejected (`Rejected = true`); a planner plans a batch with no Goal of its own
+to it (D13: the product carries a goal). **The order**: a step's actions need the Posts of the steps right before it. A
+step whose Post is no different from the state before it is an error.
 
 ## 9. Call (D40; until D40 a Lua Translation, D34 and D38)
 

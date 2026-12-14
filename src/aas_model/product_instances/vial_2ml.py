@@ -29,6 +29,7 @@ from aas_model.submodel_templates.capability_description import (
     ModuleCapabilityContainer, ModuleCapabilityDescription, ModuleCapabilitySet, StatedProperty, StatedPropertySet,
 )
 from aas_model.submodel_templates.product import process_parameters as pp, production_sequence as ps
+from aas_model.required_posts import with_posts
 from aas_model.submodel_templates.knowledge import Knowledge, StateVariable, StateVariableInitial
 from aas_model.submodel_templates.variables import Variables
 
@@ -204,8 +205,9 @@ def vial_2ml() -> LiquidProduct:
         # ── Capability Description (IDTA 02020, role Required) ──────────────────────────────────────────────
         # What each process requires of a resource, with the product's values: a resource offers a capability
         # of the same meaning whose properties cover these. The fill error is a range: at most 0.1 mL.
+        # What each step leaves the unit with is generated into its CapabilityRelations (the Post, plan D49).
         capability_description=ModuleCapabilityDescription(id_short="CapabilityDescription", CapabilitySet={
-            "RequiredCapabilities": ModuleCapabilitySet(CapabilityContainer={
+            "RequiredCapabilities": ModuleCapabilitySet(CapabilityContainer=with_posts(AAS_ID, "RequiredCapabilities", {
                 "Filling": ModuleCapabilityContainer(
                     Capability=Capability(
                         semantic_id=IDTA_CAPABILITY, supplemental_semantic_ids=[f"{LAB}Filling"],
@@ -284,7 +286,7 @@ def vial_2ml() -> LiquidProduct:
                             value="vision", supplemental_semantic_ids=[f"{LAB}InspectionMethod"])}),
                     })},
                 ),
-            }),
+            })),
         }),
 
         # ── Production Sequence (the planner's recipe): four steps in order, no equipment ───────────────────
