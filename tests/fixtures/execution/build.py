@@ -64,7 +64,7 @@ from aas_model.submodel_templates.execution import (  # noqa: E402
     ExecutionDuration, ExecutionSubject, Exists, ForAll, Fluent, FormulaOperand,
     InvariantTerms, Not, OneOfEffects, Or, Outcome, PlaceSubject, PostTerms, PreTerms, QuantifiedVariable,
     RequirementSubject, SelfSubject, StartTerms, StateRelation, Subjects, TermFormula, TermValue, TermValueReference,
-    Call, OutcomeCondition, UnitSubject, When, WhenCondition, WhenThen, IndexedFormula, formula_fields, individual,
+    Call, OccupantSubject, OutcomeCondition, UnitSubject, When, WhenCondition, WhenThen, IndexedFormula, formula_fields, individual,
     SubjectElement, THIS_AAS, type_element,
 )
 from aas_model.submodel_templates.execution import condition as exec_condition  # noqa: E402
@@ -244,6 +244,11 @@ def unit(text: str | None = "Unit") -> UnitSubject:
 
 
 liquid = unit
+
+
+def occupant(text: str | None = "Task served") -> OccupantSubject:
+    """The task occupying a resource (D50): it stands for lab:Task; the tree binds the task's IRI."""
+    return OccupantSubject(**_named(text))
 
 
 def of_unit(subject: ModelReference, name: str) -> SubjectElement:
@@ -510,11 +515,12 @@ def a05(name):
 
 @fixture("a19-implied-occupancy")
 def a19(name):
-    """The implied occupancy (D45): a module that offers Occupying; its Filling reads OccupiedBy(this module) = the unit as the last
-    term of its Invariant, and so is durative."""
+    """The implied occupancy (D45, D50): a module that offers Occupying, occupied by a task; its Filling, which names no
+    task, reads OccupiedBy(this module) = the task as the last term of its Invariant, the task its last subject, added by
+    the reader, and so is durative."""
     occupying = Cap(aas_id(name), "Occupying", lab("Occupying"), CONTROL)
-    occupying.build([this("This module"), unit("Unit received")], end=[
-        effect("Serves the unit", OCCUPIED_BY, occupying.subject(0), "assign", occupying.subject(1))])
+    occupying.build([this("This module"), unit("Unit received"), occupant()], end=[
+        effect("Serves the task", OCCUPIED_BY, occupying.subject(0), "assign", occupying.subject(2))])
     filling = Cap(aas_id(name), "Filling", lab("Filling"), OFFERED)
     filling.build([this("This module"), unit("Unit being filled")], pre=[
         condition("Needle at fill depth", POSITION, filling.subject(0), "geq", number(40.0))])

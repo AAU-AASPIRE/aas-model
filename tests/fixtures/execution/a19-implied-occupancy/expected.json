@@ -11,6 +11,10 @@
         {
           "name": "Unit received",
           "standsFor": "https://smartproductionlab.aau.dk/aas/types/LiquidProduct"
+        },
+        {
+          "name": "Task served",
+          "standsFor": "lab:Task"
         }
       ],
       "pre": [],
@@ -32,7 +36,7 @@
                 }
               },
               {
-                "subject": 1
+                "subject": 2
               }
             ]
           }
@@ -52,6 +56,10 @@
         {
           "name": "Unit being filled",
           "standsFor": "https://smartproductionlab.aau.dk/aas/types/LiquidProduct"
+        },
+        {
+          "name": "Task served (implied)",
+          "standsFor": "lab:Task"
         }
       ],
       "pre": [
@@ -88,7 +96,7 @@
                 }
               },
               {
-                "subject": 1
+                "subject": 2
               }
             ]
           }
