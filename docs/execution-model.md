@@ -1,5 +1,12 @@
 # The execution model: specification
 
+> **Draft 16, 14 Dec 2026** makes the occupant of a resource the **task** (plan D50, vocabulary 0.21): a run of a process
+> graph, named under its Process AAS (`<process AAS id>/tasks/<uuid>`), a run-time subject of its own (`OccupantSubject`,
+> standing for `lab:Task`, 4). `OccupiedBy` holds it, Occupying, Releasing and the implied Invariant name it (17.4), and the
+> calls send it as their Session, as the IRI it is (no `exec:Call/Uuid`); the unit keeps its IRI and its custody
+> (`HeldBy`), and `Serves(task)` names it. The trace's records are the task's, and the DMP's log joins them on the Session
+> (17.10).
+>
 > **Draft 15, 14 Dec 2026** adds the goal a product's steps give (8.4, plan D49): each required capability's `Post`, generated
 > from the vocabulary's posts, what the step leaves the unit with; a batch without a Goal is planned to the product's.
 >
@@ -219,7 +226,7 @@ them.
 | Kind | Value | Bound by | Example |
 |---|---|---|---|
 | **Fixed** | ModelReference to an AAS (Self, a component) or to an element of the capability's own AAS (a module's own transfer point) | the model | `This module → FillingModuleAAS` |
-| **Run-time** | ExternalReference to what it stands for: the id of the **Type AAS** of its kind (draft 10: `…/aas/types/LiquidProduct` for a unit whose container's geometry a term reads, `…/aas/types/Product` for any unit, `…/aas/types/Shuttle` for a carrier), or a point kind for a place (`lab:TransferPoint`) | the planner (which one), the behaviour tree (binds it; a unit is the IRI its instance minted, D35) | `Unit being filled → …/aas/types/LiquidProduct` |
+| **Run-time** | ExternalReference to what it stands for: the id of the **Type AAS** of its kind (draft 10: `…/aas/types/LiquidProduct` for a unit whose container's geometry a term reads, `…/aas/types/Product` for any unit, `…/aas/types/Shuttle` for a carrier), a point kind for a place (`lab:TransferPoint`), or `lab:Task` for the **occupant** (draft 16, `OccupantSubject`: the task the resource serves) | the planner (which one), the behaviour tree (binds it; a unit is the IRI its instance minted, D35; the occupant its task, `<process AAS id>/tasks/<uuid>`, D50) | `Unit being filled → …/aas/types/LiquidProduct`, `Task served → lab:Task` |
 | **Requirement** | ExternalReference to a meaning (`lab:FillVolume`); the item carries the supplemental semanticId `exec:Subject/Requirement` | the tree builder: the element of the batch's product type with that meaning (D19) | `Required fill volume → lab:FillVolume` |
 
 - What a run-time subject stands for is matched along `derivedFrom` where it is a Type AAS (draft 10): an AAS can be bound to
@@ -733,8 +740,8 @@ A capability the behaviour tree runs is realized by exactly one Operation [`call
   `ValueReference` (a Subjects item: the value of the element the subject is bound to, a requirement's number or Range,
   else the subject's IRI; a property of the capability; an element of this AAS), a `Formula` over Arguments (5.5), or a
   `Fluent` (the subject's property in the state before the call; unknown: the call is not made, a run-time error). An Input
-  with the supplemental semanticId `exec:Call/Uuid` is sent the uuid of the IRI its operand gives (`urn:uuid:<uuid>`, D35: a
-  unit's claim on a station's queue). A slot with `AcceptsReference` (D27) is sent the value all the same.
+  with the supplemental semanticId `exec:Call/Uuid` is sent the uuid of the IRI its operand gives (`urn:uuid:<uuid>`; D35's
+  unit claim, which draft 16 replaces: the claim is the occupant's IRI, sent as it is, D50). A slot with `AcceptsReference` (D27) is sent the value all the same.
 - **`Success`** (optional): an `Output` (a ReferenceElement to an output variable) and the `Value` it answers when the call
   succeeded (a PackML command's `State` = `SUCCESS`); any other answer is a failure with no error named.
 - **`ErrorCode`** (optional): the output variable whose code, unless 0, is the value of one of the skill's `SkillError`s:
@@ -1291,12 +1298,17 @@ Outcome, and a branch the goal does not need is simply not there.
 ### 17.4 Occupancy (D45, D46)
 
 **The occupancy rule (D45).** Before anyone runs a skill on a resource, the resource is occupied by them: by the
-**occupant**, the one the skill runs for (a unit; or an operator's or a maintenance job's session: the module's
-preparation occupies it as `prep` before Reset and Start). The occupied resource is the one that offers the capability:
+**occupant**, the one the skill runs for. Since draft 16 (D50) the occupant is always a **task**, a run of a process graph:
+a unit's production, a changeover, an operator's or a maintenance job's session (the module's preparation). Its IRI is
+`<process AAS id>/tasks/<uuid>`, minted by the executor when it admits the task; it is the `OccupantSubject` of the
+capabilities (standing for `lab:Task`), the Session every call of the task sends (the module keeps it as its owner, the
+station queues it), and what `OccupiedBy` holds. The product is not the occupant: it keeps its own IRI and its custody
+(`HeldBy`), and the executor asserts `Serves(task) = unit` when it admits a production task. The occupied resource is the one that offers the capability:
 occupying the filling module covers its axis, pump and scale, which it drives itself; a shuttle's move occupies the shuttle,
 not the planar table. The condition is **implied**: the reader adds `OccupiedBy(this resource) = occupant` to the
-Invariant of every other capability of a resource that offers Occupying (one with a unit among its subjects), so the planner
-and the run-time check see the same term without a model writing it. A component the module drives offers no Occupying, so
+Invariant of every other capability of a resource that offers Occupying (one with a unit or an occupant among its subjects),
+so the planner and the run-time check see the same term without a model writing it; where the capability has no
+`OccupantSubject`, the reader adds one, last, as it adds the term. A component the module drives offers no Occupying, so
 its capabilities have none: occupying the module covers them. The resource's Occupying already checks the declaration of
 `OccupiedBy`, so `declaration.missing` is not reported for the implied term, and each level occupies its own resource, so
 the comparison of levels (section 10) leaves it out. Capacity is 1: a resource serves one occupant at a time.
@@ -1474,13 +1486,15 @@ Every executor of the graph (the BT_Controller, the agents of AAS-MAS) records w
 form, so that a production unit, a changeover and an agent-run unit are traced alike and their views and figures are
 computed from the records alone (plan 4.15). The device's side is the DMP's (its signals and `operation_<skill>` rows);
 the executor records the symbolic side, which only it sees: tasks, nodes, the phases of a leaf's call cycle, condition
-checks, the outcomes that decide guards. The two join on the call's invocation IRI (`$invocation`, section 9).
+checks, the outcomes that decide guards. The two join on the **Session** (draft 16): every call of a task sends the
+task's IRI, which the DMP's `operation_<skill>` row records with the call's other inputs, so an `invoke` span is the row of
+its action with that Session within the span; the DMP's own invocation id stays internal to it.
 
 - **Task**: one run of a graph for one occupant (17.4): a unit, or a session's job. Its **kind** is ISA-95's operation
   type: `production`, `maintenance` (a changeover, cleaning, a module's preparation), `quality`, `inventory`. A
   changeover is a graph like any other.
-- **Spans.** Every record is a span: a trace id (the task: the unit's IRI or the session), a span id, its parent's span id,
-  a start and an end. Written at its start (status `running`) and again at its end with the same time and tags.
+- **Spans.** Every record is a span: a trace id (the task's IRI, draft 16: `<process AAS id>/tasks/<uuid>`; its
+  occupant's unit, where it has one, a field), a span id, its parent's span id, a start and an end. Written at its start (status `running`) and again at its end with the same time and tags.
 
 | Measurement | One span per | Tags | Fields |
 |---|---|---|---|

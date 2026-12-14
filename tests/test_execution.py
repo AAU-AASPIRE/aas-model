@@ -97,13 +97,13 @@ def test_module_control_states_what_it_needs_and_changes_in_its_relations():
         "Equals", "HeldBy", "Unit received", "Delivering shuttle"]
     end = {t.description["en"]: t for t in relations.get_referable(["EffectSet", "End"]).value}
     assert _operator(end["Unit held here"]) == "assign"
-    served = end["Serves the unit"]                                                     # observed: the tree waits
+    served = end["Serves the task"]                                                     # observed: the tree waits
     assert served.get_referable("Term_00").supplemental_semantic_id[0].key[0].value == f"{LAB}OccupiedBy"
     assert served.get_referable(["Term_00", "Subject"]).value.resolve(store).display_name["en"] == "This device"
-    assert served.get_referable("Term_01").value.resolve(store).display_name["en"] == "Unit received"
+    assert served.get_referable("Term_01").value.resolve(store).display_name["en"] == "Task served"   # the occupant (D50)
     releasing = _capability_description(store).get_referable([MODULE_CONTROL, "Releasing", "CapabilityRelations"])
     pre = {t.description["en"] for t in releasing.get_referable(["ConditionSet", "Pre"]).value}
-    assert "Serves the unit" in pre
+    assert "Serves the task" in pre
     end = {t.description["en"]: t for t in releasing.get_referable(["EffectSet", "End"]).value}
     assert _operator(end["Free again"]) == "clear" and len(end["Free again"].value) == 1      # unary: the Fluent only
     # The skill's Operation is the device's command and nothing more; the Call builds it from the subjects (D40).
@@ -111,9 +111,10 @@ def test_module_control_states_what_it_needs_and_changes_in_its_relations():
     assert not occupy.input_variable and [v.id_short for v in occupy.in_output_variable] == ["Uuid"]
     assert [v.id_short for v in occupy.output_variable] == ["State"]
     call = relations.get_referable("Call")
-    (sent,) = call.get_referable("Inputs").value                                  # the unit's uuid, its claim
+    (sent,) = call.get_referable("Inputs").value                                  # the task's IRI, its claim (D50)
     assert sent.get_referable("Variable").value.key[-1].value == "Uuid"
-    assert sent.get_referable("ValueReference").value.resolve(store).display_name["en"] == "Unit received"
+    assert sent.get_referable("ValueReference").value.resolve(store).display_name["en"] == "Task served"
+    assert not sent.supplemental_semantic_id                                      # sent as the IRI it is, no uuid
     assert call.get_referable(["Success", "Value"]).value == "SUCCESS"
 
 
@@ -138,7 +139,7 @@ def test_dispensing_binds_the_unit_and_the_volume_of_its_operation():
     assert EXECUTION_SUBJECT_REQUIREMENT in required.supplemental_semantic_ids
     assert required.value.type_ == "ExternalReference" and required.value.key[0].value == f"{LAB}FillVolume"
     sent = {i.Variable.value.key[-1].value: i.ValueReference.value.key[-1].value for i in relations.Call.Inputs.value}
-    assert sent == {"Uuid": "1", "Volume": "2"}                           # the call: the unit's uuid, that volume
+    assert sent == {"Uuid": "3", "Volume": "2"}                           # the call: the task's IRI, that volume (D50)
 
     operation = resource.skills.Skill["Dispensing"].Start.SkillOperation["Start"]
     variables = {v.id_short: v for v in operation.input_variable}
@@ -157,8 +158,8 @@ def test_a_shuttle_move_takes_the_shuttle_to_a_place_the_call_names():
     container = resource.capability_description.CapabilitySet["AuxiliaryCapabilities"].CapabilityContainer["MoveToPosition"]
     assert container.Capability.supplemental_semantic_ids == [f"{LAB}Transporting"]
     relations = container.CapabilityRelations
-    shuttle, place, unit = relations.Subjects.value
-    assert [s.display_name["en"] for s in (shuttle, place, unit)] == ["This shuttle", "Target place", "Unit served"]
+    shuttle, place, task = relations.Subjects.value
+    assert [s.display_name["en"] for s in (shuttle, place, task)] == ["This shuttle", "Target place", "Task served"]
     (pre,) = relations.ConditionSet.Pre.term.values()
     assert (operator_name(pre), pre.Term_00.supplemental_semantic_ids) == ("eq", [f"{LAB}OccupiedBy"])
     assert [k.value for k in pre.Term_00.Subject.value.key[-2:]] == ["Subjects", "0"]

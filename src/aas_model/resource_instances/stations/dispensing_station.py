@@ -134,15 +134,15 @@ def dispensing_station() -> DispensingStation:
     relations.CapabilityRealizedBy[f"RealizedBy_{name}"] = RealizedBySkill(
         id_short=f"RealizedBy_{name}", first=capability_ref(OFFERED_CAPABILITIES, name), second=skill_ref(name))
     # The type says Filling needs the unit empty; this station's call fills the unit with the volume its product
-    # requires (the Call: the unit's uuid is the command's, its claim on the station): the unit ends holding the
+    # requires (the Call: the task's IRI is the command's, its claim on the station, D50): the unit ends holding the
     # Volume it was given.
     relations.EffectSet = EffectSet(End=EndTerms(term={"Term_00": effect(
         f"{LAB}ContentVolume", subject_ref(OFFERED_CAPABILITIES, name, 1), "increase",
         operation_variable_ref(name, "Volume"), description="Unit holds the volume")}))
     name_capability_terms(relations)                      # the display names are generated from the terms
-    # Dispensing's call: the volume the unit's product requires, for the unit whose uuid holds the station's queue.
-    relations.Call = packml_call(name, {"Uuid": subject_ref(OFFERED_CAPABILITIES, name, 1),
-                                        "Volume": subject_ref(OFFERED_CAPABILITIES, name, 2)})
+    # Dispensing's call: the volume the unit's product requires, for the task whose IRI heads the station's queue (D50).
+    relations.Call = packml_call(name, {"Uuid": subject_ref(OFFERED_CAPABILITIES, name, 3),
+                                        "Volume": subject_ref(OFFERED_CAPABILITIES, name, 2)}, uuid=())
 
     # Weight: the scale's reading, sampled every 100 ms while it changes.
     weight = load_schema(f"{SCHEMA_BASE}/weight.schema.json")["properties"]["Weight"]

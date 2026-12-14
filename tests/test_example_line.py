@@ -743,6 +743,7 @@ def test_a_shuttle_brings_a_vial_the_module_takes_it_and_fills_it():
     for identifiable in build_from_model(shuttle):
         store.add(identifiable)
     vial, place = "urn:uuid:7f3a9c2e-5b1d-4e8a-9f60-2d4c8b1a0e57", _reference_key(ModelReference(key=FILL_POINT))
+    task = "https://smartproductionlab.aau.dk/aas/Vial2mLProcessAAS/tasks/1"    # the occupant: the vial's task (D50)
     state_initial = {(vial, f"{LAB}Weighed"): False}
     module = _submodel(store, MODULE, "CapabilityDescription")
     move = _submodel(store, shuttle.id, "CapabilityDescription").get_referable(["AuxiliaryCapabilities", "MoveToPosition"])
@@ -751,20 +752,20 @@ def test_a_shuttle_brings_a_vial_the_module_takes_it_and_fills_it():
 
     # Each call's Grounding: who the capability's subjects are, in their order (fixed ones as the model states them).
     occupying = module.get_referable(["ModuleControl", "Occupying"])
-    handover = [MODULE, shuttle.id, vial]
-    line.apply(occupying, handover)                                         # the module serves the vial
-    assert state[(vial, f"{LAB}HeldBy")] == shuttle.id and state[(MODULE, f"{LAB}OccupiedBy")] == vial
+    handover = [MODULE, shuttle.id, vial, task]
+    line.apply(occupying, handover)                                         # the module serves the vial's task
+    assert state[(vial, f"{LAB}HeldBy")] == shuttle.id and state[(MODULE, f"{LAB}OccupiedBy")] == task
     # Filling's subjects include what the vial requires (bound when the tree is built) and the shuttle holding it; the
     # reply chose the outcome.
-    filling = [MODULE, vial, "vial:RequiredFillVolume", "vial:RequiredFillWeight", shuttle.id]
+    filling = [MODULE, vial, "vial:RequiredFillVolume", "vial:RequiredFillWeight", shuttle.id, task]
     with pytest.raises(AssertionError, match="Shuttle under the needle"):
         line.apply(module.get_referable(["OfferedCapabilities", "Filling"]), filling, {"Volume": 2.0, "Weight": 1.95},
                    "InTolerance")                                           # not there yet
-    with pytest.raises(AssertionError, match="Serves the unit"):
-        line.apply(move, [shuttle.id, place, vial])                         # the shuttle serves no unit yet
+    with pytest.raises(AssertionError, match="Serves the task"):
+        line.apply(move, [shuttle.id, place, task])                         # the shuttle serves no task yet
     served = _submodel(store, shuttle.id, "CapabilityDescription").get_referable(["ModuleControl", "Occupying"])
-    line.apply(served, [shuttle.id, vial])                                  # the shuttle serves the vial it carries
-    line.apply(move, [shuttle.id, place, vial])                             # the shuttle drives to the module for it
+    line.apply(served, [shuttle.id, task])                                  # the shuttle serves the vial's task
+    line.apply(move, [shuttle.id, place, task])                             # the shuttle drives to the module for it
     assert state[(shuttle.id, f"{LAB}Location")] == place and state[(vial, f"{LAB}HeldBy")] == shuttle.id
     line.apply(module.get_referable(["OfferedCapabilities", "Filling"]), filling, {"Volume": 2.0, "Weight": 1.95},
                "InTolerance")                                               # the call sent 2.0 mL; it answered 1.95 g
@@ -781,17 +782,17 @@ def test_a_shuttle_brings_a_vial_the_module_takes_it_and_fills_it():
     # no shuttle to hand it back to; then the shuttle is free.
     released = _submodel(store, shuttle.id, "CapabilityDescription").get_referable(["ModuleControl", "Releasing"])
     with pytest.raises(AssertionError, match="Unit no longer held here"):
-        line.apply(released, [shuttle.id, vial])                            # the vial is still on it
+        line.apply(released, [shuttle.id, vial, task])                      # the vial is still on it
     station = RESOURCE_FACTORIES["unloadingStation"]()
     for identifiable in build_from_model(station):
         store.add(identifiable)
     unloading = _submodel(store, station.id, "CapabilityDescription")
-    line.apply(unloading.get_referable(["ModuleControl", "Occupying"]), [station.id, shuttle.id, vial])
-    assert state[(vial, f"{LAB}HeldBy")] == station.id and state[(station.id, f"{LAB}OccupiedBy")] == vial
-    line.apply(unloading.get_referable(["OfferedCapabilities", "Unloading"]), [station.id, vial])
+    line.apply(unloading.get_referable(["ModuleControl", "Occupying"]), [station.id, shuttle.id, vial, task])
+    assert state[(vial, f"{LAB}HeldBy")] == station.id and state[(station.id, f"{LAB}OccupiedBy")] == task
+    line.apply(unloading.get_referable(["OfferedCapabilities", "Unloading"]), [station.id, vial, task])
     assert (vial, f"{LAB}HeldBy") not in state                              # out of the line
-    line.apply(unloading.get_referable(["ModuleControl", "Releasing"]), [station.id, vial])
-    line.apply(released, [shuttle.id, vial])
+    line.apply(unloading.get_referable(["ModuleControl", "Releasing"]), [station.id, vial, task])
+    line.apply(released, [shuttle.id, vial, task])
     assert (station.id, f"{LAB}OccupiedBy") not in state and (shuttle.id, f"{LAB}OccupiedBy") not in state
 
 

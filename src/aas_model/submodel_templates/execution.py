@@ -26,10 +26,11 @@ GeneralizedBy) and its ConstraintSet, which the lab leaves as IDTA has it and do
 have no idShort; a term references a subject by its index). The value says what the subject is: a ModelReference
 to the AAS or element it is where it is one particular asset or place (Self, the resource's own AAS; a component's
 AAS; a module's own transfer point), or an ExternalReference to the semantic id of what it stands for where it is
-only known at run time (a unit: the asset type of products; a carrier: the asset type of shuttles; a place: a
-transfer point; a requirement of the unit's product, ``RequirementSubject``). Who a run-time subject is in a call is
-the behaviour tree's: the planner chose it, and the tree binds it (a unit is the IRI its BT instance minted,
-``urn:uuid:<uuid>``; a requirement is the element of the batch's product type with that meaning). Bind a subject
+only known at run time (a unit: the asset type of products; the occupant: ``lab:Task``, the task that occupies a
+resource, D50; a carrier: the asset type of shuttles; a place: a transfer point; a requirement of the unit's product,
+``RequirementSubject``). Who a run-time subject is in a call is the behaviour tree's: the planner chose it, and the
+tree binds it (a unit is the IRI its BT instance minted, ``urn:uuid:<uuid>``; the occupant the instance's task,
+``<process AAS id>/tasks/<uuid>``; a requirement is the element of the batch's product type with that meaning). Bind a subject
 to the narrowest element the call needs, never a whole AAS where one element will do.
 
 **Call** (D40, replacing D34's Lua Translation) is what the behaviour tree does around the call; the DMP never reads
@@ -138,6 +139,15 @@ class UnitSubject(ExecutionSubject):
         return cls(value=type_reference(name), **kwargs)
 
 
+class OccupantSubject(ExecutionSubject):
+    """Who occupies the resource (D50, vocabulary 0.21): the task, a run of a process graph for one unit or one session
+    (a changeover), known only at run time; what it stands for is ``lab:Task``; which task it is, the behaviour tree
+    binds: its IRI, ``<process AAS id>/tasks/<uuid>``, which every call it makes sends as the Session. It is what
+    ``OccupiedBy`` holds; the product the task serves is a ``UnitSubject`` beside it."""
+    description: str = "The task occupying the resource."
+    value: ExternalReference = ExternalReference(key=(Key(type_="GlobalReference", value=f"{LAB}Task"),))
+
+
 class CarrierSubject(ExecutionSubject):
     """A carrier, known only at run time (the shuttle that brings or takes a unit): what it stands for is the Shuttle
     type; which shuttle it is, the behaviour tree binds as the planner chose."""
@@ -176,7 +186,8 @@ class Subjects(SubmodelElementList):
     type_value_list_element: str = "ReferenceElement"
     semantic_id_list_element: str = EXECUTION_SUBJECT
     item_type: ClassVar = ExecutionSubject
-    value: List[Union[SelfSubject, UnitSubject, CarrierSubject, PlaceSubject, RequirementSubject, ExecutionSubject]] = []
+    value: List[Union[SelfSubject, UnitSubject, OccupantSubject, CarrierSubject, PlaceSubject, RequirementSubject,
+                      ExecutionSubject]] = []
 
 Subjects_t: TypeAlias = Subjects  # a field may share the class's id_short
 

@@ -32,7 +32,7 @@ from aas_model.submodel_templates.capability_description import (
     ModuleCapabilityContainer, ModuleCapabilityDescription, ModuleCapabilityRelations, ModuleCapabilitySet,
 )
 from aas_model.submodel_templates.execution import (
-    condition, ConditionSet, effect, EffectSet, EndTerms, ExecutionDuration, individual, PlaceSubject, PreTerms,
+    condition, ConditionSet, effect, EffectSet, EndTerms, ExecutionDuration, individual, OccupantSubject, PlaceSubject, PreTerms,
     RequirementSubject, SelfSubject, Subjects, TermValue, UnitSubject, fluent,
 )
 from aas_model.submodel_templates.knowledge import Knowledge, StateVariable
@@ -236,6 +236,7 @@ class DispensingStation(Station):
                             SelfSubject(display_name={"en": "This station"}),
                             UnitSubject.of_type("LiquidProduct", display_name={"en": "Unit being filled"}),
                             RequirementSubject.of(f"{LAB}FillVolume", display_name={"en": "Required fill volume"}),
+                            OccupantSubject(display_name={"en": "Task served"}),
                         ]),
                         ConditionSet=ConditionSet(Pre=PreTerms(term={"Term_00": condition(
                             f"{LAB}ContentVolume", subject_ref(OFFERED_CAPABILITIES, "Dispensing", 1), "eq",
@@ -283,7 +284,8 @@ class UnloadingStation(Station):
                     ),
                     CapabilityRelations=ModuleCapabilityRelations(
                         Subjects=Subjects(value=[SelfSubject(display_name={"en": "This station"}),
-                                                 UnitSubject(display_name={"en": "Unit unloaded"})]),
+                                                 UnitSubject(display_name={"en": "Unit unloaded"}),
+                                                 OccupantSubject(display_name={"en": "Task served"})]),
                         ConditionSet=ConditionSet(Pre=PreTerms(term={"Term_00": condition(
                             f"{LAB}HeldBy", subject_ref(OFFERED_CAPABILITIES, "Unloading", 1), "eq",
                             subject_ref(OFFERED_CAPABILITIES, "Unloading", 0), description="Unit held here")})),
@@ -299,7 +301,8 @@ class UnloadingStation(Station):
                     Capability=Capability(semantic_id=f"{CSSX}#Scrap", supplemental_semantic_ids=[f"{LAB}Rejecting"]),
                     CapabilityRelations=ModuleCapabilityRelations(
                         Subjects=Subjects(value=[SelfSubject(display_name={"en": "This station"}),
-                                                 UnitSubject(display_name={"en": "Unit rejected"})]),
+                                                 UnitSubject(display_name={"en": "Unit rejected"}),
+                                                 OccupantSubject(display_name={"en": "Task served"})]),
                         ConditionSet=ConditionSet(Pre=PreTerms(term={
                             "Term_00": condition(f"{LAB}HeldBy", subject_ref(OFFERED_CAPABILITIES, "Scrap", 1), "eq",
                                                  subject_ref(OFFERED_CAPABILITIES, "Scrap", 0), description="Unit held here"),
@@ -380,15 +383,15 @@ class Shuttle(Resource):
         }
 
 
-# MoveToPosition's call: the place's pose in the line's frame (its projected AbsoluteX/Y), on behalf of the unit the
-# shuttle serves (the head of its queue, whose uuid every command it runs for the unit carries). The table's frame is
+# MoveToPosition's call: the place's pose in the line's frame (its projected AbsoluteX/Y), on behalf of the task the
+# shuttle serves (the head of its queue, whose IRI every command it runs for the task carries, D50). The table's frame is
 # the line's; the heading stays 0 until places state one.
 def _move_to_place_call():
     shuttle, place = (subject_ref(AUXILIARY_CAPABILITIES, "MoveToPosition", i) for i in (0, 1))
     return packml_call("MoveToPosition", {
         "Uuid": fluent(f"{LAB}OccupiedBy", shuttle), "ProductID": fluent(f"{LAB}OccupiedBy", shuttle),
         "X": fluent(f"{LAB}AbsoluteX", place), "Y": fluent(f"{LAB}AbsoluteY", place),
-        "Theta": TermValue(value="0.0", value_type="xs:double")})
+        "Theta": TermValue(value="0.0", value_type="xs:double")}, uuid=())
 
 
 class PlanarShuttle(Shuttle):
@@ -399,8 +402,8 @@ class PlanarShuttle(Shuttle):
     asset_type: str = f"{SHUTTLE_ASSET_TYPE}/PlanarShuttle"
     derived_from: str = f"{TYPE_AAS}PlanarShuttle"
     # A move takes the shuttle to a place: the shuttle is at that place when it ends. Where a unit it carries is
-    # follows from custody (the unit is held by the shuttle). The move is made on behalf of the unit the shuttle serves
-    # (its Call sends that unit's uuid, the head of the shuttle's queue), so the shuttle has to serve it: Occupying
+    # follows from custody (the unit is held by the shuttle). The move is made on behalf of the task the shuttle serves
+    # (its Call sends that task's IRI, the head of the shuttle's queue), so the shuttle has to serve it: Occupying
     # comes first. The place is a coordinate of the line (a module's ProcessingPoint); the pose the device is sent to
     # is that place's, in the table's frame.
     capability_description: ModuleCapabilityDescription = OperationalCapabilityDescription(
@@ -415,10 +418,10 @@ class PlanarShuttle(Shuttle):
                     CapabilityRelations=ModuleCapabilityRelations(
                         Subjects=Subjects(value=[SelfSubject(display_name={"en": "This shuttle"}),
                                                 PlaceSubject(display_name={"en": "Target place"}),
-                                                UnitSubject(display_name={"en": "Unit served"})]),
+                                                OccupantSubject(display_name={"en": "Task served"})]),
                         ConditionSet=ConditionSet(Pre=PreTerms(term={"Term_00": condition(
                             f"{LAB}OccupiedBy", subject_ref(AUXILIARY_CAPABILITIES, "MoveToPosition", 0), "eq",
-                            subject_ref(AUXILIARY_CAPABILITIES, "MoveToPosition", 2), description="Serves the unit")})),
+                            subject_ref(AUXILIARY_CAPABILITIES, "MoveToPosition", 2), description="Serves the task")})),
                         EffectSet=EffectSet(End=EndTerms(term={"Term_00": effect(f"{LAB}Location",
                                                                                  subject_ref(AUXILIARY_CAPABILITIES, "MoveToPosition", 0),
                                                                                  "assign",

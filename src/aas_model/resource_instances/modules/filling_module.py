@@ -67,7 +67,7 @@ from aas_model.submodel_templates.execution import (
     CarrierSubject, condition, ConditionSet, DuringTerms, effect, EffectSet, EndTerms, ExecutionDuration,
     ExecutionSubject, FormulaOperand, formula_fields, InvariantTerms, OneOfEffects, Outcome, PostTerms, PreTerms,
     RequirementSubject, SelfSubject, SubjectElement, Subjects, TermValue, THIS_AAS, Call, OutcomeCondition,
-    UnitSubject, formula_term, individual, type_element,
+    OccupantSubject, UnitSubject, formula_term, individual, type_element,
 )
 from aas_model.submodel_templates import Aimc, AimcMappingConfiguration, AimcMappingConfigurations
 from aas_pydantic.submodel_templates.asset_interfaces_mapping_configuration import SinksItem, SourcesItem
@@ -562,6 +562,7 @@ def filling_module() -> Module:
                 RequirementSubject.of(f"{LAB}FillVolume", display_name={"en": "Required fill volume"}),
                 RequirementSubject.of(f"{LAB}FillWeight", display_name={"en": "Required fill weight"}),
                 CarrierSubject(display_name={"en": "Shuttle holding it"}),
+                OccupantSubject(display_name={"en": "Task served"}),
             ]),
             ConditionSet=ConditionSet(
                 Pre=PreTerms(term={"Term_00": condition(f"{LAB}ContentVolume", fill_unit, "eq",
@@ -573,8 +574,8 @@ def filling_module() -> Module:
                                          description="Unit on the shuttle"),
                     "Term_01": condition(f"{LAB}Location", _subject(FILLING, 4), "eq",
                                          ModelReference(key=FILL_POINT), description="Shuttle under the needle"),
-                    "Term_02": condition(f"{LAB}OccupiedBy", _subject(FILLING, 0), "eq", fill_unit,
-                                         description="Serves the unit"),
+                    "Term_02": condition(f"{LAB}OccupiedBy", _subject(FILLING, 0), "eq", _subject(FILLING, 5),
+                                         description="Serves the task"),
                 }),
             ),
             EffectSet=EffectSet(End=EndTerms(term={
@@ -646,7 +647,8 @@ def filling_module() -> Module:
                                                                     second=ModelReference(key=skill))},
                 Subjects=Subjects(value=[SelfSubject(display_name={"en": "This module"}),
                                          CarrierSubject(display_name={"en": carrier}),
-                                         UnitSubject(display_name={"en": unit})]),
+                                         UnitSubject(display_name={"en": unit}),
+                                         OccupantSubject(display_name={"en": "Task served"})]),
                 ConditionSet=ConditionSet(Pre=PreTerms(term=pre)),
                 EffectSet=EffectSet(End=EndTerms(term=end)),
                 Duration=ExecutionDuration(Value=TermValue(value="2.0", value_type="xs:double")),   # nominal, s
@@ -661,8 +663,8 @@ def filling_module() -> Module:
                                  description="Unit on the shuttle"),
         },
         end={
-            "Term_00": effect(f"{LAB}OccupiedBy", _subject(OCCUPYING, 0), "assign", _subject(OCCUPYING, 2),
-                              description="Serves the unit"),
+            "Term_00": effect(f"{LAB}OccupiedBy", _subject(OCCUPYING, 0), "assign", _subject(OCCUPYING, 3),
+                              description="Serves the task"),
         },
     )
     releasing = handover(
@@ -670,8 +672,8 @@ def filling_module() -> Module:
         pre={
             "Term_00": condition(f"{LAB}HeldBy", _subject(RELEASING, 2), "eq", _subject(RELEASING, 1),
                                  description="Unit on the shuttle"),
-            "Term_01": condition(f"{LAB}OccupiedBy", _subject(RELEASING, 0), "eq", _subject(RELEASING, 2),
-                                 description="Serves the unit"),
+            "Term_01": condition(f"{LAB}OccupiedBy", _subject(RELEASING, 0), "eq", _subject(RELEASING, 3),
+                                 description="Serves the task"),
         },
         end={
             "Term_00": effect(f"{LAB}OccupiedBy", _subject(RELEASING, 0), "clear", description="Free again"),

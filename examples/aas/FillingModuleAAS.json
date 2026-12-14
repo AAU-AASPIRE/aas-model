@@ -1763,6 +1763,39 @@
                             ],
                             "type": "ExternalReference"
                           }
+                        },
+                        {
+                          "description": [
+                            {
+                              "language": "en",
+                              "text": "The task occupying the resource."
+                            }
+                          ],
+                          "displayName": [
+                            {
+                              "language": "en",
+                              "text": "Task served"
+                            }
+                          ],
+                          "modelType": "ReferenceElement",
+                          "semanticId": {
+                            "keys": [
+                              {
+                                "type": "GlobalReference",
+                                "value": "https://smartproductionlab.aau.dk/execution/Subject/1/0"
+                              }
+                            ],
+                            "type": "ExternalReference"
+                          },
+                          "value": {
+                            "keys": [
+                              {
+                                "type": "GlobalReference",
+                                "value": "https://smartproductionlab.aau.dk/semantics/Task"
+                              }
+                            ],
+                            "type": "ExternalReference"
+                          }
                         }
                       ]
                     },
@@ -2310,7 +2343,7 @@
                               "description": [
                                 {
                                   "language": "en",
-                                  "text": "Serves the unit"
+                                  "text": "Serves the task"
                                 }
                               ],
                               "displayName": [
@@ -2432,7 +2465,7 @@
                                   "displayName": [
                                     {
                                       "language": "en",
-                                      "text": "Unit being filled"
+                                      "text": "Task served"
                                     }
                                   ],
                                   "idShort": "Term_01",
@@ -2470,7 +2503,7 @@
                                       },
                                       {
                                         "type": "ReferenceElement",
-                                        "value": "1"
+                                        "value": "5"
                                       }
                                     ],
                                     "type": "ModelReference"
@@ -9469,6 +9502,39 @@
                             ],
                             "type": "ExternalReference"
                           }
+                        },
+                        {
+                          "description": [
+                            {
+                              "language": "en",
+                              "text": "The task occupying the resource."
+                            }
+                          ],
+                          "displayName": [
+                            {
+                              "language": "en",
+                              "text": "Task served"
+                            }
+                          ],
+                          "modelType": "ReferenceElement",
+                          "semanticId": {
+                            "keys": [
+                              {
+                                "type": "GlobalReference",
+                                "value": "https://smartproductionlab.aau.dk/execution/Subject/1/0"
+                              }
+                            ],
+                            "type": "ExternalReference"
+                          },
+                          "value": {
+                            "keys": [
+                              {
+                                "type": "GlobalReference",
+                                "value": "https://smartproductionlab.aau.dk/semantics/Task"
+                              }
+                            ],
+                            "type": "ExternalReference"
+                          }
                         }
                       ]
                     },
@@ -9728,7 +9794,7 @@
                               "description": [
                                 {
                                   "language": "en",
-                                  "text": "Serves the unit"
+                                  "text": "Serves the task"
                                 }
                               ],
                               "displayName": [
@@ -9850,7 +9916,7 @@
                                   "displayName": [
                                     {
                                       "language": "en",
-                                      "text": "Unit received"
+                                      "text": "Task served"
                                     }
                                   ],
                                   "idShort": "Term_01",
@@ -9888,7 +9954,7 @@
                                       },
                                       {
                                         "type": "ReferenceElement",
-                                        "value": "2"
+                                        "value": "3"
                                       }
                                     ],
                                     "type": "ModelReference"
@@ -10199,6 +10265,39 @@
                             ],
                             "type": "ExternalReference"
                           }
+                        },
+                        {
+                          "description": [
+                            {
+                              "language": "en",
+                              "text": "The task occupying the resource."
+                            }
+                          ],
+                          "displayName": [
+                            {
+                              "language": "en",
+                              "text": "Task served"
+                            }
+                          ],
+                          "modelType": "ReferenceElement",
+                          "semanticId": {
+                            "keys": [
+                              {
+                                "type": "GlobalReference",
+                                "value": "https://smartproductionlab.aau.dk/execution/Subject/1/0"
+                              }
+                            ],
+                            "type": "ExternalReference"
+                          },
+                          "value": {
+                            "keys": [
+                              {
+                                "type": "GlobalReference",
+                                "value": "https://smartproductionlab.aau.dk/semantics/Task"
+                              }
+                            ],
+                            "type": "ExternalReference"
+                          }
                         }
                       ]
                     },
@@ -10416,7 +10515,7 @@
                               "description": [
                                 {
                                   "language": "en",
-                                  "text": "Serves the unit"
+                                  "text": "Serves the task"
                                 }
                               ],
                               "displayName": [
@@ -10538,7 +10637,7 @@
                                   "displayName": [
                                     {
                                       "language": "en",
-                                      "text": "Unit released"
+                                      "text": "Task served"
                                     }
                                   ],
                                   "idShort": "Term_01",
@@ -10576,7 +10675,7 @@
                                       },
                                       {
                                         "type": "ReferenceElement",
-                                        "value": "2"
+                                        "value": "3"
                                       }
                                     ],
                                     "type": "ModelReference"

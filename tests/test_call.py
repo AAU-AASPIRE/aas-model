@@ -15,6 +15,7 @@ from aas_model.resource_instances.modules import MODULE_FACTORIES
 from call_reference import Evaluation, Unknown
 
 UNIT = "urn:uuid:7f3a9c2e-5b1d-4e8a-9f60-2d4c8b1a0e57"
+TASK = "https://smartproductionlab.aau.dk/aas/Vial2mLProcessAAS/tasks/0b6f2e1c-9d4a-4c3e-8f1b-5a7d2c9e4b10"
 PLACE_X, PLACE_Y = 240.0, 660.0
 RIM_HEIGHT = 35.0                     # the 2 mL vial's
 # What the planner resolves and writes into the plan: the face the vial stands on, 70 mm down the needle's axis (the
@@ -90,11 +91,13 @@ def _subjects(relations) -> list[dict]:
     for subject in relations.get_referable("Subjects").value:
         reference = subject.value
         meaning = reference.key[0].value
-        entry = {"id": meaning, "state": {f"{LAB}OccupiedBy": UNIT, f"{LAB}AbsoluteX": PLACE_X,
+        entry = {"id": meaning, "state": {f"{LAB}OccupiedBy": TASK, f"{LAB}AbsoluteX": PLACE_X,
                                          f"{LAB}AbsoluteY": PLACE_Y, f"{LAB}RimHeight": RIM_HEIGHT}}
         # A unit stands for a product type (draft 10: the Type AAS of its kind, the Product type or one below it).
         if isinstance(reference, model.ExternalReference) and meaning in (f"{TYPE_AAS}Product", f"{TYPE_AAS}LiquidProduct"):
             entry["id"] = UNIT
+        if isinstance(reference, model.ExternalReference) and meaning == f"{LAB}Task":   # the occupant (D50)
+            entry["id"] = TASK
         if any(k.value == EXECUTION_SUBJECT_REQUIREMENT for r in subject.supplemental_semantic_id for k in r.key):
             entry["value"] = _required(meaning)
         subjects.append(entry)
@@ -155,7 +158,7 @@ def test_the_call_sends_exactly_what_the_operation_takes(name, container, relati
 @pytest.mark.parametrize("name, container, relations, operation, store", CALLED, ids=IDS)
 def test_the_answer_names_only_declared_outcomes_and_errors(name, container, relations, operation, store):
     answered = _variables(operation, "output_variable", "in_output_variable")
-    success = {"State": "SUCCESS", "ErrorID": 0, "Weight": 2.0, "Outcome": 0, "Uuid": UNIT[9:]}
+    success = {"State": "SUCCESS", "ErrorID": 0, "Weight": 2.0, "Outcome": 0, "Uuid": TASK}
     failure = {**success, "State": "FAILURE", "ErrorID": 3}
     outcomes = _outcomes(relations)
     ok = _reply(relations, store, {k: v for k, v in success.items() if k in answered})
@@ -177,16 +180,16 @@ def test_filling_classifies_the_weight_against_what_the_product_requires():
     assert _reply(relations, store, {"ErrorID": 3, "Weight": 0.0}) == {"ok": False, "error": "PumpFault"}
 
 
-def test_a_station_command_carries_the_units_uuid_its_queue_holds():
+def test_a_station_command_carries_the_task_its_queue_holds():
     named = {(n, c.id_short): (r, s) for n, c, r, o, s in CALLED}
-    assert _call(*named["dispensingStation", "Occupying"]) == {"Uuid": UNIT[len("urn:uuid:"):]}
-    assert _call(*named["dispensingStation", "Dispensing"]) == {"Uuid": UNIT[len("urn:uuid:"):], "Volume": 2.0}
+    assert _call(*named["dispensingStation", "Occupying"]) == {"Uuid": TASK}
+    assert _call(*named["dispensingStation", "Dispensing"]) == {"Uuid": TASK, "Volume": 2.0}
     assert _reply(*named["dispensingStation", "Dispensing"], {"Uuid": "x", "State": "ABORTED"}) == {"ok": False}
 
 
 def test_a_move_goes_to_the_places_pose_for_the_unit_the_shuttle_serves():
     (move, store) = [(r, s) for n, c, r, o, s in CALLED if (n, c.id_short) == ("planarShuttle1", "MoveToPosition")][0]
-    assert _call(move, store) == {"Uuid": UNIT[len("urn:uuid:"):], "ProductID": UNIT, "X": PLACE_X, "Y": PLACE_Y,
+    assert _call(move, store) == {"Uuid": TASK, "ProductID": TASK, "X": PLACE_X, "Y": PLACE_Y,
                                   "Theta": 0.0}
     idle = _subjects(move)
     del idle[0]["state"][f"{LAB}OccupiedBy"]

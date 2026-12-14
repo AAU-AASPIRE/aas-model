@@ -16,9 +16,9 @@ mappings name it as ResponseSource and the Operation as ResponseSink.
 Module control: Occupy and Release are also capabilities of the device
 (``CapabilityDescription/ModuleControl``: Occupying and Releasing, named as the skills),
 with what they need and change: occupying hands the unit to the device, which
-then serves it (OccupiedBy); releasing hands it back and frees the device. The
-station's process queue arbitrates between units: Occupy answers SUCCESS once the
-unit's uuid is at its head. Who the device serves is observed: the station-state
+then serves the unit's task (OccupiedBy, D50); releasing hands it back and frees the
+device. The station's process queue arbitrates between tasks: Occupy answers SUCCESS
+once the task's IRI is at its head. Who the device serves is observed: the station-state
 mapping sinks the queue's head into the state store as well as the series row
 (Variables/Knowledge/OccupiedBy), and the behaviour tree waits for it rather than
 writing it.
@@ -65,7 +65,7 @@ from aas_model.submodel_templates.skills import (
 from aas_model.submodel_templates.variables import LogGroup, StateGroup, Variables
 from aas_model.submodel_templates.execution import (
     CarrierSubject, condition, ConditionSet, effect, EffectSet, EndTerms, ExecutionDuration, Not, PreTerms,
-    SelfSubject, Subjects, TermValue, UnitSubject,
+    OccupantSubject, SelfSubject, Subjects, TermValue, UnitSubject,
 )
 from aas_model.resource_template.calls import packml_call
 from aas_pydantic.submodel_templates.time_series import Name
@@ -157,10 +157,10 @@ class OperationalVariables(Variables):
 class ModuleControlCapabilities(ModuleCapabilitySet):
     """Occupying (Occupy) and Releasing (Release): the device takes a unit off the shuttle, or puts it back on one.
     Custody (HeldBy, asserted: the unit's) moves between the shuttle and the device; who the device serves (OccupiedBy,
-    observed: the head of its process queue) is the unit until it is released. The station's queue makes one unit wait
-    for another, so occupying needs no free device. Where the unit has to be is said by the capability that works on it
+    observed: the head of its process queue) is the task the unit is produced by (D50) until it is released. The
+    station's queue makes one task wait for another, so occupying needs no free device. Where the unit has to be is said by the capability that works on it
     (a Pre on the Location of the shuttle holding it, at one of the device's processing points), not here: the planar
-    table queues a shuttle's move to a station's points (vocabulary 0.17). Both calls carry the unit's uuid (the Call),
+    table queues a shuttle's move to a station's points (vocabulary 0.17). Both calls carry the task's IRI (the Call),
     the claim the station queues."""
     CapabilityContainer: Dict[str, ModuleCapabilityContainer] = {
         "Occupying": ModuleCapabilityContainer(
@@ -173,6 +173,7 @@ class ModuleControlCapabilities(ModuleCapabilitySet):
                     SelfSubject(display_name={"en": "This device"}),
                     CarrierSubject(display_name={"en": "Delivering shuttle"}),
                     UnitSubject(display_name={"en": "Unit received"}),
+                    OccupantSubject(display_name={"en": "Task served"}),
                 ]),
                 ConditionSet=ConditionSet(Pre=PreTerms(term={
                     "Term_00": condition(f"{LAB}HeldBy", subject_ref(MODULE_CONTROL, "Occupying", 2), "eq",
@@ -183,10 +184,10 @@ class ModuleControlCapabilities(ModuleCapabilitySet):
                     "Term_00": effect(f"{LAB}HeldBy", subject_ref(MODULE_CONTROL, "Occupying", 2), "assign",
                                       subject_ref(MODULE_CONTROL, "Occupying", 0), description="Unit held here"),
                     "Term_01": effect(f"{LAB}OccupiedBy", subject_ref(MODULE_CONTROL, "Occupying", 0), "assign",
-                                      subject_ref(MODULE_CONTROL, "Occupying", 2), description="Serves the unit"),
+                                      subject_ref(MODULE_CONTROL, "Occupying", 3), description="Serves the task"),
                 })),
                 Duration=ExecutionDuration(Value=TermValue(value="2.0", value_type="xs:double")),   # nominal, s
-                Call=packml_call("Occupy", {"Uuid": subject_ref(MODULE_CONTROL, "Occupying", 2)}),
+                Call=packml_call("Occupy", {"Uuid": subject_ref(MODULE_CONTROL, "Occupying", 3)}, uuid=()),
             ),
         ),
         "Releasing": ModuleCapabilityContainer(
@@ -199,12 +200,13 @@ class ModuleControlCapabilities(ModuleCapabilitySet):
                     SelfSubject(display_name={"en": "This device"}),
                     CarrierSubject(display_name={"en": "Collecting shuttle"}),
                     UnitSubject(display_name={"en": "Unit released"}),
+                    OccupantSubject(display_name={"en": "Task served"}),
                 ]),
                 ConditionSet=ConditionSet(Pre=PreTerms(term={
                     "Term_00": condition(f"{LAB}HeldBy", subject_ref(MODULE_CONTROL, "Releasing", 2), "eq",
                                          subject_ref(MODULE_CONTROL, "Releasing", 0), description="Unit held here"),
                     "Term_01": condition(f"{LAB}OccupiedBy", subject_ref(MODULE_CONTROL, "Releasing", 0), "eq",
-                                         subject_ref(MODULE_CONTROL, "Releasing", 2), description="Serves the unit"),
+                                         subject_ref(MODULE_CONTROL, "Releasing", 3), description="Serves the task"),
                 })),
                 EffectSet=EffectSet(End=EndTerms(term={
                     "Term_00": effect(f"{LAB}HeldBy", subject_ref(MODULE_CONTROL, "Releasing", 2), "assign",
@@ -213,7 +215,7 @@ class ModuleControlCapabilities(ModuleCapabilitySet):
                                       description="Free again"),
                 })),
                 Duration=ExecutionDuration(Value=TermValue(value="2.0", value_type="xs:double")),   # nominal, s
-                Call=packml_call("Release", {"Uuid": subject_ref(MODULE_CONTROL, "Releasing", 2)}),
+                Call=packml_call("Release", {"Uuid": subject_ref(MODULE_CONTROL, "Releasing", 3)}, uuid=()),
             ),
         ),
     }
@@ -232,9 +234,10 @@ def releasing_without_handover(this: str, unit: str) -> ModuleCapabilityContaine
                 first=capability_ref(MODULE_CONTROL, "Releasing"), second=skill_ref("Release"),
             )},
             Subjects=Subjects(value=[SelfSubject(display_name={"en": this}),
-                                     UnitSubject(display_name={"en": "Unit released"})]),
+                                     UnitSubject(display_name={"en": "Unit released"}),
+                                     OccupantSubject(display_name={"en": "Task served"})]),
             ConditionSet=ConditionSet(Pre=PreTerms(term={
-                "Term_00": condition(f"{LAB}OccupiedBy", at(0), "eq", at(1), description="Serves the unit"),
+                "Term_00": condition(f"{LAB}OccupiedBy", at(0), "eq", at(2), description="Serves the task"),
                 "Term_01": Not(description="Unit no longer held here", term={
                     "Term_00": condition(f"{LAB}HeldBy", at(1), "eq", at(0), description="Unit held here")}),
             })),
@@ -242,7 +245,7 @@ def releasing_without_handover(this: str, unit: str) -> ModuleCapabilityContaine
                 "Term_00": effect(f"{LAB}OccupiedBy", at(0), "clear", description="Free again"),
             })),
             Duration=ExecutionDuration(Value=TermValue(value="2.0", value_type="xs:double")),   # nominal, s
-            Call=packml_call("Release", {"Uuid": at(1)}),
+            Call=packml_call("Release", {"Uuid": at(2)}, uuid=()),
         ),
     )
 
@@ -252,7 +255,7 @@ class CarrierControlCapabilities(ModuleCapabilitySet):
     once the unit has left it. No custody moves: the unit is put on the shuttle by a station (or admitted on it, D35)
     and taken off by one (its Occupying), so the shuttle's Releasing needs only that it no longer holds the unit
     (plan D46: the shuttle is released once the station that took the unit has occupied it). Who the shuttle serves
-    (OccupiedBy, observed: the head of its queue) is the unit its moves are made for."""
+    (OccupiedBy, observed: the head of its queue) is the task its moves are made for (D50)."""
     CapabilityContainer: Dict[str, ModuleCapabilityContainer] = {
         "Occupying": ModuleCapabilityContainer(
             Capability=Capability(supplemental_semantic_ids=[f"{LAB}Occupying"]),
@@ -261,13 +264,13 @@ class CarrierControlCapabilities(ModuleCapabilitySet):
                     first=capability_ref(MODULE_CONTROL, "Occupying"), second=skill_ref("Occupy"),
                 )},
                 Subjects=Subjects(value=[SelfSubject(display_name={"en": "This shuttle"}),
-                                         UnitSubject(display_name={"en": "Unit served"})]),
+                                         OccupantSubject(display_name={"en": "Task served"})]),
                 EffectSet=EffectSet(End=EndTerms(term={
                     "Term_00": effect(f"{LAB}OccupiedBy", subject_ref(MODULE_CONTROL, "Occupying", 0), "assign",
-                                      subject_ref(MODULE_CONTROL, "Occupying", 1), description="Serves the unit"),
+                                      subject_ref(MODULE_CONTROL, "Occupying", 1), description="Serves the task"),
                 })),
                 Duration=ExecutionDuration(Value=TermValue(value="2.0", value_type="xs:double")),   # nominal, s
-                Call=packml_call("Occupy", {"Uuid": subject_ref(MODULE_CONTROL, "Occupying", 1)}),
+                Call=packml_call("Occupy", {"Uuid": subject_ref(MODULE_CONTROL, "Occupying", 1)}, uuid=()),
             ),
         ),
         "Releasing": releasing_without_handover("This shuttle", "Unit released"),
@@ -432,8 +435,8 @@ end
 """
 
 
-# One row into Variables/State/Station and, into the state store, who the station serves: the unit whose uuid is at
-# the head of the queue (units are urn:uuid:<uuid>, D35), none when it is empty. The occupation queue is written as
+# One row into Variables/State/Station and, into the state store, who the station serves: the task whose IRI is at
+# the head of the queue (the Session its calls carried, D50), none when it is empty. The occupation queue is written as
 # JSON array text: the field is a string, and an empty Lua table would not encode as an array.
 _STATE_TRANSFORMATION = """function aimc_main(sources)
     local queue = {queue} or {{}}
@@ -442,7 +445,7 @@ _STATE_TRANSFORMATION = """function aimc_main(sources)
             PackMLState = {state},
             OccupationState = (#queue == 0) and "[]" or json.encode(queue),
         }},
-        OccupiedBy = queue[1] and ("urn:uuid:" .. queue[1]) or nil,
+        OccupiedBy = queue[1],
     }}
 end
 """
