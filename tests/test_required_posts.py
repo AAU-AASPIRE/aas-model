@@ -39,7 +39,8 @@ def test_each_step_of_the_vial_leaves_its_capabilitys_post_on_the_unit():
     assert _post(required["Capping"]) == [(f"{LAB}Capped", True)]
     assert _post(required["Inspection"]) == [(f"{LAB}Inspected", True), (f"{LAB}InspectionResult", f"{LAB}Passed")]
     for container in required.values():
-        assert [s.display_name["en"] for s in container.CapabilityRelations.Subjects.value] == ["The unit"]
+        (unit,) = container.CapabilityRelations.Subjects.value
+        assert unit.display_name["en"] == "The unit" and unit.value.key[0].value.endswith("LiquidProduct")
 
 
 def test_the_vial_with_its_posts_builds():
@@ -59,4 +60,24 @@ def test_a_post_whose_value_the_step_does_not_state_is_refused():
     container = ModuleCapabilityContainer(
         Capability=Capability(semantic_id="x", supplemental_semantic_ids=[f"{LAB}Filling"]))
     with pytest.raises(NoSuchRequirement, match="FillVolume"):
+        with_posts("urn:p", "RequiredCapabilities", {"Filling": container})
+
+
+def test_a_specialized_capability_leaves_what_its_general_one_does():
+    container = ModuleCapabilityContainer(
+        Capability=Capability(semantic_id="x", supplemental_semantic_ids=[f"{LAB}BottomUpFilling"]),
+        PropertySet={"PropertySet": _required()["Filling"].PropertySet["PropertySet"].model_copy(deep=True)})
+    with_posts("urn:p", "RequiredCapabilities", {"Filling": container})
+    assert [p for p, _ in _post(container)] == [f"{LAB}ContentVolume", f"{LAB}FillResult"]
+
+
+def test_a_post_set_to_a_range_is_refused():
+    from aas_pydantic.submodel_templates.capability_description import PropertyRange
+    from aas_model.submodel_templates.capability_description import StatedProperty, StatedPropertySet
+    container = ModuleCapabilityContainer(
+        Capability=Capability(semantic_id="x", supplemental_semantic_ids=[f"{LAB}Filling"]),
+        PropertySet={"PropertySet": StatedPropertySet(PropertyContainer={"FillVolume": StatedProperty(PropertyRange={
+            "Value": PropertyRange(min="1.9", max="2.1", value_type="xs:double",
+                                   supplemental_semantic_ids=[f"{LAB}FillVolume"])})})})
+    with pytest.raises(NoSuchRequirement, match="range"):
         with_posts("urn:p", "RequiredCapabilities", {"Filling": container})

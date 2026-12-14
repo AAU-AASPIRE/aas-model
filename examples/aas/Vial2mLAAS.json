@@ -645,7 +645,7 @@
                             "keys": [
                               {
                                 "type": "GlobalReference",
-                                "value": "https://smartproductionlab.aau.dk/aas/types/Product"
+                                "value": "https://smartproductionlab.aau.dk/aas/types/LiquidProduct"
                               }
                             ],
                             "type": "ExternalReference"
@@ -1355,7 +1355,7 @@
                             "keys": [
                               {
                                 "type": "GlobalReference",
-                                "value": "https://smartproductionlab.aau.dk/aas/types/Product"
+                                "value": "https://smartproductionlab.aau.dk/aas/types/LiquidProduct"
                               }
                             ],
                             "type": "ExternalReference"
@@ -1886,7 +1886,7 @@
                             "keys": [
                               {
                                 "type": "GlobalReference",
-                                "value": "https://smartproductionlab.aau.dk/aas/types/Product"
+                                "value": "https://smartproductionlab.aau.dk/aas/types/LiquidProduct"
                               }
                             ],
                             "type": "ExternalReference"
@@ -2409,7 +2409,7 @@
                             "keys": [
                               {
                                 "type": "GlobalReference",
-                                "value": "https://smartproductionlab.aau.dk/aas/types/Product"
+                                "value": "https://smartproductionlab.aau.dk/aas/types/LiquidProduct"
                               }
                             ],
                             "type": "ExternalReference"

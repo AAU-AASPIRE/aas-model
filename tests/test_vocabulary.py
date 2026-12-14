@@ -83,7 +83,7 @@ def test_custody_and_place_are_references_and_occupying_is_named_as_its_skill():
 def test_the_posts_and_conforming_values_aas_model_generates_are_the_vocabularys():
     """A product's step leaves what its capability's `=` posts say and its classifications' conforming values (plan D49):
     aas_model.required_posts must say what the vocabulary says, for every process capability."""
-    from aas_model.required_posts import CLASSIFICATIONS, POSTS
+    from aas_model.required_posts import CLASSIFICATIONS, POSTS, SPECIALIZES
 
     graph = rdflib.Graph().parse(VOCABULARY)
     pprl = rdflib.Namespace("https://w3id.org/2025/pprl#")
@@ -98,6 +98,9 @@ def test_the_posts_and_conforming_values_aas_model_generates_are_the_vocabularys
                 value = {"true": True, "false": False}.get(value, value)
                 stated.setdefault(str(capability), set()).add((str(graph.value(post, pprl.onProperty)), value))
     assert {k: set(v) for k, v in POSTS.items()} == stated
+    process = set(graph.subjects(rdflib.RDFS.subClassOf, LAB.ProcessCapability))
+    below = {str(s): str(o) for s, o in graph.subject_objects(rdflib.RDFS.subClassOf) if o in process}
+    assert SPECIALIZES == below
 
     classifications = {}
     for prop, conforming in graph.subject_objects(LAB.conformingValue):

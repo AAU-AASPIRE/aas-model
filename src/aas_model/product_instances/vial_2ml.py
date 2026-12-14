@@ -286,7 +286,7 @@ def vial_2ml() -> LiquidProduct:
                             value="vision", supplemental_semantic_ids=[f"{LAB}InspectionMethod"])}),
                     })},
                 ),
-            })),
+            }, unit_type="LiquidProduct")),
         }),
 
         # ── Production Sequence (the planner's recipe): four steps in order, no equipment ───────────────────

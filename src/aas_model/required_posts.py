@@ -38,6 +38,11 @@ POSTS: dict[str, tuple[tuple[str, Union[bool, str]], ...]] = {
     f"{LAB}Rejecting": ((f"{LAB}Rejected", True),),
 }
 
+# A process capability below another (rdfs:subClassOf): what holds of the other holds of it, its posts included.
+SPECIALIZES: dict[str, str] = {
+    f"{LAB}BottomUpFilling": f"{LAB}Filling",
+}
+
 # Each classification: the capabilities it characterizes, the measured property it classifies (None: the resource judges),
 # its conforming value.
 CLASSIFICATIONS: dict[str, tuple[frozenset[str], Optional[str], str]] = {
@@ -54,24 +59,35 @@ def _local(iri: str) -> str:
     return iri.rsplit("/", 1)[-1].rsplit("#", 1)[-1]
 
 
-def _stated(property_sets: Mapping[str, StatedPropertySet]) -> dict[str, tuple[str, str]]:
-    """The requirement's properties by meaning: (PropertySet idShort, PropertyContainer idShort)."""
+def _stated(property_sets: Mapping[str, StatedPropertySet]) -> dict[str, tuple[str, str, str, str]]:
+    """The requirement's properties by meaning: (PropertySet idShort, PropertyContainer idShort, the held element's idShort,
+    its kind: Property or Range)."""
     found = {}
     for set_name, property_set in property_sets.items():
         for name, container in property_set.PropertyContainer.items():
-            for held in (*container.PropertyProperty.values(), *container.PropertyRange.values()):
-                for meaning in held.supplemental_semantic_ids or ():
-                    found.setdefault(meaning, (set_name, name))
+            for kind, held in (("Property", container.PropertyProperty), ("Range", container.PropertyRange)):
+                for held_name, element in held.items():
+                    for meaning in element.supplemental_semantic_ids or ():
+                        found.setdefault(meaning, (set_name, name, held_name, kind))
+    return found
+
+
+def _lineage(meaning: str) -> list[str]:
+    """The capability and those it specializes, itself first."""
+    found = [meaning]
+    while found[-1] in SPECIALIZES:
+        found.append(SPECIALIZES[found[-1]])
     return found
 
 
 def post_terms(meaning: str, property_sets: Mapping[str, StatedPropertySet], unit: ModelReference,
                requirement: "callable") -> dict:
     """The Post's terms of a step requiring ``meaning`` with ``property_sets``: ``unit`` the reference to the unit subject,
-    ``requirement(set, container)`` the reference to a stated property's value."""
+    ``requirement(set, container, held)`` the reference to a stated property's value."""
     stated = _stated(property_sets)
+    lineage = _lineage(meaning)
     terms = []
-    for prop, value in POSTS.get(meaning, ()):
+    for prop, value in next((POSTS[m] for m in lineage if m in POSTS), ()):
         if isinstance(value, bool):
             operand = TermValue(value=str(value).lower(), value_type="xs:boolean")
             text = _local(prop) if value else f"Not {_local(prop)}"
@@ -80,21 +96,25 @@ def post_terms(meaning: str, property_sets: Mapping[str, StatedPropertySet], uni
             if where is None:
                 raise NoSuchRequirement(f"{_local(meaning)}: its post sets {_local(prop)} to {value}, which the requirement "
                                         "does not state")
-            operand = requirement(*where)
+            if where[3] != "Property":
+                raise NoSuchRequirement(f"{_local(meaning)}: its post sets {_local(prop)} to {value}, which the requirement "
+                                        "states as a range, not one value")
+            operand = requirement(*where[:3])
             text = f"{_local(prop)} = {value}"
         terms.append(condition(prop, unit, "eq", operand, description=text))
     for prop, (characterizes, classifies, conforming) in CLASSIFICATIONS.items():
-        if meaning in characterizes and (classifies is None or classifies in stated):
+        if characterizes.intersection(lineage) and (classifies is None or classifies in stated):
             terms.append(condition(prop, unit, "eq", individual(conforming),
                                    description=f"{_local(prop)} {_local(conforming)}"))
     return {f"Term_{i:02d}": term for i, term in enumerate(terms)}
 
 
-def with_posts(aas_id: str, set_name: str, containers: dict[str, ModuleCapabilityContainer],
+def with_posts(aas_id: str, set_name: str, containers: dict[str, ModuleCapabilityContainer], unit_type: str = "Product",
                submodel: str = "CapabilityDescription") -> dict[str, ModuleCapabilityContainer]:
     """``containers`` (the required capabilities of the product ``aas_id``, in the set ``set_name``), each with the
-    CapabilityRelations of its step: the unit as its one Subject, and the Post of its capability; a container whose capability
-    has no post is left as it is."""
+    CapabilityRelations of its step: the unit as its one Subject (a unit of the type ``unit_type``, the kind whose Knowledge
+    declares what the Post reads: ``LiquidProduct``), and the Post of its capability; a container whose capability has no post
+    is left as it is."""
     sm = Key(type_="Submodel", value=f"{aas_id}/submodels/{submodel}")
     smc = "SubmodelElementCollection"
     for name, container in containers.items():
@@ -104,13 +124,13 @@ def with_posts(aas_id: str, set_name: str, containers: dict[str, ModuleCapabilit
                                    Key(type_="SubmodelElementList", value="Subjects"),
                                    Key(type_="ReferenceElement", value="0")))
 
-        def requirement(set_id: str, prop: str, here=here) -> ModelReference:
+        def requirement(set_id: str, prop: str, held: str, here=here) -> ModelReference:
             return ModelReference(key=(*here, Key(type_=smc, value=set_id), Key(type_=smc, value=prop),
-                                       Key(type_="Property", value="Value")))
+                                       Key(type_="Property", value=held)))
 
         terms = post_terms(meaning, container.PropertySet, unit, requirement) if meaning else {}
         if terms:
             container.CapabilityRelations = ModuleCapabilityRelations(
-                Subjects=Subjects(value=[UnitSubject(display_name={"en": "The unit"})]),
+                Subjects=Subjects(value=[UnitSubject.of_type(unit_type, display_name={"en": "The unit"})]),
                 ConditionSet=ConditionSet(Post=PostTerms(term=terms)))
     return containers
