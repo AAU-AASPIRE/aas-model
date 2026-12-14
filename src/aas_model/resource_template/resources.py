@@ -333,8 +333,9 @@ class UnloadingStation(Station):
                         Duration=ExecutionDuration(Value=TermValue(value="2.0", value_type="xs:double")),  # nominal, s
                     ),
                 ),
-                # Rejecting (vocabulary 0.19): a unit whose fill is out of tolerance leaves the line apart from the good
-                # ones, into the reject bin; the Scrap skill realizes it.
+                # Rejecting (vocabulary 0.19): a unit leaves the line apart from the good ones, into the reject bin; the Scrap
+                # skill realizes it. Only physics here: which unit is to be rejected is the product's (its disposition, plan
+                # D49 (4)), and the planner adds it.
                 "Scrap": ModuleCapabilityContainer(
                     Capability=Capability(semantic_id=f"{CSSX}#Scrap", supplemental_semantic_ids=[f"{LAB}Rejecting"]),
                     CapabilityRelations=ModuleCapabilityRelations(
@@ -344,8 +345,6 @@ class UnloadingStation(Station):
                         ConditionSet=ConditionSet(Pre=PreTerms(term={
                             "Term_00": condition(f"{LAB}HeldBy", subject_ref(OFFERED_CAPABILITIES, "Scrap", 1), "eq",
                                                  subject_ref(OFFERED_CAPABILITIES, "Scrap", 0), description="Unit held here"),
-                            "Term_01": condition(f"{LAB}FillResult", subject_ref(OFFERED_CAPABILITIES, "Scrap", 1), "eq",
-                                                 individual(f"{LAB}OutOfTolerance"), description="Fill out of tolerance"),
                         })),
                         EffectSet=EffectSet(End=EndTerms(term={
                             "Term_00": effect(f"{LAB}HeldBy", subject_ref(OFFERED_CAPABILITIES, "Scrap", 1), "clear",
