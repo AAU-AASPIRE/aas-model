@@ -188,31 +188,67 @@ class Station(Resource):
         return {"OccupiedBy": occupied_by()}
 
 
+def _closing(name: str, meaning: str, unit_text: str, pre: list, done: str, done_text: str,
+             seconds: float) -> ModuleCapabilityContainer:
+    """A station's closing step on the unit it holds (its Occupying took it off the shuttle): the conditions ``pre`` (each
+    (property, op, value, text) on the unit), then ``done`` true of the unit; a nominal duration in seconds. Subjects: the
+    station, the unit (a liquid product: what is read of it, LiquidProduct declares), the task it serves (D50)."""
+    unit = subject_ref(OFFERED_CAPABILITIES, name, 1)
+    terms = {"Term_00": condition(f"{LAB}HeldBy", unit, "eq", subject_ref(OFFERED_CAPABILITIES, name, 0),
+                                  description="Unit held here")}
+    for i, (prop, op, value, text) in enumerate(pre, start=1):
+        terms[f"Term_{i:02d}"] = condition(f"{LAB}{prop}", unit, op, value, description=text)
+    return ModuleCapabilityContainer(
+        Capability=Capability(semantic_id=f"{CSSX}#{name}", supplemental_semantic_ids=[meaning]),
+        CapabilityRelations=ModuleCapabilityRelations(
+            Subjects=Subjects(value=[SelfSubject(display_name={"en": "This station"}),
+                                     UnitSubject.of_type("LiquidProduct", display_name={"en": unit_text}),
+                                     OccupantSubject(display_name={"en": "Task served"})]),
+            ConditionSet=ConditionSet(Pre=PreTerms(term=terms)),
+            EffectSet=EffectSet(End=EndTerms(term={"Term_00": effect(
+                f"{LAB}{done}", unit, "assign", TermValue(value="true", value_type="xs:boolean"), description=done_text)})),
+            Duration=ExecutionDuration(Value=TermValue(value=str(seconds), value_type="xs:double")),   # nominal, s
+        ),
+    )
+
+
+def _boolean(value: bool) -> TermValue:
+    return TermValue(value=str(value).lower(), value_type="xs:boolean")
+
+
 class StopperingStation(Station):
+    """Presses a stopper into the filled unit it holds (the lab's Stoppering, whose vocabulary pre is a container with
+    content): the unit is stoppered. The Call is the instance's, whose Operation it is."""
     asset_type: str = f"{MODULE_TYPE}/StopperingStation"
     derived_from: str = f"{TYPE_AAS}StopperingStation"
     capability_description: ModuleCapabilityDescription = OperationalCapabilityDescription(
         id_short="CapabilityDescription",
         CapabilitySet={
             OFFERED_CAPABILITIES: ModuleCapabilitySet(CapabilityContainer={
-                "Stoppering": ModuleCapabilityContainer(Capability=Capability(
-                    semantic_id=f"{CSSX}#Stoppering", supplemental_semantic_ids=[f"{LAB}Stoppering"],
-                )),
+                "Stoppering": _closing(
+                    "Stoppering", f"{LAB}Stoppering", "Unit stoppered",
+                    [("ContentVolume", "gt", TermValue(value="0.0", value_type="xs:double"), "Unit filled"),
+                     ("Stoppered", "eq", _boolean(False), "Unit open")],
+                    "Stoppered", "Unit stoppered", 5.0),
             }),
         },
     )
 
 
 class CappingStation(Station):
+    """Crimps a cap onto the stoppered unit it holds (the lab's Capping, whose vocabulary pre is a stoppered container): the
+    unit is capped. The Call is the instance's, whose Operation it is."""
     asset_type: str = f"{MODULE_TYPE}/CappingStation"
     derived_from: str = f"{TYPE_AAS}CappingStation"
     capability_description: ModuleCapabilityDescription = OperationalCapabilityDescription(
         id_short="CapabilityDescription",
         CapabilitySet={
             OFFERED_CAPABILITIES: ModuleCapabilitySet(CapabilityContainer={
-                "Capping": ModuleCapabilityContainer(Capability=Capability(
-                    semantic_id=f"{CSSX}#Capping", supplemental_semantic_ids=[f"{LAB}Capping"],
-                )),
+                "Capping": _closing(
+                    "Capping", f"{LAB}Capping", "Unit capped",
+                    [("Stoppered", "eq", _boolean(True), "Unit stoppered"),
+                     ("Capped", "eq", _boolean(False), "Unit not capped")],
+                    "Capped", "Unit capped", 5.0),
             }),
         },
     )
