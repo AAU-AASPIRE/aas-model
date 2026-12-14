@@ -3,8 +3,10 @@
 An IDTA 02011 Hierarchical Structures submodel whose nodes are processes: the EntryNode is the unit's whole process, a
 Node a sub-process at any level. A node holds in its statements its sub-processes (``Node``), the Precedes between
 them (an AnnotatedRelationshipElement; with an Outcome and its Leaf, or a Condition, it is guarded), the Guards those
-name, its Composition (All or Alternatives), Repeat, OnlyIf, and for a leaf its RequiredCapability. Which resource runs a
-leaf is the Bindings submodel's; occupying and releasing a resource are leaves like any other (section 17.4).
+name, its Composition (All or Alternatives), Repeat, OnlyIf, and for a leaf its RequiredCapability and its Binding: the
+role that runs it, what its subjects are bound to and what its inputs are handed (section 17.5, plan D53). The EntryNode
+holds the Roles: one per resource the process needs, by the type its instances are derived from; which instance fills a
+role is decided per unit, outside the Process AAS. Occupying and releasing a resource are leaves like any other (17.4).
 
 Every element carries the template's semanticId and, as its supplemental semantic id, the concept of PPRL or CSS it
 stands for (``css:Process``, ``pprl:directlyPrecedes``, ``pprl:until``, ...). The projection (modreg) reads the graph
@@ -20,6 +22,7 @@ from pydantic import model_validator
 
 from aas_pydantic import (
     AnnotatedRelationshipElement, Key, ModelReference, Property, ReferenceElement, SubmodelElementCollection,
+    SubmodelElementList,
 )
 from aas_pydantic.submodel_templates.hierarchical_structures import (
     ArcheType, EntryNode, HierarchicalStructures, Node,
@@ -43,6 +46,12 @@ def node_ref(*path: str, submodel_id: str = PROCESS_STRUCTURE_SUBMODEL_ID) -> Mo
     """A reference to the node at ``path`` below the EntryNode (none: the EntryNode itself)."""
     return ModelReference(key=(Key(type_="Submodel", value=submodel_id), Key(type_="Entity", value="EntryNode"),
                                *(Key(type_="Entity", value=name) for name in path)))
+
+
+def role_ref(role: str, submodel_id: str = PROCESS_STRUCTURE_SUBMODEL_ID) -> ModelReference:
+    """A reference to the role ``role`` of the EntryNode's Roles."""
+    return ModelReference(key=(*node_ref(submodel_id=submodel_id).key, Key(type_="SubmodelElementCollection", value="Roles"),
+                               Key(type_="SubmodelElementCollection", value=role)))
 
 
 def guard_ref(*path: str, guard: str, submodel_id: str = PROCESS_STRUCTURE_SUBMODEL_ID) -> ModelReference:
@@ -200,6 +209,186 @@ class NodeRequiredCapability(ModuleCapabilityContainer):
     id_short: str = "RequiredCapability"
 
 
+# ── Roles and a leaf's binding (17.5, D53) ─────────────────────────────────────
+
+class RoleType(ReferenceElement):
+    id_short: str = "Type"
+    semantic_id: str = f"{BASE}/Role/Type/1/0"
+    supplemental_semantic_ids: List[str] = [f"{PPRL}roleType"]
+    description: str = "The type AAS the role's instances are derived from (derivedFrom); its candidates are the line's instances of it."
+
+
+class RoleInstance(ReferenceElement):
+    semantic_id: str = f"{BASE}/Role/Instance/1/0"
+    description: str = "An AAS (a model reference to it)."
+
+
+class RoleOnly(SubmodelElementList):
+    id_short: str = "Only"
+    semantic_id: str = f"{BASE}/Role/Only/1/0"
+    supplemental_semantic_ids: List[str] = [f"{PPRL}restrictedTo"]
+    description: str = "The instances the role is restricted to (e.g. those qualified for the product); without it, every instance of its Type."
+    type_value_list_element: str = "ReferenceElement"
+    order_relevant: bool = True
+    value: List[RoleInstance] = []
+
+
+class RoleReference(ReferenceElement):
+    semantic_id: str = f"{BASE}/Role/Reference/1/0"
+    description: str = "A role of the EntryNode's Roles."
+
+
+class RoleDistinctFrom(SubmodelElementList):
+    id_short: str = "DistinctFrom"
+    semantic_id: str = f"{BASE}/Role/DistinctFrom/1/0"
+    supplemental_semantic_ids: List[str] = [f"{PPRL}distinctFrom"]
+    description: str = "Roles that must be filled by other instances than this one."
+    type_value_list_element: str = "ReferenceElement"
+    order_relevant: bool = False
+    value: List[RoleReference] = []
+
+
+class Role(SubmodelElementCollection):
+    """A resource the process needs, as a type: every leaf that references it runs on the one instance that fills it for a
+    unit."""
+    id_short: str = "Role"
+    semantic_id: str = f"{BASE}/Role/1/0"
+    supplemental_semantic_ids: List[str] = [f"{PPRL}ResourceRole"]
+    description: str = "A resource the process needs: its type; filled per unit by one instance, which every leaf referencing it runs on."
+    Type: Optional[RoleType] = None
+    Only: Optional[RoleOnly] = None
+    DistinctFrom: Optional[RoleDistinctFrom] = None
+
+    @model_validator(mode="after")
+    def _type_or_only(self):
+        if self.Type is None and (self.Only is None or not self.Only.value):
+            raise ValueError(f"role {self.id_short}: a Type or the instances it is restricted to")
+        return self
+
+
+Role_t: TypeAlias = Role
+
+
+class Roles(SubmodelElementCollection):
+    id_short: str = "Roles"
+    semantic_id: str = f"{BASE}/Roles/1/0"
+    description: str = "The resources the process needs, one Role each."
+    Role: Dict[str, Role_t] = {}
+
+
+class BindingResource(ReferenceElement):
+    id_short: str = "Resource"
+    semantic_id: str = f"{BASE}/Binding/Resource/1/0"
+    supplemental_semantic_ids: List[str] = [f"{PPRL}executedByRole"]
+    description: str = "The role whose instance runs the leaf."
+
+
+class SubjectRole(ReferenceElement):
+    id_short: str = "Role"
+    semantic_id: str = f"{BASE}/Binding/Subject/Role/1/0"
+    description: str = "The role whose instance the subject is, or holds the element the subject is."
+
+
+class SubjectPath(Property):
+    id_short: str = "Path"
+    semantic_id: str = f"{BASE}/Binding/Subject/Path/1/0"
+    description: str = "The subject's element in the role's AAS: <submodel idShort>#<idShort path>; absent, the AAS itself."
+    value_type: str = "xs:string"
+
+
+class BoundSubject(SubmodelElementCollection):
+    semantic_id: str = f"{BASE}/Binding/Subject/1/0"
+    description: str = "What one run-time subject of the capability is bound to (idShort Subject_<nn>, nn its index in the capability's Subjects)."
+    Role: SubjectRole
+    Path: Optional[SubjectPath] = None
+
+
+class BoundSubjects(SubmodelElementCollection):
+    id_short: str = "Subjects"
+    semantic_id: str = f"{BASE}/Binding/Subjects/1/0"
+    description: str = "What the capability's run-time subjects are bound to; a fixed subject, a requirement and the unit are not listed."
+    Subject: Dict[str, BoundSubject] = {}
+
+
+class InputName(Property):
+    id_short: str = "Name"
+    semantic_id: str = f"{BASE}/Binding/Input/Name/1/0"
+    description: str = "The name of the Call's input."
+    value_type: str = "xs:string"
+
+
+class InputVariable(Property):
+    id_short: str = "Variable"
+    semantic_id: str = f"{BASE}/Binding/Input/Variable/1/0"
+    description: str = "The input itself in the resource's AAS: <submodel idShort>#<idShort path> of the Operation's variable."
+    value_type: str = "xs:string"
+
+
+class InputValue(Property):
+    id_short: str = "Value"
+    semantic_id: str = f"{BASE}/Binding/Input/Value/1/0"
+    description: str = "The constant the input takes (what the planner resolved), when no SourceElement is given."
+    value_type: str = "xs:string"
+
+
+class InputSource(ReferenceElement):
+    id_short: str = "SourceElement"
+    semantic_id: str = f"{BASE}/Binding/Input/SourceElement/1/0"
+    description: str = "The product's element whose value the input takes."
+
+
+class BoundInput(SubmodelElementCollection):
+    semantic_id: str = f"{BASE}/Binding/Input/1/0"
+    description: str = "What one input of the leaf's Call is handed."
+    Name: InputName
+    Variable: InputVariable
+    Value: Optional[InputValue] = None
+    SourceElement: Optional[InputSource] = None
+
+
+class BoundInputs(SubmodelElementCollection):
+    id_short: str = "Inputs"
+    semantic_id: str = f"{BASE}/Binding/Inputs/1/0"
+    description: str = "What the inputs of the leaf's Call are handed."
+    Input: Dict[str, BoundInput] = {}
+
+
+class NodeBinding(SubmodelElementCollection):
+    """Who runs a leaf and with what: its role, its subjects, its inputs (17.5)."""
+    id_short: str = "Binding"
+    semantic_id: str = f"{BASE}/Binding/1/0"
+    description: str = "Who runs the leaf (a role) and with what (its subjects, its inputs)."
+    Resource: BindingResource
+    Subjects: Optional[BoundSubjects] = None
+    Inputs: Optional[BoundInputs] = None
+
+
+def binding(role: str, subjects: Optional[dict] = None, inputs: Optional[list] = None,
+            submodel_id: str = PROCESS_STRUCTURE_SUBMODEL_ID) -> NodeBinding:
+    """A leaf's binding: run by ``role``; ``subjects`` index -> (role, path or None); ``inputs`` [(name, variable path,
+    value or a ModelReference to a product element)]."""
+    return NodeBinding(
+        Resource=BindingResource(value=role_ref(role, submodel_id)),
+        Subjects=BoundSubjects(Subject={f"Subject_{i:02d}": BoundSubject(
+            Role=SubjectRole(value=role_ref(r, submodel_id)), Path=SubjectPath(value=p) if p else None)
+            for i, (r, p) in sorted(subjects.items())}) if subjects else None,
+        Inputs=BoundInputs(Input={f"Input_{n:02d}": BoundInput(
+            Name=InputName(value=name), Variable=InputVariable(value=variable),
+            Value=InputValue(value=value) if isinstance(value, str) else None,
+            SourceElement=InputSource(value=value) if isinstance(value, ModelReference) else None)
+            for n, (name, variable, value) in enumerate(inputs)}) if inputs else None)
+
+
+def role(type_aas: Optional[str] = None, only: tuple = (), distinct_from: tuple = (),
+         submodel_id: str = PROCESS_STRUCTURE_SUBMODEL_ID) -> Role:
+    """A role of ``type_aas`` (an AAS id), restricted to ``only`` (AAS ids), other than the roles ``distinct_from``."""
+    shell = lambda i: ModelReference(key=(Key(type_="AssetAdministrationShell", value=i),))
+    return Role(Type=RoleType(value=shell(type_aas)) if type_aas else None,
+                Only=RoleOnly(value=[RoleInstance(value=shell(i)) for i in only]) if only else None,
+                DistinctFrom=RoleDistinctFrom(value=[RoleReference(value=role_ref(r, submodel_id)) for r in distinct_from])
+                if distinct_from else None)
+
+
 # A field may share its class's name.
 Precedes_t: TypeAlias = Precedes
 Guard_t: TypeAlias = Guard
@@ -209,6 +398,7 @@ Refines_t: TypeAlias = Refines
 OnlyIf_t: TypeAlias = OnlyIf
 Repeat_t: TypeAlias = Repeat
 Until_t: TypeAlias = Until
+Roles_t: TypeAlias = Roles
 
 
 # ── Nodes ─────────────────────────────────────────────────────────────────────
@@ -226,13 +416,14 @@ class ProcessNode(Node):
     ProcessType: Optional[ProcessType_t] = None
     Refines: Optional[Refines_t] = None
     RequiredCapability: Optional[NodeRequiredCapability] = None
+    Binding: Optional[NodeBinding] = None
     OnlyIf: Optional[OnlyIf_t] = None
     Repeat: Optional[Repeat_t] = None
 
     @model_validator(mode="after")
     def _composite_or_leaf(self):
-        if self.Node and self.RequiredCapability is not None:
-            raise ValueError(f"node {self.id_short}: a composite requires no capability (graph.leaf)")
+        if self.Node and (self.RequiredCapability is not None or self.Binding is not None):
+            raise ValueError(f"node {self.id_short}: a composite requires no capability and has no binding (graph.leaf)")
         return self
 
 
@@ -245,6 +436,7 @@ class ProcessEntryNode(EntryNode):
     Composition: Optional[Composition_t] = None
     ProcessType: Optional[ProcessType_t] = None
     Refines: Optional[Refines_t] = None
+    Roles: Optional[Roles_t] = None
 
 
 class ProcessStructure(HierarchicalStructures):

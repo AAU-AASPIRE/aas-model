@@ -1448,59 +1448,61 @@ def g_unit_in(aas: str, *path: str) -> ModelReference:
                                Key(type_=SML, value="Subjects"), Key(type_="ReferenceElement", value="0")))
 
 
-def g_process(name: str, nodes: dict, bound: dict, **entry) -> list:
-    """The fixture's Process AAS: ``nodes`` below its EntryNode, ``bound`` each leaf's path (a tuple) to an AAS id, to
-    the path of the leaf whose resource runs it, or to a list of candidate AAS ids (an open binding); or to a dict of ``by`` (one
-    of those), ``subjects`` (a ModelReference or None per subject of the capability) and ``inputs`` ((name, value,
-    ModelReference of the input) each)."""
+def g_process(name: str, nodes: dict, bound: dict, roles: dict, **entry) -> list:
+    """The fixture's Process AAS (D53): ``nodes`` below its EntryNode, ``roles`` its roles (name -> (type AAS id or None,
+    the instances it is restricted to)), ``bound`` each leaf's path (a tuple) to the role that runs it, or to a dict of
+    ``by`` (that role), ``subjects`` (index -> (role, path or None)) and ``inputs`` ((name, variable path, value) each)."""
     aas = aas_id(name)
-    steps = {}
+    sid = g_structure_id(aas)
+
+    def _bound(node, path, by, more):
+        if len(path) == 1:
+            return node.model_copy(update={"Binding": ps.binding(by, submodel_id=sid, **more)})
+        inner = dict(node.Node)
+        inner[path[1]] = _bound(inner[path[1]], path[1:], by, more)
+        return node.model_copy(update={"Node": inner})
+
     for path, by in bound.items():
         more = {}
         if isinstance(by, dict):
-            if by.get("subjects"):
-                more["Subjects"] = pb.BoundSubjects(Subject={f"Subject_{i:02d}": pb.BoundSubject(value=s)
-                                                        for i, s in enumerate(by["subjects"]) if s is not None})
-            if by.get("inputs"):
-                more["Bindings"] = pb.InputBindings(Binding={f"Binding_{i:02d}": pb.InputBinding(
-                    Name=pb.Name(value=n), Value=pb.Value(value=v), InputReference=pb.InputReference(value=r))
-                    for i, (n, v, r) in enumerate(by["inputs"])})
+            more = {"subjects": by.get("subjects"), "inputs": by.get("inputs")}
             by = by["by"]
-        how = ({"Candidates": pb.Candidates(value=[pb.CandidatesItem(value=g_shell(x)) for x in by])} if isinstance(by, list)
-               else {"Resource": pb.Resource(value=g_node(aas, *by) if isinstance(by, tuple) else g_shell(by))})
-        how.update(more)
-        steps[path[-1]] = pb.ProcessStepBinding(
-            NodeId=pb.NodeId(value=path[-1]), Step=pb.BoundStep(value=g_node(aas, *path)),
-            ExecutionMode=pb.ExecutionMode(value="station"), **how)
+        nodes[path[0]] = _bound(nodes[path[0]], path, by, more)
     return [ProcessAAS(
         id_short=name.replace("-", "_"), id=aas,
         process_information=ppi.ProcessInformation(
             id_short="ProcessInformation", Product=ppi.Product(), Line=ppi.Line(), Recipe=ppi.Recipe(),
             RecipeRevision=ppi.RecipeRevision(value="0"), Status=ppi.Status(value="Draft")),
-        bindings=pb.ProcessBindings(id_short="Bindings", StepBinding=steps),
         validation=pv.Validation(id_short="Validation", Result=pv.Result(value=""), CheckedBy=pv.CheckedBy(value="")),
         process_structure=ps.ProcessStructure(
-            id=g_structure_id(aas), EntryNode=ps.ProcessEntryNode(global_asset_id=f"{aas}/asset", Node=nodes, **entry)))]
+            id=sid, EntryNode=ps.ProcessEntryNode(
+                global_asset_id=f"{aas}/asset", Node=nodes,
+                Roles=ps.Roles(Role={r: ps.role(t, only, submodel_id=sid) for r, (t, only) in roles.items()}) if roles else None,
+                **entry)))]
 
 
 def g_resource(name: str, role: str) -> str:
     return aas_id(name, role)
 
 
+def g_type(name: str, kind: str) -> str:
+    """A type AAS of the fixture (named, not in it)."""
+    return aas_id(name, f"types/{kind}")
+
+
 @fixture("g01-occupancy-and-outcome-guards")
 def g01(name):
-    """Occupying and Releasing as leaves (17.4): an open Occupying takes a shuttle, the moves run on the one it took; the
-    module occupied beside the move and released after Fill; Fill's outcome guards the moves after it."""
-    shuttles = [g_resource(name, "shuttle1"), g_resource(name, "shuttle2")]
-    module = g_resource(name, "module")
-    shuttle = ("OccupyShuttle",)
+    """Occupying and Releasing as leaves (17.4): Occupying takes a shuttle (the role Shuttle, by type), the moves run on the
+    one it took; the module occupied beside the move and released after Fill; Fill's outcome guards the moves after it."""
+    shuttle, module = "Shuttle", "Module"
     nodes = {"OccupyShuttle": g_leaf(lab("Occupying")), "ToModule": g_leaf(lab("Transporting")),
              "OccupyModule": g_leaf(lab("Occupying")), "Fill": g_leaf(lab("Filling")),
              "ReleaseModule": g_leaf(lab("Releasing")), "ToGood": g_leaf(lab("Transporting")),
              "ToBad": g_leaf(lab("Transporting"))}
     return g_process(name, nodes, {
-        shuttle: shuttles, ("ToModule",): shuttle, ("OccupyModule",): module, ("Fill",): module,
+        ("OccupyShuttle",): shuttle, ("ToModule",): shuttle, ("OccupyModule",): module, ("Fill",): module,
         ("ReleaseModule",): module, ("ToGood",): shuttle, ("ToBad",): shuttle},
+        {shuttle: (g_type(name, "Shuttle"), ()), module: (None, (g_resource(name, "module"),))},
         Precedes={"OccupyShuttle_ToModule": ps.precedes((), "OccupyShuttle", "ToModule"),
                   "ToModule_Fill": ps.precedes((), "ToModule", "Fill"),
                   "OccupyModule_Fill": ps.precedes((), "OccupyModule", "Fill"),
@@ -1511,12 +1513,13 @@ def g01(name):
 
 @fixture("g02-condition-guard")
 def g02(name):
-    station = g_resource(name, "station")
+    station = "Station"
     aas = aas_id(name)
     heavy = ps.Guard(Subjects=Subjects(value=[unit("Unit")]), term=terms([
         condition("Heavy enough", FILL_WEIGHT, g_unit_in(aas, "@Heavy"), "geq", number(2.0))]))
     return g_process(name, {"Weigh": g_leaf(lab("Weighing")), "Pass": g_leaf(lab("Unloading")), "Log": g_leaf(lab("Unloading"))},
                      {("Weigh",): station, ("Pass",): station, ("Log",): station},
+                     {station: (g_type(name, "Station"), ())},
                      Guard={"Heavy": heavy},
                      Precedes={"Weigh_Pass": ps.precedes((), "Weigh", "Pass", condition="Heavy"),
                                "Weigh_Log": ps.precedes((), "Weigh", "Log")})
@@ -1524,18 +1527,17 @@ def g02(name):
 
 @fixture("g03-repeat-until")
 def g03(name):
-    pump = g_resource(name, "pump")
     aas = aas_id(name)
     until = ps.Until(Subjects=Subjects(value=[unit("Unit")]), term=terms([
         condition("Full", FILL_WEIGHT, g_unit_in(aas, "Dose", "@Repeat", "@Until"), "geq", number(2.0))]))
     dose = ps.ProcessNode(Node={"Dispense": g_leaf(lab("Dosing"))},
                           Repeat=ps.Repeat(Count=ps.RepeatCount(value="3"), Until=until))
-    return g_process(name, {"Dose": dose}, {("Dose", "Dispense"): pump})
+    return g_process(name, {"Dose": dose}, {("Dose", "Dispense"): "Pump"}, {"Pump": (g_type(name, "Pump"), ())})
 
 
 @fixture("g04-alternatives-and-only-if")
 def g04(name):
-    stopper, capper, camera = (g_resource(name, r) for r in ("stopperer", "capper", "camera"))
+    stopper, capper, camera = "Stopperer", "Capper", "Camera"
     aas = aas_id(name)
     parameter = ModelReference(key=(sm_key(aas_id(name, "product"), "ProcessParameters"), smc("Parameters"),
                                     Key(type_="Property", value="InspectionRequired")))
@@ -1545,29 +1547,29 @@ def g04(name):
                                                           Equals=ps.OnlyIfEquals(value="true")))
     return g_process(name, {"Close": close, "Inspect": inspect},
                      {("Close", "Stopper"): stopper, ("Close", "Cap"): capper, ("Inspect",): camera},
+                     {r: (g_type(name, r), ()) for r in (stopper, capper, camera)},
                      Precedes={"Close_Inspect": ps.precedes((), "Close", "Inspect")})
 
 
 @fixture("g05-open-binding")
 def g05(name):
-    """A move with an open binding: either shuttle may run it, chosen at run time (17.5); its second subject bound to the
-    station's place, its X the value the planner resolved."""
-    shuttles = [g_resource(name, "shuttle1"), g_resource(name, "shuttle2")]
-    station = g_resource(name, "station")
-    place = ModelReference(key=(sm_key(station, "Coordinates"), smc("Unload")))
-    x = ModelReference(key=(sm_key(shuttles[0], "Skills"), smc("MoveToPosition"), smc("Start"),
-                            Key(type_="Operation", value="Start"), Key(type_="Property", value="X")))
+    """A move run by either of two shuttles, chosen per unit (the role Shuttle restricted to them, 17.5); its second subject
+    the station's place (an element of the Station role's AAS), its X the value the planner resolved."""
+    shuttles = (g_resource(name, "shuttle1"), g_resource(name, "shuttle2"))
     return g_process(name, {"Move": g_leaf(lab("Transporting")), "Unload": g_leaf(lab("Unloading"))},
-                     {("Move",): {"by": shuttles, "subjects": [None, place, None], "inputs": [("X", "0.36", x)]},
-                      ("Unload",): station},
+                     {("Move",): {"by": "Shuttle", "subjects": {1: ("Station", "Coordinates#Unload")},
+                                  "inputs": [("X", "Skills#MoveToPosition.Start.Start.X", "0.36")]},
+                      ("Unload",): "Station"},
+                     {"Shuttle": (g_type(name, "Shuttle"), shuttles), "Station": (g_type(name, "Station"), ())},
                      Precedes={"Move_Unload": ps.precedes((), "Move", "Unload")})
 
 
 def g_two(name, a=None, b=None, bound=True, **entry):
     """Two leaves a and b at one station (the base of the invalid graphs)."""
-    station = g_resource(name, "station")
+    station = "Station"
     nodes = {"A": a or g_leaf(lab("Filling")), "B": b or g_leaf(lab("Unloading"))}
-    return g_process(name, nodes, {("A",): station, ("B",): station} if bound else {("A",): station}, **entry)
+    bound_ = {("A",): station, ("B",): station} if bound else {("A",): station}
+    return g_process(name, nodes, bound_, {station: (g_type(name, "Station"), ())}, **entry)
 
 
 @fixture("g11-graph-leaf")
@@ -1577,9 +1579,9 @@ def g11(name):
 
 @fixture("g12-graph-precedes-siblings")
 def g12(name):
-    station = g_resource(name, "station")
+    station = "Station"
     return g_process(name, {"A": ps.ProcessNode(Node={"Inner": g_leaf(lab("Filling"))}), "B": g_leaf(lab("Unloading"))},
-                     {("A", "Inner"): station, ("B",): station},
+                     {("A", "Inner"): station, ("B",): station}, {station: (g_type(name, "Station"), ())},
                      Precedes={"Inner_B": ps.Precedes(first=g_node(aas_id(name), "A", "Inner"), second=g_node(aas_id(name), "B"))})
 
 
@@ -1600,11 +1602,12 @@ def g15(name):
 
 @fixture("g16-graph-alternatives")
 def g16(name):
-    station = g_resource(name, "station")
+    station = "Station"
     either = ps.ProcessNode(Composition=ps.Composition(value="Alternatives"),
                             Node={"A": g_leaf(lab("Stoppering")), "B": g_leaf(lab("Capping"))},
                             Precedes={"A_B": ps.precedes(("Either",), "A", "B")})
-    return g_process(name, {"Either": either}, {("Either", "A"): station, ("Either", "B"): station})
+    return g_process(name, {"Either": either}, {("Either", "A"): station, ("Either", "B"): station},
+                     {station: (g_type(name, "Station"), ())})
 
 
 @fixture("g17-graph-binding")
@@ -1614,10 +1617,9 @@ def g17(name):
 
 @fixture("g18-graph-binding-reference")
 def g18(name):
-    """B runs on the resource of a node that is no leaf (17.5)."""
-    station = g_resource(name, "station")
+    """B runs on a role the EntryNode does not have (17.5)."""
     return g_process(name, {"Group": ps.ProcessNode(Node={"A": g_leaf(lab("Filling"))}), "B": g_leaf(lab("Unloading"))},
-                     {("Group", "A"): station, ("B",): ("Group",)})
+                     {("Group", "A"): "Station", ("B",): "Group"}, {"Station": (g_type(name, "Station"), ())})
 
 
 def environment(aases) -> str:

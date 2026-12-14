@@ -21,7 +21,7 @@ def test_the_vials_process_has_a_node_per_step_in_order_each_refining_it():
         ("Filling", "Stoppering"), ("Stoppering", "Capping"), ("Capping", "Inspection")]
     assert [k.value for k in entry.Refines.value.key] == [sequence]
     assert process.process_information.Product.value.key[0].value == AAS_ID
-    assert process.bindings.StepBinding == {}                       # the planner binds the leaves it adds
+    assert process.bindings is None and entry.Roles is None          # the planner binds the leaves it adds (D53)
 
 
 def test_steps_side_by_side_are_refused_for_now():

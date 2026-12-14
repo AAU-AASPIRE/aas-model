@@ -15,7 +15,7 @@ from aas_pydantic import Key, ModelReference
 
 from aas_model.constants import BASE_URL
 from aas_model.process_template import Process
-from aas_model.submodel_templates.process import bindings as b, process_information as pi, validation as v
+from aas_model.submodel_templates.process import process_information as pi, validation as v
 from aas_model.submodel_templates.process_structure import (
     NodeRequiredCapability, ProcessEntryNode, ProcessNode, ProcessStructure, Refines, precedes,
     PROCESS_STRUCTURE_SUBMODEL_ID,
@@ -102,7 +102,6 @@ def process_from_product(product, line_id: str) -> Process:
         process_information=pi.ProcessInformation(
             id_short="ProcessInformation", Product=pi.Product(value=_shell(product.id)), Line=pi.Line(value=_shell(line_id)),
             Recipe=pi.Recipe(), RecipeRevision=pi.RecipeRevision(value="0"), Status=pi.Status(value="Draft")),
-        bindings=b.ProcessBindings(id_short="Bindings", StepBinding={}),
         validation=v.Validation(id_short="Validation", Result=v.Result(value=""), CheckedBy=v.CheckedBy(value="")),
         process_structure=ProcessStructure(
             id=PROCESS_STRUCTURE_SUBMODEL_ID.replace("{aas_id}", aas_id),

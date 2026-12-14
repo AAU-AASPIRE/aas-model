@@ -1,5 +1,11 @@
 # The execution model: specification
 
+> **Draft 17, 14 Dec 2026** puts a leaf's binding into the leaf and its resources into **roles** (17.5, plan D53): a leaf's
+> `Binding` names a role of the EntryNode's `Roles` and its subjects and inputs (a subject inside a resource as a role and an
+> idShort path); a role is a type (`derivedFrom`), optionally restricted to instances and distinct from other roles; its
+> candidates are asked of the line, never written. The Bindings submodel, NodeId, ExecutionMode, Skill, Candidates and a
+> Resource naming another leaf are gone from a Process AAS with a ProcessStructure.
+>
 > **Draft 16, 14 Dec 2026** makes the occupant of a resource the **task** (plan D50, vocabulary 0.21): a run of a process
 > graph, named under its Process AAS (`<process AAS id>/tasks/<uuid>`), a run-time subject of its own (`OccupantSubject`,
 > standing for `lab:Task`, 4). `OccupiedBy` holds it, Occupying, Releasing and the implied Invariant name it (17.4), and the
@@ -1229,8 +1235,8 @@ these paths unique across its AASs (a reader of a whole line keys by AAS id and 
 
 ## 17. The process graph (draft 12; plan D41, D42, D44 to D46)
 
-What a unit goes through is a graph in its Process AAS: AProSO's process map (the ProcessStructure submodel) with its
-CapabilityBindings (D41). Every planner writes it (pddl-planner's PDDL and FOND exporters, an engineer in the web UI, the Bill
+What a unit goes through is a graph in its Process AAS: AProSO's process map (the ProcessStructure submodel), each leaf
+with its binding and the EntryNode with the roles the bindings name (D41, D53). Every planner writes it (pddl-planner's PDDL and FOND exporters, an engineer in the web UI, the Bill
 of Process where it says everything) and every executor reads it: the BT_Controller compiles it into its own tree, the agents
 of AAS-MAS walk it. This section says what the graph means, so that the two executors do the same thing with it. The AAS
 form of the new elements is ontologies' (4.14 step 2) and aas-model's (step 3); the names here are the meaning's.
@@ -1337,21 +1343,26 @@ which needs `HeldBy(unit) ≠ shuttle` (4.14 step 4), may run while the station 
   where their graphs take the same resources in different orders. Nothing checks this yet, within one process or across
   processes on one line (18).
 
-### 17.5 Bindings
+### 17.5 Bindings and roles (D53)
 
-A leaf's binding (CapabilityBindings) is **bound** (a Resource), **open** (Candidates only: the step binding's
-`Candidates` list, in order of preference) or **another leaf's** (its Resource references a leaf of the ProcessStructure: the
-leaf runs on the resource that one runs on, such as the shuttle an open Occupying took).
-A binding also says **with what** the leaf runs, as the plan chose it: its `Subjects`, in the order of the capability's
-Subjects, each what that subject is bound to (an AAS, an element such as the place a move goes to, or a leaf whose
-resource it is), empty for a fixed subject, a requirement and the unit (the capability and the instance fix
-those); and, in its input `Bindings`, the values the planner resolved of the Call (D40: an operand the executor cannot
-evaluate, such as Filling's NestPosition), each a `Value` for the input its `InputReference` names. An open binding is filled by a decider: the Schedule (D44), the
-bidding of the agents, or, with neither, the executor when the leaf becomes ready: the candidate that already holds the
-unit (`HeldBy`, the shuttle it was admitted on), else the first free one. Every leaf that references the leaf then runs on
-the same resource. A leaf runs only bound [`graph.binding`: every leaf has one of the three, and a referenced leaf is
-another leaf of the graph that comes before it in the order (a Precedes path between them or between nodes that contain
-them), so that its resource is chosen by the time the leaf runs].
+A leaf's **binding** is its `Binding` element, beside its RequiredCapability: its `Resource` references a **role** of the
+EntryNode's `Roles`, and the leaf runs on the instance that fills that role for the unit. A binding also says **with what**
+the leaf runs, as the plan chose it: its `Subjects`, one `Subject_<nn>` per run-time subject of the capability (nn its index
+in the capability's Subjects), each a `Role` and, where the subject is an element of that role's AAS (the place a move
+goes to), its `Path` (`<submodel idShort>#<idShort path>`); a fixed subject, a requirement and the unit are not listed (the
+capability and the instance fix those). Its `Inputs` hold the values the planner resolved of the Call (D40: an operand the
+executor cannot evaluate, such as Filling's NestPosition), each `Name`, `Variable` (the Operation's variable, a path in the
+resource's AAS) and a `Value` or a `SourceElement` (the product's element whose value it takes).
+
+A **role** (`Role`) is a resource the process needs, by type: its `Type` references the type AAS its instances are
+derived from, `Only` (optional) the instances it is restricted to, `DistinctFrom` (optional) the roles that must be other
+instances. Every leaf and subject that references one role runs on, or is, the same instance. A role's **candidates** are
+the line's instances whose `derivedFrom` is its Type (or a subtype), that offer every capability its leaves require, within
+Only, and usable: asked when a decider needs them, never written into the Process AAS. Which candidate fills a role per unit
+is decided by the Schedule (D44; the order's AAS records it, D51, D53 (5)), the bidding of the agents, or, with neither,
+the executor when the role's first leaf becomes ready: the candidate that already holds the unit (`HeldBy`, the shuttle it
+was admitted on), else the first free one; it then fills the role for the rest of the unit. A leaf runs only bound
+[`graph.binding`: every leaf has a Binding whose Resource, and every Subject's Role, is a role of its EntryNode].
 
 ### 17.6 Failure and outcomes
 
@@ -1369,20 +1380,20 @@ D35). `Rejecting` stands for any reaction to a vial out of tolerance; the exampl
 
 ```
 EntryNode  Fill a vial                                    Refines Vial2mL's Bill of Process
-├─ a  OccupyShuttle      Occupying                        open: Candidates the line's shuttles
-├─ b  MoveToModule       MoveToPosition (to the module)   binding: a's resource
-├─ c  OccupyModule       Occupying                        FillingModuleAAS
-├─ d  Filling            Filling                          FillingModuleAAS
-├─ e  ReleaseModule      Releasing                        FillingModuleAAS
-├─ f  MoveToUnloading    MoveToPosition (to unloading)    binding: a's resource
-├─ g  OccupyUnloading    Occupying                        UnloadingStationAAS (takes custody)
-├─ h  Unloading          Unloading                        UnloadingStationAAS (the unit leaves the line)
-├─ i  ReleaseUnloading   Releasing                        UnloadingStationAAS
-├─ j  MoveToRejection    MoveToPosition (to rejection)    binding: a's resource
-├─ k  OccupyRejection    Occupying                        RejectionStationAAS (takes custody)
-├─ l  Rejecting          Rejecting                        RejectionStationAAS
-├─ m  ReleaseRejection   Releasing                        RejectionStationAAS
-└─ n  ReleaseShuttle     Releasing                        binding: a's resource
+├─ a  OccupyShuttle      Occupying                        role Shuttle (any planar shuttle)
+├─ b  MoveToModule       MoveToPosition (to the module)   role Shuttle
+├─ c  OccupyModule       Occupying                        role FillingModule (a module offering Filling)
+├─ d  Filling            Filling                          role FillingModule
+├─ e  ReleaseModule      Releasing                        role FillingModule
+├─ f  MoveToUnloading    MoveToPosition (to unloading)    role Shuttle
+├─ g  OccupyUnloading    Occupying                        role UnloadingStation (takes custody)
+├─ h  Unloading          Unloading                        role UnloadingStation (the unit leaves the line)
+├─ i  ReleaseUnloading   Releasing                        role UnloadingStation
+├─ j  MoveToRejection    MoveToPosition (to rejection)    role Shuttle
+├─ k  OccupyRejection    Occupying                        role RejectionStation (takes custody)
+├─ l  Rejecting          Rejecting                        role RejectionStation
+├─ m  ReleaseRejection   Releasing                        role RejectionStation
+└─ n  ReleaseShuttle     Releasing                        role Shuttle
    Precedes  a → b · b → d · c → d · d → e
              d → f  When Filling: InTolerance · f → g · g → h · h → i · g → n
              d → j  When Filling: OutOfTolerance · j → k · k → l · l → m · k → n
@@ -1421,19 +1432,18 @@ The validator of the graph (4.14 step 5) reports these with section 11's codes, 
 | `graph.guard-condition` | error | a condition guard is a valid ConditionSet (section 11's rules), its Subjects the unit or leaves' resources | 17.1 |
 | `graph.until` | warning | a Repeat's Until can be changed by an effect of a leaf in its body | 17.3 |
 | `graph.alternatives` | error | an Alternatives node has two or more children and no Precedes among them; no guard chooses among them | 17.1, 17.3 |
-| `graph.binding` | error | every leaf is bound, open with Candidates, or bound to the resource of a leaf before it | 17.5 |
+| `graph.binding` | error | every leaf has a Binding whose Resource, and every Subject's Role, is a role of its EntryNode | 17.5 |
 
 The graph's reader reports the rules the graph alone decides: `graph.leaf`, `graph.precedes-siblings`, `graph.cycle`,
 `graph.guard-outcome` (the leaf is the first node or inside it), `graph.guard-condition` (the Guard is one of the node
 holding the edge, its terms valid), `graph.alternatives` and `graph.binding`. The rest needs the resources' capabilities (an Outcome the
 bound capability has, an Until an effect can change) and is checked beside the reader. With the resources: an Outcome guard's
-Outcome must be one of a OneOf of the leaf's capability on every resource that may run it (its Resource, the referenced leaf's,
-or each Candidate); an Until must share a property with an effect (Start, During, End, an Outcome's) of a capability bound
+Outcome must be one of a OneOf of the leaf's capability on every resource that may run it (each candidate of its role); an Until must share a property with an effect (Start, During, End, an Outcome's) of a capability bound
 to a leaf of the body. A leaf whose resource or capability is not read is not judged.
 
 ### 17.9 The canonical reading of the graph (fixtures, group G)
 
-What a reader must read from a ProcessStructure and the Bindings of its AAS, in the manner of section 15: idShort paths
+What a reader must read from a ProcessStructure, its roles and its leaves' bindings, in the manner of section 15: idShort paths
 from the submodel, IRIs with their prefixes, keys absent where they do not apply, findings as section 15 has them.
 
 ```json
@@ -1454,13 +1464,14 @@ from the submodel, IRIs with their prefixes, keys absent where they do not apply
         },
         "ProcessStructure/EntryNode/OccupyShuttle": {
           "kind": "leaf", "capability": "lab:Occupying",
-          "binding": {"candidates": ["https://…/shuttle1", "https://…/shuttle2"]}
+          "binding": {"role": "Shuttle"}
         },
         "ProcessStructure/EntryNode/ToModule": {
           "kind": "leaf", "capability": "lab:Transporting",
-          "binding": {"resourceOf": "ProcessStructure/EntryNode/OccupyShuttle"}
+          "binding": {"role": "Shuttle"}
         }
-      }
+      },
+      "roles": {"Module": {"only": ["https://…/module"]}, "Shuttle": {"type": "https://…/types/Shuttle"}}
     }
   },
   "findings": []
@@ -1475,10 +1486,11 @@ from the submodel, IRIs with their prefixes, keys absent where they do not apply
   capability's subjects and condition terms (section 15); `composition` `"alternatives"` only for Alternatives (All is the
   default and absent); `repeat` with `count`, `countFrom`
   (an identity, section 13) and `until` (as a Guard), each only where given; `onlyIf` `{"parameter": identity, "equals":
-  text}`; `capability` the meaning of a leaf's required capability; `binding` of a leaf `{"resource": AAS id}`,
-  `{"resourceOf": path}` (the leaf whose resource it runs on) or `{"candidates": [AAS ids]}`, with `subjects` (the subject's index in the
-  capability, as text, to what it is bound to: an AAS id or an identity) and `inputs` (`name`, `input` the identity of the
-  Operation's variable, and `value` or `source`, an identity) where the binding has them; `refines` an identity,
+  text}`; `capability` the meaning of a leaf's required capability; `binding` of a leaf `{"role": name}`, with `subjects` (the
+  subject's index in the capability, as text, to `{"role": name}` and its `path` where it is an element) and `inputs`
+  (`name`, `variable` the path of the Operation's variable, and `value` or `source`, an identity) where the binding has
+  them; **roles** of a graph keyed by name, each with `type` (an AAS id), `only` (AAS ids) and `distinctFrom` (names, sorted)
+  where given; `refines` an identity,
   `processType` an IRI.
 - **Invalid** fixtures (`g1n-graph-<code>`) hold `{"findings": [one finding]}` with a code of 17.8.
 

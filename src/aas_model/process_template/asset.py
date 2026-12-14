@@ -35,7 +35,7 @@ class Process(AAS):
     asset_type: str = PROCESS_ASSET_TYPE
     derived_from: str = f"{TYPE_AAS}Process"
     process_information: ProcessInformation
-    bindings: ProcessBindings
+    bindings: Optional[ProcessBindings] = None      # the recipe-bound processes of before D41 only (D53)
     validation: Validation
     # The graph a unit goes through (execution model, section 17); a process bound step by step to a recipe has none.
     process_structure: Optional[ProcessStructure] = None

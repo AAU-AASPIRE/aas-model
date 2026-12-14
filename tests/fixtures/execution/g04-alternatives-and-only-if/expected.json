@@ -29,14 +29,14 @@
           "kind": "leaf",
           "capability": "lab:Capping",
           "binding": {
-            "resource": "https://smartproductionlab.aau.dk/aas/fixtures/g04-alternatives-and-only-if/capper"
+            "role": "Capper"
           }
         },
         "ProcessStructure/EntryNode/Close/Stopper": {
           "kind": "leaf",
           "capability": "lab:Stoppering",
           "binding": {
-            "resource": "https://smartproductionlab.aau.dk/aas/fixtures/g04-alternatives-and-only-if/stopperer"
+            "role": "Stopperer"
           }
         },
         "ProcessStructure/EntryNode/Inspect": {
@@ -47,8 +47,19 @@
           },
           "capability": "lab:Inspection",
           "binding": {
-            "resource": "https://smartproductionlab.aau.dk/aas/fixtures/g04-alternatives-and-only-if/camera"
+            "role": "Camera"
           }
+        }
+      },
+      "roles": {
+        "Camera": {
+          "type": "https://smartproductionlab.aau.dk/aas/fixtures/g04-alternatives-and-only-if/types/Camera"
+        },
+        "Capper": {
+          "type": "https://smartproductionlab.aau.dk/aas/fixtures/g04-alternatives-and-only-if/types/Capper"
+        },
+        "Stopperer": {
+          "type": "https://smartproductionlab.aau.dk/aas/fixtures/g04-alternatives-and-only-if/types/Stopperer"
         }
       }
     }

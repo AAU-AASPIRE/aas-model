@@ -50,53 +50,60 @@
           "kind": "leaf",
           "capability": "lab:Filling",
           "binding": {
-            "resource": "https://smartproductionlab.aau.dk/aas/fixtures/g01-occupancy-and-outcome-guards/module"
+            "role": "Module"
           }
         },
         "ProcessStructure/EntryNode/OccupyModule": {
           "kind": "leaf",
           "capability": "lab:Occupying",
           "binding": {
-            "resource": "https://smartproductionlab.aau.dk/aas/fixtures/g01-occupancy-and-outcome-guards/module"
+            "role": "Module"
           }
         },
         "ProcessStructure/EntryNode/OccupyShuttle": {
           "kind": "leaf",
           "capability": "lab:Occupying",
           "binding": {
-            "candidates": [
-              "https://smartproductionlab.aau.dk/aas/fixtures/g01-occupancy-and-outcome-guards/shuttle1",
-              "https://smartproductionlab.aau.dk/aas/fixtures/g01-occupancy-and-outcome-guards/shuttle2"
-            ]
+            "role": "Shuttle"
           }
         },
         "ProcessStructure/EntryNode/ReleaseModule": {
           "kind": "leaf",
           "capability": "lab:Releasing",
           "binding": {
-            "resource": "https://smartproductionlab.aau.dk/aas/fixtures/g01-occupancy-and-outcome-guards/module"
+            "role": "Module"
           }
         },
         "ProcessStructure/EntryNode/ToBad": {
           "kind": "leaf",
           "capability": "lab:Transporting",
           "binding": {
-            "resourceOf": "ProcessStructure/EntryNode/OccupyShuttle"
+            "role": "Shuttle"
           }
         },
         "ProcessStructure/EntryNode/ToGood": {
           "kind": "leaf",
           "capability": "lab:Transporting",
           "binding": {
-            "resourceOf": "ProcessStructure/EntryNode/OccupyShuttle"
+            "role": "Shuttle"
           }
         },
         "ProcessStructure/EntryNode/ToModule": {
           "kind": "leaf",
           "capability": "lab:Transporting",
           "binding": {
-            "resourceOf": "ProcessStructure/EntryNode/OccupyShuttle"
+            "role": "Shuttle"
           }
+        }
+      },
+      "roles": {
+        "Module": {
+          "only": [
+            "https://smartproductionlab.aau.dk/aas/fixtures/g01-occupancy-and-outcome-guards/module"
+          ]
+        },
+        "Shuttle": {
+          "type": "https://smartproductionlab.aau.dk/aas/fixtures/g01-occupancy-and-outcome-guards/types/Shuttle"
         }
       }
     }

@@ -57,22 +57,27 @@
           "kind": "leaf",
           "capability": "lab:Unloading",
           "binding": {
-            "resource": "https://smartproductionlab.aau.dk/aas/fixtures/g02-condition-guard/station"
+            "role": "Station"
           }
         },
         "ProcessStructure/EntryNode/Pass": {
           "kind": "leaf",
           "capability": "lab:Unloading",
           "binding": {
-            "resource": "https://smartproductionlab.aau.dk/aas/fixtures/g02-condition-guard/station"
+            "role": "Station"
           }
         },
         "ProcessStructure/EntryNode/Weigh": {
           "kind": "leaf",
           "capability": "lab:Weighing",
           "binding": {
-            "resource": "https://smartproductionlab.aau.dk/aas/fixtures/g02-condition-guard/station"
+            "role": "Station"
           }
+        }
+      },
+      "roles": {
+        "Station": {
+          "type": "https://smartproductionlab.aau.dk/aas/fixtures/g02-condition-guard/types/Station"
         }
       }
     }

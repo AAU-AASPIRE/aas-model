@@ -51,8 +51,13 @@
           "kind": "leaf",
           "capability": "lab:Dosing",
           "binding": {
-            "resource": "https://smartproductionlab.aau.dk/aas/fixtures/g03-repeat-until/pump"
+            "role": "Pump"
           }
+        }
+      },
+      "roles": {
+        "Pump": {
+          "type": "https://smartproductionlab.aau.dk/aas/fixtures/g03-repeat-until/types/Pump"
         }
       }
     }
