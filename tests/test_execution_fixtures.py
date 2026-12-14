@@ -498,7 +498,14 @@ def check_graph_reading(reading: dict, valid: bool):
         _finding(finding, f"findings[{i}]", codes)
     _check(not valid or reading["findings"] == [], "a valid fixture has no findings")
     for name, graph in reading.get("graphs", {}).items():
-        _check(set(graph) == {"aas", "root", "nodes"} and graph["root"] in graph["nodes"], f"graphs/{name}: keys and root")
+        _check({"aas", "root", "nodes"} <= set(graph) <= {"aas", "root", "nodes", "roles"} and graph["root"] in graph["nodes"],
+               f"graphs/{name}: keys and root")
+        roles = graph.get("roles", {})
+        _check(list(roles) == sorted(roles), f"graphs/{name}: roles sorted by name")
+        for role, given in roles.items():
+            _check(set(given) <= {"type", "only", "distinctFrom"} and ("type" in given or given.get("only")),
+                   f"graphs/{name}/roles/{role}: a type or the instances it is restricted to")
+            _check(all(r in roles for r in given.get("distinctFrom", [])), f"graphs/{name}/roles/{role}: distinctFrom")
         _check(list(graph["nodes"]) == sorted(graph["nodes"]), f"graphs/{name}: nodes sorted by path")
         for path, node in graph["nodes"].items():
             where = f"graphs/{name}/{path}"
@@ -517,12 +524,12 @@ def check_graph_reading(reading: dict, valid: bool):
                 _iri(node["capability"], where)
             if "binding" in node:
                 binding = node["binding"]
-                who = set(binding) & {"resource", "candidates", "resourceOf"}
-                _check(len(who) == 1 and set(binding) <= who | {"subjects", "inputs"}, f"{where}: binding")
-                _check(all(k.isdigit() and isinstance(v, str) for k, v in binding.get("subjects", {}).items()),
-                       f"{where}: binding subjects")
+                _check("role" in binding and set(binding) <= {"role", "subjects", "inputs"}, f"{where}: binding")
+                _check(all(k.isdigit() and "role" in v and set(v) <= {"role", "path"}
+                           for k, v in binding.get("subjects", {}).items()), f"{where}: binding subjects")
                 for item in binding.get("inputs", []):
-                    _check({"name", "input"} <= set(item) <= {"name", "input", "value", "source"}, f"{where}: binding inputs")
+                    _check({"name", "variable"} <= set(item) <= {"name", "variable", "value", "source"},
+                           f"{where}: binding inputs")
             _check(node.get("composition", "alternatives") == "alternatives", f"{where}: composition")
 
 
