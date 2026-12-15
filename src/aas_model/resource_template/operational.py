@@ -155,7 +155,8 @@ class OperationalVariables(Variables):
 # ── Capabilities: what Occupy and Release need and change ───────────────────
 
 class ModuleControlCapabilities(ModuleCapabilitySet):
-    """Occupying (Occupy) and Releasing (Release): the device takes a unit off the shuttle, or puts it back on one.
+    """Occupying (Occupy) and Releasing (Release): the device takes a unit off the shuttle, or puts it back on one the task
+    still occupies.
     Custody (HeldBy, asserted: the unit's) moves between the shuttle and the device; who the device serves (OccupiedBy,
     observed: the head of its process queue) is the task the unit is produced by (D50) until it is released. The
     station's queue makes one task wait for another, so occupying needs no free device. Where the unit has to be is said by the capability that works on it
@@ -207,6 +208,11 @@ class ModuleControlCapabilities(ModuleCapabilitySet):
                                          subject_ref(MODULE_CONTROL, "Releasing", 0), description="Unit held here"),
                     "Term_01": condition(f"{LAB}OccupiedBy", subject_ref(MODULE_CONTROL, "Releasing", 0), "eq",
                                          subject_ref(MODULE_CONTROL, "Releasing", 3), description="Serves the task"),
+                    # The unit goes back only onto a shuttle the task still occupies: one it released may already serve
+                    # another task (D51; without it a plan could park the unit at a station to release its shuttle early).
+                    "Term_02": condition(f"{LAB}OccupiedBy", subject_ref(MODULE_CONTROL, "Releasing", 1), "eq",
+                                         subject_ref(MODULE_CONTROL, "Releasing", 3),
+                                         description="The shuttle serves the task"),
                 })),
                 EffectSet=EffectSet(End=EndTerms(term={
                     "Term_00": effect(f"{LAB}HeldBy", subject_ref(MODULE_CONTROL, "Releasing", 2), "assign",

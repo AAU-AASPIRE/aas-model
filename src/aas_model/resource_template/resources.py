@@ -29,7 +29,7 @@ from aas_model.constants import (
 from aas_model.submodel_templates import Aimc, AimcMappingConfigurations
 from aas_model.submodel_templates.capability_description import (
     AUXILIARY_CAPABILITIES, OFFERED_CAPABILITIES,
-    ModuleCapabilityContainer, ModuleCapabilityDescription, ModuleCapabilityRelations, ModuleCapabilitySet,
+    ModuleCapabilityContainer, ModuleCapabilityDescription, ModuleCapabilityRelations, ModuleCapabilitySet, RealizedBySkill,
 )
 from aas_model.submodel_templates.execution import (
     CarrierSubject, condition, ConditionSet, effect, EffectSet, EndTerms, ExecutionDuration, ExecutionSubject, individual,
@@ -47,11 +47,12 @@ from aas_model.submodel_templates.coordinates import (
 )
 from aas_model.submodel_templates.variables import MeasurementsGroup, Variables
 from aas_model.resource_template.operational import (
-    CarrierControlCapabilities, ModuleControlCapabilities, OperationalCapabilityDescription, occupying_without_handover,
-    releasing_without_handover,
+    CarrierControlCapabilities, ModuleControlCapabilities, OperationalCapabilityDescription, releasing_without_handover,
 )
 from aas_model.submodel_templates.capability_description import MODULE_CONTROL_CAPABILITIES as MODULE_CONTROL
-from aas_model.resource_template.references import coordinate_ref, state_variable_ref, subject_ref
+from aas_model.resource_template.references import (
+    capability_ref, coordinate_ref, skill_ref, state_variable_ref, subject_ref,
+)
 
 
 # ── Nameplate ────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -293,24 +294,50 @@ def tray_subject(text: str) -> ExecutionSubject:
     return ExecutionSubject(value=type_reference("Tray"), display_name={"en": text})
 
 
-def _mounted_here(capability: str, tray: int) -> dict:
-    return condition(f"{LAB}MountedAt", subject_ref(OFFERED_CAPABILITIES, capability, tray), "eq",
-                     subject_ref(OFFERED_CAPABILITIES, capability, 0), description="Tray mounted here")
+def _mounted_here(capability: str, tray: int, capability_set: str = OFFERED_CAPABILITIES) -> dict:
+    return condition(f"{LAB}MountedAt", subject_ref(capability_set, capability, tray), "eq",
+                     subject_ref(capability_set, capability, 0), description="Tray mounted here")
+
+
+def _occupying_from_a_tray() -> ModuleCapabilityContainer:
+    """The loading station's Occupying (Occupy): it starts serving the task and takes the unit from a tray mounted here.
+    Subjects: the station, the unit, the task, the tray."""
+    at = lambda i: subject_ref(MODULE_CONTROL, "Occupying", i)                                       # noqa: E731
+    return ModuleCapabilityContainer(
+        Capability=Capability(supplemental_semantic_ids=[f"{LAB}Occupying"]),
+        CapabilityRelations=ModuleCapabilityRelations(
+            CapabilityRealizedBy={"RealizedBy_Occupy": RealizedBySkill(
+                first=capability_ref(MODULE_CONTROL, "Occupying"), second=skill_ref("Occupy"))},
+            Subjects=Subjects(value=[SelfSubject(display_name={"en": "This station"}),
+                                     UnitSubject(display_name={"en": "Unit received"}),
+                                     OccupantSubject(display_name={"en": "Task served"}),
+                                     tray_subject("Tray it is taken from")]),
+            ConditionSet=ConditionSet(Pre=PreTerms(term={
+                "Term_00": condition(f"{LAB}HeldBy", at(1), "eq", at(3), description="Unit in the tray"),
+                "Term_01": _mounted_here("Occupying", 3, MODULE_CONTROL)})),
+            EffectSet=EffectSet(End=EndTerms(term={
+                "Term_00": effect(f"{LAB}HeldBy", at(1), "assign", at(0), description="Unit held here"),
+                "Term_01": effect(f"{LAB}OccupiedBy", at(0), "assign", at(2), description="Serves the task")})),
+            Duration=ExecutionDuration(Value=TermValue(value="2.0", value_type="xs:double")),   # nominal, s
+            Call=packml_call("Occupy", {"Uuid": at(2)}, uuid=()),
+        ),
+    )
 
 
 class LoadingStation(Station):
-    """Where a unit enters the line (the lab's robot cell, its skills PickFromTray and PlaceOnShuttle): Loading takes the
-    unit from a tray mounted here and puts it on the shuttle the task occupies (custody to the shuttle). Its Occupying
-    takes no unit off a shuttle (the unit is in the tray; the Occupy queues the shuttle to the station, as every station's
-    does), and its Releasing hands nothing back. Loading is auxiliary (vocabulary 0.22): the planner inserts it where a
-    step needs the unit on a shuttle (plan D51 (2)). The Call is the instance's, whose Operation it is."""
+    """Where a unit enters the line (the lab's robot cell, its skills PickFromTray and PlaceOnShuttle), as every station
+    works on a unit: its Occupying takes the unit, from a tray mounted here (custody to the station; its Occupy queues the
+    shuttle to the station, as every station's does), Loading puts it on the shuttle the task occupies (custody to the
+    shuttle), and its Releasing hands nothing back: it needs only that the unit has left (plan D51 (2)). Loading is
+    auxiliary (vocabulary 0.22): the planner inserts it where a step needs the unit on a shuttle. The Call is the
+    instance's, whose Operation it is."""
     asset_type: str = f"{MODULE_TYPE}/LoadingStation"
     derived_from: str = f"{TYPE_AAS}LoadingStation"
     capability_description: ModuleCapabilityDescription = OperationalCapabilityDescription(
         id_short="CapabilityDescription",
         CapabilitySet={
             MODULE_CONTROL: ModuleControlCapabilities(id_short=MODULE_CONTROL, CapabilityContainer={
-                "Occupying": occupying_without_handover("This station"),
+                "Occupying": _occupying_from_a_tray(),
                 "Releasing": releasing_without_handover("This station", "Unit released"),
             }),
             OFFERED_CAPABILITIES: ModuleCapabilitySet(CapabilityContainer={
@@ -320,21 +347,17 @@ class LoadingStation(Station):
                         Subjects=Subjects(value=[SelfSubject(display_name={"en": "This station"}),
                                                  UnitSubject(display_name={"en": "Unit loaded"}),
                                                  OccupantSubject(display_name={"en": "Task served"}),
-                                                 tray_subject("Tray it is taken from"),
                                                  CarrierSubject(display_name={"en": "Receiving shuttle"})]),
                         ConditionSet=ConditionSet(Pre=PreTerms(term={
                             "Term_00": condition(f"{LAB}HeldBy", subject_ref(OFFERED_CAPABILITIES, "Loading", 1), "eq",
-                                                 subject_ref(OFFERED_CAPABILITIES, "Loading", 3), description="Unit in the tray"),
-                            "Term_01": _mounted_here("Loading", 3),
-                            "Term_02": condition(f"{LAB}OccupiedBy", subject_ref(OFFERED_CAPABILITIES, "Loading", 0), "eq",
-                                                 subject_ref(OFFERED_CAPABILITIES, "Loading", 2), description="Serves the task"),
-                            "Term_03": condition(f"{LAB}OccupiedBy", subject_ref(OFFERED_CAPABILITIES, "Loading", 4), "eq",
+                                                 subject_ref(OFFERED_CAPABILITIES, "Loading", 0), description="Unit held here"),
+                            "Term_01": condition(f"{LAB}OccupiedBy", subject_ref(OFFERED_CAPABILITIES, "Loading", 3), "eq",
                                                  subject_ref(OFFERED_CAPABILITIES, "Loading", 2),
                                                  description="The shuttle serves the task"),
                         })),
                         EffectSet=EffectSet(End=EndTerms(term={"Term_00": effect(
                             f"{LAB}HeldBy", subject_ref(OFFERED_CAPABILITIES, "Loading", 1), "assign",
-                            subject_ref(OFFERED_CAPABILITIES, "Loading", 4), description="Unit on the shuttle")})),
+                            subject_ref(OFFERED_CAPABILITIES, "Loading", 3), description="Unit on the shuttle")})),
                         Duration=ExecutionDuration(Value=TermValue(value="5.0", value_type="xs:double")),  # nominal, s
                     ),
                 ),
