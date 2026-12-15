@@ -1,9 +1,0 @@
-{
-  "findings": [
-    {
-      "code": "graph.guard-outcome",
-      "severity": "error",
-      "path": "ProcessStructure/EntryNode/A_B"
-    }
-  ]
-}

@@ -1,5 +1,5 @@
-"""The Process AAS a product's Bill of Process gives before planning (plan D52 (2), (5)): one node per step, refining it
-and requiring its capability, in the sequence's order."""
+"""The Process AAS a product's Bill of Process gives before planning (plan D52 (2), (5), D54): one process per step,
+refining it and requiring its capability, in the sequence's order."""
 
 import pytest
 
@@ -7,21 +7,21 @@ from aas_model.process_instances import NotPlannable, process_from_product, proc
 from aas_model.product_instances.vial_2ml import AAS_ID, vial_2ml
 
 
-def test_the_vials_process_has_a_node_per_step_in_order_each_refining_it():
+def test_the_vials_process_has_a_process_per_step_in_order_each_refining_it():
     process = vial_2ml_process()
     assert process.id == process_id(AAS_ID) == AAS_ID.removesuffix("AAS") + "ProcessAAS"
-    entry = process.process_structure.EntryNode
-    assert list(entry.Node) == ["Filling", "Stoppering", "Capping", "Inspection"]
+    structure = process.process_structure
+    assert list(structure.Processes.Process) == ["Filling", "Stoppering", "Capping", "Inspection"]
     sequence = vial_2ml().production_sequence.id
-    for i, (name, node) in enumerate(entry.Node.items()):
+    for i, (name, node) in enumerate(structure.Processes.Process.items()):
         assert [k.value for k in node.Refines.value.key] == [sequence, "Steps", f"Step_{i:04d}"]
         assert node.RequiredCapability.Capability.supplemental_semantic_ids == [
             f"https://smartproductionlab.aau.dk/semantics/{name}"]
-    assert [(e.first.key[-1].value, e.second.key[-1].value) for e in entry.Precedes.values()] == [
+    assert [(e.first.key[-1].value, e.second.key[-1].value) for e in structure.Precedes.Precedes.values()] == [
         ("Filling", "Stoppering"), ("Stoppering", "Capping"), ("Capping", "Inspection")]
-    assert [k.value for k in entry.Refines.value.key] == [sequence]
+    assert not structure.Precedes.GuardedPrecedes
     assert process.process_information.Product.value.key[0].value == AAS_ID
-    assert process.bindings is None and entry.Roles is None          # the planner binds the leaves it adds (D53)
+    assert process.bindings is None and structure.Roles is None      # the planner binds the processes it adds (D53)
 
 
 def test_steps_side_by_side_are_refused_for_now():
@@ -38,4 +38,4 @@ def test_two_steps_of_one_nodeid_are_refused_and_a_step_without_one_is_named_by_
         process_from_product(product, "urn:line")
     product = vial_2ml()
     product.production_sequence.Steps.Step["Step_0001"].NodeId = None
-    assert list(process_from_product(product, "urn:line").process_structure.EntryNode.Node)[1] == "Step_0001"
+    assert list(process_from_product(product, "urn:line").process_structure.Processes.Process)[1] == "Step_0001"

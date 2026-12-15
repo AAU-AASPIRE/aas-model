@@ -1,10 +1,10 @@
 """The Process AAS a product type's Bill of Process gives on a line, before planning (plan D49, D52; execution model 17).
 
-One node per step of the product's Production Sequence, each refining that step and requiring its capability, in the
-sequence's order: the recipe as the product states it, no line's logistics in it. The planner's exporter turns each step's
-node into a composite holding the leaves that carry it out on the line (the value-adding one and the moves, Occupying and
-Releasing that serve it), and adds what serves no single step and the branches of the outcomes (D52 (2), (3)). One Process
-AAS per product type and line (D52 (5): the master recipe); an order binds its units to it.
+One process per step of the product's Production Sequence, each refining that step and requiring its capability, in the
+sequence's order: the recipe as the product states it, no line's logistics in it. The planner's exporter replaces them
+with the processes that carry the steps out on the line, flat (D54): the value-adding ones, still refining their steps,
+and those the resources need (loads, moves, Occupying and Releasing), with the branches of the outcomes. One Process AAS
+per product type and line (D52 (5): the master recipe); an order binds its units to it.
 
     process = process_from_product(vial_2ml(), line_id=LINE_ID)
 """
@@ -17,7 +17,7 @@ from aas_model.constants import BASE_URL
 from aas_model.process_template import Process
 from aas_model.submodel_templates.process import process_information as pi, validation as v
 from aas_model.submodel_templates.process_structure import (
-    NodeRequiredCapability, ProcessEntryNode, ProcessNode, ProcessStructure, Refines, precedes,
+    GraphProcess, NodeRequiredCapability, Processes, ProcessStructure, Refines, precedes, precedes_set,
     PROCESS_STRUCTURE_SUBMODEL_ID,
 )
 
@@ -92,7 +92,7 @@ def process_from_product(product, line_id: str) -> Process:
         if len(references) != 1:
             raise NotPlannable(f"{node}: requires {len(references)} capabilities; a leaf requires one")
         capability = _required(product, references[0].value).Capability
-        nodes[node] = ProcessNode(
+        nodes[node] = GraphProcess(
             display_name={"en": step.Name.value if step.Name is not None else node},
             RequiredCapability=NodeRequiredCapability(Capability=capability), Refines=_refines(sequence.id, key))
     order = list(nodes)
@@ -103,13 +103,15 @@ def process_from_product(product, line_id: str) -> Process:
             id_short="ProcessInformation", Product=pi.Product(value=_shell(product.id)), Line=pi.Line(value=_shell(line_id)),
             Recipe=pi.Recipe(), RecipeRevision=pi.RecipeRevision(value="0"), Status=pi.Status(value="Draft")),
         validation=v.Validation(id_short="Validation", Result=v.Result(value=""), CheckedBy=v.CheckedBy(value="")),
-        process_structure=ProcessStructure(
-            id=PROCESS_STRUCTURE_SUBMODEL_ID.replace("{aas_id}", aas_id),
-            EntryNode=ProcessEntryNode(
-                global_asset_id=f"{BASE_URL}/assets/{name}Process", display_name={"en": f"Make a {name}"},
-                Refines=Refines(value=ModelReference(key=(Key(type_="Submodel", value=sequence.id),))),
-                Node=nodes,
-                Precedes={f"Precedes_{k:02d}": precedes((), a, b_) for k, (a, b_) in enumerate(zip(order, order[1:]))})))
+        process_structure=structure(PROCESS_STRUCTURE_SUBMODEL_ID.replace("{aas_id}", aas_id), nodes, order))
+
+
+def structure(submodel_id: str, nodes: dict, order: list) -> ProcessStructure:
+    """The ProcessStructure of the steps ``nodes`` (name -> process) one after another in ``order``."""
+    return ProcessStructure(
+        id=submodel_id, Processes=Processes(Process=nodes),
+        Precedes=precedes_set({f"Precedes_{k:02d}": precedes(a, b_, submodel_id=submodel_id)
+                               for k, (a, b_) in enumerate(zip(order, order[1:]))}))
 
 
 __all__ = ["NotPlannable", "process_from_product", "process_id"]

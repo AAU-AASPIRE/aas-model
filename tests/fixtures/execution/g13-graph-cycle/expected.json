@@ -3,7 +3,7 @@
     {
       "code": "graph.cycle",
       "severity": "error",
-      "path": "ProcessStructure/EntryNode"
+      "path": "ProcessStructure"
     }
   ]
 }

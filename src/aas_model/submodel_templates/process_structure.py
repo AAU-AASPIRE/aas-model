@@ -1,17 +1,18 @@
-"""The process AAS's ProcessStructure: the graph a unit goes through (execution model, section 17; AProSO 0.2).
+"""The process AAS's ProcessStructure: the graph a unit goes through (execution model, section 17; plan D54).
 
-An IDTA 02011 Hierarchical Structures submodel whose nodes are processes: the EntryNode is the unit's whole process, a
-Node a sub-process at any level. A node holds in its statements its sub-processes (``Node``), the Precedes between
-them (an AnnotatedRelationshipElement; with an Outcome and its Leaf, or a Condition, it is guarded), the Guards those
-name, its Composition (All or Alternatives), Repeat, OnlyIf, and for a leaf its RequiredCapability and its Binding: the
-role that runs it, what its subjects are bound to and what its inputs are handed (section 17.5, plan D53). The EntryNode
-holds the Roles: one per resource the process needs, by the type its instances are derived from; which instance fills a
-role is decided per unit, outside the Process AAS. Occupying and releasing a resource are leaves like any other (17.4).
+Flat (ProcessStructure 2.0, D54): ``Roles``, one per resource the process needs, by the type its instances are derived
+from (D53); ``Processes``, one collection per process, each a leaf that requires one capability (its RequiredCapability),
+with its Binding (the role that runs it, what its subjects are bound to, what its inputs are handed) and, where it realises
+a step of the product's Bill of Process, ``Refines``; ``Precedes``, the edges: first ends before second starts, a
+RelationshipElement where unguarded, an AnnotatedRelationshipElement where guarded by an Outcome of first's capability or
+a Condition naming one of ``Guards``. Processes with no Precedes path between them run in parallel. What groups the
+processes (by product step, by resource) a view draws; nothing is nested. Occupying and releasing a resource are processes
+like any other (17.4).
 
 Every element carries the template's semanticId and, as its supplemental semantic id, the concept of PPRL or CSS it
-stands for (``css:Process``, ``pprl:directlyPrecedes``, ``pprl:until``, ...). The projection (modreg) reads the graph
-in those terms, and the ontology's SHACL rules check what it makes of it: the ontology says what the concepts are,
-this module how an AAS shows them.
+stands for (``css:Process``, ``pprl:directlyPrecedes``, ...). The projection (modreg) reads the graph in those terms, and
+the ontology's SHACL rules check what it makes of it: the ontology says what the concepts are, this module how an AAS
+shows them.
 """
 
 from __future__ import annotations
@@ -21,43 +22,40 @@ from typing import ClassVar, Dict, List, Optional, TypeAlias
 from pydantic import model_validator
 
 from aas_pydantic import (
-    AnnotatedRelationshipElement, Key, ModelReference, Property, ReferenceElement, SubmodelElementCollection,
-    SubmodelElementList,
-)
-from aas_pydantic.submodel_templates.hierarchical_structures import (
-    ArcheType, EntryNode, HierarchicalStructures, Node,
+    AnnotatedRelationshipElement, Key, ModelReference, Property, ReferenceElement, RelationshipElement, Submodel,
+    SubmodelElementCollection, SubmodelElementList,
 )
 
 from aas_model.submodel_templates.capability_description import ModuleCapabilityContainer
 from aas_model.submodel_templates.execution import ConditionTerm, Subjects
 
 Subjects_t: TypeAlias = Subjects
-ArcheType_t: TypeAlias = ArcheType
 
 BASE = "https://smartproductionlab.aau.dk/ProcessStructure"
 PPRL = "https://w3id.org/2025/pprl#"
 CSS = "http://www.w3id.org/hsu-aut/css#"
-HIERARCHICAL_STRUCTURES = "https://admin-shell.io/idta/HierarchicalStructures/1/1/Submodel"
 PROCESS_STRUCTURE_SUBMODEL_ID = "{aas_id}/submodels/ProcessStructure"
-ALTERNATIVES = "Alternatives"
 
 
-def node_ref(*path: str, submodel_id: str = PROCESS_STRUCTURE_SUBMODEL_ID) -> ModelReference:
-    """A reference to the node at ``path`` below the EntryNode (none: the EntryNode itself)."""
-    return ModelReference(key=(Key(type_="Submodel", value=submodel_id), Key(type_="Entity", value="EntryNode"),
-                               *(Key(type_="Entity", value=name) for name in path)))
+def _in(submodel_id: str, collection: str, name: str) -> ModelReference:
+    return ModelReference(key=(Key(type_="Submodel", value=submodel_id),
+                               Key(type_="SubmodelElementCollection", value=collection),
+                               Key(type_="SubmodelElementCollection", value=name)))
+
+
+def process_ref(name: str, submodel_id: str = PROCESS_STRUCTURE_SUBMODEL_ID) -> ModelReference:
+    """A reference to the process ``name`` of Processes."""
+    return _in(submodel_id, "Processes", name)
 
 
 def role_ref(role: str, submodel_id: str = PROCESS_STRUCTURE_SUBMODEL_ID) -> ModelReference:
-    """A reference to the role ``role`` of the EntryNode's Roles."""
-    return ModelReference(key=(*node_ref(submodel_id=submodel_id).key, Key(type_="SubmodelElementCollection", value="Roles"),
-                               Key(type_="SubmodelElementCollection", value=role)))
+    """A reference to the role ``role`` of Roles."""
+    return _in(submodel_id, "Roles", role)
 
 
-def guard_ref(*path: str, guard: str, submodel_id: str = PROCESS_STRUCTURE_SUBMODEL_ID) -> ModelReference:
-    """A reference to the Guard ``guard`` of the node at ``path``."""
-    return ModelReference(key=(*node_ref(*path, submodel_id=submodel_id).key,
-                               Key(type_="SubmodelElementCollection", value=guard)))
+def guard_ref(guard: str, submodel_id: str = PROCESS_STRUCTURE_SUBMODEL_ID) -> ModelReference:
+    """A reference to the Guard ``guard`` of Guards."""
+    return _in(submodel_id, "Guards", guard)
 
 
 # ── Precedes and its guard ────────────────────────────────────────────────────
@@ -66,40 +64,37 @@ class GuardOutcome(ReferenceElement):
     id_short: str = "Outcome"
     semantic_id: str = f"{BASE}/Precedes/Outcome/1/0"
     supplemental_semantic_ids: List[str] = [f"{PPRL}whenOutcome"]
-    description: str = "The guard: the meaning of an Outcome of the Leaf's capability (an ExternalReference)."
-
-
-class GuardLeaf(ReferenceElement):
-    id_short: str = "Leaf"
-    semantic_id: str = f"{BASE}/Precedes/Leaf/1/0"
-    supplemental_semantic_ids: List[str] = [f"{PPRL}outcomeOf"]
-    description: str = "The leaf whose capability has the Outcome: the edge's first node or a node inside it."
+    description: str = "The guard: the meaning of an Outcome of first's capability (an ExternalReference)."
 
 
 class GuardCondition(ReferenceElement):
     id_short: str = "Condition"
     semantic_id: str = f"{BASE}/Precedes/Condition/1/0"
     supplemental_semantic_ids: List[str] = [f"{PPRL}whenCondition"]
-    description: str = "The guard: a Guard of the node that holds the edge."
+    description: str = "The guard: one of the Guards."
 
 
-class Precedes(AnnotatedRelationshipElement):
-    """first ends before second starts; both children of the node that holds it. With Outcome and Leaf, or with
-    Condition, it is guarded: second runs only if the guard held when first ended."""
+class Precedes(RelationshipElement):
+    """first ends before second starts; both processes of Processes."""
     id_short: str = "Precedes"
     semantic_id: str = f"{BASE}/Precedes/1/0"
     supplemental_semantic_ids: List[str] = [f"{PPRL}directlyPrecedes"]
-    description: str = "First ends before second starts; guarded, second runs only if the guard held then."
+    description: str = "First ends before second starts."
+
+
+class GuardedPrecedes(AnnotatedRelationshipElement):
+    """A Precedes with a guard: second runs only if first ended with the Outcome, or the Condition held when it ended."""
+    id_short: str = "GuardedPrecedes"
+    semantic_id: str = f"{BASE}/Precedes/1/0"
+    supplemental_semantic_ids: List[str] = [f"{PPRL}directlyPrecedes"]
+    description: str = "First ends before second starts; second runs only if the guard held then."
     Outcome: Optional[GuardOutcome] = None
-    Leaf: Optional[GuardLeaf] = None
     Condition: Optional[GuardCondition] = None
 
     @model_validator(mode="after")
     def _one_guard(self):
-        if self.Outcome is not None and self.Condition is not None:
-            raise ValueError(f"Precedes {self.id_short}: an Outcome or a Condition, not both")
-        if (self.Outcome is None) != (self.Leaf is None):
-            raise ValueError(f"Precedes {self.id_short}: an Outcome names its Leaf, and a Leaf only comes with one")
+        if (self.Outcome is None) == (self.Condition is None):
+            raise ValueError(f"Precedes {self.id_short}: guarded by an Outcome or a Condition, one of them")
         return self
 
 
@@ -108,104 +103,38 @@ def outcome(meaning: str) -> GuardOutcome:
     return GuardOutcome(value=ExternalReference(key=(Key(type_="GlobalReference", value=meaning),)))
 
 
-def precedes(parent: tuple, first: str, second: str, when: Optional[str] = None, leaf: Optional[tuple] = None,
-             condition: Optional[str] = None) -> Precedes:
-    """first → second among the children of the node at ``parent``; ``when`` the meaning of an Outcome of the leaf at
-    ``leaf`` (a path), or ``condition`` the name of a Guard of the parent."""
-    return Precedes(first=node_ref(*parent, first), second=node_ref(*parent, second),
-                    Outcome=outcome(when) if when else None,
-                    Leaf=GuardLeaf(value=node_ref(*leaf)) if when else None,
-                    Condition=GuardCondition(value=guard_ref(*parent, guard=condition)) if condition else None)
+def precedes(first: str, second: str, when: Optional[str] = None, condition: Optional[str] = None,
+             submodel_id: str = PROCESS_STRUCTURE_SUBMODEL_ID) -> Precedes | GuardedPrecedes:
+    """first → second, two processes of Processes; ``when`` the meaning of an Outcome of first's capability, or
+    ``condition`` the name of one of the Guards: then guarded."""
+    ends = dict(first=process_ref(first, submodel_id), second=process_ref(second, submodel_id))
+    if when is None and condition is None:
+        return Precedes(**ends)
+    return GuardedPrecedes(**ends, Outcome=outcome(when) if when else None,
+                           Condition=GuardCondition(value=guard_ref(condition, submodel_id)) if condition else None)
 
 
 class Guard(SubmodelElementCollection):
     """A condition a guarded Precedes names, in the grammar of the execution model (section 5): its Subjects (the unit
-    and the leaves' bound resources) and its terms; true iff it holds on the store once the edge's first node ended."""
+    and the processes' bound resources) and its terms; true iff it holds on the store once the edge's first has ended."""
     id_short: str = "Guard"
     semantic_id: str = f"{BASE}/Guard/1/0"
-    description: str = "A condition a guarded Precedes names, evaluated once its first node has ended."
+    description: str = "A condition a guarded Precedes names, evaluated once its first process has ended."
     Subjects: Optional[Subjects_t] = None
     term: Dict[str, ConditionTerm] = {}
 
 
-# ── Node attributes ───────────────────────────────────────────────────────────
-
-class Composition(Property):
-    id_short: str = "Composition"
-    semantic_id: str = f"{BASE}/Composition/1/0"
-    description: str = "All (every child runs) or Alternatives (exactly one child runs, chosen by the executor's decider)."
-    value_type: str = "xs:string"
-    FORM_CHOICES: ClassVar[tuple] = ("All", ALTERNATIVES)
-
-
-class Until(SubmodelElementCollection):
-    id_short: str = "Until"
-    semantic_id: str = f"{BASE}/Repeat/Until/1/0"
-    supplemental_semantic_ids: List[str] = [f"{PPRL}until"]
-    description: str = "The body runs again until this holds on the store (with Count: at most Count times)."
-    Subjects: Optional[Subjects_t] = None
-    term: Dict[str, ConditionTerm] = {}
-
-
-class RepeatCount(Property):
-    id_short: str = "Count"
-    semantic_id: str = f"{BASE}/Repeat/Count/1/0"
-    description: str = "How many times the body runs (with Until: at most)."
-    value_type: str = "xs:unsignedInt"
-
-
-class RepeatCountFrom(ReferenceElement):
-    id_short: str = "CountFrom"
-    semantic_id: str = f"{BASE}/Repeat/CountFrom/1/0"
-    description: str = "The product parameter that says how many times the body runs."
-
-
-class Repeat(SubmodelElementCollection):
-    id_short: str = "Repeat"
-    semantic_id: str = f"{BASE}/Repeat/1/0"
-    description: str = "The node runs several times: Count or CountFrom, and/or Until."
-    Count: Optional[RepeatCount] = None
-    CountFrom: Optional[RepeatCountFrom] = None
-    Until: Optional[Until_t] = None
-
-
-class OnlyIfParameter(ReferenceElement):
-    id_short: str = "Parameter"
-    semantic_id: str = f"{BASE}/OnlyIf/Parameter/1/0"
-    description: str = "The product parameter."
-
-
-class OnlyIfEquals(Property):
-    id_short: str = "Equals"
-    semantic_id: str = f"{BASE}/OnlyIf/Equals/1/0"
-    description: str = "The value it must have for the node to run."
-    value_type: str = "xs:string"
-
-
-class OnlyIf(SubmodelElementCollection):
-    id_short: str = "OnlyIf"
-    semantic_id: str = f"{BASE}/OnlyIf/1/0"
-    description: str = "The node runs only if a product parameter has a value."
-    Parameter: OnlyIfParameter
-    Equals: OnlyIfEquals
-
-
-class ProcessType(Property):
-    id_short: str = "ProcessType"
-    semantic_id: str = f"{BASE}/ProcessType/1/0"
-    description: str = "The process class (an IRI)."
-    value_type: str = "xs:anyURI"
-
+# ── A process's attributes ────────────────────────────────────────────────────
 
 class Refines(ReferenceElement):
     id_short: str = "Refines"
     semantic_id: str = f"{BASE}/Refines/1/0"
     supplemental_semantic_ids: List[str] = [f"{PPRL}refines"]
-    description: str = "The process of the product's Bill of Process this node realises on the line."
+    description: str = "The process of the product's Bill of Process this process realises on the line."
 
 
 class NodeRequiredCapability(ModuleCapabilityContainer):
-    """The capability a leaf requires: an IDTA 02020 CapabilityContainer with the role Required."""
+    """The capability a process requires: an IDTA 02020 CapabilityContainer with the role Required."""
     id_short: str = "RequiredCapability"
 
 
@@ -235,7 +164,7 @@ class RoleOnly(SubmodelElementList):
 
 class RoleReference(ReferenceElement):
     semantic_id: str = f"{BASE}/Role/Reference/1/0"
-    description: str = "A role of the EntryNode's Roles."
+    description: str = "A role of Roles."
 
 
 class RoleDistinctFrom(SubmodelElementList):
@@ -391,66 +320,74 @@ def role(type_aas: Optional[str] = None, only: tuple = (), distinct_from: tuple 
 
 # A field may share its class's name.
 Precedes_t: TypeAlias = Precedes
+GuardedPrecedes_t: TypeAlias = GuardedPrecedes
 Guard_t: TypeAlias = Guard
-Composition_t: TypeAlias = Composition
-ProcessType_t: TypeAlias = ProcessType
 Refines_t: TypeAlias = Refines
-OnlyIf_t: TypeAlias = OnlyIf
-Repeat_t: TypeAlias = Repeat
-Until_t: TypeAlias = Until
-Roles_t: TypeAlias = Roles
 
 
-# ── Nodes ─────────────────────────────────────────────────────────────────────
+# ── The structure ─────────────────────────────────────────────────────────────
 
-class ProcessNode(Node):
-    """A process at any level: a composite (it has sub-nodes) or a leaf (it requires one capability)."""
-    id_short: str = "Node"
-    entity_type: str = "CoManagedEntity"
+class GraphProcess(SubmodelElementCollection):
+    """A process: a leaf that requires one capability, run by a role (its Binding), realising a product step (Refines)
+    where it has one."""
+    id_short: str = "Process"
+    semantic_id: str = f"{BASE}/Process/1/0"
     supplemental_semantic_ids: List[str] = [f"{CSS}Process"]
-    description: str = "A process: a composite with its sub-processes, or a leaf that requires one capability."
-    Node: Dict[str, "ProcessNode"] = {}
-    Precedes: Dict[str, Precedes_t] = {}
-    Guard: Dict[str, Guard_t] = {}
-    Composition: Optional[Composition_t] = None
-    ProcessType: Optional[ProcessType_t] = None
-    Refines: Optional[Refines_t] = None
+    description: str = "A process: requires one capability, run by a role; realises a product step where it refines one."
     RequiredCapability: Optional[NodeRequiredCapability] = None
     Binding: Optional[NodeBinding] = None
-    OnlyIf: Optional[OnlyIf_t] = None
-    Repeat: Optional[Repeat_t] = None
-
-    @model_validator(mode="after")
-    def _composite_or_leaf(self):
-        if self.Node and (self.RequiredCapability is not None or self.Binding is not None):
-            raise ValueError(f"node {self.id_short}: a composite requires no capability and has no binding (graph.leaf)")
-        return self
-
-
-class ProcessEntryNode(EntryNode):
-    """The unit's whole process: the Process AAS's own asset."""
-    supplemental_semantic_ids: List[str] = [f"{CSS}Process"]
-    Node: Dict[str, ProcessNode] = {}
-    Precedes: Dict[str, Precedes_t] = {}
-    Guard: Dict[str, Guard_t] = {}
-    Composition: Optional[Composition_t] = None
-    ProcessType: Optional[ProcessType_t] = None
     Refines: Optional[Refines_t] = None
-    Roles: Optional[Roles_t] = None
 
 
-class ProcessStructure(HierarchicalStructures):
-    """The process map of one product on one line, with the flow in the same tree."""
+Process_t: TypeAlias = GraphProcess
+
+
+class Processes(SubmodelElementCollection):
+    id_short: str = "Processes"
+    semantic_id: str = f"{BASE}/Processes/1/0"
+    description: str = "The processes a unit goes through, every one a leaf."
+    Process: Dict[str, Process_t] = {}
+
+
+class PrecedesSet(SubmodelElementCollection):
+    id_short: str = "Precedes"
+    semantic_id: str = f"{BASE}/PrecedesSet/1/0"
+    description: str = "The order of the processes: plain edges, and guarded ones."
+    Precedes: Dict[str, Precedes_t] = {}
+    GuardedPrecedes: Dict[str, GuardedPrecedes_t] = {}
+
+
+class Guards(SubmodelElementCollection):
+    id_short: str = "Guards"
+    semantic_id: str = f"{BASE}/Guards/1/0"
+    description: str = "The conditions guarded Precedes name."
+    Guard: Dict[str, Guard_t] = {}
+
+
+def precedes_set(edges: Dict[str, Precedes | GuardedPrecedes]) -> PrecedesSet:
+    """The Precedes collection of ``edges`` (idShort -> edge, ``precedes``), plain and guarded."""
+    return PrecedesSet(Precedes={k: e for k, e in edges.items() if not isinstance(e, GuardedPrecedes)},
+                       GuardedPrecedes={k: e for k, e in edges.items() if isinstance(e, GuardedPrecedes)})
+
+
+Roles_t: TypeAlias = Roles
+Processes_t: TypeAlias = Processes
+PrecedesSet_t: TypeAlias = PrecedesSet
+Guards_t: TypeAlias = Guards
+
+
+class ProcessStructure(Submodel):
+    """The process graph of one product on one line: its roles, its processes and their order (flat, D54)."""
     id_short: str = "ProcessStructure"
-    semantic_id: str = f"{BASE}/1/0/Submodel"
-    supplemental_semantic_ids: List[str] = [HIERARCHICAL_STRUCTURES]
-    description: str = "The graph a unit goes through: its processes, their order and their guards."
-    VERSION: ClassVar[str] = "1"
+    semantic_id: str = f"{BASE}/2/0/Submodel"
+    description: str = "The graph a unit goes through: its roles, its processes, their order and their guards."
+    VERSION: ClassVar[str] = "2"
     REVISION: ClassVar[str] = "0"
-    EntryNode: ProcessEntryNode
-    ArcheType: ArcheType_t = ArcheType(value="Full")
+    Roles: Optional[Roles_t] = None
+    Processes: Processes_t = Processes()
+    Precedes: PrecedesSet_t = PrecedesSet()
+    Guards: Optional[Guards_t] = None
 
 
-ProcessNode.model_rebuild()
-ProcessEntryNode.model_rebuild()
+GraphProcess.model_rebuild()
 ProcessStructure.model_rebuild()

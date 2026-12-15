@@ -2,77 +2,65 @@
   "graphs": {
     "ProcessStructure": {
       "aas": "https://smartproductionlab.aau.dk/aas/fixtures/g02-condition-guard",
-      "root": "ProcessStructure/EntryNode",
-      "nodes": {
-        "ProcessStructure/EntryNode": {
-          "kind": "composite",
-          "children": [
-            "ProcessStructure/EntryNode/Log",
-            "ProcessStructure/EntryNode/Pass",
-            "ProcessStructure/EntryNode/Weigh"
-          ],
-          "edges": [
-            {
-              "first": "ProcessStructure/EntryNode/Weigh",
-              "second": "ProcessStructure/EntryNode/Log"
-            },
-            {
-              "first": "ProcessStructure/EntryNode/Weigh",
-              "second": "ProcessStructure/EntryNode/Pass",
-              "condition": "ProcessStructure/EntryNode/Heavy"
-            }
-          ],
-          "guards": {
-            "Heavy": {
-              "subjects": [
-                {
-                  "name": "Unit",
-                  "standsFor": "https://smartproductionlab.aau.dk/aas/types/LiquidProduct"
-                }
-              ],
-              "terms": [
-                {
-                  "condition": {
-                    "op": "geq",
-                    "args": [
-                      {
-                        "fluent": {
-                          "subject": {
-                            "subject": 0
-                          },
-                          "property": "lab:FillWeight"
-                        }
-                      },
-                      {
-                        "number": 2.0
-                      }
-                    ]
-                  }
-                }
-              ]
-            }
-          }
-        },
-        "ProcessStructure/EntryNode/Log": {
-          "kind": "leaf",
+      "processes": {
+        "ProcessStructure/Processes/Log": {
           "capability": "lab:Unloading",
           "binding": {
             "role": "Station"
           }
         },
-        "ProcessStructure/EntryNode/Pass": {
-          "kind": "leaf",
+        "ProcessStructure/Processes/Pass": {
           "capability": "lab:Unloading",
           "binding": {
             "role": "Station"
           }
         },
-        "ProcessStructure/EntryNode/Weigh": {
-          "kind": "leaf",
+        "ProcessStructure/Processes/Weigh": {
           "capability": "lab:Weighing",
           "binding": {
             "role": "Station"
           }
+        }
+      },
+      "precedes": [
+        {
+          "first": "ProcessStructure/Processes/Weigh",
+          "second": "ProcessStructure/Processes/Log"
+        },
+        {
+          "first": "ProcessStructure/Processes/Weigh",
+          "second": "ProcessStructure/Processes/Pass",
+          "condition": "ProcessStructure/Guards/Heavy"
+        }
+      ],
+      "guards": {
+        "ProcessStructure/Guards/Heavy": {
+          "subjects": [
+            {
+              "name": "Unit",
+              "standsFor": "https://smartproductionlab.aau.dk/aas/types/LiquidProduct"
+            }
+          ],
+          "terms": [
+            {
+              "condition": {
+                "op": "geq",
+                "args": [
+                  {
+                    "fluent": {
+                      "subject": {
+                        "subject": 0
+                      },
+                      "property": "lab:FillWeight"
+                    }
+                  },
+                  {
+                    "number": 2.0
+                  }
+                ]
+              }
+            }
+          ]
         }
       },
       "roles": {

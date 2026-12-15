@@ -2,100 +2,78 @@
   "graphs": {
     "ProcessStructure": {
       "aas": "https://smartproductionlab.aau.dk/aas/fixtures/g01-occupancy-and-outcome-guards",
-      "root": "ProcessStructure/EntryNode",
-      "nodes": {
-        "ProcessStructure/EntryNode": {
-          "kind": "composite",
-          "children": [
-            "ProcessStructure/EntryNode/Fill",
-            "ProcessStructure/EntryNode/OccupyModule",
-            "ProcessStructure/EntryNode/OccupyShuttle",
-            "ProcessStructure/EntryNode/ReleaseModule",
-            "ProcessStructure/EntryNode/ToBad",
-            "ProcessStructure/EntryNode/ToGood",
-            "ProcessStructure/EntryNode/ToModule"
-          ],
-          "edges": [
-            {
-              "first": "ProcessStructure/EntryNode/Fill",
-              "second": "ProcessStructure/EntryNode/ReleaseModule"
-            },
-            {
-              "first": "ProcessStructure/EntryNode/Fill",
-              "second": "ProcessStructure/EntryNode/ToBad",
-              "outcome": "lab:OutOfTolerance",
-              "leaf": "ProcessStructure/EntryNode/Fill"
-            },
-            {
-              "first": "ProcessStructure/EntryNode/Fill",
-              "second": "ProcessStructure/EntryNode/ToGood",
-              "outcome": "lab:InTolerance",
-              "leaf": "ProcessStructure/EntryNode/Fill"
-            },
-            {
-              "first": "ProcessStructure/EntryNode/OccupyModule",
-              "second": "ProcessStructure/EntryNode/Fill"
-            },
-            {
-              "first": "ProcessStructure/EntryNode/OccupyShuttle",
-              "second": "ProcessStructure/EntryNode/ToModule"
-            },
-            {
-              "first": "ProcessStructure/EntryNode/ToModule",
-              "second": "ProcessStructure/EntryNode/Fill"
-            }
-          ]
-        },
-        "ProcessStructure/EntryNode/Fill": {
-          "kind": "leaf",
+      "processes": {
+        "ProcessStructure/Processes/Fill": {
           "capability": "lab:Filling",
           "binding": {
             "role": "Module"
           }
         },
-        "ProcessStructure/EntryNode/OccupyModule": {
-          "kind": "leaf",
+        "ProcessStructure/Processes/OccupyModule": {
           "capability": "lab:Occupying",
           "binding": {
             "role": "Module"
           }
         },
-        "ProcessStructure/EntryNode/OccupyShuttle": {
-          "kind": "leaf",
+        "ProcessStructure/Processes/OccupyShuttle": {
           "capability": "lab:Occupying",
           "binding": {
             "role": "Shuttle"
           }
         },
-        "ProcessStructure/EntryNode/ReleaseModule": {
-          "kind": "leaf",
+        "ProcessStructure/Processes/ReleaseModule": {
           "capability": "lab:Releasing",
           "binding": {
             "role": "Module"
           }
         },
-        "ProcessStructure/EntryNode/ToBad": {
-          "kind": "leaf",
+        "ProcessStructure/Processes/ToBad": {
           "capability": "lab:Transporting",
           "binding": {
             "role": "Shuttle"
           }
         },
-        "ProcessStructure/EntryNode/ToGood": {
-          "kind": "leaf",
+        "ProcessStructure/Processes/ToGood": {
           "capability": "lab:Transporting",
           "binding": {
             "role": "Shuttle"
           }
         },
-        "ProcessStructure/EntryNode/ToModule": {
-          "kind": "leaf",
+        "ProcessStructure/Processes/ToModule": {
           "capability": "lab:Transporting",
           "binding": {
             "role": "Shuttle"
           }
         }
       },
+      "precedes": [
+        {
+          "first": "ProcessStructure/Processes/Fill",
+          "second": "ProcessStructure/Processes/ReleaseModule"
+        },
+        {
+          "first": "ProcessStructure/Processes/Fill",
+          "second": "ProcessStructure/Processes/ToBad",
+          "outcome": "lab:OutOfTolerance"
+        },
+        {
+          "first": "ProcessStructure/Processes/Fill",
+          "second": "ProcessStructure/Processes/ToGood",
+          "outcome": "lab:InTolerance"
+        },
+        {
+          "first": "ProcessStructure/Processes/OccupyModule",
+          "second": "ProcessStructure/Processes/Fill"
+        },
+        {
+          "first": "ProcessStructure/Processes/OccupyShuttle",
+          "second": "ProcessStructure/Processes/ToModule"
+        },
+        {
+          "first": "ProcessStructure/Processes/ToModule",
+          "second": "ProcessStructure/Processes/Fill"
+        }
+      ],
       "roles": {
         "Module": {
           "only": [

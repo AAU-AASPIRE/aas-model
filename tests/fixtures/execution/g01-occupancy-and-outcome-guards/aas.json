@@ -118,7 +118,7 @@
       "description": [
         {
           "language": "en",
-          "text": "The graph a unit goes through: its processes, their order and their guards."
+          "text": "The graph a unit goes through: its roles, its processes, their order and their guards."
         }
       ],
       "id": "https://smartproductionlab.aau.dk/aas/fixtures/g01-occupancy-and-outcome-guards/submodels/ProcessStructure",
@@ -128,7 +128,7 @@
         "keys": [
           {
             "type": "GlobalReference",
-            "value": "https://smartproductionlab.aau.dk/ProcessStructure/1/0/Submodel"
+            "value": "https://smartproductionlab.aau.dk/ProcessStructure/2/0/Submodel"
           }
         ],
         "type": "ExternalReference"
@@ -138,45 +138,236 @@
           "description": [
             {
               "language": "en",
-              "text": "Base entry point for the Entity tree in this Submodel, this must be a Self-managed Entity reflecting the Assets administrated in the AAS this Submodel is part of."
+              "text": "The resources the process needs, one Role each."
             }
           ],
-          "entityType": "SelfManagedEntity",
-          "globalAssetId": "https://smartproductionlab.aau.dk/aas/fixtures/g01-occupancy-and-outcome-guards/asset",
-          "idShort": "EntryNode",
-          "modelType": "Entity",
+          "idShort": "Roles",
+          "modelType": "SubmodelElementCollection",
           "semanticId": {
             "keys": [
               {
                 "type": "GlobalReference",
-                "value": "https://admin-shell.io/idta/HierarchicalStructures/EntryNode/1/0"
+                "value": "https://smartproductionlab.aau.dk/ProcessStructure/Roles/1/0"
               }
             ],
             "type": "ExternalReference"
           },
-          "specificAssetIds": [],
-          "statements": [
+          "value": [
             {
               "description": [
                 {
                   "language": "en",
-                  "text": "A process: a composite with its sub-processes, or a leaf that requires one capability."
+                  "text": "A resource the process needs: its type; filled per unit by one instance, which every leaf referencing it runs on."
                 }
               ],
-              "entityType": "CoManagedEntity",
-              "idShort": "OccupyShuttle",
-              "modelType": "Entity",
+              "idShort": "Shuttle",
+              "modelType": "SubmodelElementCollection",
               "semanticId": {
                 "keys": [
                   {
                     "type": "GlobalReference",
-                    "value": "https://admin-shell.io/idta/HierarchicalStructures/Node/1/0"
+                    "value": "https://smartproductionlab.aau.dk/ProcessStructure/Role/1/0"
                   }
                 ],
                 "type": "ExternalReference"
               },
-              "specificAssetIds": [],
-              "statements": [
+              "supplementalSemanticIds": [
+                {
+                  "keys": [
+                    {
+                      "type": "GlobalReference",
+                      "value": "https://w3id.org/2025/pprl#ResourceRole"
+                    }
+                  ],
+                  "type": "ExternalReference"
+                }
+              ],
+              "value": [
+                {
+                  "description": [
+                    {
+                      "language": "en",
+                      "text": "The type AAS the role's instances are derived from (derivedFrom); its candidates are the line's instances of it."
+                    }
+                  ],
+                  "idShort": "Type",
+                  "modelType": "ReferenceElement",
+                  "semanticId": {
+                    "keys": [
+                      {
+                        "type": "GlobalReference",
+                        "value": "https://smartproductionlab.aau.dk/ProcessStructure/Role/Type/1/0"
+                      }
+                    ],
+                    "type": "ExternalReference"
+                  },
+                  "supplementalSemanticIds": [
+                    {
+                      "keys": [
+                        {
+                          "type": "GlobalReference",
+                          "value": "https://w3id.org/2025/pprl#roleType"
+                        }
+                      ],
+                      "type": "ExternalReference"
+                    }
+                  ],
+                  "value": {
+                    "keys": [
+                      {
+                        "type": "AssetAdministrationShell",
+                        "value": "https://smartproductionlab.aau.dk/aas/fixtures/g01-occupancy-and-outcome-guards/types/Shuttle"
+                      }
+                    ],
+                    "type": "ModelReference"
+                  }
+                }
+              ]
+            },
+            {
+              "description": [
+                {
+                  "language": "en",
+                  "text": "A resource the process needs: its type; filled per unit by one instance, which every leaf referencing it runs on."
+                }
+              ],
+              "idShort": "Module",
+              "modelType": "SubmodelElementCollection",
+              "semanticId": {
+                "keys": [
+                  {
+                    "type": "GlobalReference",
+                    "value": "https://smartproductionlab.aau.dk/ProcessStructure/Role/1/0"
+                  }
+                ],
+                "type": "ExternalReference"
+              },
+              "supplementalSemanticIds": [
+                {
+                  "keys": [
+                    {
+                      "type": "GlobalReference",
+                      "value": "https://w3id.org/2025/pprl#ResourceRole"
+                    }
+                  ],
+                  "type": "ExternalReference"
+                }
+              ],
+              "value": [
+                {
+                  "description": [
+                    {
+                      "language": "en",
+                      "text": "The instances the role is restricted to (e.g. those qualified for the product); without it, every instance of its Type."
+                    }
+                  ],
+                  "idShort": "Only",
+                  "modelType": "SubmodelElementList",
+                  "orderRelevant": true,
+                  "semanticId": {
+                    "keys": [
+                      {
+                        "type": "GlobalReference",
+                        "value": "https://smartproductionlab.aau.dk/ProcessStructure/Role/Only/1/0"
+                      }
+                    ],
+                    "type": "ExternalReference"
+                  },
+                  "supplementalSemanticIds": [
+                    {
+                      "keys": [
+                        {
+                          "type": "GlobalReference",
+                          "value": "https://w3id.org/2025/pprl#restrictedTo"
+                        }
+                      ],
+                      "type": "ExternalReference"
+                    }
+                  ],
+                  "typeValueListElement": "ReferenceElement",
+                  "value": [
+                    {
+                      "description": [
+                        {
+                          "language": "en",
+                          "text": "An AAS (a model reference to it)."
+                        }
+                      ],
+                      "modelType": "ReferenceElement",
+                      "semanticId": {
+                        "keys": [
+                          {
+                            "type": "GlobalReference",
+                            "value": "https://smartproductionlab.aau.dk/ProcessStructure/Role/Instance/1/0"
+                          }
+                        ],
+                        "type": "ExternalReference"
+                      },
+                      "value": {
+                        "keys": [
+                          {
+                            "type": "AssetAdministrationShell",
+                            "value": "https://smartproductionlab.aau.dk/aas/fixtures/g01-occupancy-and-outcome-guards/module"
+                          }
+                        ],
+                        "type": "ModelReference"
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "description": [
+            {
+              "language": "en",
+              "text": "The processes a unit goes through, every one a leaf."
+            }
+          ],
+          "idShort": "Processes",
+          "modelType": "SubmodelElementCollection",
+          "semanticId": {
+            "keys": [
+              {
+                "type": "GlobalReference",
+                "value": "https://smartproductionlab.aau.dk/ProcessStructure/Processes/1/0"
+              }
+            ],
+            "type": "ExternalReference"
+          },
+          "value": [
+            {
+              "description": [
+                {
+                  "language": "en",
+                  "text": "A process: requires one capability, run by a role; realises a product step where it refines one."
+                }
+              ],
+              "idShort": "OccupyShuttle",
+              "modelType": "SubmodelElementCollection",
+              "semanticId": {
+                "keys": [
+                  {
+                    "type": "GlobalReference",
+                    "value": "https://smartproductionlab.aau.dk/ProcessStructure/Process/1/0"
+                  }
+                ],
+                "type": "ExternalReference"
+              },
+              "supplementalSemanticIds": [
+                {
+                  "keys": [
+                    {
+                      "type": "GlobalReference",
+                      "value": "http://www.w3id.org/hsu-aut/css#Process"
+                    }
+                  ],
+                  "type": "ExternalReference"
+                }
+              ],
+              "value": [
                 {
                   "description": [
                     {
@@ -294,10 +485,6 @@
                             "value": "https://smartproductionlab.aau.dk/aas/fixtures/g01-occupancy-and-outcome-guards/submodels/ProcessStructure"
                           },
                           {
-                            "type": "Entity",
-                            "value": "EntryNode"
-                          },
-                          {
                             "type": "SubmodelElementCollection",
                             "value": "Roles"
                           },
@@ -311,7 +498,26 @@
                     }
                   ]
                 }
+              ]
+            },
+            {
+              "description": [
+                {
+                  "language": "en",
+                  "text": "A process: requires one capability, run by a role; realises a product step where it refines one."
+                }
               ],
+              "idShort": "ToModule",
+              "modelType": "SubmodelElementCollection",
+              "semanticId": {
+                "keys": [
+                  {
+                    "type": "GlobalReference",
+                    "value": "https://smartproductionlab.aau.dk/ProcessStructure/Process/1/0"
+                  }
+                ],
+                "type": "ExternalReference"
+              },
               "supplementalSemanticIds": [
                 {
                   "keys": [
@@ -322,29 +528,8 @@
                   ],
                   "type": "ExternalReference"
                 }
-              ]
-            },
-            {
-              "description": [
-                {
-                  "language": "en",
-                  "text": "A process: a composite with its sub-processes, or a leaf that requires one capability."
-                }
               ],
-              "entityType": "CoManagedEntity",
-              "idShort": "ToModule",
-              "modelType": "Entity",
-              "semanticId": {
-                "keys": [
-                  {
-                    "type": "GlobalReference",
-                    "value": "https://admin-shell.io/idta/HierarchicalStructures/Node/1/0"
-                  }
-                ],
-                "type": "ExternalReference"
-              },
-              "specificAssetIds": [],
-              "statements": [
+              "value": [
                 {
                   "description": [
                     {
@@ -462,10 +647,6 @@
                             "value": "https://smartproductionlab.aau.dk/aas/fixtures/g01-occupancy-and-outcome-guards/submodels/ProcessStructure"
                           },
                           {
-                            "type": "Entity",
-                            "value": "EntryNode"
-                          },
-                          {
                             "type": "SubmodelElementCollection",
                             "value": "Roles"
                           },
@@ -479,7 +660,26 @@
                     }
                   ]
                 }
+              ]
+            },
+            {
+              "description": [
+                {
+                  "language": "en",
+                  "text": "A process: requires one capability, run by a role; realises a product step where it refines one."
+                }
               ],
+              "idShort": "OccupyModule",
+              "modelType": "SubmodelElementCollection",
+              "semanticId": {
+                "keys": [
+                  {
+                    "type": "GlobalReference",
+                    "value": "https://smartproductionlab.aau.dk/ProcessStructure/Process/1/0"
+                  }
+                ],
+                "type": "ExternalReference"
+              },
               "supplementalSemanticIds": [
                 {
                   "keys": [
@@ -490,29 +690,8 @@
                   ],
                   "type": "ExternalReference"
                 }
-              ]
-            },
-            {
-              "description": [
-                {
-                  "language": "en",
-                  "text": "A process: a composite with its sub-processes, or a leaf that requires one capability."
-                }
               ],
-              "entityType": "CoManagedEntity",
-              "idShort": "OccupyModule",
-              "modelType": "Entity",
-              "semanticId": {
-                "keys": [
-                  {
-                    "type": "GlobalReference",
-                    "value": "https://admin-shell.io/idta/HierarchicalStructures/Node/1/0"
-                  }
-                ],
-                "type": "ExternalReference"
-              },
-              "specificAssetIds": [],
-              "statements": [
+              "value": [
                 {
                   "description": [
                     {
@@ -630,10 +809,6 @@
                             "value": "https://smartproductionlab.aau.dk/aas/fixtures/g01-occupancy-and-outcome-guards/submodels/ProcessStructure"
                           },
                           {
-                            "type": "Entity",
-                            "value": "EntryNode"
-                          },
-                          {
                             "type": "SubmodelElementCollection",
                             "value": "Roles"
                           },
@@ -647,7 +822,26 @@
                     }
                   ]
                 }
+              ]
+            },
+            {
+              "description": [
+                {
+                  "language": "en",
+                  "text": "A process: requires one capability, run by a role; realises a product step where it refines one."
+                }
               ],
+              "idShort": "Fill",
+              "modelType": "SubmodelElementCollection",
+              "semanticId": {
+                "keys": [
+                  {
+                    "type": "GlobalReference",
+                    "value": "https://smartproductionlab.aau.dk/ProcessStructure/Process/1/0"
+                  }
+                ],
+                "type": "ExternalReference"
+              },
               "supplementalSemanticIds": [
                 {
                   "keys": [
@@ -658,29 +852,8 @@
                   ],
                   "type": "ExternalReference"
                 }
-              ]
-            },
-            {
-              "description": [
-                {
-                  "language": "en",
-                  "text": "A process: a composite with its sub-processes, or a leaf that requires one capability."
-                }
               ],
-              "entityType": "CoManagedEntity",
-              "idShort": "Fill",
-              "modelType": "Entity",
-              "semanticId": {
-                "keys": [
-                  {
-                    "type": "GlobalReference",
-                    "value": "https://admin-shell.io/idta/HierarchicalStructures/Node/1/0"
-                  }
-                ],
-                "type": "ExternalReference"
-              },
-              "specificAssetIds": [],
-              "statements": [
+              "value": [
                 {
                   "description": [
                     {
@@ -798,10 +971,6 @@
                             "value": "https://smartproductionlab.aau.dk/aas/fixtures/g01-occupancy-and-outcome-guards/submodels/ProcessStructure"
                           },
                           {
-                            "type": "Entity",
-                            "value": "EntryNode"
-                          },
-                          {
                             "type": "SubmodelElementCollection",
                             "value": "Roles"
                           },
@@ -815,7 +984,26 @@
                     }
                   ]
                 }
+              ]
+            },
+            {
+              "description": [
+                {
+                  "language": "en",
+                  "text": "A process: requires one capability, run by a role; realises a product step where it refines one."
+                }
               ],
+              "idShort": "ReleaseModule",
+              "modelType": "SubmodelElementCollection",
+              "semanticId": {
+                "keys": [
+                  {
+                    "type": "GlobalReference",
+                    "value": "https://smartproductionlab.aau.dk/ProcessStructure/Process/1/0"
+                  }
+                ],
+                "type": "ExternalReference"
+              },
               "supplementalSemanticIds": [
                 {
                   "keys": [
@@ -826,29 +1014,8 @@
                   ],
                   "type": "ExternalReference"
                 }
-              ]
-            },
-            {
-              "description": [
-                {
-                  "language": "en",
-                  "text": "A process: a composite with its sub-processes, or a leaf that requires one capability."
-                }
               ],
-              "entityType": "CoManagedEntity",
-              "idShort": "ReleaseModule",
-              "modelType": "Entity",
-              "semanticId": {
-                "keys": [
-                  {
-                    "type": "GlobalReference",
-                    "value": "https://admin-shell.io/idta/HierarchicalStructures/Node/1/0"
-                  }
-                ],
-                "type": "ExternalReference"
-              },
-              "specificAssetIds": [],
-              "statements": [
+              "value": [
                 {
                   "description": [
                     {
@@ -966,10 +1133,6 @@
                             "value": "https://smartproductionlab.aau.dk/aas/fixtures/g01-occupancy-and-outcome-guards/submodels/ProcessStructure"
                           },
                           {
-                            "type": "Entity",
-                            "value": "EntryNode"
-                          },
-                          {
                             "type": "SubmodelElementCollection",
                             "value": "Roles"
                           },
@@ -983,40 +1146,38 @@
                     }
                   ]
                 }
-              ],
-              "supplementalSemanticIds": [
-                {
-                  "keys": [
-                    {
-                      "type": "GlobalReference",
-                      "value": "http://www.w3id.org/hsu-aut/css#Process"
-                    }
-                  ],
-                  "type": "ExternalReference"
-                }
               ]
             },
             {
               "description": [
                 {
                   "language": "en",
-                  "text": "A process: a composite with its sub-processes, or a leaf that requires one capability."
+                  "text": "A process: requires one capability, run by a role; realises a product step where it refines one."
                 }
               ],
-              "entityType": "CoManagedEntity",
               "idShort": "ToGood",
-              "modelType": "Entity",
+              "modelType": "SubmodelElementCollection",
               "semanticId": {
                 "keys": [
                   {
                     "type": "GlobalReference",
-                    "value": "https://admin-shell.io/idta/HierarchicalStructures/Node/1/0"
+                    "value": "https://smartproductionlab.aau.dk/ProcessStructure/Process/1/0"
                   }
                 ],
                 "type": "ExternalReference"
               },
-              "specificAssetIds": [],
-              "statements": [
+              "supplementalSemanticIds": [
+                {
+                  "keys": [
+                    {
+                      "type": "GlobalReference",
+                      "value": "http://www.w3id.org/hsu-aut/css#Process"
+                    }
+                  ],
+                  "type": "ExternalReference"
+                }
+              ],
+              "value": [
                 {
                   "description": [
                     {
@@ -1134,10 +1295,6 @@
                             "value": "https://smartproductionlab.aau.dk/aas/fixtures/g01-occupancy-and-outcome-guards/submodels/ProcessStructure"
                           },
                           {
-                            "type": "Entity",
-                            "value": "EntryNode"
-                          },
-                          {
                             "type": "SubmodelElementCollection",
                             "value": "Roles"
                           },
@@ -1151,40 +1308,38 @@
                     }
                   ]
                 }
-              ],
-              "supplementalSemanticIds": [
-                {
-                  "keys": [
-                    {
-                      "type": "GlobalReference",
-                      "value": "http://www.w3id.org/hsu-aut/css#Process"
-                    }
-                  ],
-                  "type": "ExternalReference"
-                }
               ]
             },
             {
               "description": [
                 {
                   "language": "en",
-                  "text": "A process: a composite with its sub-processes, or a leaf that requires one capability."
+                  "text": "A process: requires one capability, run by a role; realises a product step where it refines one."
                 }
               ],
-              "entityType": "CoManagedEntity",
               "idShort": "ToBad",
-              "modelType": "Entity",
+              "modelType": "SubmodelElementCollection",
               "semanticId": {
                 "keys": [
                   {
                     "type": "GlobalReference",
-                    "value": "https://admin-shell.io/idta/HierarchicalStructures/Node/1/0"
+                    "value": "https://smartproductionlab.aau.dk/ProcessStructure/Process/1/0"
                   }
                 ],
                 "type": "ExternalReference"
               },
-              "specificAssetIds": [],
-              "statements": [
+              "supplementalSemanticIds": [
+                {
+                  "keys": [
+                    {
+                      "type": "GlobalReference",
+                      "value": "http://www.w3id.org/hsu-aut/css#Process"
+                    }
+                  ],
+                  "type": "ExternalReference"
+                }
+              ],
+              "value": [
                 {
                   "description": [
                     {
@@ -1302,10 +1457,6 @@
                             "value": "https://smartproductionlab.aau.dk/aas/fixtures/g01-occupancy-and-outcome-guards/submodels/ProcessStructure"
                           },
                           {
-                            "type": "Entity",
-                            "value": "EntryNode"
-                          },
-                          {
                             "type": "SubmodelElementCollection",
                             "value": "Roles"
                           },
@@ -1319,24 +1470,34 @@
                     }
                   ]
                 }
-              ],
-              "supplementalSemanticIds": [
-                {
-                  "keys": [
-                    {
-                      "type": "GlobalReference",
-                      "value": "http://www.w3id.org/hsu-aut/css#Process"
-                    }
-                  ],
-                  "type": "ExternalReference"
-                }
               ]
-            },
+            }
+          ]
+        },
+        {
+          "description": [
+            {
+              "language": "en",
+              "text": "The order of the processes: plain edges, and guarded ones."
+            }
+          ],
+          "idShort": "Precedes",
+          "modelType": "SubmodelElementCollection",
+          "semanticId": {
+            "keys": [
+              {
+                "type": "GlobalReference",
+                "value": "https://smartproductionlab.aau.dk/ProcessStructure/PrecedesSet/1/0"
+              }
+            ],
+            "type": "ExternalReference"
+          },
+          "value": [
             {
               "description": [
                 {
                   "language": "en",
-                  "text": "First ends before second starts; guarded, second runs only if the guard held then."
+                  "text": "First ends before second starts."
                 }
               ],
               "first": {
@@ -1346,18 +1507,18 @@
                     "value": "https://smartproductionlab.aau.dk/aas/fixtures/g01-occupancy-and-outcome-guards/submodels/ProcessStructure"
                   },
                   {
-                    "type": "Entity",
-                    "value": "EntryNode"
+                    "type": "SubmodelElementCollection",
+                    "value": "Processes"
                   },
                   {
-                    "type": "Entity",
+                    "type": "SubmodelElementCollection",
                     "value": "OccupyShuttle"
                   }
                 ],
                 "type": "ModelReference"
               },
               "idShort": "OccupyShuttle_ToModule",
-              "modelType": "AnnotatedRelationshipElement",
+              "modelType": "RelationshipElement",
               "second": {
                 "keys": [
                   {
@@ -1365,11 +1526,11 @@
                     "value": "https://smartproductionlab.aau.dk/aas/fixtures/g01-occupancy-and-outcome-guards/submodels/ProcessStructure"
                   },
                   {
-                    "type": "Entity",
-                    "value": "EntryNode"
+                    "type": "SubmodelElementCollection",
+                    "value": "Processes"
                   },
                   {
-                    "type": "Entity",
+                    "type": "SubmodelElementCollection",
                     "value": "ToModule"
                   }
                 ],
@@ -1400,7 +1561,7 @@
               "description": [
                 {
                   "language": "en",
-                  "text": "First ends before second starts; guarded, second runs only if the guard held then."
+                  "text": "First ends before second starts."
                 }
               ],
               "first": {
@@ -1410,18 +1571,18 @@
                     "value": "https://smartproductionlab.aau.dk/aas/fixtures/g01-occupancy-and-outcome-guards/submodels/ProcessStructure"
                   },
                   {
-                    "type": "Entity",
-                    "value": "EntryNode"
+                    "type": "SubmodelElementCollection",
+                    "value": "Processes"
                   },
                   {
-                    "type": "Entity",
+                    "type": "SubmodelElementCollection",
                     "value": "ToModule"
                   }
                 ],
                 "type": "ModelReference"
               },
               "idShort": "ToModule_Fill",
-              "modelType": "AnnotatedRelationshipElement",
+              "modelType": "RelationshipElement",
               "second": {
                 "keys": [
                   {
@@ -1429,11 +1590,11 @@
                     "value": "https://smartproductionlab.aau.dk/aas/fixtures/g01-occupancy-and-outcome-guards/submodels/ProcessStructure"
                   },
                   {
-                    "type": "Entity",
-                    "value": "EntryNode"
+                    "type": "SubmodelElementCollection",
+                    "value": "Processes"
                   },
                   {
-                    "type": "Entity",
+                    "type": "SubmodelElementCollection",
                     "value": "Fill"
                   }
                 ],
@@ -1464,7 +1625,7 @@
               "description": [
                 {
                   "language": "en",
-                  "text": "First ends before second starts; guarded, second runs only if the guard held then."
+                  "text": "First ends before second starts."
                 }
               ],
               "first": {
@@ -1474,18 +1635,18 @@
                     "value": "https://smartproductionlab.aau.dk/aas/fixtures/g01-occupancy-and-outcome-guards/submodels/ProcessStructure"
                   },
                   {
-                    "type": "Entity",
-                    "value": "EntryNode"
+                    "type": "SubmodelElementCollection",
+                    "value": "Processes"
                   },
                   {
-                    "type": "Entity",
+                    "type": "SubmodelElementCollection",
                     "value": "OccupyModule"
                   }
                 ],
                 "type": "ModelReference"
               },
               "idShort": "OccupyModule_Fill",
-              "modelType": "AnnotatedRelationshipElement",
+              "modelType": "RelationshipElement",
               "second": {
                 "keys": [
                   {
@@ -1493,11 +1654,11 @@
                     "value": "https://smartproductionlab.aau.dk/aas/fixtures/g01-occupancy-and-outcome-guards/submodels/ProcessStructure"
                   },
                   {
-                    "type": "Entity",
-                    "value": "EntryNode"
+                    "type": "SubmodelElementCollection",
+                    "value": "Processes"
                   },
                   {
-                    "type": "Entity",
+                    "type": "SubmodelElementCollection",
                     "value": "Fill"
                   }
                 ],
@@ -1528,7 +1689,7 @@
               "description": [
                 {
                   "language": "en",
-                  "text": "First ends before second starts; guarded, second runs only if the guard held then."
+                  "text": "First ends before second starts."
                 }
               ],
               "first": {
@@ -1538,18 +1699,18 @@
                     "value": "https://smartproductionlab.aau.dk/aas/fixtures/g01-occupancy-and-outcome-guards/submodels/ProcessStructure"
                   },
                   {
-                    "type": "Entity",
-                    "value": "EntryNode"
+                    "type": "SubmodelElementCollection",
+                    "value": "Processes"
                   },
                   {
-                    "type": "Entity",
+                    "type": "SubmodelElementCollection",
                     "value": "Fill"
                   }
                 ],
                 "type": "ModelReference"
               },
               "idShort": "Fill_ReleaseModule",
-              "modelType": "AnnotatedRelationshipElement",
+              "modelType": "RelationshipElement",
               "second": {
                 "keys": [
                   {
@@ -1557,11 +1718,11 @@
                     "value": "https://smartproductionlab.aau.dk/aas/fixtures/g01-occupancy-and-outcome-guards/submodels/ProcessStructure"
                   },
                   {
-                    "type": "Entity",
-                    "value": "EntryNode"
+                    "type": "SubmodelElementCollection",
+                    "value": "Processes"
                   },
                   {
-                    "type": "Entity",
+                    "type": "SubmodelElementCollection",
                     "value": "ReleaseModule"
                   }
                 ],
@@ -1594,7 +1755,7 @@
                   "description": [
                     {
                       "language": "en",
-                      "text": "The guard: the meaning of an Outcome of the Leaf's capability (an ExternalReference)."
+                      "text": "The guard: the meaning of an Outcome of first's capability (an ExternalReference)."
                     }
                   ],
                   "idShort": "Outcome",
@@ -1628,59 +1789,12 @@
                     ],
                     "type": "ExternalReference"
                   }
-                },
-                {
-                  "description": [
-                    {
-                      "language": "en",
-                      "text": "The leaf whose capability has the Outcome: the edge's first node or a node inside it."
-                    }
-                  ],
-                  "idShort": "Leaf",
-                  "modelType": "ReferenceElement",
-                  "semanticId": {
-                    "keys": [
-                      {
-                        "type": "GlobalReference",
-                        "value": "https://smartproductionlab.aau.dk/ProcessStructure/Precedes/Leaf/1/0"
-                      }
-                    ],
-                    "type": "ExternalReference"
-                  },
-                  "supplementalSemanticIds": [
-                    {
-                      "keys": [
-                        {
-                          "type": "GlobalReference",
-                          "value": "https://w3id.org/2025/pprl#outcomeOf"
-                        }
-                      ],
-                      "type": "ExternalReference"
-                    }
-                  ],
-                  "value": {
-                    "keys": [
-                      {
-                        "type": "Submodel",
-                        "value": "https://smartproductionlab.aau.dk/aas/fixtures/g01-occupancy-and-outcome-guards/submodels/ProcessStructure"
-                      },
-                      {
-                        "type": "Entity",
-                        "value": "EntryNode"
-                      },
-                      {
-                        "type": "Entity",
-                        "value": "Fill"
-                      }
-                    ],
-                    "type": "ModelReference"
-                  }
                 }
               ],
               "description": [
                 {
                   "language": "en",
-                  "text": "First ends before second starts; guarded, second runs only if the guard held then."
+                  "text": "First ends before second starts; second runs only if the guard held then."
                 }
               ],
               "first": {
@@ -1690,11 +1804,11 @@
                     "value": "https://smartproductionlab.aau.dk/aas/fixtures/g01-occupancy-and-outcome-guards/submodels/ProcessStructure"
                   },
                   {
-                    "type": "Entity",
-                    "value": "EntryNode"
+                    "type": "SubmodelElementCollection",
+                    "value": "Processes"
                   },
                   {
-                    "type": "Entity",
+                    "type": "SubmodelElementCollection",
                     "value": "Fill"
                   }
                 ],
@@ -1709,11 +1823,11 @@
                     "value": "https://smartproductionlab.aau.dk/aas/fixtures/g01-occupancy-and-outcome-guards/submodels/ProcessStructure"
                   },
                   {
-                    "type": "Entity",
-                    "value": "EntryNode"
+                    "type": "SubmodelElementCollection",
+                    "value": "Processes"
                   },
                   {
-                    "type": "Entity",
+                    "type": "SubmodelElementCollection",
                     "value": "ToGood"
                   }
                 ],
@@ -1746,7 +1860,7 @@
                   "description": [
                     {
                       "language": "en",
-                      "text": "The guard: the meaning of an Outcome of the Leaf's capability (an ExternalReference)."
+                      "text": "The guard: the meaning of an Outcome of first's capability (an ExternalReference)."
                     }
                   ],
                   "idShort": "Outcome",
@@ -1780,59 +1894,12 @@
                     ],
                     "type": "ExternalReference"
                   }
-                },
-                {
-                  "description": [
-                    {
-                      "language": "en",
-                      "text": "The leaf whose capability has the Outcome: the edge's first node or a node inside it."
-                    }
-                  ],
-                  "idShort": "Leaf",
-                  "modelType": "ReferenceElement",
-                  "semanticId": {
-                    "keys": [
-                      {
-                        "type": "GlobalReference",
-                        "value": "https://smartproductionlab.aau.dk/ProcessStructure/Precedes/Leaf/1/0"
-                      }
-                    ],
-                    "type": "ExternalReference"
-                  },
-                  "supplementalSemanticIds": [
-                    {
-                      "keys": [
-                        {
-                          "type": "GlobalReference",
-                          "value": "https://w3id.org/2025/pprl#outcomeOf"
-                        }
-                      ],
-                      "type": "ExternalReference"
-                    }
-                  ],
-                  "value": {
-                    "keys": [
-                      {
-                        "type": "Submodel",
-                        "value": "https://smartproductionlab.aau.dk/aas/fixtures/g01-occupancy-and-outcome-guards/submodels/ProcessStructure"
-                      },
-                      {
-                        "type": "Entity",
-                        "value": "EntryNode"
-                      },
-                      {
-                        "type": "Entity",
-                        "value": "Fill"
-                      }
-                    ],
-                    "type": "ModelReference"
-                  }
                 }
               ],
               "description": [
                 {
                   "language": "en",
-                  "text": "First ends before second starts; guarded, second runs only if the guard held then."
+                  "text": "First ends before second starts; second runs only if the guard held then."
                 }
               ],
               "first": {
@@ -1842,11 +1909,11 @@
                     "value": "https://smartproductionlab.aau.dk/aas/fixtures/g01-occupancy-and-outcome-guards/submodels/ProcessStructure"
                   },
                   {
-                    "type": "Entity",
-                    "value": "EntryNode"
+                    "type": "SubmodelElementCollection",
+                    "value": "Processes"
                   },
                   {
-                    "type": "Entity",
+                    "type": "SubmodelElementCollection",
                     "value": "Fill"
                   }
                 ],
@@ -1861,11 +1928,11 @@
                     "value": "https://smartproductionlab.aau.dk/aas/fixtures/g01-occupancy-and-outcome-guards/submodels/ProcessStructure"
                   },
                   {
-                    "type": "Entity",
-                    "value": "EntryNode"
+                    "type": "SubmodelElementCollection",
+                    "value": "Processes"
                   },
                   {
-                    "type": "Entity",
+                    "type": "SubmodelElementCollection",
                     "value": "ToBad"
                   }
                 ],
@@ -1891,236 +1958,8 @@
                   "type": "ExternalReference"
                 }
               ]
-            },
-            {
-              "description": [
-                {
-                  "language": "en",
-                  "text": "The resources the process needs, one Role each."
-                }
-              ],
-              "idShort": "Roles",
-              "modelType": "SubmodelElementCollection",
-              "semanticId": {
-                "keys": [
-                  {
-                    "type": "GlobalReference",
-                    "value": "https://smartproductionlab.aau.dk/ProcessStructure/Roles/1/0"
-                  }
-                ],
-                "type": "ExternalReference"
-              },
-              "value": [
-                {
-                  "description": [
-                    {
-                      "language": "en",
-                      "text": "A resource the process needs: its type; filled per unit by one instance, which every leaf referencing it runs on."
-                    }
-                  ],
-                  "idShort": "Shuttle",
-                  "modelType": "SubmodelElementCollection",
-                  "semanticId": {
-                    "keys": [
-                      {
-                        "type": "GlobalReference",
-                        "value": "https://smartproductionlab.aau.dk/ProcessStructure/Role/1/0"
-                      }
-                    ],
-                    "type": "ExternalReference"
-                  },
-                  "supplementalSemanticIds": [
-                    {
-                      "keys": [
-                        {
-                          "type": "GlobalReference",
-                          "value": "https://w3id.org/2025/pprl#ResourceRole"
-                        }
-                      ],
-                      "type": "ExternalReference"
-                    }
-                  ],
-                  "value": [
-                    {
-                      "description": [
-                        {
-                          "language": "en",
-                          "text": "The type AAS the role's instances are derived from (derivedFrom); its candidates are the line's instances of it."
-                        }
-                      ],
-                      "idShort": "Type",
-                      "modelType": "ReferenceElement",
-                      "semanticId": {
-                        "keys": [
-                          {
-                            "type": "GlobalReference",
-                            "value": "https://smartproductionlab.aau.dk/ProcessStructure/Role/Type/1/0"
-                          }
-                        ],
-                        "type": "ExternalReference"
-                      },
-                      "supplementalSemanticIds": [
-                        {
-                          "keys": [
-                            {
-                              "type": "GlobalReference",
-                              "value": "https://w3id.org/2025/pprl#roleType"
-                            }
-                          ],
-                          "type": "ExternalReference"
-                        }
-                      ],
-                      "value": {
-                        "keys": [
-                          {
-                            "type": "AssetAdministrationShell",
-                            "value": "https://smartproductionlab.aau.dk/aas/fixtures/g01-occupancy-and-outcome-guards/types/Shuttle"
-                          }
-                        ],
-                        "type": "ModelReference"
-                      }
-                    }
-                  ]
-                },
-                {
-                  "description": [
-                    {
-                      "language": "en",
-                      "text": "A resource the process needs: its type; filled per unit by one instance, which every leaf referencing it runs on."
-                    }
-                  ],
-                  "idShort": "Module",
-                  "modelType": "SubmodelElementCollection",
-                  "semanticId": {
-                    "keys": [
-                      {
-                        "type": "GlobalReference",
-                        "value": "https://smartproductionlab.aau.dk/ProcessStructure/Role/1/0"
-                      }
-                    ],
-                    "type": "ExternalReference"
-                  },
-                  "supplementalSemanticIds": [
-                    {
-                      "keys": [
-                        {
-                          "type": "GlobalReference",
-                          "value": "https://w3id.org/2025/pprl#ResourceRole"
-                        }
-                      ],
-                      "type": "ExternalReference"
-                    }
-                  ],
-                  "value": [
-                    {
-                      "description": [
-                        {
-                          "language": "en",
-                          "text": "The instances the role is restricted to (e.g. those qualified for the product); without it, every instance of its Type."
-                        }
-                      ],
-                      "idShort": "Only",
-                      "modelType": "SubmodelElementList",
-                      "orderRelevant": true,
-                      "semanticId": {
-                        "keys": [
-                          {
-                            "type": "GlobalReference",
-                            "value": "https://smartproductionlab.aau.dk/ProcessStructure/Role/Only/1/0"
-                          }
-                        ],
-                        "type": "ExternalReference"
-                      },
-                      "supplementalSemanticIds": [
-                        {
-                          "keys": [
-                            {
-                              "type": "GlobalReference",
-                              "value": "https://w3id.org/2025/pprl#restrictedTo"
-                            }
-                          ],
-                          "type": "ExternalReference"
-                        }
-                      ],
-                      "typeValueListElement": "ReferenceElement",
-                      "value": [
-                        {
-                          "description": [
-                            {
-                              "language": "en",
-                              "text": "An AAS (a model reference to it)."
-                            }
-                          ],
-                          "modelType": "ReferenceElement",
-                          "semanticId": {
-                            "keys": [
-                              {
-                                "type": "GlobalReference",
-                                "value": "https://smartproductionlab.aau.dk/ProcessStructure/Role/Instance/1/0"
-                              }
-                            ],
-                            "type": "ExternalReference"
-                          },
-                          "value": {
-                            "keys": [
-                              {
-                                "type": "AssetAdministrationShell",
-                                "value": "https://smartproductionlab.aau.dk/aas/fixtures/g01-occupancy-and-outcome-guards/module"
-                              }
-                            ],
-                            "type": "ModelReference"
-                          }
-                        }
-                      ]
-                    }
-                  ]
-                }
-              ]
-            }
-          ],
-          "supplementalSemanticIds": [
-            {
-              "keys": [
-                {
-                  "type": "GlobalReference",
-                  "value": "http://www.w3id.org/hsu-aut/css#Process"
-                }
-              ],
-              "type": "ExternalReference"
             }
           ]
-        },
-        {
-          "description": [
-            {
-              "language": "en",
-              "text": "ArcheType of the Submodel, there are three allowed enumeration entries: 1. “Full”, 2. “OneDown” and 3. “OneUp”. "
-            }
-          ],
-          "idShort": "ArcheType",
-          "modelType": "Property",
-          "semanticId": {
-            "keys": [
-              {
-                "type": "GlobalReference",
-                "value": "https://admin-shell.io/idta/HierarchicalStructures/ArcheType/1/0"
-              }
-            ],
-            "type": "ExternalReference"
-          },
-          "value": "Full",
-          "valueType": "xs:string"
-        }
-      ],
-      "supplementalSemanticIds": [
-        {
-          "keys": [
-            {
-              "type": "GlobalReference",
-              "value": "https://admin-shell.io/idta/HierarchicalStructures/1/1/Submodel"
-            }
-          ],
-          "type": "ExternalReference"
         }
       ]
     },

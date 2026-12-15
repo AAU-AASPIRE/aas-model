@@ -1,5 +1,12 @@
 # The execution model: specification
 
+> **Draft 18, 15 Dec 2026** makes the process graph **flat** (section 17, plan D54): the ProcessStructure 2.0 is no longer
+> an IDTA Hierarchical Structures submodel but holds `Roles`, `Processes` (every one a leaf), `Precedes` (a
+> RelationshipElement where unguarded, an AnnotatedRelationshipElement with an Outcome of first's capability or a
+> Condition naming one of `Guards` where guarded) and `Guards`. Composites, Repeat, Alternatives and OnlyIf are gone until
+> they return as groups; a process that realises a product step says so by `Refines`. New codes `graph.precedes`,
+> `graph.guard`, `graph.version`; `graph.precedes-siblings`, `graph.alternatives` and `graph.until` are gone.
+>
 > **Draft 17, 14 Dec 2026** puts a leaf's binding into the leaf and its resources into **roles** (17.5, plan D53): a leaf's
 > `Binding` names a role of the EntryNode's `Roles` and its subjects and inputs (a subject inside a resource as a role and an
 > idShort path); a role is a type (`derivedFrom`), optionally restricted to instances and distinct from other roles; its
@@ -1233,75 +1240,70 @@ these paths unique across its AASs (a reader of a whole line keys by AAS id and 
   element (AASd-108 forbids a list of mixed model types), a reader needs the Type AASs to check addressing (not to read), and a Formula is one
   level deeper. The codes are 42.
 
-## 17. The process graph (draft 12; plan D41, D42, D44 to D46)
+## 17. The process graph (draft 12, flat since draft 18; plan D41, D42, D44 to D46, D54)
 
-What a unit goes through is a graph in its Process AAS: AProSO's process map (the ProcessStructure submodel), each leaf
-with its binding and the EntryNode with the roles the bindings name (D41, D53). Every planner writes it (pddl-planner's PDDL and FOND exporters, an engineer in the web UI, the Bill
-of Process where it says everything) and every executor reads it: the BT_Controller compiles it into its own tree, the agents
-of AAS-MAS walk it. This section says what the graph means, so that the two executors do the same thing with it. The AAS
-form of the new elements is ontologies' (4.14 step 2) and aas-model's (step 3); the names here are the meaning's.
+What a unit goes through is a graph in its Process AAS: the ProcessStructure submodel (2.0, flat since D54) with its
+roles, its processes, each with its binding, and their order (D41, D53). Every planner writes it (pddl-planner's PDDL and
+FOND exporters, an engineer in the web UI, the Bill of Process where it says everything) and every executor reads it: the
+BT_Controller compiles it into its own tree, the agents of AAS-MAS walk it. This section says what the graph means, so
+that the two executors do the same thing with it. The AAS form is ontologies' (AProSO's process structure) and
+aas-model's (`submodel_templates/process_structure.py`); the names here are the meaning's.
 
-### 17.1 Nodes and edges
+### 17.1 Processes and edges
 
-- **Nodes.** The EntryNode is the unit's whole process. A **node** is a process at any level: a **composite** (it has
-  sub-nodes, its children) or a **leaf** (it has none, and requires one capability). A leaf has a **binding** (17.5): the
-  resource whose offered capability runs it.
-- **Precedes** (first, second) between two children of the same node: second may start only once first has ended. The
-  children of a node with Precedes between them form a partial order: acyclic, and children with no path between them may
-  run at the same time [`graph.precedes-siblings`, `graph.cycle`].
-- **When** on a Precedes: a **guard**. Either an **Outcome** of a leaf's capability (a OneOf's Outcome, 5.6; e.g. Filling's
-  `InTolerance`), the leaf being first or inside first [`graph.guard-outcome`], or a **condition**: a ConditionSet in
-  the grammar of section 5, its Subjects the unit and the leaves' bound resources [`graph.guard-condition`]. An edge
-  without When is unguarded.
-- **OnlyIf** on a node (AProSO's, unchanged): a product parameter has a given value. It reads the product, not the state:
-  it is decided when the node becomes ready and never changes during the run.
-- **Repeat** on a node: its body (the node with its children) runs again. `Count` (or `CountFrom` a product
-  parameter): that many times. **Until**: a condition, checked on the store after each run of the body. Both: until the
-  condition holds, at most Count times (17.3).
-- **Alternatives**: a composite whose children are ways to make the same thing; exactly one of them runs, and who
-  chooses is the executor's decider (the schedule, an agent's bid), never an outcome [`graph.alternatives`].
-- **Occupying and Releasing** are leaves like any other (17.4): the plan puts them where the unit takes and gives up a
-  resource, and the graph orders them by Precedes as it orders every other leaf.
+- **Processes.** The submodel's `Processes` holds every process the unit goes through, side by side: each requires one
+  capability (its RequiredCapability) and has a **binding** (17.5): the role whose instance runs it. Nothing nests: a
+  process is always a leaf [`graph.leaf`].
+- **Precedes** (first, second), in the submodel's `Precedes`, between two processes: second may start only once first has
+  ended. The processes and their Precedes form a partial order: acyclic, and processes with no path between them may run
+  at the same time [`graph.precedes`, `graph.cycle`]. An unguarded edge is a RelationshipElement.
+- **A guard** makes the edge an AnnotatedRelationshipElement holding one of: an **Outcome** of first's capability (a
+  OneOf's Outcome, 5.6; e.g. Filling's `InTolerance`), or a **Condition** naming one of the submodel's `Guards`: a
+  ConditionSet in the grammar of section 5, its Subjects the unit and the processes' bound resources
+  [`graph.guard`, `graph.guard-outcome`, `graph.guard-condition`].
+- **Occupying and Releasing** are processes like any other (17.4): the plan puts them where the unit takes and gives up a
+  resource, and the graph orders them by Precedes as it orders every other process.
+- **Where a process comes from.** A process that realises a step of the product's Bill of Process says so by `Refines`
+  (the step); one without serves the resources: the moves, loads, Occupying and Releasing the line needs to carry the
+  steps out. A view groups and colours the processes by that and by their role's Type (the kind of resource that runs
+  them); the structure does not nest them for it.
 
-Who decides is kept apart (D42): a guard is the world's choice (what an outcome or a measurement turned out to be), an
-Alternatives node is ours. A market may bid on the second, never on the first.
+Who decides is kept apart (D42): a guard is the world's choice (what an outcome or a measurement turned out to be).
+Choices that are ours (alternatives), loops and processes run only if a product parameter says so come back as groups
+of processes (D54: a `Groups` collection, each naming its members), once a planner writes them; until then a FOND loop is
+not written into the graph.
 
-### 17.2 When a node runs
+### 17.2 When a process runs
 
-Per unit, every node is **waiting**, **running**, **succeeded**, **failed** or **skipped**, and every Precedes is
+Per unit, every process is **waiting**, **running**, **succeeded**, **failed** or **skipped**, and every Precedes is
 **undecided**, **true** or **false**.
 
-1. **An edge is decided** when its first node has ended: if first **succeeded**, the edge is true when unguarded, and else
-   its guard's value, evaluated **once**, on the store, after first's End effects are shown (D42): an Outcome guard is true
-   iff that Outcome's Condition (D40) holds, so exactly one of a OneOf's Outcomes is true; a condition guard is true iff it
-   holds (5.6: over an unknown value it is false). If first was **skipped**, the edge is false. A failed node decides no edge
-   (17.6).
-2. **A node is ready** when its parent is running and every incoming edge is decided; a child with no incoming edge is ready
-   when its parent starts.
-3. **A ready node runs** if at least one incoming edge is true (or it has none) and its OnlyIf holds; **otherwise it is
-   skipped**: it and all its descendants are skipped, and so all its outgoing edges are false (dead-path elimination, as
-   WS-BPEL has it). So no join type is needed: after children that ran in parallel every edge is true, after a choice by
-   guards exactly one is.
-4. **A leaf** runs its capability's call cycle on its bound resource (Pre, Start effects, Call, End effects or failure, the
-   awaited observed effects, Post; sections 5.6 and 9), with its Invariant checked while it runs.
-5. **A composite** starts its ready children and succeeds when every child has succeeded or been skipped.
-6. **The unit succeeds** when its EntryNode succeeds and the Batch's Goal (section 8) holds for it on the store; an
-   EntryNode that succeeds without the goal is a failed unit (a graph that skipped what the goal needs).
+1. **An edge is decided** when its first process has ended: if first **succeeded**, the edge is true when unguarded, and
+   else its guard's value, evaluated **once**, on the store, after first's End effects are shown (D42): an Outcome guard is
+   true iff that Outcome's Condition (D40) holds, so exactly one of a OneOf's Outcomes is true; a condition guard is true
+   iff it holds (5.6: over an unknown value it is false). If first was **skipped**, the edge is false. A failed process
+   decides no edge (17.6).
+2. **A process is ready** when the task has started and every incoming edge is decided; one with no incoming edge is ready
+   when the task starts.
+3. **A ready process runs** if at least one incoming edge is true (or it has none); **otherwise it is skipped**, and so all
+   its outgoing edges are false (dead-path elimination, as WS-BPEL has it). So no join type is needed: after processes
+   that ran in parallel every edge is true, after a choice by guards exactly one is.
+4. **A process** runs its capability's call cycle on its bound resource (Pre, Start effects, Call, End effects or failure,
+   the awaited observed effects, Post; sections 5.6 and 9), with its Invariant checked while it runs.
+5. **The unit succeeds** when every process has succeeded or been skipped and the Batch's Goal (section 8) holds for it
+   on the store; a graph that ends without the goal is a failed unit (one that skipped what the goal needs).
 
-A FOND policy is a graph of this kind (D42): each OneOf the planner branches on is a leaf with one guarded edge per
+A FOND policy is a graph of this kind (D42): each OneOf the planner branches on is a process with one guarded edge per
 Outcome, and a branch the goal does not need is simply not there.
 
-### 17.3 Loops and alternatives
+### 17.3 Loops and alternatives (later: groups, D54)
 
-- **Repeat with Until.** The body runs; when it has succeeded, Until is evaluated on the store: true, the node succeeds;
-  false, the body's nodes and edges go back to waiting and undecided and the body runs again. With Count as well, a body
-  that has run Count times without Until holding fails the node (`RepeatExhausted`), which is a failure (17.6). Without
-  Count the loop is a strong-cyclic one (a FOND planner's) and relies on fairness; Until should be changeable by an effect of
-  a leaf in the body [`graph.until`, warning]. A loop is always this structured node, never a Precedes back to an earlier
-  sibling (`graph.cycle`), so it compiles to a BT repeat and SHACL checks it.
-- **Alternatives.** When the node runs, its decider picks one child: the Schedule's choice (D44), the agent that won the
-  bid, or, with neither, the first child whose resources are free. The chosen child runs, the others are skipped. No
-  Precedes runs between alternatives.
+Draft 12 had them as nodes: a Repeat (Count, CountFrom, Until), an Alternatives composite and an OnlyIf on a node. The flat
+graph has none yet: they return as **groups** (a `Groups` collection beside `Processes`, each group naming its member
+processes and saying what it is: a Repeat with its Count and Until, Alternatives with its decider, OnlyIf with its
+parameter), with the rules draft 12 gave them: a loop is always such a group, never a Precedes back to an earlier process
+(`graph.cycle`); exactly one member of an Alternatives runs, chosen by the executor's decider, never by an outcome; an
+OnlyIf reads the product, decided when its first member becomes ready.
 
 ### 17.4 Occupancy (D45, D46)
 
@@ -1321,8 +1323,8 @@ its capabilities have none: occupying the module covers them. The resource's Occ
 `OccupiedBy`, so `declaration.missing` is not reported for the implied term, and each level occupies its own resource, so
 the comparison of levels (section 10) leaves it out. Capacity is 1: a resource serves one occupant at a time.
 
-**Occupying and Releasing are leaves.** Because of the implied term, a plan holds an Occupying of every resource the unit
-runs a skill on, and a Releasing after its last use, and the graph keeps them as leaves bound to that resource, ordered by
+**Occupying and Releasing are processes.** Because of the implied term, a plan holds an Occupying of every resource the
+unit runs a skill on, and a Releasing after its last use, and the graph keeps them as processes bound to that resource, ordered by
 the Precedes the plan's causal links give. Nothing in the graph pairs an Occupying with its Releasing or asks that the
 resources a unit holds nest: a hand-over overlaps, as the plan has it. A station whose Occupying takes custody of the unit
 (`HeldBy(unit)` set to it) is occupied before the shuttle that brought the unit is released, and the shuttle's Releasing,
@@ -1334,7 +1336,7 @@ which needs `HeldBy(unit) ≠ shuttle` (4.14 step 4), may run while the station 
   waited for here, not a failure (17.6). How long to wait and how often to retry is the executor's configuration, not the
   graph's. A station's Occupying enters its queue (its `OccupiedBy` observed at the queue's head, D36), its Releasing
   leaves it.
-- **On failure** (the unit has failed: a node failed, 17.6, or the EntryNode ended without the goal, 17.2, as when an
+- **On failure** (the unit has failed: a process failed, 17.6, or the graph ended without the goal, 17.2, as when an
   outcome the plan assumed did not come and the rest was skipped; or its instance is halted): the executor runs Releasing on every resource the
   store shows `OccupiedBy` the unit, **unless the resource holds the product** (`HeldBy(unit) = r` on the store): then it
   is not released and the unit is quarantined (plan phase 8). A Releasing that fails is retried, then the unit and the
@@ -1345,8 +1347,8 @@ which needs `HeldBy(unit) ≠ shuttle` (4.14 step 4), may run while the station 
 
 ### 17.5 Bindings and roles (D53)
 
-A leaf's **binding** is its `Binding` element, beside its RequiredCapability: its `Resource` references a **role** of the
-EntryNode's `Roles`, and the leaf runs on the instance that fills that role for the unit. A binding also says **with what**
+A process's **binding** is its `Binding` element, beside its RequiredCapability: its `Resource` references a **role** of the
+submodel's `Roles`, and the process runs on the instance that fills that role for the unit. A binding also says **with what**
 the leaf runs, as the plan chose it: its `Subjects`, one `Subject_<nn>` per run-time subject of the capability (nn its index
 in the capability's Subjects), each a `Role` and, where the subject is an element of that role's AAS (the place a move
 goes to), its `Path` (`<submodel idShort>#<idShort path>`); a fixed subject, a requirement and the unit are not listed (the
@@ -1362,13 +1364,12 @@ Only, and usable: asked when a decider needs them, never written into the Proces
 is decided by the Schedule (D44; the order's AAS records it, D51, D53 (5)), the bidding of the agents, or, with neither,
 the executor when the role's first leaf becomes ready: the candidate that already holds the unit (`HeldBy`, the shuttle it
 was admitted on), else the first free one; it then fills the role for the rest of the unit. A leaf runs only bound
-[`graph.binding`: every leaf has a Binding whose Resource, and every Subject's Role, is a role of its EntryNode].
+[`graph.binding`: every process has a Binding whose Resource, and every Subject's Role, is one of the Roles].
 
 ### 17.6 Failure and outcomes
 
 A leaf **fails** when its call fails (its Reply returns an error, 5.6), its Pre does not hold, its Invariant breaks, its
-Post does not hold, or an observed effect is not shown in time. A failed node fails its parent, up to the EntryNode: the unit
-has failed, no edge is decided, and the resources it occupies are released but the one holding it (17.4). **An outcome is never a failure**: a OneOf's
+Post does not hold, or an observed effect is not shown in time. A failed process fails the unit: no edge is decided, and the resources it occupies are released but the one holding it (17.4). **An outcome is never a failure**: a OneOf's
 Outcome decides the guarded edges. A skill error that a FOND compilation models as an outcome (D23) is an outcome where a
 guard names it, and a failure everywhere else. Recovery belongs in the graph (a planner's branch, which it proves reaches the
 goal); what the graph does not foresee stops the unit.
@@ -1379,24 +1380,25 @@ The graph a FOND exporter writes for one vial of Vial2mL (the capabilities of se
 D35). `Rejecting` stands for any reaction to a vial out of tolerance; the example line has no such station yet.
 
 ```
-EntryNode  Fill a vial                                    Refines Vial2mL's Bill of Process
-├─ a  OccupyShuttle      Occupying                        role Shuttle (any planar shuttle)
-├─ b  MoveToModule       MoveToPosition (to the module)   role Shuttle
-├─ c  OccupyModule       Occupying                        role FillingModule (a module offering Filling)
-├─ d  Filling            Filling                          role FillingModule
-├─ e  ReleaseModule      Releasing                        role FillingModule
-├─ f  MoveToUnloading    MoveToPosition (to unloading)    role Shuttle
-├─ g  OccupyUnloading    Occupying                        role UnloadingStation (takes custody)
-├─ h  Unloading          Unloading                        role UnloadingStation (the unit leaves the line)
-├─ i  ReleaseUnloading   Releasing                        role UnloadingStation
-├─ j  MoveToRejection    MoveToPosition (to rejection)    role Shuttle
-├─ k  OccupyRejection    Occupying                        role RejectionStation (takes custody)
-├─ l  Rejecting          Rejecting                        role RejectionStation
-├─ m  ReleaseRejection   Releasing                        role RejectionStation
-└─ n  ReleaseShuttle     Releasing                        role Shuttle
-   Precedes  a → b · b → d · c → d · d → e
-             d → f  When Filling: InTolerance · f → g · g → h · h → i · g → n
-             d → j  When Filling: OutOfTolerance · j → k · k → l · l → m · k → n
+Roles      Shuttle (any planar shuttle) · FillingModule (a module offering Filling)
+           UnloadingStation · RejectionStation
+Processes  a  OccupyShuttle      Occupying                        role Shuttle
+           b  MoveToModule       MoveToPosition (to the module)   role Shuttle
+           c  OccupyModule       Occupying                        role FillingModule
+           d  Filling            Filling                          role FillingModule (Refines Vial2mL's Filling step)
+           e  ReleaseModule      Releasing                        role FillingModule
+           f  MoveToUnloading    MoveToPosition (to unloading)    role Shuttle
+           g  OccupyUnloading    Occupying                        role UnloadingStation (takes custody)
+           h  Unloading          Unloading                        role UnloadingStation (the unit leaves the line)
+           i  ReleaseUnloading   Releasing                        role UnloadingStation
+           j  MoveToRejection    MoveToPosition (to rejection)    role Shuttle
+           k  OccupyRejection    Occupying                        role RejectionStation (takes custody)
+           l  Rejecting          Rejecting                        role RejectionStation
+           m  ReleaseRejection   Releasing                        role RejectionStation
+           n  ReleaseShuttle     Releasing                        role Shuttle
+Precedes   a → b · b → d · c → d · d → e
+           d → f  Outcome InTolerance · f → g · g → h · h → i · g → n
+           d → j  Outcome OutOfTolerance · j → k · k → l · l → m · k → n
 ```
 
 The module is occupied while the shuttle moves (c has no predecessor) and released right after Filling; it never holds the
@@ -1408,16 +1410,16 @@ Occupying makes true, so it overlaps Unloading instead of waiting for it.
   store shows the module free and occupies it. d runs Filling; its End shows `FillResult = lab:InTolerance`: d → f is
   true, d → j false, and e releases the module. j is skipped, so are k, l and m, and k → n is false. f, g, h and i run (g
   enters the unloading station's queue and takes the vial); g → n is true, so n runs: one true edge into it is enough
-  (17.2). The EntryNode succeeds and the goal holds.
+  (17.2). Every process has ended and the goal holds.
 - **Out of tolerance.** The same to d; then j, k, l, m and n run, and f, g, h and i are skipped.
 - **Filling fails** (its Call returns ErrorID ≠ 0). The unit fails; the executor releases the module (occupied by the
   unit, not holding it) and not the shuttle (`HeldBy(unit) = shuttle`): the unit is quarantined on it.
 - **Two units at once.** Each takes its own shuttle, then the module: the same order for both, so the second waits at c
   until the first's e (phase 7 measured 0.26 s from one release to the next claim).
 
-A behaviour tree for this (informative; 4.14 step 7): every leaf an action, Occupying one that waits and retries, a series
-of children a Sequence, children in parallel a Parallel, a crossing dependency a step that waits for its predecessors'
-flags, the edges out of d a switch on Filling's outcome.
+A behaviour tree for this (informative; 4.14 step 7): every process an action, Occupying one that waits and retries, a
+series of processes a Sequence, processes in parallel a Parallel, a crossing dependency a step that waits for its
+predecessors' flags, the edges out of d a switch on Filling's outcome.
 
 ### 17.8 Validation rules of the graph
 
@@ -1425,52 +1427,41 @@ The validator of the graph (4.14 step 5) reports these with section 11's codes, 
 
 | Code | Severity | Rule | Section |
 |---|---|---|---|
-| `graph.leaf` | error | a leaf has a required capability; a composite has none | 17.1 |
-| `graph.precedes-siblings` | error | a Precedes is between two children of one node | 17.1 |
-| `graph.cycle` | error | the Precedes among a node's children are acyclic | 17.1, 17.3 |
-| `graph.guard-outcome` | error | an Outcome guard names an Outcome of the capability of a leaf that is the edge's first node or inside it | 17.1 |
-| `graph.guard-condition` | error | a condition guard is a valid ConditionSet (section 11's rules), its Subjects the unit or leaves' resources | 17.1 |
-| `graph.until` | warning | a Repeat's Until can be changed by an effect of a leaf in its body | 17.3 |
-| `graph.alternatives` | error | an Alternatives node has two or more children and no Precedes among them; no guard chooses among them | 17.1, 17.3 |
-| `graph.binding` | error | every leaf has a Binding whose Resource, and every Subject's Role, is a role of its EntryNode | 17.5 |
+| `graph.leaf` | error | the graph has processes, and every process has a required capability | 17.1 |
+| `graph.precedes` | error | a Precedes is between two processes of Processes, not a process and itself | 17.1 |
+| `graph.cycle` | error | the Precedes are acyclic | 17.1, 17.3 |
+| `graph.guard` | error | a guarded Precedes (an AnnotatedRelationshipElement) has an Outcome or a Condition, one of them | 17.1 |
+| `graph.guard-outcome` | error | an Outcome guard names an Outcome of the capability of the edge's first process | 17.1 |
+| `graph.guard-condition` | error | a Condition names one of the Guards, a valid ConditionSet (section 11's rules) whose Subjects are the unit or processes' resources | 17.1 |
+| `graph.binding` | error | every process has a Binding whose Resource, and every Subject's Role, is one of the Roles | 17.5 |
+| `graph.version` | error | the ProcessStructure is 2.0 (flat); a nested one (1.0, before D54) is not read | 17 |
 
-The graph's reader reports the rules the graph alone decides: `graph.leaf`, `graph.precedes-siblings`, `graph.cycle`,
-`graph.guard-outcome` (the leaf is the first node or inside it), `graph.guard-condition` (the Guard is one of the node
-holding the edge, its terms valid), `graph.alternatives` and `graph.binding`. The rest needs the resources' capabilities (an Outcome the
-bound capability has, an Until an effect can change) and is checked beside the reader. With the resources: an Outcome guard's
-Outcome must be one of a OneOf of the leaf's capability on every resource that may run it (each candidate of its role); an Until must share a property with an effect (Start, During, End, an Outcome's) of a capability bound
-to a leaf of the body. A leaf whose resource or capability is not read is not judged.
+The graph's reader reports the rules the graph alone decides: `graph.leaf`, `graph.precedes`, `graph.cycle`,
+`graph.guard`, `graph.guard-condition` (the Guard is one of the Guards, its terms valid), `graph.binding` and
+`graph.version`. `graph.guard-outcome` needs the resources' capabilities and is checked beside the reader: an Outcome
+guard's Outcome must be one of a OneOf of first's capability on every resource that may run it (each candidate of its
+role). A process whose resource or capability is not read is not judged.
 
 ### 17.9 The canonical reading of the graph (fixtures, group G)
 
-What a reader must read from a ProcessStructure, its roles and its leaves' bindings, in the manner of section 15: idShort paths
-from the submodel, IRIs with their prefixes, keys absent where they do not apply, findings as section 15 has them.
+What a reader must read from a ProcessStructure, its roles and its processes' bindings, in the manner of section 15:
+idShort paths from the submodel, IRIs with their prefixes, keys absent where they do not apply, findings as section 15 has
+them.
 
 ```json
 {
   "graphs": {
     "ProcessStructure": {
       "aas": "https://smartproductionlab.aau.dk/aas/fixtures/g01-occupancy-and-outcome-guards",
-      "root": "ProcessStructure/EntryNode",
-      "nodes": {
-        "ProcessStructure/EntryNode": {
-          "kind": "composite",
-          "children": ["ProcessStructure/EntryNode/Fill", "ProcessStructure/EntryNode/OccupyModule", "…"],
-          "edges": [
-            {"first": "ProcessStructure/EntryNode/Fill", "second": "ProcessStructure/EntryNode/ToBad",
-             "outcome": "lab:OutOfTolerance", "leaf": "ProcessStructure/EntryNode/Fill"},
-            {"first": "ProcessStructure/EntryNode/OccupyModule", "second": "ProcessStructure/EntryNode/Fill"}
-          ]
-        },
-        "ProcessStructure/EntryNode/OccupyShuttle": {
-          "kind": "leaf", "capability": "lab:Occupying",
-          "binding": {"role": "Shuttle"}
-        },
-        "ProcessStructure/EntryNode/ToModule": {
-          "kind": "leaf", "capability": "lab:Transporting",
-          "binding": {"role": "Shuttle"}
-        }
+      "processes": {
+        "ProcessStructure/Processes/Fill": {"capability": "lab:Filling", "binding": {"role": "Module"}},
+        "ProcessStructure/Processes/OccupyShuttle": {"capability": "lab:Occupying", "binding": {"role": "Shuttle"}}
       },
+      "precedes": [
+        {"first": "ProcessStructure/Processes/Fill", "second": "ProcessStructure/Processes/ToBad",
+         "outcome": "lab:OutOfTolerance"},
+        {"first": "ProcessStructure/Processes/OccupyModule", "second": "ProcessStructure/Processes/Fill"}
+      ],
       "roles": {"Module": {"only": ["https://…/module"]}, "Shuttle": {"type": "https://…/types/Shuttle"}}
     }
   },
@@ -1479,19 +1470,16 @@ from the submodel, IRIs with their prefixes, keys absent where they do not apply
 ```
 
 - **graphs**: one per ProcessStructure, keyed by its submodel's idShort (by its id where two have the same); `aas` the
-  AAS holding it, `root` the EntryNode's path; **nodes** keyed by path, sorted.
-- A **node**: `kind` `leaf` (no sub-nodes) or `composite`; `children` their paths, sorted; `edges` the Precedes it holds,
-  sorted by idShort, each `first` and `second` (paths) and, guarded, `outcome` (the meaning, an IRI) with `leaf` (a path)
-  or `condition` (the path of the Guard); `guards` its Guards by idShort, each `{"subjects": […], "terms": […]}` read as a
-  capability's subjects and condition terms (section 15); `composition` `"alternatives"` only for Alternatives (All is the
-  default and absent); `repeat` with `count`, `countFrom`
-  (an identity, section 13) and `until` (as a Guard), each only where given; `onlyIf` `{"parameter": identity, "equals":
-  text}`; `capability` the meaning of a leaf's required capability; `binding` of a leaf `{"role": name}`, with `subjects` (the
-  subject's index in the capability, as text, to `{"role": name}` and its `path` where it is an element) and `inputs`
-  (`name`, `variable` the path of the Operation's variable, and `value` or `source`, an identity) where the binding has
-  them; **roles** of a graph keyed by name, each with `type` (an AAS id), `only` (AAS ids) and `distinctFrom` (names, sorted)
-  where given; `refines` an identity,
-  `processType` an IRI.
+  AAS holding it.
+- **processes** keyed by path, sorted: `capability` the meaning of its required capability; `binding` `{"role": name}`,
+  with `subjects` (the subject's index in the capability, as text, to `{"role": name}` and its `path` where it is an
+  element) and `inputs` (`name`, `variable` the path of the Operation's variable, and `value` or `source`, an identity)
+  where the binding has them; `refines` an identity.
+- **precedes** sorted by first, second and path: `first` and `second` (paths) and, guarded, `outcome` (the meaning, an
+  IRI) or `condition` (the path of the Guard).
+- **guards** keyed by path, each `{"subjects": […], "terms": […]}` read as a capability's subjects and condition terms
+  (section 15); **roles** keyed by name, each with `type` (an AAS id), `only` (AAS ids) and `distinctFrom` (names,
+  sorted) where given. A key without content is absent.
 - **Invalid** fixtures (`g1n-graph-<code>`) hold `{"findings": [one finding]}` with a code of 17.8.
 
 ### 17.10 What an executor records (draft 14; plan D48)

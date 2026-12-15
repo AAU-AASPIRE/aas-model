@@ -1,0 +1,9 @@
+{
+  "findings": [
+    {
+      "code": "graph.guard",
+      "severity": "error",
+      "path": "ProcessStructure/Precedes/A_B"
+    }
+  ]
+}

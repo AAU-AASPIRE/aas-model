@@ -1417,57 +1417,44 @@ def d29(name):
 
 # ── The files ────────────────────────────────────────────────────────────────────────────────────────────────
 
-# Group G: process graphs (section 17) ------------------------------------------------------------------------
-# A Process AAS with its ProcessStructure and the Bindings of its leaves; the resources are named, not in the fixture.
+# Group G: process graphs (section 17, flat since D54) ---------------------------------------------------------------
+# A Process AAS with its ProcessStructure and the Bindings of its processes; the resources are named, not in the fixture.
 
 def g_structure_id(aas: str) -> str:
     return f"{aas}/submodels/ProcessStructure"
-
-
-def g_node(aas: str, *path: str) -> ModelReference:
-    return ps.node_ref(*path, submodel_id=g_structure_id(aas))
 
 
 def g_shell(aas_id_: str) -> ModelReference:
     return ModelReference(key=(Key(type_="AssetAdministrationShell", value=aas_id_),))
 
 
-def g_leaf(meaning: str, **kwargs) -> ps.ProcessNode:
-    return ps.ProcessNode(RequiredCapability=ps.NodeRequiredCapability(Capability=Capability(
+def g_leaf(meaning: str, **kwargs) -> ps.GraphProcess:
+    return ps.GraphProcess(RequiredCapability=ps.NodeRequiredCapability(Capability=Capability(
         semantic_id=IDTA_CAPABILITY, supplemental_semantic_ids=[meaning],
         qualifiers=[Qualifier(type_="CapabilityRoleQualifier/Required", value="true", kind="ConceptQualifier",
                               semantic_id="https://admin-shell.io/idta/CapabilityDescription/CapabilityRoleQualifier/Required/1/0")])),
         **kwargs)
 
 
-def g_unit_in(aas: str, *path: str) -> ModelReference:
-    """The first subject of the Guard or Until at ``path`` (node names, then the element's idShorts)."""
-    nodes = [p for p in path if not p.startswith("@")]
-    elements = [p[1:] for p in path if p.startswith("@")]
-    return ModelReference(key=(*g_node(aas, *nodes).key, *(Key(type_=SMC, value=e) for e in elements),
+def g_unit_in(aas: str, guard: str) -> ModelReference:
+    """The first subject of the Guard ``guard``."""
+    return ModelReference(key=(Key(type_="Submodel", value=g_structure_id(aas)), smc("Guards"), smc(guard),
                                Key(type_=SML, value="Subjects"), Key(type_="ReferenceElement", value="0")))
 
 
-def g_process(name: str, nodes: dict, bound: dict, roles: dict, **entry) -> list:
-    """The fixture's Process AAS (D53): ``nodes`` below its EntryNode, ``roles`` its roles (name -> (type AAS id or None,
-    the instances it is restricted to)), ``bound`` each leaf's path (a tuple) to the role that runs it, or to a dict of
-    ``by`` (that role), ``subjects`` (index -> (role, path or None)) and ``inputs`` ((name, variable path, value) each)."""
+def g_process(name: str, processes: dict, bound: dict, roles: dict, edges: dict = None, guards: dict = None) -> list:
+    """The fixture's Process AAS (D53, D54): its ``processes``, ``roles`` (name -> (type AAS id or None, the instances it is
+    restricted to)), ``bound`` each process's name to the role that runs it, or to a dict of ``by`` (that role),
+    ``subjects`` (index -> (role, path or None)) and ``inputs`` ((name, variable path, value) each); ``edges`` its
+    Precedes (idShort -> ps.precedes(...)) and ``guards`` its Guards."""
     aas = aas_id(name)
     sid = g_structure_id(aas)
-
-    def _bound(node, path, by, more):
-        if len(path) == 1:
-            return node.model_copy(update={"Binding": ps.binding(by, submodel_id=sid, **more)})
-        inner = dict(node.Node)
-        inner[path[1]] = _bound(inner[path[1]], path[1:], by, more)
-        return node.model_copy(update={"Node": inner})
-
-    for path, by in bound.items():
+    for process, by in bound.items():
         more = {}
         if isinstance(by, dict):
             more = {"subjects": by.get("subjects"), "inputs": by.get("inputs")}
             by = by["by"]
-        nodes[path[0]] = _bound(nodes[path[0]], path, by, more)
+        processes[process] = processes[process].model_copy(update={"Binding": ps.binding(by, submodel_id=sid, **more)})
     return [ProcessAAS(
         id_short=name.replace("-", "_"), id=aas,
         process_information=ppi.ProcessInformation(
@@ -1475,10 +1462,15 @@ def g_process(name: str, nodes: dict, bound: dict, roles: dict, **entry) -> list
             RecipeRevision=ppi.RecipeRevision(value="0"), Status=ppi.Status(value="Draft")),
         validation=pv.Validation(id_short="Validation", Result=pv.Result(value=""), CheckedBy=pv.CheckedBy(value="")),
         process_structure=ps.ProcessStructure(
-            id=sid, EntryNode=ps.ProcessEntryNode(
-                global_asset_id=f"{aas}/asset", Node=nodes,
-                Roles=ps.Roles(Role={r: ps.role(t, only, submodel_id=sid) for r, (t, only) in roles.items()}) if roles else None,
-                **entry)))]
+            id=sid,
+            Roles=ps.Roles(Role={r: ps.role(t, only, submodel_id=sid) for r, (t, only) in roles.items()}) if roles else None,
+            Processes=ps.Processes(Process=processes),
+            Precedes=ps.precedes_set(edges or {}),
+            Guards=ps.Guards(Guard=guards) if guards else None))]
+
+
+def g_edge(name: str, first: str, second: str, **guard):
+    return ps.precedes(first, second, submodel_id=g_structure_id(aas_id(name)), **guard)
 
 
 def g_resource(name: str, role: str) -> str:
@@ -1492,23 +1484,23 @@ def g_type(name: str, kind: str) -> str:
 
 @fixture("g01-occupancy-and-outcome-guards")
 def g01(name):
-    """Occupying and Releasing as leaves (17.4): Occupying takes a shuttle (the role Shuttle, by type), the moves run on the
-    one it took; the module occupied beside the move and released after Fill; Fill's outcome guards the moves after it."""
+    """Occupying and Releasing as processes (17.4): Occupying takes a shuttle (the role Shuttle, by type), the moves run on
+    the one it took; the module occupied beside the move and released after Fill; Fill's outcome guards the moves after it."""
     shuttle, module = "Shuttle", "Module"
-    nodes = {"OccupyShuttle": g_leaf(lab("Occupying")), "ToModule": g_leaf(lab("Transporting")),
-             "OccupyModule": g_leaf(lab("Occupying")), "Fill": g_leaf(lab("Filling")),
-             "ReleaseModule": g_leaf(lab("Releasing")), "ToGood": g_leaf(lab("Transporting")),
-             "ToBad": g_leaf(lab("Transporting"))}
-    return g_process(name, nodes, {
-        ("OccupyShuttle",): shuttle, ("ToModule",): shuttle, ("OccupyModule",): module, ("Fill",): module,
-        ("ReleaseModule",): module, ("ToGood",): shuttle, ("ToBad",): shuttle},
+    processes = {"OccupyShuttle": g_leaf(lab("Occupying")), "ToModule": g_leaf(lab("Transporting")),
+                 "OccupyModule": g_leaf(lab("Occupying")), "Fill": g_leaf(lab("Filling")),
+                 "ReleaseModule": g_leaf(lab("Releasing")), "ToGood": g_leaf(lab("Transporting")),
+                 "ToBad": g_leaf(lab("Transporting"))}
+    return g_process(name, processes, {
+        "OccupyShuttle": shuttle, "ToModule": shuttle, "OccupyModule": module, "Fill": module,
+        "ReleaseModule": module, "ToGood": shuttle, "ToBad": shuttle},
         {shuttle: (g_type(name, "Shuttle"), ()), module: (None, (g_resource(name, "module"),))},
-        Precedes={"OccupyShuttle_ToModule": ps.precedes((), "OccupyShuttle", "ToModule"),
-                  "ToModule_Fill": ps.precedes((), "ToModule", "Fill"),
-                  "OccupyModule_Fill": ps.precedes((), "OccupyModule", "Fill"),
-                  "Fill_ReleaseModule": ps.precedes((), "Fill", "ReleaseModule"),
-                  "Fill_ToGood": ps.precedes((), "Fill", "ToGood", when=lab("InTolerance"), leaf=("Fill",)),
-                  "Fill_ToBad": ps.precedes((), "Fill", "ToBad", when=lab("OutOfTolerance"), leaf=("Fill",))})
+        {"OccupyShuttle_ToModule": g_edge(name, "OccupyShuttle", "ToModule"),
+         "ToModule_Fill": g_edge(name, "ToModule", "Fill"),
+         "OccupyModule_Fill": g_edge(name, "OccupyModule", "Fill"),
+         "Fill_ReleaseModule": g_edge(name, "Fill", "ReleaseModule"),
+         "Fill_ToGood": g_edge(name, "Fill", "ToGood", when=lab("InTolerance")),
+         "Fill_ToBad": g_edge(name, "Fill", "ToBad", when=lab("OutOfTolerance"))})
 
 
 @fixture("g02-condition-guard")
@@ -1516,39 +1508,13 @@ def g02(name):
     station = "Station"
     aas = aas_id(name)
     heavy = ps.Guard(Subjects=Subjects(value=[unit("Unit")]), term=terms([
-        condition("Heavy enough", FILL_WEIGHT, g_unit_in(aas, "@Heavy"), "geq", number(2.0))]))
+        condition("Heavy enough", FILL_WEIGHT, g_unit_in(aas, "Heavy"), "geq", number(2.0))]))
     return g_process(name, {"Weigh": g_leaf(lab("Weighing")), "Pass": g_leaf(lab("Unloading")), "Log": g_leaf(lab("Unloading"))},
-                     {("Weigh",): station, ("Pass",): station, ("Log",): station},
+                     {"Weigh": station, "Pass": station, "Log": station},
                      {station: (g_type(name, "Station"), ())},
-                     Guard={"Heavy": heavy},
-                     Precedes={"Weigh_Pass": ps.precedes((), "Weigh", "Pass", condition="Heavy"),
-                               "Weigh_Log": ps.precedes((), "Weigh", "Log")})
-
-
-@fixture("g03-repeat-until")
-def g03(name):
-    aas = aas_id(name)
-    until = ps.Until(Subjects=Subjects(value=[unit("Unit")]), term=terms([
-        condition("Full", FILL_WEIGHT, g_unit_in(aas, "Dose", "@Repeat", "@Until"), "geq", number(2.0))]))
-    dose = ps.ProcessNode(Node={"Dispense": g_leaf(lab("Dosing"))},
-                          Repeat=ps.Repeat(Count=ps.RepeatCount(value="3"), Until=until))
-    return g_process(name, {"Dose": dose}, {("Dose", "Dispense"): "Pump"}, {"Pump": (g_type(name, "Pump"), ())})
-
-
-@fixture("g04-alternatives-and-only-if")
-def g04(name):
-    stopper, capper, camera = "Stopperer", "Capper", "Camera"
-    aas = aas_id(name)
-    parameter = ModelReference(key=(sm_key(aas_id(name, "product"), "ProcessParameters"), smc("Parameters"),
-                                    Key(type_="Property", value="InspectionRequired")))
-    close = ps.ProcessNode(Composition=ps.Composition(value="Alternatives"),
-                           Node={"Stopper": g_leaf(lab("Stoppering")), "Cap": g_leaf(lab("Capping"))})
-    inspect = g_leaf(lab("Inspection"), OnlyIf=ps.OnlyIf(Parameter=ps.OnlyIfParameter(value=parameter),
-                                                          Equals=ps.OnlyIfEquals(value="true")))
-    return g_process(name, {"Close": close, "Inspect": inspect},
-                     {("Close", "Stopper"): stopper, ("Close", "Cap"): capper, ("Inspect",): camera},
-                     {r: (g_type(name, r), ()) for r in (stopper, capper, camera)},
-                     Precedes={"Close_Inspect": ps.precedes((), "Close", "Inspect")})
+                     {"Weigh_Pass": g_edge(name, "Weigh", "Pass", condition="Heavy"),
+                      "Weigh_Log": g_edge(name, "Weigh", "Log")},
+                     {"Heavy": heavy})
 
 
 @fixture("g05-open-binding")
@@ -1557,57 +1523,58 @@ def g05(name):
     the station's place (an element of the Station role's AAS), its X the value the planner resolved."""
     shuttles = (g_resource(name, "shuttle1"), g_resource(name, "shuttle2"))
     return g_process(name, {"Move": g_leaf(lab("Transporting")), "Unload": g_leaf(lab("Unloading"))},
-                     {("Move",): {"by": "Shuttle", "subjects": {1: ("Station", "Coordinates#Unload")},
-                                  "inputs": [("X", "Skills#MoveToPosition.Start.Start.X", "0.36")]},
-                      ("Unload",): "Station"},
+                     {"Move": {"by": "Shuttle", "subjects": {1: ("Station", "Coordinates#Unload")},
+                               "inputs": [("X", "Skills#MoveToPosition.Start.Start.X", "0.36")]},
+                      "Unload": "Station"},
                      {"Shuttle": (g_type(name, "Shuttle"), shuttles), "Station": (g_type(name, "Station"), ())},
-                     Precedes={"Move_Unload": ps.precedes((), "Move", "Unload")})
+                     {"Move_Unload": g_edge(name, "Move", "Unload")})
 
 
-def g_two(name, a=None, b=None, bound=True, **entry):
-    """Two leaves a and b at one station (the base of the invalid graphs)."""
+def g_two(name, a=None, b=None, bound=True, edges=None, guards=None):
+    """Two processes a and b at one station (the base of the invalid graphs)."""
     station = "Station"
-    nodes = {"A": a or g_leaf(lab("Filling")), "B": b or g_leaf(lab("Unloading"))}
-    bound_ = {("A",): station, ("B",): station} if bound else {("A",): station}
-    return g_process(name, nodes, bound_, {station: (g_type(name, "Station"), ())}, **entry)
+    processes = {"A": a or g_leaf(lab("Filling")), "B": b or g_leaf(lab("Unloading"))}
+    bound_ = {"A": station, "B": station} if bound else {"A": station}
+    return g_process(name, processes, bound_, {station: (g_type(name, "Station"), ())}, edges, guards)
 
 
 @fixture("g11-graph-leaf")
 def g11(name):
-    return g_two(name, b=ps.ProcessNode())
+    """B requires no capability."""
+    return g_two(name, b=ps.GraphProcess())
 
 
-@fixture("g12-graph-precedes-siblings")
+@fixture("g12-graph-precedes")
 def g12(name):
-    station = "Station"
-    return g_process(name, {"A": ps.ProcessNode(Node={"Inner": g_leaf(lab("Filling"))}), "B": g_leaf(lab("Unloading"))},
-                     {("A", "Inner"): station, ("B",): station}, {station: (g_type(name, "Station"), ())},
-                     Precedes={"Inner_B": ps.Precedes(first=g_node(aas_id(name), "A", "Inner"), second=g_node(aas_id(name), "B"))})
+    """An edge from A to a process Processes does not have."""
+    return g_two(name, edges={"A_C": g_edge(name, "A", "C")})
 
 
 @fixture("g13-graph-cycle")
 def g13(name):
-    return g_two(name, Precedes={"A_B": ps.precedes((), "A", "B"), "B_A": ps.precedes((), "B", "A")})
+    return g_two(name, edges={"A_B": g_edge(name, "A", "B"), "B_A": g_edge(name, "B", "A")})
 
 
-@fixture("g14-graph-guard-outcome")
+@fixture("g14-graph-guard")
 def g14(name):
-    return g_two(name, Precedes={"A_B": ps.precedes((), "A", "B", when=lab("InTolerance"), leaf=("B",))})
+    """A guarded Precedes with both an Outcome and a Condition (the template refuses it, so the JSON is changed after)."""
+    guard = ps.Guard(Subjects=Subjects(value=[unit("Unit")]), term=terms([
+        condition("Heavy enough", FILL_WEIGHT, g_unit_in(aas_id(name), "Heavy"), "geq", number(2.0))]))
+    sid = g_structure_id(aas_id(name))
+    condition_ = _json_element("Condition", ps.GuardCondition(value=ps.guard_ref("Heavy", sid)))
+
+    def both(document):
+        structure = next(s for s in document["submodels"] if s["idShort"] == "ProcessStructure")
+        edges = next(e for e in structure["submodelElements"] if e["idShort"] == "Precedes")
+        next(e for e in edges["value"] if e["idShort"] == "A_B")["annotations"].append(condition_)
+
+    PATCHES[name] = both
+    return g_two(name, edges={"A_B": g_edge(name, "A", "B", when=lab("InTolerance"))}, guards={"Heavy": guard})
 
 
 @fixture("g15-graph-guard-condition")
 def g15(name):
-    return g_two(name, Precedes={"A_B": ps.precedes((), "A", "B", condition="Missing")})
-
-
-@fixture("g16-graph-alternatives")
-def g16(name):
-    station = "Station"
-    either = ps.ProcessNode(Composition=ps.Composition(value="Alternatives"),
-                            Node={"A": g_leaf(lab("Stoppering")), "B": g_leaf(lab("Capping"))},
-                            Precedes={"A_B": ps.precedes(("Either",), "A", "B")})
-    return g_process(name, {"Either": either}, {("Either", "A"): station, ("Either", "B"): station},
-                     {station: (g_type(name, "Station"), ())})
+    return g_two(name, edges={"A_B": g_edge(name, "A", "B", condition="Missing")})
 
 
 @fixture("g17-graph-binding")
@@ -1617,12 +1584,20 @@ def g17(name):
 
 @fixture("g18-graph-binding-reference")
 def g18(name):
-    """B runs on a role the EntryNode does not have (17.5)."""
-    return g_process(name, {"Group": ps.ProcessNode(Node={"A": g_leaf(lab("Filling"))}), "B": g_leaf(lab("Unloading"))},
-                     {("Group", "A"): "Station", ("B",): "Group"}, {"Station": (g_type(name, "Station"), ())})
+    """B runs on a role Roles does not have (17.5)."""
+    return g_process(name, {"A": g_leaf(lab("Filling")), "B": g_leaf(lab("Unloading"))},
+                     {"A": "Station", "B": "Elsewhere"}, {"Station": (g_type(name, "Station"), ())})
 
 
-def environment(aases) -> str:
+PATCHES: dict = {}          # a fixture's name -> what changes its JSON after it is built (what the templates refuse)
+
+
+def _json_element(name: str, element) -> dict:
+    from aas_pydantic.convert_pydantic_model import create_submodel_element
+    return json.loads(json.dumps(create_submodel_element(name, element), cls=json_serialization.AASToJsonEncoder))
+
+
+def environment(aases, patch=None) -> str:
     """The AASs as one AAS environment in JSON: sorted keys, and the sets BaSyx keeps in a fixed order."""
     store = model.DictIdentifiableStore()
     for built in aases:
@@ -1633,12 +1608,15 @@ def environment(aases) -> str:
         shell["submodels"] = sorted(shell.get("submodels", ()), key=lambda ref: ref["keys"][0]["value"])
     document["assetAdministrationShells"] = sorted(document.get("assetAdministrationShells", ()), key=lambda x: x["id"])
     document["submodels"] = sorted(document.get("submodels", ()), key=lambda x: x["id"])
+    if patch is not None:
+        patch(document)
     return json.dumps(document, indent=2, sort_keys=True, ensure_ascii=False) + "\n"
 
 
 def documents() -> dict[str, str]:
     """Each fixture's name and its aas.json."""
-    return {name: environment(build(name)) for name, build in sorted(FIXTURES.items())}
+    built = {name: build(name) for name, build in sorted(FIXTURES.items())}
+    return {name: environment(aases, PATCHES.get(name)) for name, aases in built.items()}
 
 
 def write(output: Path) -> list[Path]:

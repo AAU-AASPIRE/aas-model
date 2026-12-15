@@ -1,4 +1,4 @@
-"""The ProcessStructure: the process graph of a Process AAS (execution model, section 17)."""
+"""The ProcessStructure: the process graph of a Process AAS (execution model, section 17), flat (plan D54)."""
 
 import pytest
 from basyx.aas import model
@@ -7,50 +7,60 @@ from aas_pydantic import convert_model_to_submodel, convert_model_to_submodel_te
 from aas_model.process_instances import filling_slice
 from aas_model.process_instances.filling_slice import LAB
 from aas_model.submodel_templates.process_structure import (
-    CSS, PPRL, GuardLeaf, ProcessStructure, Precedes, node_ref, outcome, precedes,
+    CSS, PPRL, GuardCondition, GuardedPrecedes, ProcessStructure, guard_ref, outcome, precedes, process_ref,
 )
 
 
-def test_a_guarded_precedes_is_an_annotated_relationship_with_the_concepts_it_stands_for():
-    edge = precedes(("Scope",), "a", "b", when=f"{LAB}InTolerance", leaf=("Scope", "a"))
+def test_an_unguarded_precedes_is_a_relationship_and_a_guarded_one_an_annotated_relationship():
     sm = convert_model_to_submodel(filling_slice().process_structure)
-    guarded = sm.get_referable("EntryNode").get_referable("Filling_MoveToUnloading")
+    edges = sm.get_referable("Precedes")
+    plain, guarded = edges.get_referable("Filling_ReleaseModule"), edges.get_referable("Filling_MoveToUnloading")
+    assert type(plain) is model.RelationshipElement
     assert isinstance(guarded, model.AnnotatedRelationshipElement)
-    assert {a.id_short for a in guarded.annotation} == {"Outcome", "Leaf"}
+    assert {a.id_short for a in guarded.annotation} == {"Outcome"}
+    assert plain.semantic_id == guarded.semantic_id
     assert guarded.supplemental_semantic_id[0].key[0].value == f"{PPRL}directlyPrecedes"
-    assert edge.second.key[-1].value == "b" and edge.Leaf.value.key[-1].value == "a"
+    assert [k.value for k in guarded.first.key[1:]] == ["Processes", "Filling"]
 
 
-def test_every_node_is_a_process():
+def test_the_structure_is_flat_every_process_a_leaf_of_processes():
     sm = convert_model_to_submodel(filling_slice().process_structure)
-    entry = sm.get_referable("EntryNode")
-    assert entry.supplemental_semantic_id[0].key[0].value == f"{CSS}Process"
-    filling = entry.get_referable("Filling")
+    assert {e.id_short for e in sm.submodel_element} == {"Roles", "Processes", "Precedes"}
+    filling = sm.get_referable("Processes").get_referable("Filling")
     assert filling.supplemental_semantic_id[0].key[0].value == f"{CSS}Process"
-    assert filling.entity_type is model.EntityType.CO_MANAGED_ENTITY
+    assert {e.id_short for e in filling.value} == {"RequiredCapability", "Binding"}
+    role = filling.get_referable("Binding").get_referable("Resource").value
+    assert [k.value for k in role.key[1:]] == ["Roles", "FillingModule"]
 
 
-@pytest.mark.parametrize("make, message", [
-    (lambda: Precedes(first=node_ref("a"), second=node_ref("b"), Outcome=outcome(f"{LAB}InTolerance")), "Leaf"),
-    (lambda: Precedes(first=node_ref("a"), second=node_ref("b"), Leaf=GuardLeaf(value=node_ref("a"))), "Leaf"),
+@pytest.mark.parametrize("make", [
+    lambda: GuardedPrecedes(first=process_ref("a"), second=process_ref("b")),
+    lambda: GuardedPrecedes(first=process_ref("a"), second=process_ref("b"), Outcome=outcome(f"{LAB}InTolerance"),
+                            Condition=GuardCondition(value=guard_ref("g"))),
 ])
-def test_an_ill_formed_element_is_refused(make, message):
-    with pytest.raises(ValueError, match=message):
+def test_a_guarded_precedes_has_one_guard(make):
+    with pytest.raises(ValueError, match="one of them"):
         make()
+
+
+def test_precedes_is_guarded_only_when_given_a_guard():
+    assert type(precedes("a", "b")).__name__ == "Precedes"
+    assert precedes("a", "b", condition="g").Condition.value.key[-1].value == "g"
 
 
 def test_the_slice_survives_its_dump():
     made = filling_slice()
     again = type(made).model_validate_json(made.model_dump_json())
-    edge = again.process_structure.EntryNode.Precedes["Filling_MoveToRejection"]
+    edge = again.process_structure.Precedes.GuardedPrecedes["Filling_MoveToRejection"]
     assert edge.Outcome.value.key[0].value == f"{LAB}OutOfTolerance"
+    assert set(again.process_structure.Processes.Process) == set(made.process_structure.Processes.Process)
 
 
 def test_the_template_declares_the_graphs_elements():
     template = convert_model_to_submodel_template(ProcessStructure, "urn:test:ProcessStructure")
-    entry = template.get_referable("EntryNode")
-    assert {e.id_short for e in entry.statement} >= {"Node", "Precedes", "Guard", "Composition"}
-    node = entry.get_referable("Node")
-    assert {e.id_short for e in node.statement} >= {"Repeat", "OnlyIf", "RequiredCapability"}
-    assert "Claim" not in {e.id_short for e in node.statement}
-    assert isinstance(entry.get_referable("Precedes"), model.AnnotatedRelationshipElement)
+    assert {e.id_short for e in template.submodel_element} >= {"Roles", "Processes", "Precedes", "Guards"}
+    process = template.get_referable("Processes").get_referable("Process")
+    assert {e.id_short for e in process.value} >= {"RequiredCapability", "Binding", "Refines"}
+    edges = template.get_referable("Precedes")
+    assert type(edges.get_referable("Precedes")) is model.RelationshipElement
+    assert isinstance(edges.get_referable("GuardedPrecedes"), model.AnnotatedRelationshipElement)

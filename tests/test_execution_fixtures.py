@@ -46,8 +46,8 @@ def _graph_codes() -> dict[str, str]:
 
 
 # The graph's codes the reader reports; the others need the resources (17.8).
-READER_GRAPH_CODES = {"graph.leaf", "graph.precedes-siblings", "graph.cycle", "graph.guard-outcome",
-                      "graph.guard-condition", "graph.alternatives", "graph.binding"}
+READER_GRAPH_CODES = {"graph.leaf", "graph.precedes", "graph.cycle", "graph.guard", "graph.guard-condition",
+                      "graph.binding"}
 
 
 def _features() -> set[str]:
@@ -486,8 +486,7 @@ def test_every_expected_json_is_well_formed(name):
     check_reading(_load(name, "expected.json"), valid=not name.startswith("d"))
 
 
-NODE_KEYS = {"kind", "children", "edges", "guards", "composition", "repeat", "onlyIf", "capability", "binding",
-             "refines", "processType"}
+PROCESS_KEYS = {"capability", "binding", "refines"}
 
 
 def check_graph_reading(reading: dict, valid: bool):
@@ -498,39 +497,43 @@ def check_graph_reading(reading: dict, valid: bool):
         _finding(finding, f"findings[{i}]", codes)
     _check(not valid or reading["findings"] == [], "a valid fixture has no findings")
     for name, graph in reading.get("graphs", {}).items():
-        _check({"aas", "root", "nodes"} <= set(graph) <= {"aas", "root", "nodes", "roles"} and graph["root"] in graph["nodes"],
-               f"graphs/{name}: keys and root")
+        _check({"aas", "processes", "precedes"} <= set(graph) <= {"aas", "processes", "precedes", "guards", "roles"},
+               f"graphs/{name}: keys {sorted(graph)}")
         roles = graph.get("roles", {})
         _check(list(roles) == sorted(roles), f"graphs/{name}: roles sorted by name")
         for role, given in roles.items():
             _check(set(given) <= {"type", "only", "distinctFrom"} and ("type" in given or given.get("only")),
                    f"graphs/{name}/roles/{role}: a type or the instances it is restricted to")
             _check(all(r in roles for r in given.get("distinctFrom", [])), f"graphs/{name}/roles/{role}: distinctFrom")
-        _check(list(graph["nodes"]) == sorted(graph["nodes"]), f"graphs/{name}: nodes sorted by path")
-        for path, node in graph["nodes"].items():
+        processes, guards = graph["processes"], graph.get("guards", {})
+        _check(list(processes) == sorted(processes), f"graphs/{name}: processes sorted by path")
+        _check(list(guards) == sorted(guards), f"graphs/{name}: guards sorted by path")
+        for path, guard in guards.items():
+            _check(path.startswith(f"{name}/Guards/") and set(guard) == {"subjects", "terms"}, f"graphs/{name}/{path}")
+        edges = graph["precedes"]
+        _check(edges == sorted(edges, key=lambda e: (e["first"], e["second"])), f"graphs/{name}: precedes sorted")
+        for edge in edges:
+            _check(set(edge) in ({"first", "second"}, {"first", "second", "outcome"}, {"first", "second", "condition"}),
+                   f"graphs/{name}: edge keys {sorted(edge)}")
+            _check(edge["first"] in processes and edge["second"] in processes, f"graphs/{name}: edge {edge}")
+            _check(edge.get("condition", next(iter(guards), None)) in guards or "condition" not in edge,
+                   f"graphs/{name}: edge condition")
+            if "outcome" in edge:
+                _iri(edge["outcome"], name)
+        for path, process in processes.items():
             where = f"graphs/{name}/{path}"
-            _check(re.fullmatch(r"[A-Za-z0-9_]+(/[A-Za-z0-9_]+)+", path), f"{where}: an idShort path")
-            _check(set(node) <= NODE_KEYS and node["kind"] in ("leaf", "composite"), f"{where}: keys {sorted(node)}")
-            _check((node["kind"] == "leaf") == ("children" not in node), f"{where}: a leaf has no children")
-            _check(node.get("children", []) == sorted(node.get("children", [])), f"{where}: children sorted")
-            for child in node.get("children", []):
-                _check(child in graph["nodes"] and child.startswith(path + "/"), f"{where}: child {child}")
-            for edge in node.get("edges", []):
-                _check(set(edge) in ({"first", "second"}, {"first", "second", "outcome", "leaf"},
-                                     {"first", "second", "condition"}), f"{where}: edge keys {sorted(edge)}")
-                if "outcome" in edge:
-                    _iri(edge["outcome"], where)
-            if "capability" in node:
-                _iri(node["capability"], where)
-            if "binding" in node:
-                binding = node["binding"]
+            _check(re.fullmatch(rf"{name}/Processes/[A-Za-z0-9_]+", path), f"{where}: a path in Processes")
+            _check(set(process) <= PROCESS_KEYS, f"{where}: keys {sorted(process)}")
+            if "capability" in process:
+                _iri(process["capability"], where)
+            if "binding" in process:
+                binding = process["binding"]
                 _check("role" in binding and set(binding) <= {"role", "subjects", "inputs"}, f"{where}: binding")
                 _check(all(k.isdigit() and "role" in v and set(v) <= {"role", "path"}
                            for k, v in binding.get("subjects", {}).items()), f"{where}: binding subjects")
                 for item in binding.get("inputs", []):
                     _check({"name", "variable"} <= set(item) <= {"name", "variable", "value", "source"},
                            f"{where}: binding inputs")
-            _check(node.get("composition", "alternatives") == "alternatives", f"{where}: composition")
 
 
 @pytest.mark.parametrize("name", [n for n in NAMES if n.startswith("g")])

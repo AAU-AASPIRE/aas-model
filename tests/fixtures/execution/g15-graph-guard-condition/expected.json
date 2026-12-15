@@ -3,7 +3,7 @@
     {
       "code": "graph.guard-condition",
       "severity": "error",
-      "path": "ProcessStructure/EntryNode/A_B"
+      "path": "ProcessStructure/Precedes/A_B"
     }
   ]
 }

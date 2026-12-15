@@ -2,23 +2,8 @@
   "graphs": {
     "ProcessStructure": {
       "aas": "https://smartproductionlab.aau.dk/aas/fixtures/g05-open-binding",
-      "root": "ProcessStructure/EntryNode",
-      "nodes": {
-        "ProcessStructure/EntryNode": {
-          "kind": "composite",
-          "children": [
-            "ProcessStructure/EntryNode/Move",
-            "ProcessStructure/EntryNode/Unload"
-          ],
-          "edges": [
-            {
-              "first": "ProcessStructure/EntryNode/Move",
-              "second": "ProcessStructure/EntryNode/Unload"
-            }
-          ]
-        },
-        "ProcessStructure/EntryNode/Move": {
-          "kind": "leaf",
+      "processes": {
+        "ProcessStructure/Processes/Move": {
           "capability": "lab:Transporting",
           "binding": {
             "role": "Shuttle",
@@ -37,14 +22,19 @@
             ]
           }
         },
-        "ProcessStructure/EntryNode/Unload": {
-          "kind": "leaf",
+        "ProcessStructure/Processes/Unload": {
           "capability": "lab:Unloading",
           "binding": {
             "role": "Station"
           }
         }
       },
+      "precedes": [
+        {
+          "first": "ProcessStructure/Processes/Move",
+          "second": "ProcessStructure/Processes/Unload"
+        }
+      ],
       "roles": {
         "Shuttle": {
           "type": "https://smartproductionlab.aau.dk/aas/fixtures/g05-open-binding/types/Shuttle",

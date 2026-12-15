@@ -25,14 +25,14 @@ other readers later are tested against the same files. The contract is section 1
   `declaration.type`; since D40 d26 `call.realized-by`, d27 `call.coverage` and d51 `call.range`; d42 is `structure.kind` for a relation whose operator symbol is none of its kind's; d43, draft 6's `fluent.not-boolean` (a bare Fluent on a number), is gone since draft 8, which has no bare Fluent; since draft 6 d44 is a second `structure.operand`, a unary operator with an operand, and d45 a second `operand.type`, a Fluent operand of another type; since draft 7 d17 is `formula.argument` and d46 `formula.argument-name`; since draft 9 d47 is a third `operand.type`, an `xs:anyURI` Value on a reference-valued property), each breaking that one rule; `expected.json` is `{"findings": [one finding]}`. `level.derived` has none: it is checked
   from Phase 5 (modplan's compose), and needs a derived capability and its parts.
 
-- **G, process graphs** (section 17; since draft 11): a Process AAS with its ProcessStructure and Bindings, read as section
-  17.9 says: Occupying and Releasing as leaves, a binding to another leaf's resource and outcome guards (g01, since
-  draft 12), a condition guard (g02), Repeat with Count and Until (g03), Alternatives and OnlyIf (g04), an open binding
-  with Candidates (g05); and one invalid graph per code the graph's reader reports (g11 to g18,
-  `g<nn>-graph-<code>[-<variant>]`, `{"findings": [one finding]}`; g18, a binding to a node that is no leaf, replaces
-  draft 11's `graph.claim-twice`). The checks that need the resources (`graph.guard-outcome` against the bound
-  capability's outcomes, `graph.until`) have none: they are tested in aaspire-tools (`tests/test_modplan_bound.py`), on
-  the slice with its resources.
+- **G, process graphs** (section 17; since draft 11, flat since draft 18): a Process AAS with its ProcessStructure 2.0,
+  read as section 17.9 says: Occupying and Releasing as processes and outcome guards (g01), a condition guard (g02), a
+  binding with subjects and inputs to roles restricted to instances (g05); and one invalid graph per code the graph's
+  reader reports (g11 to g18, `g<nn>-graph-<code>[-<variant>]`, `{"findings": [one finding]}`; g14 has both an Outcome
+  and a Condition, which the template refuses, so its JSON is changed after it is built; g18 binds to a role the graph
+  lacks). Draft 12's g03 (Repeat), g04 (Alternatives, OnlyIf) and g16 (`graph.alternatives`) are gone until groups
+  return (D54). The check that needs the resources (`graph.guard-outcome` against the bound capability's outcomes) has
+  none: it is tested in aaspire-tools (`tests/test_modplan_bound.py`), on the slice with its resources.
 
 Since draft 11 the reader adds the implied occupancy (D45) as the last term of the Invariant of every capability but
 Occupying of a resource that offers Occupying, with its own AAS and a unit among its subjects, which makes it `durative`

@@ -16,7 +16,7 @@ from aas_model.open_time_instances import _required
 from aas_model.process_template import Process
 from aas_model.submodel_templates.process import process_information as pi, validation as v
 from aas_model.submodel_templates.process_structure import (
-    NodeRequiredCapability, ProcessEntryNode, ProcessNode, ProcessStructure, Roles, binding, precedes, role,
+    GraphProcess, NodeRequiredCapability, Processes, ProcessStructure, Roles, binding, precedes, precedes_set, role,
     PROCESS_STRUCTURE_SUBMODEL_ID,
 )
 
@@ -63,25 +63,23 @@ def shell(aas_id: str) -> ModelReference:
     return ModelReference(key=(Key(type_="AssetAdministrationShell", value=aas_id),))
 
 
-def leaf(meaning: str, **kwargs) -> ProcessNode:
-    """A leaf that requires the capability ``meaning`` (a class of the lab's vocabulary)."""
-    return ProcessNode(RequiredCapability=NodeRequiredCapability(Capability=_required(meaning).Capability), **kwargs)
+def leaf(meaning: str, **kwargs) -> GraphProcess:
+    """A process that requires the capability ``meaning`` (a class of the lab's vocabulary)."""
+    return GraphProcess(RequiredCapability=NodeRequiredCapability(Capability=_required(meaning).Capability), **kwargs)
 
 
-def _edge(first: str, second: str, outcome: str = ""):
-    return precedes((), first, second, when=f"{LAB}{outcome}" if outcome else None, leaf=(first,) if outcome else None)
+def _edge(first: str, second: str, outcome: str = "", submodel_id: str = PROCESS_STRUCTURE_SUBMODEL_ID):
+    return precedes(first, second, when=f"{LAB}{outcome}" if outcome else None, submodel_id=submodel_id)
 
 
 def structure(aas_id: str = AAS_ID) -> ProcessStructure:
     sid = PROCESS_STRUCTURE_SUBMODEL_ID.replace("{aas_id}", aas_id)
     return ProcessStructure(
         id=sid,
-        EntryNode=ProcessEntryNode(
-            global_asset_id=f"{BASE_URL}/assets/Vial2mLFillingSlice", display_name={"en": "Fill a vial"},
-            Roles=Roles(Role={name: role(t, only, submodel_id=sid) for name, (t, only) in ROLES.items()}),
-            Node={name: leaf(meaning, display_name={"en": shown}, Binding=binding(by, submodel_id=sid))
-                  for name, (meaning, shown, by) in LEAVES.items()},
-            Precedes={f"{e[0]}_{e[1]}": _edge(*e) for e in ORDER}))
+        Roles=Roles(Role={name: role(t, only, submodel_id=sid) for name, (t, only) in ROLES.items()}),
+        Processes=Processes(Process={name: leaf(meaning, display_name={"en": shown}, Binding=binding(by, submodel_id=sid))
+                                     for name, (meaning, shown, by) in LEAVES.items()}),
+        Precedes=precedes_set({f"{e[0]}_{e[1]}": _edge(*e, submodel_id=sid) for e in ORDER}))
 
 
 def filling_slice() -> Process:
