@@ -87,6 +87,7 @@ PROCESS_ASSET_TYPE = f"{BASE_URL}/Process"
 TYPE_AAS = f"{BASE_URL}/aas/types/"
 # What a shuttle is (the asset type of the shuttles begins with it): what a subject that is a carrier stands for.
 SHUTTLE_ASSET_TYPE = f"{COMPONENT_TYPE}/Shuttle"
+TRAY_TYPE = f"{RESOURCE_TYPE}/Tray"
 
 # How long an action takes, in seconds, where no Rate of an End effect says it.
 EXECUTION_DURATION = f"{BASE_URL}/execution/Duration/1/0"
@@ -104,6 +105,9 @@ SM_BATCH_INFORMATION = f"{BASE_URL}/submodels/BatchInformation/1/0"
 SM_GOAL = f"{BASE_URL}/submodels/Goal/1/0"
 BATCH_PRODUCT_TYPE = f"{BASE_URL}/batch/ProductType/1/0"
 BATCH_QUANTITY = f"{BASE_URL}/batch/Quantity/1/0"
+BATCH_SOURCE = f"{BASE_URL}/batch/Source/1/0"
+BATCH_GOOD_DESTINATION = f"{BASE_URL}/batch/GoodDestination/1/0"
+BATCH_REJECT_DESTINATION = f"{BASE_URL}/batch/RejectDestination/1/0"
 GOAL_CONDITION = f"{BASE_URL}/goal/Condition/1/0"
 # Beside the Goal's Condition (draft 2): trajectory constraints over the whole plan (PDDL3), soft goals, a metric.
 GOAL_CONSTRAINTS = f"{BASE_URL}/goal/Constraints/1/0"

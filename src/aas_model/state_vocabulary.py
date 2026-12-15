@@ -21,6 +21,7 @@ STATE_PROPERTIES: dict[str, tuple[str, str]] = {
         ("InspectionResult", "reference", "single"),
         ("HeldBy", "reference", "single"),
         ("OccupiedBy", "reference", "single"),
+        ("MountedAt", "reference", "single"),
         ("Serves", "reference", "single"),
         ("Position", "number", "single"),
         ("ContentVolume", "number", "single"),

@@ -13,8 +13,10 @@ from aas_pydantic import Key, ModelReference
 from aas_model.batch_template import Batch
 from aas_model.constants import BASE_URL, LAB
 from aas_model.product_instances.vial_2ml import AAS_ID as VIAL, REQUIRED_SET
+from aas_model.resource_instances.trays import good_tray, input_tray, reject_tray
 from aas_model.submodel_templates.batch import (
-    BatchInformation, BatchProductType, BatchQuantity, Goal, GoalCondition,
+    BatchGoodDestination, BatchInformation, BatchProductType, BatchQuantity, BatchRejectDestination, BatchSource, Goal,
+    GoalCondition,
 )
 from aas_model.submodel_templates.execution import And, Or, Subjects, TermValue, UnitSubject, condition, individual
 
@@ -30,6 +32,10 @@ REQUIRED_FILL_VOLUME = ModelReference(key=(
     Key(type_="SubmodelElementCollection", value="FillVolume"), Key(type_="Property", value="Value")))
 
 
+def _shell(aas: str) -> ModelReference:
+    return ModelReference(key=(Key(type_="AssetAdministrationShell", value=aas),))
+
+
 def vial_2ml_batch() -> Batch:
     return Batch(
         id_short="Vial2mLBatch0001AAS", id=AAS_ID, display_name={"en": "Batch 0001 of 2 mL vials"},
@@ -37,6 +43,11 @@ def vial_2ml_batch() -> Batch:
             ProductType=BatchProductType(value=ModelReference(key=(
                 Key(type_="AssetAdministrationShell", value=VIAL),))),
             Quantity=BatchQuantity(value=str(QUANTITY)),
+            # Where the units come from and go (plan D51 (1)): the goal generated from the product's steps puts a finished
+            # unit into the good tray, a rejected one into the reject tray; the hand-written Goal below still overrides.
+            Source=BatchSource(value=_shell(input_tray().id)),
+            GoodDestination=BatchGoodDestination(value=_shell(good_tray().id)),
+            RejectDestination=BatchRejectDestination(value=_shell(reject_tray().id)),
         ),
         # The unit filled with the vial's fill volume, weighed, and its weight in tolerance, or else rejected; it holds
         # for every unit of the batch.

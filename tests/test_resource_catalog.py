@@ -30,7 +30,7 @@ CATALOG_NAMES = {
     "aauFillingLine", "cappingStation", "dispensingStation", "loadingStation",
     "inspectionStation", "unloadingStation", "orchestrator", "planarShuttle1",
     "planarShuttle2", "planarShuttle3", "planarTable", "productionPlanner",
-    "stopperingStation",
+    "stopperingStation", "inputTray", "goodTray", "rejectTray",
 }
 
 

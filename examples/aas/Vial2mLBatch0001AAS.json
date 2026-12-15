@@ -42,7 +42,7 @@
       "description": [
         {
           "language": "en",
-          "text": "What the batch makes and how many."
+          "text": "What the batch makes, how many, and from where to where."
         }
       ],
       "id": "https://smartproductionlab.aau.dk/aas/Vial2mLBatch0001AAS/submodels/BatchInformation",
@@ -106,6 +106,90 @@
           },
           "value": "3",
           "valueType": "xs:int"
+        },
+        {
+          "description": [
+            {
+              "language": "en",
+              "text": "The tray the units start in (its AAS), at the station that loads them (plan D51 (1))."
+            }
+          ],
+          "idShort": "Source",
+          "modelType": "ReferenceElement",
+          "semanticId": {
+            "keys": [
+              {
+                "type": "GlobalReference",
+                "value": "https://smartproductionlab.aau.dk/batch/Source/1/0"
+              }
+            ],
+            "type": "ExternalReference"
+          },
+          "value": {
+            "keys": [
+              {
+                "type": "AssetAdministrationShell",
+                "value": "https://smartproductionlab.aau.dk/aas/InputTrayAAS"
+              }
+            ],
+            "type": "ModelReference"
+          }
+        },
+        {
+          "description": [
+            {
+              "language": "en",
+              "text": "The tray a finished unit ends in (its AAS)."
+            }
+          ],
+          "idShort": "GoodDestination",
+          "modelType": "ReferenceElement",
+          "semanticId": {
+            "keys": [
+              {
+                "type": "GlobalReference",
+                "value": "https://smartproductionlab.aau.dk/batch/GoodDestination/1/0"
+              }
+            ],
+            "type": "ExternalReference"
+          },
+          "value": {
+            "keys": [
+              {
+                "type": "AssetAdministrationShell",
+                "value": "https://smartproductionlab.aau.dk/aas/GoodTrayAAS"
+              }
+            ],
+            "type": "ModelReference"
+          }
+        },
+        {
+          "description": [
+            {
+              "language": "en",
+              "text": "The tray a rejected unit ends in (its AAS)."
+            }
+          ],
+          "idShort": "RejectDestination",
+          "modelType": "ReferenceElement",
+          "semanticId": {
+            "keys": [
+              {
+                "type": "GlobalReference",
+                "value": "https://smartproductionlab.aau.dk/batch/RejectDestination/1/0"
+              }
+            ],
+            "type": "ExternalReference"
+          },
+          "value": {
+            "keys": [
+              {
+                "type": "AssetAdministrationShell",
+                "value": "https://smartproductionlab.aau.dk/aas/RejectTrayAAS"
+              }
+            ],
+            "type": "ModelReference"
+          }
         }
       ]
     },

@@ -28,7 +28,7 @@ from aas_model.builder import build_from_model
 from aas_model.constants import (
     COMPONENT_TYPE, LIQUID_PRODUCT_TYPE, MODULE_TYPE, PART_ASSET_TYPE, PLANAR_TABLE_TYPE, PROCESS_ASSET_TYPE,
     PRODUCT_ASSET_TYPE, PRODUCTION_LINE_TYPE, PRODUCTION_SYSTEM_TYPE, RESOURCE_TYPE, SHUTTLE_ASSET_TYPE, SOFTWARE_TYPE,
-    SYSTEM_TYPE, TYPE_AAS,
+    SYSTEM_TYPE, TRAY_TYPE, TYPE_AAS,
 )
 from aas_model.process_template import Process
 from aas_model.product_template import LiquidProduct, Part, Product
@@ -164,6 +164,8 @@ TYPES: Dict[str, TypeSpec] = {spec.name: spec for spec in (
     TypeSpec("PlanarShuttle", f"{SHUTTLE_ASSET_TYPE}/PlanarShuttle", "Shuttle",
              lambda **ids: r.PlanarShuttle(**ids, **_no_protocol(), skills=_module_control_skills()),
              ("CapabilityDescription/AuxiliaryCapabilities/MoveToPosition",)),
+    TypeSpec("Tray", TRAY_TYPE, "Resource", lambda **ids: r.Tray(**ids, **_no_protocol()),
+             ("Variables/Knowledge/MountedAt",)),
     TypeSpec("System", SYSTEM_TYPE, "Resource", _system(), ("HierarchicalStructures",)),
     TypeSpec("ProductionSystem", PRODUCTION_SYSTEM_TYPE, "System", _system()),
     TypeSpec("ProductionLine", PRODUCTION_LINE_TYPE, "System", _system(r.ProductionLine)),

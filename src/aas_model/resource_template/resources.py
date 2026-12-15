@@ -24,7 +24,7 @@ from aas_pydantic.submodel_templates.nameplate import (
 
 from aas_model.constants import (
     CSSX, LAB, MODULE_TYPE, PLANAR_TABLE_TYPE, PRODUCTION_LINE_TYPE, RESOURCE_TYPE, SHUTTLE_ASSET_TYPE, SOFTWARE_TYPE,
-    SYSTEM_TYPE, TYPE_AAS,
+    SYSTEM_TYPE, TRAY_TYPE, TYPE_AAS,
 )
 from aas_model.submodel_templates import Aimc, AimcMappingConfigurations
 from aas_model.submodel_templates.capability_description import (
@@ -32,7 +32,8 @@ from aas_model.submodel_templates.capability_description import (
     ModuleCapabilityContainer, ModuleCapabilityDescription, ModuleCapabilityRelations, ModuleCapabilitySet,
 )
 from aas_model.submodel_templates.execution import (
-    condition, ConditionSet, effect, EffectSet, EndTerms, ExecutionDuration, individual, OccupantSubject, PlaceSubject, PreTerms,
+    CarrierSubject, condition, ConditionSet, effect, EffectSet, EndTerms, ExecutionDuration, ExecutionSubject, individual,
+    OccupantSubject, PlaceSubject, PreTerms, type_reference,
     RequirementSubject, SelfSubject, Subjects, TermValue, UnitSubject, fluent, OneOfEffects, Outcome, OutcomeCondition,
 )
 from aas_model.submodel_templates.knowledge import Knowledge, StateVariable
@@ -46,7 +47,8 @@ from aas_model.submodel_templates.coordinates import (
 )
 from aas_model.submodel_templates.variables import MeasurementsGroup, Variables
 from aas_model.resource_template.operational import (
-    CarrierControlCapabilities, ModuleControlCapabilities, OperationalCapabilityDescription, releasing_without_handover,
+    CarrierControlCapabilities, ModuleControlCapabilities, OperationalCapabilityDescription, occupying_without_handover,
+    releasing_without_handover,
 )
 from aas_model.submodel_templates.capability_description import MODULE_CONTROL_CAPABILITIES as MODULE_CONTROL
 from aas_model.resource_template.references import coordinate_ref, state_variable_ref, subject_ref
@@ -286,26 +288,68 @@ class DispensingStation(Station):
     )
 
 
+def tray_subject(text: str) -> ExecutionSubject:
+    """A tray, known only at run time: one mounted at the station (its MountedAt), which the planner chooses (D51 (2))."""
+    return ExecutionSubject(value=type_reference("Tray"), display_name={"en": text})
+
+
+def _mounted_here(capability: str, tray: int) -> dict:
+    return condition(f"{LAB}MountedAt", subject_ref(OFFERED_CAPABILITIES, capability, tray), "eq",
+                     subject_ref(OFFERED_CAPABILITIES, capability, 0), description="Tray mounted here")
+
+
 class LoadingStation(Station):
+    """Where a unit enters the line (the lab's robot cell, its skills PickFromTray and PlaceOnShuttle): Loading takes the
+    unit from a tray mounted here and puts it on the shuttle the task occupies (custody to the shuttle). Its Occupying
+    takes no unit off a shuttle (the unit is in the tray; the Occupy queues the shuttle to the station, as every station's
+    does), and its Releasing hands nothing back. Loading is auxiliary (vocabulary 0.22): the planner inserts it where a
+    step needs the unit on a shuttle (plan D51 (2)). The Call is the instance's, whose Operation it is."""
     asset_type: str = f"{MODULE_TYPE}/LoadingStation"
     derived_from: str = f"{TYPE_AAS}LoadingStation"
     capability_description: ModuleCapabilityDescription = OperationalCapabilityDescription(
         id_short="CapabilityDescription",
         CapabilitySet={
+            MODULE_CONTROL: ModuleControlCapabilities(id_short=MODULE_CONTROL, CapabilityContainer={
+                "Occupying": occupying_without_handover("This station"),
+                "Releasing": releasing_without_handover("This station", "Unit released"),
+            }),
             OFFERED_CAPABILITIES: ModuleCapabilitySet(CapabilityContainer={
-                "Loading": ModuleCapabilityContainer(Capability=Capability(
-                    semantic_id=f"{CSSX}#Loading", supplemental_semantic_ids=[f"{LAB}Loading"],
-                )),
+                "Loading": ModuleCapabilityContainer(
+                    Capability=Capability(semantic_id=f"{CSSX}#Loading", supplemental_semantic_ids=[f"{LAB}Loading"]),
+                    CapabilityRelations=ModuleCapabilityRelations(
+                        Subjects=Subjects(value=[SelfSubject(display_name={"en": "This station"}),
+                                                 UnitSubject(display_name={"en": "Unit loaded"}),
+                                                 OccupantSubject(display_name={"en": "Task served"}),
+                                                 tray_subject("Tray it is taken from"),
+                                                 CarrierSubject(display_name={"en": "Receiving shuttle"})]),
+                        ConditionSet=ConditionSet(Pre=PreTerms(term={
+                            "Term_00": condition(f"{LAB}HeldBy", subject_ref(OFFERED_CAPABILITIES, "Loading", 1), "eq",
+                                                 subject_ref(OFFERED_CAPABILITIES, "Loading", 3), description="Unit in the tray"),
+                            "Term_01": _mounted_here("Loading", 3),
+                            "Term_02": condition(f"{LAB}OccupiedBy", subject_ref(OFFERED_CAPABILITIES, "Loading", 0), "eq",
+                                                 subject_ref(OFFERED_CAPABILITIES, "Loading", 2), description="Serves the task"),
+                            "Term_03": condition(f"{LAB}OccupiedBy", subject_ref(OFFERED_CAPABILITIES, "Loading", 4), "eq",
+                                                 subject_ref(OFFERED_CAPABILITIES, "Loading", 2),
+                                                 description="The shuttle serves the task"),
+                        })),
+                        EffectSet=EffectSet(End=EndTerms(term={"Term_00": effect(
+                            f"{LAB}HeldBy", subject_ref(OFFERED_CAPABILITIES, "Loading", 1), "assign",
+                            subject_ref(OFFERED_CAPABILITIES, "Loading", 4), description="Unit on the shuttle")})),
+                        Duration=ExecutionDuration(Value=TermValue(value="5.0", value_type="xs:double")),  # nominal, s
+                    ),
+                ),
             }),
         },
     )
 
 
 class UnloadingStation(Station):
-    """Where a unit leaves the line: its Occupying takes the unit off the shuttle (module control: custody moves to the
-    station), Unloading takes it out of the line (custody cleared: the unit is held by nothing the line knows), and its
-    Releasing needs no shuttle to hand it back to. So a unit's plan ends here, and the shuttle can be released once the
-    station's Occupying has taken the unit, while it unloads (plan D46). The Call is the instance's, whose Operation it is."""
+    """Where a unit leaves the line (the lab's robot cell, its skills PickFromShuttle and PlaceInTray): its Occupying takes
+    the unit off the shuttle (module control: custody moves to the station), Unloading puts it into a tray mounted here
+    (custody to the tray, plan D51 (2)), and its Releasing needs no shuttle to hand it back to. So a unit's plan ends
+    here, and the shuttle can be released once the station's Occupying has taken the unit, while it unloads (plan D46).
+    Which tray (the order's good destination or its reject place) the goal says. The Call is the instance's, whose
+    Operation it is."""
     asset_type: str = f"{MODULE_TYPE}/UnloadingStation"
     derived_from: str = f"{TYPE_AAS}UnloadingStation"
     capability_description: ModuleCapabilityDescription = OperationalCapabilityDescription(
@@ -323,17 +367,19 @@ class UnloadingStation(Station):
                     CapabilityRelations=ModuleCapabilityRelations(
                         Subjects=Subjects(value=[SelfSubject(display_name={"en": "This station"}),
                                                  UnitSubject(display_name={"en": "Unit unloaded"}),
-                                                 OccupantSubject(display_name={"en": "Task served"})]),
-                        ConditionSet=ConditionSet(Pre=PreTerms(term={"Term_00": condition(
-                            f"{LAB}HeldBy", subject_ref(OFFERED_CAPABILITIES, "Unloading", 1), "eq",
-                            subject_ref(OFFERED_CAPABILITIES, "Unloading", 0), description="Unit held here")})),
+                                                 OccupantSubject(display_name={"en": "Task served"}),
+                                                 tray_subject("Tray it is put into")]),
+                        ConditionSet=ConditionSet(Pre=PreTerms(term={
+                            "Term_00": condition(f"{LAB}HeldBy", subject_ref(OFFERED_CAPABILITIES, "Unloading", 1), "eq",
+                                                 subject_ref(OFFERED_CAPABILITIES, "Unloading", 0), description="Unit held here"),
+                            "Term_01": _mounted_here("Unloading", 3)})),
                         EffectSet=EffectSet(End=EndTerms(term={"Term_00": effect(
-                            f"{LAB}HeldBy", subject_ref(OFFERED_CAPABILITIES, "Unloading", 1), "clear",
-                            description="Unit leaves the line")})),
+                            f"{LAB}HeldBy", subject_ref(OFFERED_CAPABILITIES, "Unloading", 1), "assign",
+                            subject_ref(OFFERED_CAPABILITIES, "Unloading", 3), description="Unit in the tray")})),
                         Duration=ExecutionDuration(Value=TermValue(value="2.0", value_type="xs:double")),  # nominal, s
                     ),
                 ),
-                # Rejecting (vocabulary 0.19): a unit leaves the line apart from the good ones, into the reject bin; the Scrap
+                # Rejecting (vocabulary 0.19): a unit leaves the line apart from the good ones, into a reject tray; the Scrap
                 # skill realizes it. Only physics here: which unit is to be rejected is the product's (its disposition, plan
                 # D49 (4)), and the planner adds it.
                 "Scrap": ModuleCapabilityContainer(
@@ -341,14 +387,16 @@ class UnloadingStation(Station):
                     CapabilityRelations=ModuleCapabilityRelations(
                         Subjects=Subjects(value=[SelfSubject(display_name={"en": "This station"}),
                                                  UnitSubject(display_name={"en": "Unit rejected"}),
-                                                 OccupantSubject(display_name={"en": "Task served"})]),
+                                                 OccupantSubject(display_name={"en": "Task served"}),
+                                                 tray_subject("Tray it is put into")]),
                         ConditionSet=ConditionSet(Pre=PreTerms(term={
                             "Term_00": condition(f"{LAB}HeldBy", subject_ref(OFFERED_CAPABILITIES, "Scrap", 1), "eq",
                                                  subject_ref(OFFERED_CAPABILITIES, "Scrap", 0), description="Unit held here"),
+                            "Term_01": _mounted_here("Scrap", 3),
                         })),
                         EffectSet=EffectSet(End=EndTerms(term={
-                            "Term_00": effect(f"{LAB}HeldBy", subject_ref(OFFERED_CAPABILITIES, "Scrap", 1), "clear",
-                                              description="Unit leaves the line"),
+                            "Term_00": effect(f"{LAB}HeldBy", subject_ref(OFFERED_CAPABILITIES, "Scrap", 1), "assign",
+                                              subject_ref(OFFERED_CAPABILITIES, "Scrap", 3), description="Unit in the tray"),
                             "Term_01": effect(f"{LAB}Rejected", subject_ref(OFFERED_CAPABILITIES, "Scrap", 1), "assign",
                                               TermValue(value="true", value_type="xs:boolean"), description="Unit rejected"),
                         })),
@@ -394,6 +442,21 @@ class InspectionStation(Station):
 
 
 # ── Shuttles ─────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+class Tray(Resource):
+    """A passive carrier with slots, mounted at a station whose robot loads from it or unloads into it (vocabulary 0.22,
+    plan D51's nest): the units in it are held by it (their HeldBy). Where it is mounted (MountedAt) is asserted, its
+    instance's Initial. No module control: it is no device. How many slots it has (Parameters' Slots) is the
+    scheduler's (D51 (5)), not the planner's."""
+    asset_type: str = TRAY_TYPE
+    derived_from: str = f"{TYPE_AAS}Tray"
+    capability_description: Optional[ModuleCapabilityDescription] = None
+    variables: Variables = Variables(id_short="Variables")
+
+    @classmethod
+    def knowledge(cls) -> Dict[str, StateVariable]:
+        return {"MountedAt": StateVariable.own(f"{LAB}MountedAt")}
+
 
 class Shuttle(Resource):
     """A carrier: it holds one unit, under module control (Occupy, Release: module control, ``OperationalCapability

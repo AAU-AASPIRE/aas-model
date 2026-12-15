@@ -221,6 +221,28 @@ class ModuleControlCapabilities(ModuleCapabilitySet):
     }
 
 
+def occupying_without_handover(this: str) -> ModuleCapabilityContainer:
+    """Occupying (Occupy) where no unit is handed over: the device starts serving the task, the unit staying where it is.
+    A shuttle's (the unit is put on it later), the loading station's (the unit is in a tray it reaches, not on the shuttle
+    its Occupy queues; plan D51 (2)). End: it serves the task."""
+    at = lambda i: subject_ref(MODULE_CONTROL, "Occupying", i)                                       # noqa: E731
+    return ModuleCapabilityContainer(
+        Capability=Capability(supplemental_semantic_ids=[f"{LAB}Occupying"]),
+        CapabilityRelations=ModuleCapabilityRelations(
+            CapabilityRealizedBy={"RealizedBy_Occupy": RealizedBySkill(
+                first=capability_ref(MODULE_CONTROL, "Occupying"), second=skill_ref("Occupy"),
+            )},
+            Subjects=Subjects(value=[SelfSubject(display_name={"en": this}),
+                                     OccupantSubject(display_name={"en": "Task served"})]),
+            EffectSet=EffectSet(End=EndTerms(term={
+                "Term_00": effect(f"{LAB}OccupiedBy", at(0), "assign", at(1), description="Serves the task"),
+            })),
+            Duration=ExecutionDuration(Value=TermValue(value="2.0", value_type="xs:double")),   # nominal, s
+            Call=packml_call("Occupy", {"Uuid": at(1)}, uuid=()),
+        ),
+    )
+
+
 def releasing_without_handover(this: str, unit: str) -> ModuleCapabilityContainer:
     """Releasing (Release) where the unit is not handed back: the device stops serving a unit it no longer holds. A
     shuttle is released once the unit has left it (a station took it), the unloading station once the unit has left
@@ -257,22 +279,7 @@ class CarrierControlCapabilities(ModuleCapabilitySet):
     (plan D46: the shuttle is released once the station that took the unit has occupied it). Who the shuttle serves
     (OccupiedBy, observed: the head of its queue) is the task its moves are made for (D50)."""
     CapabilityContainer: Dict[str, ModuleCapabilityContainer] = {
-        "Occupying": ModuleCapabilityContainer(
-            Capability=Capability(supplemental_semantic_ids=[f"{LAB}Occupying"]),
-            CapabilityRelations=ModuleCapabilityRelations(
-                CapabilityRealizedBy={"RealizedBy_Occupy": RealizedBySkill(
-                    first=capability_ref(MODULE_CONTROL, "Occupying"), second=skill_ref("Occupy"),
-                )},
-                Subjects=Subjects(value=[SelfSubject(display_name={"en": "This shuttle"}),
-                                         OccupantSubject(display_name={"en": "Task served"})]),
-                EffectSet=EffectSet(End=EndTerms(term={
-                    "Term_00": effect(f"{LAB}OccupiedBy", subject_ref(MODULE_CONTROL, "Occupying", 0), "assign",
-                                      subject_ref(MODULE_CONTROL, "Occupying", 1), description="Serves the task"),
-                })),
-                Duration=ExecutionDuration(Value=TermValue(value="2.0", value_type="xs:double")),   # nominal, s
-                Call=packml_call("Occupy", {"Uuid": subject_ref(MODULE_CONTROL, "Occupying", 1)}, uuid=()),
-            ),
-        ),
+        "Occupying": occupying_without_handover("This shuttle"),
         "Releasing": releasing_without_handover("This shuttle", "Unit released"),
     }
 

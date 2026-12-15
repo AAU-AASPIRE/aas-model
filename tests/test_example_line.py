@@ -778,8 +778,8 @@ def test_a_shuttle_brings_a_vial_the_module_takes_it_and_fills_it():
     assert line.holds(goal, [vial]) and not line.holds(goal, ["urn:uuid:00000000-0000-4000-8000-000000000018"])
 
     # The shuttle lets the vial go only once it no longer holds it (plan D43, D45): the unloading station takes it off
-    # (its Occupying: custody to the station) and out of the line (Unloading: custody cleared), and is released with
-    # no shuttle to hand it back to; then the shuttle is free.
+    # (its Occupying: custody to the station) and into a tray mounted there (Unloading: custody to the tray, D51 (2)),
+    # and is released with no shuttle to hand it back to; then the shuttle is free.
     released = _submodel(store, shuttle.id, "CapabilityDescription").get_referable(["ModuleControl", "Releasing"])
     with pytest.raises(AssertionError, match="Unit no longer held here"):
         line.apply(released, [shuttle.id, vial, task])                      # the vial is still on it
@@ -789,8 +789,11 @@ def test_a_shuttle_brings_a_vial_the_module_takes_it_and_fills_it():
     unloading = _submodel(store, station.id, "CapabilityDescription")
     line.apply(unloading.get_referable(["ModuleControl", "Occupying"]), [station.id, shuttle.id, vial, task])
     assert state[(vial, f"{LAB}HeldBy")] == station.id and state[(station.id, f"{LAB}OccupiedBy")] == task
-    line.apply(unloading.get_referable(["OfferedCapabilities", "Unloading"]), [station.id, vial, task])
-    assert (vial, f"{LAB}HeldBy") not in state                              # out of the line
+    from aas_model.resource_instances.trays import good_tray
+    tray = good_tray()
+    state[(tray.id, f"{LAB}MountedAt")] = station.id                         # asserted, the tray's Initial
+    line.apply(unloading.get_referable(["OfferedCapabilities", "Unloading"]), [station.id, vial, task, tray.id])
+    assert state[(vial, f"{LAB}HeldBy")] == tray.id                          # in the good tray
     line.apply(unloading.get_referable(["ModuleControl", "Releasing"]), [station.id, vial, task])
     line.apply(released, [shuttle.id, vial, task])
     assert (station.id, f"{LAB}OccupiedBy") not in state and (shuttle.id, f"{LAB}OccupiedBy") not in state

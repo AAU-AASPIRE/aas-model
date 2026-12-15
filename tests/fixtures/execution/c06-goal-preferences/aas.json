@@ -56,7 +56,7 @@
       "description": [
         {
           "language": "en",
-          "text": "What the batch makes and how many."
+          "text": "What the batch makes, how many, and from where to where."
         }
       ],
       "id": "https://smartproductionlab.aau.dk/aas/fixtures/c06-goal-preferences/batch/submodels/BatchInformation",
