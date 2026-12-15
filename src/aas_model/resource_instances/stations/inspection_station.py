@@ -8,7 +8,7 @@ from aas_pydantic.submodel_templates.hierarchical_structures import EntryNode, N
 from aas_model.resource_template.operational import (
     OperationalMqttSkills, OperationalMqttInterfaces, OperationalMqttMappings, OperationalVariables,
 )
-from aas_model.resource_template.resources import InspectionStation
+from aas_model.resource_template.resources import InspectionStation, locate
 from aas_pydantic.submodel_templates.asset_interfaces_mapping_configuration import SourcesItem, SinksItem
 from aas_model.submodel_templates import AimcMappingConfiguration, DmpResponseSink, DmpResponseSource
 from aas_model.resource_template.calls import packml_call
@@ -161,4 +161,4 @@ def inspection_station() -> InspectionStation:
                            "return { Live = { Uuid = result.Uuid, Result = result.Result } } end",
         ),
     ])
-    return resource
+    return locate(resource)

@@ -155,14 +155,14 @@ class OperationalVariables(Variables):
 # ── Capabilities: what Occupy and Release need and change ───────────────────
 
 class ModuleControlCapabilities(ModuleCapabilitySet):
-    """Occupying (Occupy) and Releasing (Release): the device takes a unit off the shuttle, or puts it back on one the task
-    still occupies.
-    Custody (HeldBy, asserted: the unit's) moves between the shuttle and the device; who the device serves (OccupiedBy,
-    observed: the head of its process queue) is the task the unit is produced by (D50) until it is released. The
-    station's queue makes one task wait for another, so occupying needs no free device. Where the unit has to be is said by the capability that works on it
-    (a Pre on the Location of the shuttle holding it, at one of the device's processing points), not here: the planar
-    table queues a shuttle's move to a station's points (vocabulary 0.17). Both calls carry the task's IRI (the Call),
-    the claim the station queues."""
+    """Occupying (Occupy) and Releasing (Release) of a processing station: it starts serving the task whose unit a shuttle
+    brings, and stops. No custody moves: the unit stays on the shuttle from its loading to its unloading, the station
+    has no means to take it off (Tristan, 12-15; the filling module's were so already, D39). Who the device serves
+    (OccupiedBy, observed: the head of its process queue) is the task the unit is produced by (D50) until it is
+    released. The station's queue makes one task wait for another, so occupying needs no free device. Where the shuttle
+    has to be is said by the capability that works on the unit (the shuttle at the station's processing point), not
+    here. Both calls carry the task's IRI (the Call), the claim the station queues. A robot cell, which does take the
+    unit, has its own (``resources``: the loading and the unloading station)."""
     CapabilityContainer: Dict[str, ModuleCapabilityContainer] = {
         "Occupying": ModuleCapabilityContainer(
             Capability=Capability(supplemental_semantic_ids=[f"{LAB}Occupying"]),
@@ -173,7 +173,7 @@ class ModuleControlCapabilities(ModuleCapabilitySet):
                 Subjects=Subjects(value=[
                     SelfSubject(display_name={"en": "This device"}),
                     CarrierSubject(display_name={"en": "Delivering shuttle"}),
-                    UnitSubject(display_name={"en": "Unit received"}),
+                    UnitSubject(display_name={"en": "Unit served"}),
                     OccupantSubject(display_name={"en": "Task served"}),
                 ]),
                 ConditionSet=ConditionSet(Pre=PreTerms(term={
@@ -182,9 +182,7 @@ class ModuleControlCapabilities(ModuleCapabilitySet):
                                          description="Unit on the shuttle"),
                 })),
                 EffectSet=EffectSet(End=EndTerms(term={
-                    "Term_00": effect(f"{LAB}HeldBy", subject_ref(MODULE_CONTROL, "Occupying", 2), "assign",
-                                      subject_ref(MODULE_CONTROL, "Occupying", 0), description="Unit held here"),
-                    "Term_01": effect(f"{LAB}OccupiedBy", subject_ref(MODULE_CONTROL, "Occupying", 0), "assign",
+                    "Term_00": effect(f"{LAB}OccupiedBy", subject_ref(MODULE_CONTROL, "Occupying", 0), "assign",
                                       subject_ref(MODULE_CONTROL, "Occupying", 3), description="Serves the task"),
                 })),
                 Duration=ExecutionDuration(Value=TermValue(value="2.0", value_type="xs:double")),   # nominal, s
@@ -205,19 +203,12 @@ class ModuleControlCapabilities(ModuleCapabilitySet):
                 ]),
                 ConditionSet=ConditionSet(Pre=PreTerms(term={
                     "Term_00": condition(f"{LAB}HeldBy", subject_ref(MODULE_CONTROL, "Releasing", 2), "eq",
-                                         subject_ref(MODULE_CONTROL, "Releasing", 0), description="Unit held here"),
+                                         subject_ref(MODULE_CONTROL, "Releasing", 1), description="Unit on the shuttle"),
                     "Term_01": condition(f"{LAB}OccupiedBy", subject_ref(MODULE_CONTROL, "Releasing", 0), "eq",
                                          subject_ref(MODULE_CONTROL, "Releasing", 3), description="Serves the task"),
-                    # The unit goes back only onto a shuttle the task still occupies: one it released may already serve
-                    # another task (D51; without it a plan could park the unit at a station to release its shuttle early).
-                    "Term_02": condition(f"{LAB}OccupiedBy", subject_ref(MODULE_CONTROL, "Releasing", 1), "eq",
-                                         subject_ref(MODULE_CONTROL, "Releasing", 3),
-                                         description="The shuttle serves the task"),
                 })),
                 EffectSet=EffectSet(End=EndTerms(term={
-                    "Term_00": effect(f"{LAB}HeldBy", subject_ref(MODULE_CONTROL, "Releasing", 2), "assign",
-                                      subject_ref(MODULE_CONTROL, "Releasing", 1), description="Unit on the shuttle"),
-                    "Term_01": effect(f"{LAB}OccupiedBy", subject_ref(MODULE_CONTROL, "Releasing", 0), "clear",
+                    "Term_00": effect(f"{LAB}OccupiedBy", subject_ref(MODULE_CONTROL, "Releasing", 0), "clear",
                                       description="Free again"),
                 })),
                 Duration=ExecutionDuration(Value=TermValue(value="2.0", value_type="xs:double")),   # nominal, s
@@ -251,8 +242,8 @@ def occupying_without_handover(this: str) -> ModuleCapabilityContainer:
 
 def releasing_without_handover(this: str, unit: str) -> ModuleCapabilityContainer:
     """Releasing (Release) where the unit is not handed back: the device stops serving a unit it no longer holds. A
-    shuttle is released once the unit has left it (a station took it), the unloading station once the unit has left
-    the line. Pre: it serves the unit, and the unit is not known to be held here (`Not(Equals(HeldBy, this))`, true
+    shuttle is released once the unit has left it (the unloading station's robot took it), a robot cell once the unit
+    has left it (onto a shuttle, into a nest). Pre: it serves the unit, and the unit is not known to be held here (`Not(Equals(HeldBy, this))`, true
     also where custody was cleared, 5.6); End: it is free again."""
     at = lambda i: subject_ref(MODULE_CONTROL, "Releasing", i)                                       # noqa: E731
     return ModuleCapabilityContainer(
@@ -280,9 +271,9 @@ def releasing_without_handover(this: str, unit: str) -> ModuleCapabilityContaine
 
 class CarrierControlCapabilities(ModuleCapabilitySet):
     """A carrier's Occupying (Occupy) and Releasing (Release): the shuttle starts serving the unit it carries, and stops
-    once the unit has left it. No custody moves: the unit is put on the shuttle by a station (or admitted on it, D35)
-    and taken off by one (its Occupying), so the shuttle's Releasing needs only that it no longer holds the unit
-    (plan D46: the shuttle is released once the station that took the unit has occupied it). Who the shuttle serves
+    once the unit has left it. No custody moves: the unit is put on the shuttle by the loading station's robot and taken
+    off by the unloading station's (its Occupying), so the shuttle's Releasing needs only that it no longer holds the
+    unit (plan D46: the shuttle is released once the unloading station has the unit). Who the shuttle serves
     (OccupiedBy, observed: the head of its queue) is the task its moves are made for (D50)."""
     CapabilityContainer: Dict[str, ModuleCapabilityContainer] = {
         "Occupying": occupying_without_handover("This shuttle"),

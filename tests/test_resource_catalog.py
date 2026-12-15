@@ -212,10 +212,10 @@ def test_extra_station_telemetry_has_variables_and_live_mappings():
     dispensing = RESOURCE_FACTORIES["dispensingStation"]()
     camera = RESOURCE_FACTORIES["inspectionStation"]()
     for resource, kinds in ((dispensing, {"Weight": "TimeSeriesCollection"}),
-                            (camera, {"Image": "VariableProp", "QualityResult": "TimeSeriesCollection"})):
+                            (camera, {"Image": "VariableProp", "QualityResult": "TimeSeriesCollection", "Coordinates": "Coordinates"})):
         assert {k: type(v).__name__ for k, v in resource.variables.Measurements.value.items()} == kinds
         mappings = resource.asset_interfaces_mapping_configuration.MappingConfigurations.value
-        assert set(kinds) <= {m.id_short for m in mappings}
+        assert set(kinds) - {"Coordinates"} <= {m.id_short for m in mappings}       # coordinates are static
 
 
 def test_software_commands_include_their_native_payload_inputs():

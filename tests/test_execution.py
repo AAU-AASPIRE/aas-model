@@ -94,9 +94,9 @@ def test_module_control_states_what_it_needs_and_changes_in_its_relations():
     held = pre["Unit on the shuttle"]                                                   # generated: each node its own name
     assert [held.display_name["en"], held.get_referable("Term_00").display_name["en"],
             held.get_referable(["Term_00", "Subject"]).display_name["en"], held.get_referable("Term_01").display_name["en"]] == [
-        "Equals", "HeldBy", "Unit received", "Delivering shuttle"]
+        "Equals", "HeldBy", "Unit served", "Delivering shuttle"]
     end = {t.description["en"]: t for t in relations.get_referable(["EffectSet", "End"]).value}
-    assert _operator(end["Unit held here"]) == "assign"
+    assert set(end) == {"Serves the task"}     # no custody moves: the unit stays on the shuttle (a processing station's)
     served = end["Serves the task"]                                                     # observed: the tree waits
     assert served.get_referable("Term_00").supplemental_semantic_id[0].key[0].value == f"{LAB}OccupiedBy"
     assert served.get_referable(["Term_00", "Subject"]).value.resolve(store).display_name["en"] == "This device"

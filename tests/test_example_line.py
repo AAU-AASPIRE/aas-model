@@ -736,7 +736,7 @@ def test_a_shuttle_brings_a_vial_the_module_takes_it_and_fills_it():
     from aas_model.resource_instances import RESOURCE_FACTORIES
     from aas_model.batch_instances.vial_2ml_batch import AAS_ID as BATCH
     from aas_model.resource_instances.modules.filling_module import MODULE, FILL_POINT
-    from aas_pydantic import ModelReference
+    from aas_pydantic import Key, ModelReference
 
     store = _store()
     shuttle = RESOURCE_FACTORIES["planarShuttle1"]()
@@ -777,8 +777,8 @@ def test_a_shuttle_brings_a_vial_the_module_takes_it_and_fills_it():
     goal = _submodel(store, BATCH, "Goal")
     assert line.holds(goal, [vial]) and not line.holds(goal, ["urn:uuid:00000000-0000-4000-8000-000000000018"])
 
-    # The shuttle lets the vial go only once it no longer holds it (plan D43, D45): the unloading station takes it off
-    # (its Occupying: custody to the station) and into a nest mounted there (Unloading: custody to the nest, D51 (2)),
+    # The shuttle lets the vial go only once it no longer holds it (plan D43, D45): the unloading station's robot, the
+    # only one that takes a unit off, takes it at the station's processing point (its Occupying: custody to the station) and into a nest mounted there (Unloading: custody to the nest, D51 (2)),
     # and is released with no shuttle to hand it back to; then the shuttle is free.
     released = _submodel(store, shuttle.id, "CapabilityDescription").get_referable(["ModuleControl", "Releasing"])
     with pytest.raises(AssertionError, match="Unit no longer held here"):
@@ -787,7 +787,14 @@ def test_a_shuttle_brings_a_vial_the_module_takes_it_and_fills_it():
     for identifiable in build_from_model(station):
         store.add(identifiable)
     unloading = _submodel(store, station.id, "CapabilityDescription")
-    line.apply(unloading.get_referable(["ModuleControl", "Occupying"]), [station.id, shuttle.id, vial, task])
+    occupying = unloading.get_referable(["ModuleControl", "Occupying"])
+    with pytest.raises(AssertionError, match="Shuttle at the processing point"):
+        line.apply(occupying, [station.id, shuttle.id, vial, task])          # its robot reaches only its point
+    point = _reference_key(ModelReference(key=(Key(type_="Submodel", value=f"{station.id}/submodels/Variables"),
+                                               *(Key(type_="SubmodelElementCollection", value=v)
+                                                 for v in ("Measurements", "Coordinates", "Process")))))
+    line.apply(move, [shuttle.id, point, task])                             # the shuttle drives the vial there
+    line.apply(occupying, [station.id, shuttle.id, vial, task])
     assert state[(vial, f"{LAB}HeldBy")] == station.id and state[(station.id, f"{LAB}OccupiedBy")] == task
     from aas_model.resource_instances.nests import good_nest
     nest = good_nest()

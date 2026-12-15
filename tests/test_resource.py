@@ -135,7 +135,8 @@ def test_build_from_model_resolves_references_without_mutating_resource():
     assert shell.id == f"{BASE_URL}/aas/{resource.id_short}"
     assert len(shell.submodel) == 8
     knowledge = store.get_item(f"{shell.id}/submodels/Variables").get_referable("Knowledge")
-    assert {e.id_short for e in knowledge.value} == {"OccupiedBy", "Target"}      # what is known: its occupancy
+    # What is known: its occupancy, and where its processing point is in the line's frame.
+    assert {e.id_short for e in knowledge.value} == {"OccupiedBy", "Target", "ProcessX", "ProcessY"}
     assert all(reference.resolve(store) is not None for reference in shell.submodel)
     submodels = {obj.id_short: obj for obj in store if isinstance(obj, model.Submodel)}
     assert "CapabilityDescription" in submodels
@@ -173,6 +174,7 @@ def test_pydantic_loading_preserves_empty_containers_without_default_overlay(sou
     resource.variables.State = None
     resource.variables.Log = None
     resource.variables.Knowledge = None
+    resource.variables.Measurements = None
     resource.parameters.parameter.clear()
     resource.asset_interfaces_description.InterfaceTemplateForMQTT.clear()
     resource.skills.Skill.clear()

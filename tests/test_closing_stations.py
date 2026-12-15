@@ -16,16 +16,19 @@ def _properties(terms):
     return [t.Term_00.supplemental_semantic_ids[0].rsplit("/", 1)[-1] for t in terms.values()]
 
 
-def test_stoppering_needs_the_unit_held_filled_and_open_and_stoppers_it():
+def test_stoppering_needs_the_unit_filled_and_open_on_a_shuttle_at_its_point_and_stoppers_it():
     relations = _relations(stoppering_station(), "Stoppering")
-    assert _properties(relations.ConditionSet.Pre.term) == ["HeldBy", "ContentVolume", "Stoppered"]
+    assert _properties(relations.ConditionSet.Pre.term) == ["ContentVolume", "Stoppered"]
+    # The unit stays on the shuttle, which stands at the station's processing point while it works (12-15).
+    assert _properties(relations.ConditionSet.Invariant.term) == ["HeldBy", "Location", "OccupiedBy"]
     assert _properties(relations.EffectSet.End.term) == ["Stoppered"]
     assert relations.Call is not None and relations.CapabilityRealizedBy
 
 
 def test_capping_needs_the_unit_stoppered_and_not_capped_and_caps_it():
     relations = _relations(capping_station(), "Capping")
-    assert _properties(relations.ConditionSet.Pre.term) == ["HeldBy", "Stoppered", "Capped"]
+    assert _properties(relations.ConditionSet.Pre.term) == ["Stoppered", "Capped"]
+    assert _properties(relations.ConditionSet.Invariant.term) == ["HeldBy", "Location", "OccupiedBy"]
     assert _properties(relations.EffectSet.End.term) == ["Capped"]
 
 

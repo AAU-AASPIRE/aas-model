@@ -7,7 +7,7 @@ from aas_pydantic.submodel_templates.hierarchical_structures import EntryNode, N
 from aas_model.resource_template.operational import (
     OperationalMqttSkills, OperationalMqttInterfaces, OperationalMqttMappings, OperationalVariables,
 )
-from aas_model.resource_template.resources import UnloadingStation
+from aas_model.resource_template.resources import UnloadingStation, locate
 from aas_model.constants import SCHEMA_BASE
 from aas_model.json_schema_aid import datapoint_from_schema, load_schema
 from aas_model.submodel_templates import AimcMappingConfiguration, DmpResponseSink, DmpResponseSource
@@ -99,4 +99,4 @@ def unloading_station() -> UnloadingStation:
             # The command carries the Session: the task the station serves, whose unit it takes out of the line (D50).
             container.CapabilityRelations.Call = packml_call(name, {"Uuid": subject_ref(OFFERED_CAPABILITIES, name, 2)},
                                                              uuid=())
-    return resource
+    return locate(resource)
