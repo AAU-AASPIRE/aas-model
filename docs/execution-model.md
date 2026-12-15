@@ -769,7 +769,7 @@ otherwise, and until a planner does, the Operation input's `Default` is sent. A 
 the Operation input's `Minimum` and `Maximum` (qualifiers) [`call.range`].
 
 An operand the behaviour tree cannot evaluate at run time, as a coordinate's absolute position read through the frame
-chain (Filling's `NestPosition`, `AxisOrigin − Mount`: the axis's zero less the Mount of the shuttle holding the unit),
+chain (Filling's `InsertPosition`, `AxisOrigin − Mount − RimHeight + InsertDepth`: the axis's zero less the Mount of the shuttle holding the unit, less the unit's rim, plus the station's insert depth; the rim, a constant of the product, read from the product's AAS),
 the planner resolves for the action it plans and writes into the plan as a parameter of the action; the tree sends the
 plan's value in place of the operand. An output of one action handed to an input of a later one goes through the tree's
 blackboard the same way.
@@ -1351,7 +1351,7 @@ the leaf runs, as the plan chose it: its `Subjects`, one `Subject_<nn>` per run-
 in the capability's Subjects), each a `Role` and, where the subject is an element of that role's AAS (the place a move
 goes to), its `Path` (`<submodel idShort>#<idShort path>`); a fixed subject, a requirement and the unit are not listed (the
 capability and the instance fix those). Its `Inputs` hold the values the planner resolved of the Call (D40: an operand the
-executor cannot evaluate, such as Filling's NestPosition), each `Name`, `Variable` (the Operation's variable, a path in the
+executor cannot evaluate, such as Filling's InsertPosition), each `Name`, `Variable` (the Operation's variable, a path in the
 resource's AAS) and a `Value` or a `SourceElement` (the product's element whose value it takes).
 
 A **role** (`Role`) is a resource the process needs, by type: its `Type` references the type AAS its instances are

@@ -619,15 +619,15 @@ def filling_module() -> Module:
                     *SCALE_WEIGHING, Key(type_=SMC, value="CapabilityRelations"),
                     Key(type_=SMC, value="Duration"), Key(type_="Property", value="Value"))))),
             ),
-            # The module is sent the volume the unit's product requires and what the needle's depth follows from: the
-            # face the unit stands on (the axis's zero less the Mount of the shuttle that holds it), the unit's rim, the
-            # station's insert depth (D40: determined, determined, a station constant). It fails where it answers an
-            # error code.
+            # The module is sent the volume the unit's product requires and where the needle goes: InsertDepth below
+            # the unit's rim, the axis's zero less the Mount of the shuttle that holds it, less the rim, plus the
+            # station's insert depth (D40; vocabulary 0.23). The planner resolves it, read through the frames; the module
+            # knows neither shuttles nor vials (12-15). It fails where it answers an error code.
             Call=Call.of([(start("Volume"), _subject(FILLING, 2)),
-                          (start("NestPosition"), FormulaOperand.of("AxisOrigin - Mount", AxisOrigin=origin_z(),
-                                                                    Mount=mount_z(FILLING, 4))),
-                          (start("RimHeight"), FormulaOperand.of("RimHeight", RimHeight=vial(FILLING, "RimHeight"))),
-                          (start("InsertDepth"), _property(DOSING, "InsertDepth"))],
+                          (start("InsertPosition"), FormulaOperand.of(
+                              "AxisOrigin - Mount - RimHeight + InsertDepth", AxisOrigin=origin_z(),
+                              Mount=mount_z(FILLING, 4), RimHeight=vial(FILLING, "RimHeight"),
+                              InsertDepth=_property(DOSING, "InsertDepth")))],
                          error_code=start("ErrorID")),
         ),
     )
@@ -724,17 +724,11 @@ def filling_module() -> Module:
                         ParameterVariable(id_short="Volume", value="1.0", value_type="xs:double",
                                           supplemental_semantic_ids=[f"{LAB}FillVolume"],
                                           qualifiers=[AcceptsReference()], description="Fill volume, mL"),
-                        # What the needle's depth follows from (D40): where the face the container stands on is on
-                        # the axis, the container's rim above it, and how far below the rim the needle goes.
-                        ParameterVariable(id_short="NestPosition", value="70.0", value_type="xs:double",
-                                          supplemental_semantic_ids=[f"{LAB}NestPosition"],
-                                          description="Where the face the container stands on is along the axis, mm"),
-                        ParameterVariable(id_short="RimHeight", value="35.0", value_type="xs:double",
-                                          supplemental_semantic_ids=[f"{LAB}RimHeight"],
-                                          description="Height of the container's rim above that face, mm"),
-                        ParameterVariable(id_short="InsertDepth", value="5.0", value_type="xs:double",
-                                          supplemental_semantic_ids=[f"{LAB}InsertDepth"],
-                                          description="How far below the rim the needle goes, mm"),
+                        # Where the needle's tip goes along the axis (D40, vocabulary 0.23): the module drives the
+                        # axis there, within its travel.
+                        ParameterVariable(id_short="InsertPosition", value="40.0", value_type="xs:double",
+                                          supplemental_semantic_ids=[f"{LAB}InsertPosition"],
+                                          description="Where along the axis the needle's tip goes, mm"),
                     ], output_variable=[
                         # The module's answer: its error code (0, or one of its Errors) and what the unit weighed,
                         # which becomes the unit's FillWeight and classifies the fill (D23, D40).
@@ -748,12 +742,11 @@ def filling_module() -> Module:
                         NodeId=s.NodeId(value="NeedleDown"), Kind=s.Kind(value="step"), Name=s.Name(value="MoveAxis"),
                         Order=s.Order(value="0"),
                         Skill=s.Skill_production_sequence(value=ModelReference(key=MOVE_AXIS)),
-                        # InsertDepth below the container's rim (D40: 40 mm for the 2 mL vial, where it was a constant).
+                        # Where the call says: InsertDepth below the container's rim (40 mm for the 2 mL vial).
                         Bindings=s.Bindings(StepBinding={"Binding_0000": s.StepBinding(
                             Name=s.Name(value="Position"), Formula=formula_term(FormulaOperand.of(
-                                "NestPosition - RimHeight + InsertDepth",
-                                **{name: ModelReference(key=(*DISPENSING_START, Key(type_="Property", value=name)))
-                                   for name in ("NestPosition", "RimHeight", "InsertDepth")})))})),
+                                "InsertPosition", InsertPosition=ModelReference(key=(
+                                    *DISPENSING_START, Key(type_="Property", value="InsertPosition"))))))})),
                     "Step_0001": s.SkillStep(
                         NodeId=s.NodeId(value="Dispense"), Kind=s.Kind(value="step"), Name=s.Name(value="Dispense"),
                         Order=s.Order(value="1"),
@@ -794,8 +787,7 @@ def filling_module() -> Module:
                     Y=CoordinateY(value="60.0")),
                 # Where the needle's axis is fixed, at its zero (the limit switch), above the fill point: the
                 # needle's tip is Position mm below it (a placeholder until the station is measured): 100 mm above
-                # the table, so 70 mm above the face the container stands on (a shuttle's Mount, 30 mm), the old
-                # NestPosition.
+                # the table, so 70 mm above the face the container stands on (a shuttle's Mount, 30 mm).
                 "LinearAxisOrigin": RelativeCoordinate(
                     id_short="LinearAxisOrigin", display_name={"en": "Needle axis origin"},
                     supplemental_semantic_ids=[f"{LAB}AxisOrigin"],
