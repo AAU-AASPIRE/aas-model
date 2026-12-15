@@ -3,8 +3,8 @@
     {
       "assetInformation": {
         "assetKind": "Type",
-        "assetType": "https://smartproductionlab.aau.dk/Resource/Tray",
-        "globalAssetId": "https://smartproductionlab.aau.dk/aas/types/Tray"
+        "assetType": "https://smartproductionlab.aau.dk/Resource/Nest",
+        "globalAssetId": "https://smartproductionlab.aau.dk/aas/types/Nest"
       },
       "derivedFrom": {
         "keys": [
@@ -15,15 +15,15 @@
         ],
         "type": "ModelReference"
       },
-      "id": "https://smartproductionlab.aau.dk/aas/types/Tray",
-      "idShort": "TrayType",
+      "id": "https://smartproductionlab.aau.dk/aas/types/Nest",
+      "idShort": "NestType",
       "modelType": "AssetAdministrationShell",
       "submodels": [
         {
           "keys": [
             {
               "type": "Submodel",
-              "value": "https://smartproductionlab.aau.dk/aas/types/Tray/submodels/AssetInterfacesDescription"
+              "value": "https://smartproductionlab.aau.dk/aas/types/Nest/submodels/AssetInterfacesDescription"
             }
           ],
           "type": "ModelReference"
@@ -32,7 +32,7 @@
           "keys": [
             {
               "type": "Submodel",
-              "value": "https://smartproductionlab.aau.dk/aas/types/Tray/submodels/AssetInterfacesMappingConfiguration"
+              "value": "https://smartproductionlab.aau.dk/aas/types/Nest/submodels/AssetInterfacesMappingConfiguration"
             }
           ],
           "type": "ModelReference"
@@ -41,7 +41,7 @@
           "keys": [
             {
               "type": "Submodel",
-              "value": "https://smartproductionlab.aau.dk/aas/types/Tray/submodels/Nameplate"
+              "value": "https://smartproductionlab.aau.dk/aas/types/Nest/submodels/Nameplate"
             }
           ],
           "type": "ModelReference"
@@ -50,7 +50,7 @@
           "keys": [
             {
               "type": "Submodel",
-              "value": "https://smartproductionlab.aau.dk/aas/types/Tray/submodels/Parameters"
+              "value": "https://smartproductionlab.aau.dk/aas/types/Nest/submodels/Parameters"
             }
           ],
           "type": "ModelReference"
@@ -59,7 +59,7 @@
           "keys": [
             {
               "type": "Submodel",
-              "value": "https://smartproductionlab.aau.dk/aas/types/Tray/submodels/Skills"
+              "value": "https://smartproductionlab.aau.dk/aas/types/Nest/submodels/Skills"
             }
           ],
           "type": "ModelReference"
@@ -68,7 +68,7 @@
           "keys": [
             {
               "type": "Submodel",
-              "value": "https://smartproductionlab.aau.dk/aas/types/Tray/submodels/Variables"
+              "value": "https://smartproductionlab.aau.dk/aas/types/Nest/submodels/Variables"
             }
           ],
           "type": "ModelReference"
@@ -84,7 +84,7 @@
           "text": "Definition of the Submodel Asset Interfaces Description identified by its semanticId."
         }
       ],
-      "id": "https://smartproductionlab.aau.dk/aas/types/Tray/submodels/AssetInterfacesDescription",
+      "id": "https://smartproductionlab.aau.dk/aas/types/Nest/submodels/AssetInterfacesDescription",
       "idShort": "AssetInterfacesDescription",
       "modelType": "Submodel",
       "qualifiers": [
@@ -121,7 +121,7 @@
           "text": "The AIMC 2.0 is used to describe how data is mapped from asset to AAS or from AAS to AAS."
         }
       ],
-      "id": "https://smartproductionlab.aau.dk/aas/types/Tray/submodels/AssetInterfacesMappingConfiguration",
+      "id": "https://smartproductionlab.aau.dk/aas/types/Nest/submodels/AssetInterfacesMappingConfiguration",
       "idShort": "AssetInterfacesMappingConfiguration",
       "modelType": "Submodel",
       "qualifiers": [
@@ -207,7 +207,7 @@
           "text": "Contains the nameplate information attached to the product"
         }
       ],
-      "id": "https://smartproductionlab.aau.dk/aas/types/Tray/submodels/Nameplate",
+      "id": "https://smartproductionlab.aau.dk/aas/types/Nest/submodels/Nameplate",
       "idShort": "Nameplate",
       "modelType": "Submodel",
       "qualifiers": [
@@ -636,7 +636,7 @@
           "text": "Hierarchical asset parameter definitions with semantic identifiers."
         }
       ],
-      "id": "https://smartproductionlab.aau.dk/aas/types/Tray/submodels/Parameters",
+      "id": "https://smartproductionlab.aau.dk/aas/types/Nest/submodels/Parameters",
       "idShort": "Parameters",
       "modelType": "Submodel",
       "qualifiers": [
@@ -673,7 +673,7 @@
           "text": "The Skills submodel (ARSO): a resource's skills with their commands and steps, and the errors they report."
         }
       ],
-      "id": "https://smartproductionlab.aau.dk/aas/types/Tray/submodels/Skills",
+      "id": "https://smartproductionlab.aau.dk/aas/types/Nest/submodels/Skills",
       "idShort": "Skills",
       "modelType": "Submodel",
       "qualifiers": [
@@ -739,7 +739,7 @@
           "text": "An asset's runtime data: time series of its state, measurements and logs, and its state as the knowledge graph keeps it."
         }
       ],
-      "id": "https://smartproductionlab.aau.dk/aas/types/Tray/submodels/Variables",
+      "id": "https://smartproductionlab.aau.dk/aas/types/Nest/submodels/Variables",
       "idShort": "Variables",
       "modelType": "Submodel",
       "qualifiers": [
@@ -885,7 +885,7 @@
                     "keys": [
                       {
                         "type": "AssetAdministrationShell",
-                        "value": "https://smartproductionlab.aau.dk/aas/types/Tray"
+                        "value": "https://smartproductionlab.aau.dk/aas/types/Nest"
                       }
                     ],
                     "type": "ModelReference"

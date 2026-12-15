@@ -621,7 +621,7 @@
                           "displayName": [
                             {
                               "language": "en",
-                              "text": "Tray it is taken from"
+                              "text": "Nest it is taken from"
                             }
                           ],
                           "modelType": "ReferenceElement",
@@ -638,7 +638,7 @@
                             "keys": [
                               {
                                 "type": "GlobalReference",
-                                "value": "https://smartproductionlab.aau.dk/aas/types/Tray"
+                                "value": "https://smartproductionlab.aau.dk/aas/types/Nest"
                               }
                             ],
                             "type": "ExternalReference"
@@ -722,7 +722,7 @@
                               "description": [
                                 {
                                   "language": "en",
-                                  "text": "Unit in the tray"
+                                  "text": "Unit in the nest"
                                 }
                               ],
                               "displayName": [
@@ -895,7 +895,7 @@
                                   "displayName": [
                                     {
                                       "language": "en",
-                                      "text": "Tray it is taken from"
+                                      "text": "Nest it is taken from"
                                     }
                                   ],
                                   "idShort": "Term_01",
@@ -962,7 +962,7 @@
                               "description": [
                                 {
                                   "language": "en",
-                                  "text": "Tray mounted here"
+                                  "text": "Nest mounted here"
                                 }
                               ],
                               "displayName": [
@@ -1068,7 +1068,7 @@
                                       "displayName": [
                                         {
                                           "language": "en",
-                                          "text": "Tray it is taken from"
+                                          "text": "Nest it is taken from"
                                         }
                                       ],
                                       "idShort": "Subject",

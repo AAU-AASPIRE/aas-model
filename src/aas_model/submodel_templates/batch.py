@@ -4,7 +4,7 @@ The batch's submodels (D10, D13, D35): what is made, how many, and the goal ever
 A custom (non-IDTA) set of submodels, as the MES writes them::
 
     BatchInformation          ProductType (the product type AAS), Quantity (how many units), and where the units come
-                              from and go (D51 (1)): Source, GoodDestination, RejectDestination (tray AASs)
+                              from and go (D51 (1)): Source, GoodDestination, RejectDestination (nest AASs)
     Goal
     ├── Subjects              SML, as a capability's: who the goal is about; a UnitSubject is the unit
     ├── Condition             the goal's phase-like container (like Pre): terms, all of which are to hold at the end (an implicit And)
@@ -68,7 +68,7 @@ BatchQuantity_t: TypeAlias = BatchQuantity  # a field may share the class's id_s
 class BatchSource(ReferenceElement):
     id_short: str = "Source"
     semantic_id: str = BATCH_SOURCE
-    description: str = "The tray the units start in (its AAS), at the station that loads them (plan D51 (1))."
+    description: str = "The nest the units start in (its AAS), at the station that loads them (plan D51 (1))."
 
 BatchSource_t: TypeAlias = BatchSource  # a field may share the class's id_short
 
@@ -76,7 +76,7 @@ BatchSource_t: TypeAlias = BatchSource  # a field may share the class's id_short
 class BatchGoodDestination(ReferenceElement):
     id_short: str = "GoodDestination"
     semantic_id: str = BATCH_GOOD_DESTINATION
-    description: str = "The tray a finished unit ends in (its AAS)."
+    description: str = "The nest a finished unit ends in (its AAS)."
 
 BatchGoodDestination_t: TypeAlias = BatchGoodDestination  # a field may share the class's id_short
 
@@ -84,7 +84,7 @@ BatchGoodDestination_t: TypeAlias = BatchGoodDestination  # a field may share th
 class BatchRejectDestination(ReferenceElement):
     id_short: str = "RejectDestination"
     semantic_id: str = BATCH_REJECT_DESTINATION
-    description: str = "The tray a rejected unit ends in (its AAS)."
+    description: str = "The nest a rejected unit ends in (its AAS)."
 
 BatchRejectDestination_t: TypeAlias = BatchRejectDestination  # a field may share the class's id_short
 

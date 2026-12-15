@@ -111,7 +111,7 @@
           "description": [
             {
               "language": "en",
-              "text": "The tray the units start in (its AAS), at the station that loads them (plan D51 (1))."
+              "text": "The nest the units start in (its AAS), at the station that loads them (plan D51 (1))."
             }
           ],
           "idShort": "Source",
@@ -129,7 +129,7 @@
             "keys": [
               {
                 "type": "AssetAdministrationShell",
-                "value": "https://smartproductionlab.aau.dk/aas/InputTrayAAS"
+                "value": "https://smartproductionlab.aau.dk/aas/InputNestAAS"
               }
             ],
             "type": "ModelReference"
@@ -139,7 +139,7 @@
           "description": [
             {
               "language": "en",
-              "text": "The tray a finished unit ends in (its AAS)."
+              "text": "The nest a finished unit ends in (its AAS)."
             }
           ],
           "idShort": "GoodDestination",
@@ -157,7 +157,7 @@
             "keys": [
               {
                 "type": "AssetAdministrationShell",
-                "value": "https://smartproductionlab.aau.dk/aas/GoodTrayAAS"
+                "value": "https://smartproductionlab.aau.dk/aas/GoodNestAAS"
               }
             ],
             "type": "ModelReference"
@@ -167,7 +167,7 @@
           "description": [
             {
               "language": "en",
-              "text": "The tray a rejected unit ends in (its AAS)."
+              "text": "The nest a rejected unit ends in (its AAS)."
             }
           ],
           "idShort": "RejectDestination",
@@ -185,7 +185,7 @@
             "keys": [
               {
                 "type": "AssetAdministrationShell",
-                "value": "https://smartproductionlab.aau.dk/aas/RejectTrayAAS"
+                "value": "https://smartproductionlab.aau.dk/aas/RejectNestAAS"
               }
             ],
             "type": "ModelReference"

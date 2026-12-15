@@ -229,7 +229,7 @@ class ModuleControlCapabilities(ModuleCapabilitySet):
 
 def occupying_without_handover(this: str) -> ModuleCapabilityContainer:
     """Occupying (Occupy) where no unit is handed over: the device starts serving the task, the unit staying where it is.
-    A shuttle's (the unit is put on it later), the loading station's (the unit is in a tray it reaches, not on the shuttle
+    A shuttle's (the unit is put on it later), the loading station's (the unit is in a nest it reaches, not on the shuttle
     its Occupy queues; plan D51 (2)). End: it serves the task."""
     at = lambda i: subject_ref(MODULE_CONTROL, "Occupying", i)                                       # noqa: E731
     return ModuleCapabilityContainer(

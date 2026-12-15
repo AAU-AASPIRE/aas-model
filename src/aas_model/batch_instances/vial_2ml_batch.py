@@ -13,7 +13,7 @@ from aas_pydantic import Key, ModelReference
 from aas_model.batch_template import Batch
 from aas_model.constants import BASE_URL, LAB
 from aas_model.product_instances.vial_2ml import AAS_ID as VIAL, REQUIRED_SET
-from aas_model.resource_instances.trays import good_tray, input_tray, reject_tray
+from aas_model.resource_instances.nests import good_nest, input_nest, reject_nest
 from aas_model.submodel_templates.batch import (
     BatchGoodDestination, BatchInformation, BatchProductType, BatchQuantity, BatchRejectDestination, BatchSource, Goal,
     GoalCondition,
@@ -44,10 +44,10 @@ def vial_2ml_batch() -> Batch:
                 Key(type_="AssetAdministrationShell", value=VIAL),))),
             Quantity=BatchQuantity(value=str(QUANTITY)),
             # Where the units come from and go (plan D51 (1)): the goal generated from the product's steps puts a finished
-            # unit into the good tray, a rejected one into the reject tray; the hand-written Goal below still overrides.
-            Source=BatchSource(value=_shell(input_tray().id)),
-            GoodDestination=BatchGoodDestination(value=_shell(good_tray().id)),
-            RejectDestination=BatchRejectDestination(value=_shell(reject_tray().id)),
+            # unit into the good nest, a rejected one into the reject nest; the hand-written Goal below still overrides.
+            Source=BatchSource(value=_shell(input_nest().id)),
+            GoodDestination=BatchGoodDestination(value=_shell(good_nest().id)),
+            RejectDestination=BatchRejectDestination(value=_shell(reject_nest().id)),
         ),
         # The unit filled with the vial's fill volume, weighed, and its weight in tolerance, or else rejected; it holds
         # for every unit of the batch.

@@ -9,7 +9,7 @@ from .systems import aau_filling_line, planar_table
 from .transport import planar_shuttle_1, planar_shuttle_2, planar_shuttle_3
 
 
-from aas_model.resource_instances.trays import good_tray, input_tray, reject_tray
+from aas_model.resource_instances.nests import good_nest, input_nest, reject_nest
 
 RESOURCE_FACTORIES = {
     "stopperingStation": stoppering_station,
@@ -25,14 +25,14 @@ RESOURCE_FACTORIES = {
     "orchestrator": orchestrator,
     "productionPlanner": production_planner,
     "aauFillingLine": aau_filling_line,
-    "inputTray": input_tray,
-    "goodTray": good_tray,
-    "rejectTray": reject_tray,
+    "inputNest": input_nest,
+    "goodNest": good_nest,
+    "rejectNest": reject_nest,
 }
 
 __all__ = [
     "stoppering_station", "capping_station", "dispensing_station", "loading_station",
     "unloading_station", "inspection_station", "planar_shuttle_1", "planar_shuttle_2",
     "planar_shuttle_3", "planar_table", "orchestrator", "production_planner",
-    "aau_filling_line", "input_tray", "good_tray", "reject_tray", "RESOURCE_FACTORIES",
+    "aau_filling_line", "input_nest", "good_nest", "reject_nest", "RESOURCE_FACTORIES",
 ]

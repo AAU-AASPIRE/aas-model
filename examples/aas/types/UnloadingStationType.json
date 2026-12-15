@@ -3757,7 +3757,7 @@
                           "displayName": [
                             {
                               "language": "en",
-                              "text": "Tray it is put into"
+                              "text": "Nest it is put into"
                             }
                           ],
                           "modelType": "ReferenceElement",
@@ -3774,7 +3774,7 @@
                             "keys": [
                               {
                                 "type": "GlobalReference",
-                                "value": "https://smartproductionlab.aau.dk/aas/types/Tray"
+                                "value": "https://smartproductionlab.aau.dk/aas/types/Nest"
                               }
                             ],
                             "type": "ExternalReference"
@@ -4098,7 +4098,7 @@
                               "description": [
                                 {
                                   "language": "en",
-                                  "text": "Tray mounted here"
+                                  "text": "Nest mounted here"
                                 }
                               ],
                               "displayName": [
@@ -4204,7 +4204,7 @@
                                       "displayName": [
                                         {
                                           "language": "en",
-                                          "text": "Tray it is put into"
+                                          "text": "Nest it is put into"
                                         }
                                       ],
                                       "idShort": "Subject",
@@ -4414,7 +4414,7 @@
                               "description": [
                                 {
                                   "language": "en",
-                                  "text": "Unit in the tray"
+                                  "text": "Unit in the nest"
                                 }
                               ],
                               "displayName": [
@@ -4587,7 +4587,7 @@
                                   "displayName": [
                                     {
                                       "language": "en",
-                                      "text": "Tray it is put into"
+                                      "text": "Nest it is put into"
                                     }
                                   ],
                                   "idShort": "Term_01",
@@ -5003,7 +5003,7 @@
                           "displayName": [
                             {
                               "language": "en",
-                              "text": "Tray it is put into"
+                              "text": "Nest it is put into"
                             }
                           ],
                           "modelType": "ReferenceElement",
@@ -5020,7 +5020,7 @@
                             "keys": [
                               {
                                 "type": "GlobalReference",
-                                "value": "https://smartproductionlab.aau.dk/aas/types/Tray"
+                                "value": "https://smartproductionlab.aau.dk/aas/types/Nest"
                               }
                             ],
                             "type": "ExternalReference"
@@ -5344,7 +5344,7 @@
                               "description": [
                                 {
                                   "language": "en",
-                                  "text": "Tray mounted here"
+                                  "text": "Nest mounted here"
                                 }
                               ],
                               "displayName": [
@@ -5450,7 +5450,7 @@
                                       "displayName": [
                                         {
                                           "language": "en",
-                                          "text": "Tray it is put into"
+                                          "text": "Nest it is put into"
                                         }
                                       ],
                                       "idShort": "Subject",
@@ -5660,7 +5660,7 @@
                               "description": [
                                 {
                                   "language": "en",
-                                  "text": "Unit in the tray"
+                                  "text": "Unit in the nest"
                                 }
                               ],
                               "displayName": [
@@ -5833,7 +5833,7 @@
                                   "displayName": [
                                     {
                                       "language": "en",
-                                      "text": "Tray it is put into"
+                                      "text": "Nest it is put into"
                                     }
                                   ],
                                   "idShort": "Term_01",
