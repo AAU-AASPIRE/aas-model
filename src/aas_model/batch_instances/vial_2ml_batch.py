@@ -36,8 +36,9 @@ def vial_2ml_batch() -> Batch:
                 Key(type_="AssetAdministrationShell", value=VIAL),))),
             Quantity=BatchQuantity(value=str(QUANTITY)),
         ),       # no nests: the stations own theirs, and the goal asks for the unit delivered or rejected (plan D57)
-        # The unit filled with the vial's fill volume, weighed, its weight in tolerance and delivered (into a delivery
-        # nest, D57), or else rejected (into a rejection nest); it holds for every unit of the batch.
+        # The unit filled with the vial's fill volume, weighed, and its weight in tolerance, or else rejected; it holds
+        # for every unit of the batch. Not yet delivered: the slice's goal (a goal generated from the product's steps asks
+        # for the unit delivered, D57).
         goal=Goal(
             Subjects=Subjects(value=[UnitSubject(display_name={"en": "The unit"})]),
             Condition=GoalCondition(term={"Term_00": Or(description="Good, or rejected", term={
@@ -48,8 +49,6 @@ def vial_2ml_batch() -> Batch:
                                          TermValue(value="true", value_type="xs:boolean"), description="Weighed"),
                     "Term_02": condition(f"{LAB}FillResult", THE_UNIT, "eq", individual(f"{LAB}InTolerance"),
                                          description="Fill in tolerance"),
-                    "Term_03": condition(f"{LAB}Delivered", THE_UNIT, "eq",
-                                         TermValue(value="true", value_type="xs:boolean"), description="Delivered"),
                 }),
                 "Term_01": condition(f"{LAB}Rejected", THE_UNIT, "eq", TermValue(value="true", value_type="xs:boolean"),
                                      description="Rejected"),

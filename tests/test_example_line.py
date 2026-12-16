@@ -773,9 +773,9 @@ def test_a_shuttle_brings_a_vial_the_module_takes_it_and_fills_it():
     assert state[(vial, f"{LAB}FillResult")] == f"{LAB}InTolerance"
     line.apply(module.get_referable(["ModuleControl", "Releasing"]), handover)
     assert state[(vial, f"{LAB}HeldBy")] == shuttle.id and (MODULE, f"{LAB}OccupiedBy") not in state
-    # The batch's goal does not hold yet: the vial is filled but not delivered (plan D57).
+    # The batch's goal, applied to this unit, now holds; for a unit that was not filled, it does not.
     goal = _submodel(store, BATCH, "Goal")
-    assert not line.holds(goal, [vial])
+    assert line.holds(goal, [vial]) and not line.holds(goal, ["urn:uuid:00000000-0000-4000-8000-000000000018"])
 
     # The shuttle lets the vial go only once it no longer holds it (plan D43, D45): the unloading station's robot, the
     # only one that takes a unit off, takes it at the station's processing point (its Occupying: custody to the station) and into a nest mounted there (Unloading: custody to the nest, D51 (2)),
@@ -805,8 +805,6 @@ def test_a_shuttle_brings_a_vial_the_module_takes_it_and_fills_it():
     line.apply(unloading.get_referable(["OfferedCapabilities", "Unloading"]), [station.id, vial, task, nest.id])
     assert state[(vial, f"{LAB}HeldBy")] == nest.id                          # in the delivery nest
     assert state[(vial, f"{LAB}Delivered")] is True
-    # The batch's goal, applied to this unit, now holds; for a unit that was not filled, it does not.
-    assert line.holds(goal, [vial]) and not line.holds(goal, ["urn:uuid:00000000-0000-4000-8000-000000000018"])
     line.apply(unloading.get_referable(["ModuleControl", "Releasing"]), [station.id, vial, task])
     line.apply(released, [shuttle.id, vial, task])
     assert (station.id, f"{LAB}OccupiedBy") not in state and (shuttle.id, f"{LAB}OccupiedBy") not in state
@@ -833,8 +831,7 @@ def test_the_batch_names_its_product_how_many_and_the_goal_each_unit_is_to_reach
     good, rejected = either.value
     assert _semantic_id(good) == EXECUTION_AND and _term_meaning(rejected) == f"{LAB}Rejected"
     terms = list(good.value)
-    assert {_term_meaning(t) for t in terms} == {f"{LAB}ContentVolume", f"{LAB}Weighed", f"{LAB}FillResult",
-                                                  f"{LAB}Delivered"}
+    assert {_term_meaning(t) for t in terms} == {f"{LAB}ContentVolume", f"{LAB}Weighed", f"{LAB}FillResult"}
     assert all(_subject(store, t) is each for t in terms)
     assert _semantic_id(terms[1]) == EXECUTION_RELATION and terms[1].display_name["en"] == "Equals"     # no bare Fluent
     assert terms[1].get_referable("Term_01").value is True and terms[1].get_referable("Term_01").display_name["en"] == "True"
