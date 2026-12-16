@@ -328,7 +328,7 @@ class RecipeProcess(ReferenceElement):
     description: str = "The Process AAS the tasks instantiate: the master recipe (its precedence graph, D54)."
 
 
-class RecipeRevision(Property):
+class ControlRecipeRevision(Property):
     id_short: str = "RecipeRevision"
     semantic_id: str = _sid("RecipeRevision")
     description: str = "The revision of that Process AAS."
@@ -460,5 +460,5 @@ class ControlRecipe(Submodel):
     description: str = ("The order's tasks, one per unit (ISA-88's control recipe): written when the order is scheduled, "
                         "filled in as they run.")
     Process: Optional[RecipeProcess] = None
-    RecipeRevision: Optional[RecipeRevision] = None
+    RecipeRevision: Optional[ControlRecipeRevision] = None
     Tasks: RecipeTasks = RecipeTasks()

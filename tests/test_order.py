@@ -84,3 +84,27 @@ def test_the_order_reads_back_with_the_basyx_deserializer():
     info = next(o for o in store if o.id == f"{AAS_ID}/submodels/OrderInformation")
     lines = info.get_referable("OrderLines")
     assert isinstance(lines, model.SubmodelElementList) and len(lines.value) == 1
+
+
+def test_every_optional_element_of_the_order_takes_a_value():
+    """A field named like its class would read as None (pydantic): each optional element is given and kept."""
+    from aas_pydantic import Key, ModelReference
+    from aas_model.submodel_templates import order as t
+    shell = ModelReference(key=(Key(type_="AssetAdministrationShell", value="https://example/p"),))
+    recipe = t.ControlRecipe(Process=t.RecipeProcess(value=shell), RecipeRevision=t.ControlRecipeRevision(value="2"),
+                             Tasks=t.RecipeTasks(value=[t.RecipeTask(
+                                 Index=t.TaskIndex(value="0"), Task=t.TaskIri(value="https://example/p/tasks/1"),
+                                 Unit=t.TaskUnit(value="urn:uuid:1"), SourceSlot=t.TaskSourceSlot(value="4"),
+                                 Bindings=t.TaskBindings(value=[t.TaskBinding(Role=t.BindingRole(value=shell),
+                                                                              Instance=t.BindingInstance(value=shell))]),
+                                 PlannedStart=t.TaskPlannedStart(value="2026-12-16T10:00:00+00:00"),
+                                 PlannedEnd=t.TaskPlannedEnd(value="2026-12-16T10:01:00+00:00"))]))
+    assert recipe.RecipeRevision.value == "2" and recipe.Tasks.value[0].SourceSlot.value == "4"
+    line = t.OrderLine(Process=t.OrderLineProcess(value=shell), RecipeRevision=t.OrderLineRecipeRevision(value="2"))
+    assert line.Process is not None and line.RecipeRevision.value == "2"
+    info = t.OrderInformation(Line=t.OrderProductionLine(value=shell), DueDate=t.OrderDueDate(value="2026-12-20T00:00:00Z"),
+                              Priority=t.OrderPriority(value="1"), Instances=t.OrderInstances(value="2"))
+    assert info.Line is not None and info.Instances.value == "2"
+    status = t.OrderStatus(Reasons=t.OrderReasons(value=[]), Warnings=t.OrderWarnings(value=[]),
+                           History=t.OrderHistory(value=[t.HistoryEntry(Note=t.HistoryNote(value="n"))]))
+    assert status.History.value[0].Note.value == "n" and status.Reasons is not None
