@@ -258,7 +258,7 @@
                   "description": [
                     {
                       "language": "en",
-                      "text": "Where the task stands: Scheduled, Released, Running, Delivered, Rejected, Failed, Aborted."
+                      "text": "Where the task stands: Scheduled, Released, Running, Delivered, Rejected, Finished, Failed, Aborted."
                     }
                   ],
                   "modelType": "Property",

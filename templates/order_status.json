@@ -210,8 +210,120 @@
                 }
               ],
               "valueType": "xs:int"
+            },
+            {
+              "idShort": "Delivered",
+              "description": [
+                {
+                  "language": "en",
+                  "text": "Finished units delivered (lab:Delivered, D57)."
+                }
+              ],
+              "modelType": "Property",
+              "semanticId": {
+                "type": "ExternalReference",
+                "keys": [
+                  {
+                    "type": "GlobalReference",
+                    "value": "https://smartproductionlab.aau.dk/order/ProgressDelivered/1/0"
+                  }
+                ]
+              },
+              "qualifiers": [
+                {
+                  "value": "ZeroToOne",
+                  "kind": "TemplateQualifier",
+                  "valueType": "xs:string",
+                  "type": "SMT/Cardinality"
+                }
+              ],
+              "valueType": "xs:int"
+            },
+            {
+              "idShort": "Rejected",
+              "description": [
+                {
+                  "language": "en",
+                  "text": "Finished units rejected (lab:Rejected)."
+                }
+              ],
+              "modelType": "Property",
+              "semanticId": {
+                "type": "ExternalReference",
+                "keys": [
+                  {
+                    "type": "GlobalReference",
+                    "value": "https://smartproductionlab.aau.dk/order/ProgressRejected/1/0"
+                  }
+                ]
+              },
+              "qualifiers": [
+                {
+                  "value": "ZeroToOne",
+                  "kind": "TemplateQualifier",
+                  "valueType": "xs:string",
+                  "type": "SMT/Cardinality"
+                }
+              ],
+              "valueType": "xs:int"
             }
           ]
+        },
+        {
+          "idShort": "Outcome",
+          "description": [
+            {
+              "language": "en",
+              "text": "Once the order ended: Fulfilled or NotFulfilled against its OrderGoal; the Reasons say why not."
+            }
+          ],
+          "modelType": "Property",
+          "semanticId": {
+            "type": "ExternalReference",
+            "keys": [
+              {
+                "type": "GlobalReference",
+                "value": "https://smartproductionlab.aau.dk/order/Outcome/1/0"
+              }
+            ]
+          },
+          "qualifiers": [
+            {
+              "value": "ZeroToOne",
+              "kind": "TemplateQualifier",
+              "valueType": "xs:string",
+              "type": "SMT/Cardinality"
+            }
+          ],
+          "valueType": "xs:string"
+        },
+        {
+          "idShort": "Late",
+          "description": [
+            {
+              "language": "en",
+              "text": "Once the order ended: whether it ended after its DueDate."
+            }
+          ],
+          "modelType": "Property",
+          "semanticId": {
+            "type": "ExternalReference",
+            "keys": [
+              {
+                "type": "GlobalReference",
+                "value": "https://smartproductionlab.aau.dk/order/Late/1/0"
+              }
+            ]
+          },
+          "qualifiers": [
+            {
+              "value": "ZeroToOne",
+              "kind": "TemplateQualifier",
+              "valueType": "xs:string",
+              "type": "SMT/Cardinality"
+            }
+          ],
+          "valueType": "xs:boolean"
         },
         {
           "idShort": "Reasons",

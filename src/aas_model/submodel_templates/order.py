@@ -7,12 +7,17 @@ The order's submodels (plan D56, 4.16 gap 1): what is asked, and where the order
     ├── DueDate               optional: by when (xs:dateTime)
     ├── Priority              optional: a higher one first (xs:int, 0 the default)
     ├── Instances             optional: how many units at once (xs:int, 0: the backend's choice)
+    ├── OrderGoal             optional: when the order is done and fulfilled (4.16 gap 6): Target (AllUnitsEnded, the
+    │                         default: every unit ended, delivered or rejected, D51 (6); GoodUnits: as many delivered as
+    │                         the Quantity, more started for the rejects), MaxRejectRate, Objective (the scheduler's)
     └── OrderLines            SML: one OrderLine per product type
         └── OrderLine         ProductType (its AAS), Quantity, optionally the Process AAS it runs (pinned, with its
                               RecipeRevision; else the order manager plans one, D56 (1)) and its Sampling (D56 (3))
     OrderStatus               where the order stands; only the order manager writes it (D56 (1))
     ├── State                 Created, Planning, Checked, Scheduled, Released, Running, Finished; Refused, Aborted, Held
-    ├── Progress              Admitted, Running, Finished, Failed: the units so far
+    ├── Progress              Admitted, Running, Finished, Failed, and of the finished Delivered and Rejected
+    ├── Outcome               once ended: Fulfilled or NotFulfilled against the OrderGoal (the Reasons say why not)
+    ├── Late                  once ended: whether it ended after its DueDate
     ├── Reasons               SML: why it was refused or stopped
     ├── Warnings              SML: what the checks found that does not stop it
     └── History               SML of Entry: State, At (xs:dateTime), Note
@@ -46,7 +51,10 @@ def _sid(name: str) -> str:
 STATES = ("Created", "Planning", "Checked", "Scheduled", "Released", "Running", "Finished", "Refused", "Aborted", "Held")
 SAMPLING_KINDS = ("All", "Every", "Rate")
 SAMPLING_METHODS = ("Systematic", "Random")
-TASK_STATES = ("Scheduled", "Released", "Running", "Delivered", "Rejected", "Failed", "Aborted")
+TASK_STATES = ("Scheduled", "Released", "Running", "Delivered", "Rejected", "Finished", "Failed", "Aborted")
+GOAL_TARGETS = ("AllUnitsEnded", "GoodUnits")
+OBJECTIVES = ("Makespan", "Tardiness")
+OUTCOMES = ("Fulfilled", "NotFulfilled")
 
 
 # ── OrderInformation ─────────────────────────────────────────────────────────
@@ -195,6 +203,39 @@ class OrderLines(SubmodelElementList):
 OrderLines_t: TypeAlias = OrderLines
 
 
+class GoalTarget(Property):
+    id_short: str = "Target"
+    semantic_id: str = _sid("GoalTarget")
+    description: str = ("When the order is done: AllUnitsEnded (every unit it started ended, delivered or rejected; D51 (6)) "
+                        "or GoodUnits (as many units delivered as the Quantity; more are started for the rejected ones).")
+    value: str = "AllUnitsEnded"
+
+
+class GoalMaxRejectRate(Property):
+    id_short: str = "MaxRejectRate"
+    semantic_id: str = _sid("GoalMaxRejectRate")
+    description: str = "The share of rejected units, from 0 to 1, above which the order is not fulfilled."
+    value_type: str = "xs:double"
+
+
+class GoalObjective(Property):
+    id_short: str = "Objective"
+    semantic_id: str = _sid("GoalObjective")
+    description: str = "What the scheduler minimizes for the order: Makespan or Tardiness (against its DueDate)."
+
+
+class OrderGoal(SubmodelElementCollection):
+    """When the order is done and when it is fulfilled (4.16 gap 6): the order's level, above each unit's goal (the
+    product's steps, then delivered, or rejected; D57). The order manager judges it; the scheduler reads its Objective."""
+    id_short: str = "OrderGoal"
+    semantic_id: str = _sid("OrderGoal")
+    Target: GoalTarget = GoalTarget()
+    MaxRejectRate: Optional[GoalMaxRejectRate] = None
+    Objective: Optional[GoalObjective] = None
+
+OrderGoal_t: TypeAlias = OrderGoal
+
+
 class OrderInformation(Submodel):
     id_short: str = "OrderInformation"
     semantic_id: str = SM_ORDER_INFORMATION
@@ -204,6 +245,7 @@ class OrderInformation(Submodel):
     DueDate: Optional[OrderDueDate] = None
     Priority: Optional[OrderPriority] = None
     Instances: Optional[OrderInstances] = None
+    OrderGoal: Optional[OrderGoal_t] = None
     OrderLines: OrderLines_t = OrderLines()
 
 
@@ -246,6 +288,20 @@ class ProgressFailed(Property):
     value_type: str = "xs:int"
 
 
+class ProgressDelivered(Property):
+    id_short: str = "Delivered"
+    semantic_id: str = _sid("ProgressDelivered")
+    description: str = "Finished units delivered (lab:Delivered, D57)."
+    value_type: str = "xs:int"
+
+
+class ProgressRejected(Property):
+    id_short: str = "Rejected"
+    semantic_id: str = _sid("ProgressRejected")
+    description: str = "Finished units rejected (lab:Rejected)."
+    value_type: str = "xs:int"
+
+
 class OrderProgress(SubmodelElementCollection):
     id_short: str = "Progress"
     semantic_id: str = _sid("Progress")
@@ -254,6 +310,8 @@ class OrderProgress(SubmodelElementCollection):
     Running: Optional[ProgressRunning] = None
     Finished: Optional[ProgressFinished] = None
     Failed: Optional[ProgressFailed] = None
+    Delivered: Optional[ProgressDelivered] = None
+    Rejected: Optional[ProgressRejected] = None
 
 OrderProgress_t: TypeAlias = OrderProgress
 
@@ -309,12 +367,27 @@ class OrderHistory(SubmodelElementList):
     value: List[HistoryEntry] = []
 
 
+class OrderOutcome(Property):
+    id_short: str = "Outcome"
+    semantic_id: str = _sid("Outcome")
+    description: str = "Once the order ended: " + " or ".join(OUTCOMES) + " against its OrderGoal; the Reasons say why not."
+
+
+class OrderLate(Property):
+    id_short: str = "Late"
+    semantic_id: str = _sid("Late")
+    description: str = "Once the order ended: whether it ended after its DueDate."
+    value_type: str = "xs:boolean"
+
+
 class OrderStatus(Submodel):
     id_short: str = "OrderStatus"
     semantic_id: str = SM_ORDER_STATUS
     description: str = "Where the order stands; only the order manager writes it (plan D56 (1))."
     State: OrderState_t = OrderState()
     Progress: OrderProgress_t = OrderProgress()
+    Outcome: Optional[OrderOutcome] = None
+    Late: Optional[OrderLate] = None
     Reasons: Optional[OrderReasons] = None
     Warnings: Optional[OrderWarnings] = None
     History: Optional[OrderHistory] = None

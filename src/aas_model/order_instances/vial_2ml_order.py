@@ -9,10 +9,10 @@ from aas_model.constants import BASE_URL
 from aas_model.order_template import Order
 from aas_model.product_instances.vial_2ml import AAS_ID as VIAL
 from aas_model.submodel_templates.order import (
-    HistoryAt, HistoryEntry, HistoryState, OrderDueDate, OrderHistory, OrderInformation, OrderLine, OrderLineProductType,
-    OrderLineQuantity, OrderLines, OrderNumber, OrderPriority, OrderProductionLine, OrderState, OrderStatus, Sampling,
-    SamplingEvery, SamplingKind, SamplingOffset, ControlRecipe, RecipeProcess, RecipeTask, RecipeTasks, TaskIndex,
-    TaskSampled,
+    ControlRecipe, GoalMaxRejectRate, GoalObjective, GoalTarget, HistoryAt, HistoryEntry, HistoryState, OrderDueDate,
+    OrderGoal, OrderHistory, OrderInformation, OrderLine, OrderLineProductType, OrderLineQuantity, OrderLines,
+    OrderNumber, OrderPriority, OrderProductionLine, OrderState, OrderStatus, RecipeProcess, RecipeTask, RecipeTasks,
+    Sampling, SamplingEvery, SamplingKind, SamplingOffset, TaskIndex, TaskSampled,
 )
 
 AAS_ID = f"{BASE_URL}/aas/Order0001AAS"
@@ -33,6 +33,8 @@ def vial_2ml_order() -> Order:
             Line=OrderProductionLine(value=_shell(LINE)),
             DueDate=OrderDueDate(value="2026-12-20T12:00:00+00:00"),
             Priority=OrderPriority(value="1"),
+            OrderGoal=OrderGoal(Target=GoalTarget(value="AllUnitsEnded"), MaxRejectRate=GoalMaxRejectRate(value="0.2"),
+                                Objective=GoalObjective(value="Tardiness")),
             OrderLines=OrderLines(value=[OrderLine(
                 ProductType=OrderLineProductType(value=_shell(VIAL)), Quantity=OrderLineQuantity(value=str(QUANTITY)),
                 Sampling=Sampling(Kind=SamplingKind(value="Every"), Every=SamplingEvery(value=str(EVERY)),

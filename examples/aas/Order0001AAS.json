@@ -215,7 +215,7 @@
                   "description": [
                     {
                       "language": "en",
-                      "text": "Where the task stands: Scheduled, Released, Running, Delivered, Rejected, Failed, Aborted."
+                      "text": "Where the task stands: Scheduled, Released, Running, Delivered, Rejected, Finished, Failed, Aborted."
                     }
                   ],
                   "idShort": "Status",
@@ -324,7 +324,7 @@
                   "description": [
                     {
                       "language": "en",
-                      "text": "Where the task stands: Scheduled, Released, Running, Delivered, Rejected, Failed, Aborted."
+                      "text": "Where the task stands: Scheduled, Released, Running, Delivered, Rejected, Finished, Failed, Aborted."
                     }
                   ],
                   "idShort": "Status",
@@ -433,7 +433,7 @@
                   "description": [
                     {
                       "language": "en",
-                      "text": "Where the task stands: Scheduled, Released, Running, Delivered, Rejected, Failed, Aborted."
+                      "text": "Where the task stands: Scheduled, Released, Running, Delivered, Rejected, Finished, Failed, Aborted."
                     }
                   ],
                   "idShort": "Status",
@@ -542,7 +542,7 @@
                   "description": [
                     {
                       "language": "en",
-                      "text": "Where the task stands: Scheduled, Released, Running, Delivered, Rejected, Failed, Aborted."
+                      "text": "Where the task stands: Scheduled, Released, Running, Delivered, Rejected, Finished, Failed, Aborted."
                     }
                   ],
                   "idShort": "Status",
@@ -651,7 +651,7 @@
                   "description": [
                     {
                       "language": "en",
-                      "text": "Where the task stands: Scheduled, Released, Running, Delivered, Rejected, Failed, Aborted."
+                      "text": "Where the task stands: Scheduled, Released, Running, Delivered, Rejected, Finished, Failed, Aborted."
                     }
                   ],
                   "idShort": "Status",
@@ -760,7 +760,7 @@
                   "description": [
                     {
                       "language": "en",
-                      "text": "Where the task stands: Scheduled, Released, Running, Delivered, Rejected, Failed, Aborted."
+                      "text": "Where the task stands: Scheduled, Released, Running, Delivered, Rejected, Finished, Failed, Aborted."
                     }
                   ],
                   "idShort": "Status",
@@ -869,7 +869,7 @@
                   "description": [
                     {
                       "language": "en",
-                      "text": "Where the task stands: Scheduled, Released, Running, Delivered, Rejected, Failed, Aborted."
+                      "text": "Where the task stands: Scheduled, Released, Running, Delivered, Rejected, Finished, Failed, Aborted."
                     }
                   ],
                   "idShort": "Status",
@@ -978,7 +978,7 @@
                   "description": [
                     {
                       "language": "en",
-                      "text": "Where the task stands: Scheduled, Released, Running, Delivered, Rejected, Failed, Aborted."
+                      "text": "Where the task stands: Scheduled, Released, Running, Delivered, Rejected, Finished, Failed, Aborted."
                     }
                   ],
                   "idShort": "Status",
@@ -1087,7 +1087,7 @@
                   "description": [
                     {
                       "language": "en",
-                      "text": "Where the task stands: Scheduled, Released, Running, Delivered, Rejected, Failed, Aborted."
+                      "text": "Where the task stands: Scheduled, Released, Running, Delivered, Rejected, Finished, Failed, Aborted."
                     }
                   ],
                   "idShort": "Status",
@@ -1196,7 +1196,7 @@
                   "description": [
                     {
                       "language": "en",
-                      "text": "Where the task stands: Scheduled, Released, Running, Delivered, Rejected, Failed, Aborted."
+                      "text": "Where the task stands: Scheduled, Released, Running, Delivered, Rejected, Finished, Failed, Aborted."
                     }
                   ],
                   "idShort": "Status",
@@ -1329,6 +1329,84 @@
           },
           "value": "1",
           "valueType": "xs:int"
+        },
+        {
+          "idShort": "OrderGoal",
+          "modelType": "SubmodelElementCollection",
+          "semanticId": {
+            "keys": [
+              {
+                "type": "GlobalReference",
+                "value": "https://smartproductionlab.aau.dk/order/OrderGoal/1/0"
+              }
+            ],
+            "type": "ExternalReference"
+          },
+          "value": [
+            {
+              "description": [
+                {
+                  "language": "en",
+                  "text": "When the order is done: AllUnitsEnded (every unit it started ended, delivered or rejected; D51 (6)) or GoodUnits (as many units delivered as the Quantity; more are started for the rejected ones)."
+                }
+              ],
+              "idShort": "Target",
+              "modelType": "Property",
+              "semanticId": {
+                "keys": [
+                  {
+                    "type": "GlobalReference",
+                    "value": "https://smartproductionlab.aau.dk/order/GoalTarget/1/0"
+                  }
+                ],
+                "type": "ExternalReference"
+              },
+              "value": "AllUnitsEnded",
+              "valueType": "xs:string"
+            },
+            {
+              "description": [
+                {
+                  "language": "en",
+                  "text": "The share of rejected units, from 0 to 1, above which the order is not fulfilled."
+                }
+              ],
+              "idShort": "MaxRejectRate",
+              "modelType": "Property",
+              "semanticId": {
+                "keys": [
+                  {
+                    "type": "GlobalReference",
+                    "value": "https://smartproductionlab.aau.dk/order/GoalMaxRejectRate/1/0"
+                  }
+                ],
+                "type": "ExternalReference"
+              },
+              "value": "0.2",
+              "valueType": "xs:double"
+            },
+            {
+              "description": [
+                {
+                  "language": "en",
+                  "text": "What the scheduler minimizes for the order: Makespan or Tardiness (against its DueDate)."
+                }
+              ],
+              "idShort": "Objective",
+              "modelType": "Property",
+              "semanticId": {
+                "keys": [
+                  {
+                    "type": "GlobalReference",
+                    "value": "https://smartproductionlab.aau.dk/order/GoalObjective/1/0"
+                  }
+                ],
+                "type": "ExternalReference"
+              },
+              "value": "Tardiness",
+              "valueType": "xs:string"
+            }
+          ]
         },
         {
           "description": [

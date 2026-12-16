@@ -183,6 +183,114 @@
           "valueType": "xs:int"
         },
         {
+          "idShort": "OrderGoal",
+          "modelType": "SubmodelElementCollection",
+          "semanticId": {
+            "type": "ExternalReference",
+            "keys": [
+              {
+                "type": "GlobalReference",
+                "value": "https://smartproductionlab.aau.dk/order/OrderGoal/1/0"
+              }
+            ]
+          },
+          "qualifiers": [
+            {
+              "value": "ZeroToOne",
+              "kind": "TemplateQualifier",
+              "valueType": "xs:string",
+              "type": "SMT/Cardinality"
+            }
+          ],
+          "value": [
+            {
+              "idShort": "Target",
+              "description": [
+                {
+                  "language": "en",
+                  "text": "When the order is done: AllUnitsEnded (every unit it started ended, delivered or rejected; D51 (6)) or GoodUnits (as many units delivered as the Quantity; more are started for the rejected ones)."
+                }
+              ],
+              "modelType": "Property",
+              "semanticId": {
+                "type": "ExternalReference",
+                "keys": [
+                  {
+                    "type": "GlobalReference",
+                    "value": "https://smartproductionlab.aau.dk/order/GoalTarget/1/0"
+                  }
+                ]
+              },
+              "qualifiers": [
+                {
+                  "value": "ZeroToOne",
+                  "kind": "TemplateQualifier",
+                  "valueType": "xs:string",
+                  "type": "SMT/Cardinality"
+                }
+              ],
+              "value": "AllUnitsEnded",
+              "valueType": "xs:string"
+            },
+            {
+              "idShort": "MaxRejectRate",
+              "description": [
+                {
+                  "language": "en",
+                  "text": "The share of rejected units, from 0 to 1, above which the order is not fulfilled."
+                }
+              ],
+              "modelType": "Property",
+              "semanticId": {
+                "type": "ExternalReference",
+                "keys": [
+                  {
+                    "type": "GlobalReference",
+                    "value": "https://smartproductionlab.aau.dk/order/GoalMaxRejectRate/1/0"
+                  }
+                ]
+              },
+              "qualifiers": [
+                {
+                  "value": "ZeroToOne",
+                  "kind": "TemplateQualifier",
+                  "valueType": "xs:string",
+                  "type": "SMT/Cardinality"
+                }
+              ],
+              "valueType": "xs:double"
+            },
+            {
+              "idShort": "Objective",
+              "description": [
+                {
+                  "language": "en",
+                  "text": "What the scheduler minimizes for the order: Makespan or Tardiness (against its DueDate)."
+                }
+              ],
+              "modelType": "Property",
+              "semanticId": {
+                "type": "ExternalReference",
+                "keys": [
+                  {
+                    "type": "GlobalReference",
+                    "value": "https://smartproductionlab.aau.dk/order/GoalObjective/1/0"
+                  }
+                ]
+              },
+              "qualifiers": [
+                {
+                  "value": "ZeroToOne",
+                  "kind": "TemplateQualifier",
+                  "valueType": "xs:string",
+                  "type": "SMT/Cardinality"
+                }
+              ],
+              "valueType": "xs:string"
+            }
+          ]
+        },
+        {
           "idShort": "OrderLines",
           "description": [
             {

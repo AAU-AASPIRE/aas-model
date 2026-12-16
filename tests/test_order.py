@@ -30,7 +30,9 @@ def test_the_order_asks_for_order_lines_on_a_line_by_a_date_and_names_no_nests()
     info = subs["OrderInformation"]
     assert info["semanticId"]["keys"][0]["value"] == SM_ORDER_INFORMATION
     i = _by_name(info["submodelElements"])
-    assert set(i) == {"OrderNumber", "Line", "DueDate", "Priority", "OrderLines"}       # no Source, no destinations (D57)
+    assert set(i) == {"OrderNumber", "Line", "DueDate", "Priority", "OrderGoal", "OrderLines"}   # no nests (D57)
+    goal = {e["idShort"]: e["value"] for e in i["OrderGoal"]["value"]}
+    assert goal == {"Target": "AllUnitsEnded", "MaxRejectRate": "0.2", "Objective": "Tardiness"}   # 4.16 gap 6
     assert i["Line"]["value"]["keys"][0]["value"] == LINE and i["DueDate"]["valueType"] == "xs:dateTime"
     (line,) = i["OrderLines"]["value"]
     assert "idShort" not in line and line["semanticId"]["keys"][0]["value"] == f"{ORDER}/OrderLine/1/0"
@@ -105,6 +107,13 @@ def test_every_optional_element_of_the_order_takes_a_value():
     info = t.OrderInformation(Line=t.OrderProductionLine(value=shell), DueDate=t.OrderDueDate(value="2026-12-20T00:00:00Z"),
                               Priority=t.OrderPriority(value="1"), Instances=t.OrderInstances(value="2"))
     assert info.Line is not None and info.Instances.value == "2"
-    status = t.OrderStatus(Reasons=t.OrderReasons(value=[]), Warnings=t.OrderWarnings(value=[]),
+    goal = t.OrderGoal(Target=t.GoalTarget(value="GoodUnits"), MaxRejectRate=t.GoalMaxRejectRate(value="0.1"),
+                       Objective=t.GoalObjective(value="Makespan"))
+    assert t.OrderInformation(OrderGoal=goal).OrderGoal.MaxRejectRate.value == "0.1"
+    status = t.OrderStatus(Outcome=t.OrderOutcome(value="Fulfilled"), Late=t.OrderLate(value="false"),
+                           Progress=t.OrderProgress(Delivered=t.ProgressDelivered(value="3"),
+                                                    Rejected=t.ProgressRejected(value="1")),
+                           Reasons=t.OrderReasons(value=[]), Warnings=t.OrderWarnings(value=[]),
                            History=t.OrderHistory(value=[t.HistoryEntry(Note=t.HistoryNote(value="n"))]))
     assert status.History.value[0].Note.value == "n" and status.Reasons is not None
+    assert status.Outcome.value == "Fulfilled" and status.Progress.Rejected.value == "1"
