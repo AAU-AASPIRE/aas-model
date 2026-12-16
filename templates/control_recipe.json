@@ -1,0 +1,548 @@
+{
+  "assetAdministrationShells": [
+    {
+      "idShort": "ControlRecipeAAS",
+      "modelType": "AssetAdministrationShell",
+      "id": "https://smartproductionlab.aau.dk/templates/aas/ControlRecipe",
+      "assetInformation": {
+        "assetKind": "Type",
+        "globalAssetId": "https://smartproductionlab.aau.dk/templates/asset/ControlRecipe"
+      },
+      "submodels": [
+        {
+          "type": "ModelReference",
+          "keys": [
+            {
+              "type": "Submodel",
+              "value": "https://smartproductionlab.aau.dk/templates/submodel/ControlRecipe"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "submodels": [
+    {
+      "idShort": "ControlRecipe",
+      "description": [
+        {
+          "language": "en",
+          "text": "The order's tasks, one per unit (ISA-88's control recipe): written when the order is scheduled, filled in as they run."
+        }
+      ],
+      "modelType": "Submodel",
+      "id": "https://smartproductionlab.aau.dk/templates/submodel/ControlRecipe",
+      "semanticId": {
+        "type": "ExternalReference",
+        "keys": [
+          {
+            "type": "GlobalReference",
+            "value": "https://smartproductionlab.aau.dk/submodels/ControlRecipe/1/0"
+          }
+        ]
+      },
+      "kind": "Template",
+      "submodelElements": [
+        {
+          "idShort": "Process",
+          "description": [
+            {
+              "language": "en",
+              "text": "The Process AAS the tasks instantiate: the master recipe (its precedence graph, D54)."
+            }
+          ],
+          "modelType": "ReferenceElement",
+          "semanticId": {
+            "type": "ExternalReference",
+            "keys": [
+              {
+                "type": "GlobalReference",
+                "value": "https://smartproductionlab.aau.dk/order/RecipeProcess/1/0"
+              }
+            ]
+          },
+          "qualifiers": [
+            {
+              "value": "ZeroToOne",
+              "kind": "TemplateQualifier",
+              "valueType": "xs:string",
+              "type": "SMT/Cardinality"
+            }
+          ]
+        },
+        {
+          "idShort": "RecipeRevision",
+          "description": [
+            {
+              "language": "en",
+              "text": "The revision of that Process AAS."
+            }
+          ],
+          "modelType": "Property",
+          "semanticId": {
+            "type": "ExternalReference",
+            "keys": [
+              {
+                "type": "GlobalReference",
+                "value": "https://smartproductionlab.aau.dk/order/RecipeRevision/1/0"
+              }
+            ]
+          },
+          "qualifiers": [
+            {
+              "value": "ZeroToOne",
+              "kind": "TemplateQualifier",
+              "valueType": "xs:string",
+              "type": "SMT/Cardinality"
+            }
+          ],
+          "valueType": "xs:string"
+        },
+        {
+          "idShort": "Tasks",
+          "description": [
+            {
+              "language": "en",
+              "text": "The order's tasks, by order line and index."
+            }
+          ],
+          "modelType": "SubmodelElementList",
+          "semanticId": {
+            "type": "ExternalReference",
+            "keys": [
+              {
+                "type": "GlobalReference",
+                "value": "https://smartproductionlab.aau.dk/order/Tasks/1/0"
+              }
+            ]
+          },
+          "qualifiers": [
+            {
+              "value": "ZeroToOne",
+              "kind": "TemplateQualifier",
+              "valueType": "xs:string",
+              "type": "SMT/Cardinality"
+            }
+          ],
+          "orderRelevant": true,
+          "typeValueListElement": "SubmodelElementCollection",
+          "semanticIdListElement": {
+            "type": "ExternalReference",
+            "keys": [
+              {
+                "type": "GlobalReference",
+                "value": "https://smartproductionlab.aau.dk/order/Task/1/0"
+              }
+            ]
+          },
+          "value": [
+            {
+              "modelType": "SubmodelElementCollection",
+              "semanticId": {
+                "type": "ExternalReference",
+                "keys": [
+                  {
+                    "type": "GlobalReference",
+                    "value": "https://smartproductionlab.aau.dk/order/Task/1/0"
+                  }
+                ]
+              },
+              "qualifiers": [
+                {
+                  "value": "One",
+                  "kind": "TemplateQualifier",
+                  "valueType": "xs:string",
+                  "type": "SMT/Cardinality"
+                }
+              ],
+              "value": [
+                {
+                  "idShort": "Index",
+                  "description": [
+                    {
+                      "language": "en",
+                      "text": "The unit's place in its order line, from 0: what sampling counts and a trace names it by."
+                    }
+                  ],
+                  "modelType": "Property",
+                  "semanticId": {
+                    "type": "ExternalReference",
+                    "keys": [
+                      {
+                        "type": "GlobalReference",
+                        "value": "https://smartproductionlab.aau.dk/order/TaskIndex/1/0"
+                      }
+                    ]
+                  },
+                  "qualifiers": [
+                    {
+                      "value": "ZeroToOne",
+                      "kind": "TemplateQualifier",
+                      "valueType": "xs:string",
+                      "type": "SMT/Cardinality"
+                    }
+                  ],
+                  "valueType": "xs:int"
+                },
+                {
+                  "idShort": "OrderLine",
+                  "description": [
+                    {
+                      "language": "en",
+                      "text": "The order line the unit is of, from 0."
+                    }
+                  ],
+                  "modelType": "Property",
+                  "semanticId": {
+                    "type": "ExternalReference",
+                    "keys": [
+                      {
+                        "type": "GlobalReference",
+                        "value": "https://smartproductionlab.aau.dk/order/TaskOrderLine/1/0"
+                      }
+                    ]
+                  },
+                  "qualifiers": [
+                    {
+                      "value": "ZeroToOne",
+                      "kind": "TemplateQualifier",
+                      "valueType": "xs:string",
+                      "type": "SMT/Cardinality"
+                    }
+                  ],
+                  "value": "0",
+                  "valueType": "xs:int"
+                },
+                {
+                  "idShort": "Sampled",
+                  "description": [
+                    {
+                      "language": "en",
+                      "text": "Whether the unit is sampled (its line's Sampling and its Index, D56 (3)): the unit's Sampled fact."
+                    }
+                  ],
+                  "modelType": "Property",
+                  "semanticId": {
+                    "type": "ExternalReference",
+                    "keys": [
+                      {
+                        "type": "GlobalReference",
+                        "value": "https://smartproductionlab.aau.dk/order/TaskSampled/1/0"
+                      }
+                    ]
+                  },
+                  "supplementalSemanticIds": [
+                    {
+                      "type": "ExternalReference",
+                      "keys": [
+                        {
+                          "type": "GlobalReference",
+                          "value": "https://smartproductionlab.aau.dk/semantics/Sampled"
+                        }
+                      ]
+                    }
+                  ],
+                  "qualifiers": [
+                    {
+                      "value": "ZeroToOne",
+                      "kind": "TemplateQualifier",
+                      "valueType": "xs:string",
+                      "type": "SMT/Cardinality"
+                    }
+                  ],
+                  "value": "false",
+                  "valueType": "xs:boolean"
+                },
+                {
+                  "idShort": "Status",
+                  "description": [
+                    {
+                      "language": "en",
+                      "text": "Where the task stands: Scheduled, Released, Running, Delivered, Rejected, Failed, Aborted."
+                    }
+                  ],
+                  "modelType": "Property",
+                  "semanticId": {
+                    "type": "ExternalReference",
+                    "keys": [
+                      {
+                        "type": "GlobalReference",
+                        "value": "https://smartproductionlab.aau.dk/order/TaskStatus/1/0"
+                      }
+                    ]
+                  },
+                  "qualifiers": [
+                    {
+                      "value": "ZeroToOne",
+                      "kind": "TemplateQualifier",
+                      "valueType": "xs:string",
+                      "type": "SMT/Cardinality"
+                    }
+                  ],
+                  "value": "Scheduled",
+                  "valueType": "xs:string"
+                },
+                {
+                  "idShort": "Task",
+                  "description": [
+                    {
+                      "language": "en",
+                      "text": "The task's IRI (D50): the Session its calls carry, what its trace is kept under."
+                    }
+                  ],
+                  "modelType": "Property",
+                  "semanticId": {
+                    "type": "ExternalReference",
+                    "keys": [
+                      {
+                        "type": "GlobalReference",
+                        "value": "https://smartproductionlab.aau.dk/order/TaskIri/1/0"
+                      }
+                    ]
+                  },
+                  "qualifiers": [
+                    {
+                      "value": "ZeroToOne",
+                      "kind": "TemplateQualifier",
+                      "valueType": "xs:string",
+                      "type": "SMT/Cardinality"
+                    }
+                  ],
+                  "valueType": "xs:anyURI"
+                },
+                {
+                  "idShort": "Unit",
+                  "description": [
+                    {
+                      "language": "en",
+                      "text": "The IRI of the unit the task makes (urn:uuid:<uuid>, D35)."
+                    }
+                  ],
+                  "modelType": "Property",
+                  "semanticId": {
+                    "type": "ExternalReference",
+                    "keys": [
+                      {
+                        "type": "GlobalReference",
+                        "value": "https://smartproductionlab.aau.dk/order/TaskUnit/1/0"
+                      }
+                    ]
+                  },
+                  "qualifiers": [
+                    {
+                      "value": "ZeroToOne",
+                      "kind": "TemplateQualifier",
+                      "valueType": "xs:string",
+                      "type": "SMT/Cardinality"
+                    }
+                  ],
+                  "valueType": "xs:anyURI"
+                },
+                {
+                  "idShort": "SourceSlot",
+                  "description": [
+                    {
+                      "language": "en",
+                      "text": "The slot of the supply nest the unit is taken from (the scheduler's, D51 (5))."
+                    }
+                  ],
+                  "modelType": "Property",
+                  "semanticId": {
+                    "type": "ExternalReference",
+                    "keys": [
+                      {
+                        "type": "GlobalReference",
+                        "value": "https://smartproductionlab.aau.dk/order/TaskSourceSlot/1/0"
+                      }
+                    ]
+                  },
+                  "qualifiers": [
+                    {
+                      "value": "ZeroToOne",
+                      "kind": "TemplateQualifier",
+                      "valueType": "xs:string",
+                      "type": "SMT/Cardinality"
+                    }
+                  ],
+                  "valueType": "xs:int"
+                },
+                {
+                  "idShort": "Bindings",
+                  "description": [
+                    {
+                      "language": "en",
+                      "text": "Which instance fills each role for this task; a role left out the executor fills."
+                    }
+                  ],
+                  "modelType": "SubmodelElementList",
+                  "semanticId": {
+                    "type": "ExternalReference",
+                    "keys": [
+                      {
+                        "type": "GlobalReference",
+                        "value": "https://smartproductionlab.aau.dk/order/TaskBindings/1/0"
+                      }
+                    ]
+                  },
+                  "qualifiers": [
+                    {
+                      "value": "ZeroToOne",
+                      "kind": "TemplateQualifier",
+                      "valueType": "xs:string",
+                      "type": "SMT/Cardinality"
+                    }
+                  ],
+                  "orderRelevant": false,
+                  "typeValueListElement": "SubmodelElementCollection",
+                  "semanticIdListElement": {
+                    "type": "ExternalReference",
+                    "keys": [
+                      {
+                        "type": "GlobalReference",
+                        "value": "https://smartproductionlab.aau.dk/order/TaskBinding/1/0"
+                      }
+                    ]
+                  },
+                  "value": [
+                    {
+                      "modelType": "SubmodelElementCollection",
+                      "semanticId": {
+                        "type": "ExternalReference",
+                        "keys": [
+                          {
+                            "type": "GlobalReference",
+                            "value": "https://smartproductionlab.aau.dk/order/TaskBinding/1/0"
+                          }
+                        ]
+                      },
+                      "qualifiers": [
+                        {
+                          "value": "One",
+                          "kind": "TemplateQualifier",
+                          "valueType": "xs:string",
+                          "type": "SMT/Cardinality"
+                        }
+                      ],
+                      "value": [
+                        {
+                          "idShort": "Role",
+                          "description": [
+                            {
+                              "language": "en",
+                              "text": "A role of the Process AAS's ProcessStructure."
+                            }
+                          ],
+                          "modelType": "ReferenceElement",
+                          "semanticId": {
+                            "type": "ExternalReference",
+                            "keys": [
+                              {
+                                "type": "GlobalReference",
+                                "value": "https://smartproductionlab.aau.dk/order/BindingRole/1/0"
+                              }
+                            ]
+                          },
+                          "qualifiers": [
+                            {
+                              "value": "ZeroToOne",
+                              "kind": "TemplateQualifier",
+                              "valueType": "xs:string",
+                              "type": "SMT/Cardinality"
+                            }
+                          ]
+                        },
+                        {
+                          "idShort": "Instance",
+                          "description": [
+                            {
+                              "language": "en",
+                              "text": "The resource AAS that fills the role for this task."
+                            }
+                          ],
+                          "modelType": "ReferenceElement",
+                          "semanticId": {
+                            "type": "ExternalReference",
+                            "keys": [
+                              {
+                                "type": "GlobalReference",
+                                "value": "https://smartproductionlab.aau.dk/order/BindingInstance/1/0"
+                              }
+                            ]
+                          },
+                          "qualifiers": [
+                            {
+                              "value": "ZeroToOne",
+                              "kind": "TemplateQualifier",
+                              "valueType": "xs:string",
+                              "type": "SMT/Cardinality"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "idShort": "PlannedStart",
+                  "description": [
+                    {
+                      "language": "en",
+                      "text": "When the schedule starts the task."
+                    }
+                  ],
+                  "modelType": "Property",
+                  "semanticId": {
+                    "type": "ExternalReference",
+                    "keys": [
+                      {
+                        "type": "GlobalReference",
+                        "value": "https://smartproductionlab.aau.dk/order/TaskPlannedStart/1/0"
+                      }
+                    ]
+                  },
+                  "qualifiers": [
+                    {
+                      "value": "ZeroToOne",
+                      "kind": "TemplateQualifier",
+                      "valueType": "xs:string",
+                      "type": "SMT/Cardinality"
+                    }
+                  ],
+                  "valueType": "xs:dateTime"
+                },
+                {
+                  "idShort": "PlannedEnd",
+                  "description": [
+                    {
+                      "language": "en",
+                      "text": "When the schedule has the task end."
+                    }
+                  ],
+                  "modelType": "Property",
+                  "semanticId": {
+                    "type": "ExternalReference",
+                    "keys": [
+                      {
+                        "type": "GlobalReference",
+                        "value": "https://smartproductionlab.aau.dk/order/TaskPlannedEnd/1/0"
+                      }
+                    ]
+                  },
+                  "qualifiers": [
+                    {
+                      "value": "ZeroToOne",
+                      "kind": "TemplateQualifier",
+                      "valueType": "xs:string",
+                      "type": "SMT/Cardinality"
+                    }
+                  ],
+                  "valueType": "xs:dateTime"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

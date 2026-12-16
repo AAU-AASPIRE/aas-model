@@ -25,6 +25,7 @@ STATE_PROPERTIES: dict[str, tuple[str, str]] = {
         ("NestPurpose", "reference", "single"),
         ("Material", "reference", "single"),
         ("Delivered", "boolean", "single"),
+        ("Sampled", "boolean", "single"),
         ("Serves", "reference", "single"),
         ("Position", "number", "single"),
         ("ContentVolume", "number", "single"),

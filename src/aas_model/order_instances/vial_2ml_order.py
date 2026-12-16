@@ -1,6 +1,7 @@
-"""An order of 2 mL vials, as the order manager writes it when the GUI submits it: ten vials, every third one
-sampled (inspected), due on a day, on the example filling line. It names no nests (D57) and no Process AAS: the order
-manager plans one for it (D56 (1))."""
+"""An order of 2 mL vials, as the order manager writes it: ten vials, every third one sampled (inspected), due on a
+day, on the example filling line. It names no nests (D57) and no Process AAS: the order manager plans one for it
+(D56 (1)). Scheduled: its control recipe has a task per vial, its index and whether it is sampled; the task's and the
+unit's IRIs are filled in as the tasks run (4.16 gaps 4 and 9)."""
 
 from aas_pydantic import Key, ModelReference
 
@@ -10,10 +11,13 @@ from aas_model.product_instances.vial_2ml import AAS_ID as VIAL
 from aas_model.submodel_templates.order import (
     HistoryAt, HistoryEntry, HistoryState, OrderDueDate, OrderHistory, OrderInformation, OrderLine, OrderLineProductType,
     OrderLineQuantity, OrderLines, OrderNumber, OrderPriority, OrderProductionLine, OrderState, OrderStatus, Sampling,
-    SamplingEvery, SamplingKind, SamplingOffset,
+    SamplingEvery, SamplingKind, SamplingOffset, ControlRecipe, RecipeProcess, RecipeTask, RecipeTasks, TaskIndex,
+    TaskSampled,
 )
 
 AAS_ID = f"{BASE_URL}/aas/Order0001AAS"
+PROCESS = f"{BASE_URL}/aas/Order0001ProcessAAS"        # the Process AAS the order manager planned for it
+QUANTITY, EVERY = 10, 3
 LINE = f"{BASE_URL}/aas/aauFillingLineAAS"
 
 
@@ -30,13 +34,22 @@ def vial_2ml_order() -> Order:
             DueDate=OrderDueDate(value="2026-12-20T12:00:00+00:00"),
             Priority=OrderPriority(value="1"),
             OrderLines=OrderLines(value=[OrderLine(
-                ProductType=OrderLineProductType(value=_shell(VIAL)), Quantity=OrderLineQuantity(value="10"),
-                Sampling=Sampling(Kind=SamplingKind(value="Every"), Every=SamplingEvery(value="3"),
+                ProductType=OrderLineProductType(value=_shell(VIAL)), Quantity=OrderLineQuantity(value=str(QUANTITY)),
+                Sampling=Sampling(Kind=SamplingKind(value="Every"), Every=SamplingEvery(value=str(EVERY)),
                                   Offset=SamplingOffset(value="0")))]),
         ),
         order_status=OrderStatus(
-            State=OrderState(value="Created"),
-            History=OrderHistory(value=[HistoryEntry(State=HistoryState(value="Created"),
-                                                     At=HistoryAt(value="2026-12-16T09:00:00+00:00"))]),
+            State=OrderState(value="Scheduled"),
+            History=OrderHistory(value=[HistoryEntry(State=HistoryState(value=state), At=HistoryAt(value=at))
+                                        for state, at in (("Created", "2026-12-16T09:00:00+00:00"),
+                                                          ("Planning", "2026-12-16T09:00:01+00:00"),
+                                                          ("Checked", "2026-12-16T09:00:03+00:00"),
+                                                          ("Scheduled", "2026-12-16T09:05:00+00:00"))]),
+        ),
+        control_recipe=ControlRecipe(
+            Process=RecipeProcess(value=_shell(PROCESS)),
+            Tasks=RecipeTasks(value=[RecipeTask(Index=TaskIndex(value=str(i)),
+                                                Sampled=TaskSampled(value="true" if i % EVERY == 0 else "false"))
+                                     for i in range(QUANTITY)]),
         ),
     )

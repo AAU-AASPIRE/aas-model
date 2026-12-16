@@ -103,6 +103,7 @@ EXECUTION_COST = f"{BASE_URL}/execution/Cost/1/0"
 ORDER_ASSET_TYPE = f"{BASE_URL}/Order"
 SM_ORDER_INFORMATION = f"{BASE_URL}/submodels/OrderInformation/1/0"
 SM_ORDER_STATUS = f"{BASE_URL}/submodels/OrderStatus/1/0"
+SM_CONTROL_RECIPE = f"{BASE_URL}/submodels/ControlRecipe/1/0"   # one entry per task (4.16 gaps 4 and 9)
 ORDER = f"{BASE_URL}/order"            # the elements' semantic ids: f"{ORDER}/<Name>/1/0"
 
 # The batch AAS (D10, D13): what is made, how many, and the goal every unit is to reach. Units are not listed: each

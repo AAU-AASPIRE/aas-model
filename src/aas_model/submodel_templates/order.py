@@ -16,6 +16,12 @@ The order's submodels (plan D56, 4.16 gap 1): what is asked, and where the order
     ├── Reasons               SML: why it was refused or stopped
     ├── Warnings              SML: what the checks found that does not stop it
     └── History               SML of Entry: State, At (xs:dateTime), Note
+    ControlRecipe             the order's tasks, one per unit (ISA-88's control recipe; 4.16 gaps 4 and 9): written when
+    │                         the order is scheduled, filled in as its tasks run
+    ├── Process               the Process AAS the tasks instantiate (its master recipe), RecipeRevision
+    └── Tasks                 SML of Task: Index (the unit's place in its order line, from 0), OrderLine (from 0),
+                              Sampled, Status, and once known Task (its IRI, D50), Unit (the unit's IRI, D35),
+                              SourceSlot, Bindings (role → instance, D53 (5)), PlannedStart and PlannedEnd (the schedule)
 
 An order names no nests: the stations own theirs, and a unit starts in the supply nest that holds the material its
 product's bill of material names (D57). The unit's goal is generated from the product's steps (D51 (3)); an order may
@@ -29,7 +35,7 @@ from typing import ClassVar, List, Optional, TypeAlias
 
 from aas_pydantic import Property, ReferenceElement, Submodel, SubmodelElementCollection, SubmodelElementList
 
-from aas_model.constants import ORDER, SM_ORDER_INFORMATION, SM_ORDER_STATUS
+from aas_model.constants import ORDER, SM_CONTROL_RECIPE, SM_ORDER_INFORMATION, SM_ORDER_STATUS
 from aas_model.submodel_templates.aid.elements import StringList
 
 
@@ -40,6 +46,7 @@ def _sid(name: str) -> str:
 STATES = ("Created", "Planning", "Checked", "Scheduled", "Released", "Running", "Finished", "Refused", "Aborted", "Held")
 SAMPLING_KINDS = ("All", "Every", "Rate")
 SAMPLING_METHODS = ("Systematic", "Random")
+TASK_STATES = ("Scheduled", "Released", "Running", "Delivered", "Rejected", "Failed", "Aborted")
 
 
 # ── OrderInformation ─────────────────────────────────────────────────────────
@@ -311,3 +318,147 @@ class OrderStatus(Submodel):
     Reasons: Optional[OrderReasons] = None
     Warnings: Optional[OrderWarnings] = None
     History: Optional[OrderHistory] = None
+
+
+# ── ControlRecipe ────────────────────────────────────────────────────────────
+
+class RecipeProcess(ReferenceElement):
+    id_short: str = "Process"
+    semantic_id: str = _sid("RecipeProcess")
+    description: str = "The Process AAS the tasks instantiate: the master recipe (its precedence graph, D54)."
+
+
+class RecipeRevision(Property):
+    id_short: str = "RecipeRevision"
+    semantic_id: str = _sid("RecipeRevision")
+    description: str = "The revision of that Process AAS."
+
+
+class TaskIndex(Property):
+    id_short: str = "Index"
+    semantic_id: str = _sid("TaskIndex")
+    description: str = "The unit's place in its order line, from 0: what sampling counts and a trace names it by."
+    value_type: str = "xs:int"
+
+
+class TaskOrderLine(Property):
+    id_short: str = "OrderLine"
+    semantic_id: str = _sid("TaskOrderLine")
+    description: str = "The order line the unit is of, from 0."
+    value_type: str = "xs:int"
+
+
+class TaskSampled(Property):
+    id_short: str = "Sampled"
+    semantic_id: str = _sid("TaskSampled")
+    supplemental_semantic_ids: List[str] = ["https://smartproductionlab.aau.dk/semantics/Sampled"]
+    description: str = "Whether the unit is sampled (its line's Sampling and its Index, D56 (3)): the unit's Sampled fact."
+    value_type: str = "xs:boolean"
+
+
+class TaskStatus(Property):
+    id_short: str = "Status"
+    semantic_id: str = _sid("TaskStatus")
+    description: str = "Where the task stands: " + ", ".join(TASK_STATES) + "."
+    value: str = "Scheduled"
+
+
+class TaskIri(Property):
+    id_short: str = "Task"
+    semantic_id: str = _sid("TaskIri")
+    description: str = "The task's IRI (D50): the Session its calls carry, what its trace is kept under."
+    value_type: str = "xs:anyURI"
+
+
+class TaskUnit(Property):
+    id_short: str = "Unit"
+    semantic_id: str = _sid("TaskUnit")
+    description: str = "The IRI of the unit the task makes (urn:uuid:<uuid>, D35)."
+    value_type: str = "xs:anyURI"
+
+
+class TaskSourceSlot(Property):
+    id_short: str = "SourceSlot"
+    semantic_id: str = _sid("TaskSourceSlot")
+    description: str = "The slot of the supply nest the unit is taken from (the scheduler's, D51 (5))."
+    value_type: str = "xs:int"
+
+
+class BindingRole(ReferenceElement):
+    id_short: str = "Role"
+    semantic_id: str = _sid("BindingRole")
+    description: str = "A role of the Process AAS's ProcessStructure."
+
+
+class BindingInstance(ReferenceElement):
+    id_short: str = "Instance"
+    semantic_id: str = _sid("BindingInstance")
+    description: str = "The resource AAS that fills the role for this task."
+
+
+class TaskBinding(SubmodelElementCollection):
+    """A role of the process filled by an instance for this task (D53 (5))."""
+    semantic_id: str = _sid("TaskBinding")
+    Role: BindingRole = BindingRole()
+    Instance: BindingInstance = BindingInstance()
+
+
+class TaskBindings(SubmodelElementList):
+    id_short: str = "Bindings"
+    semantic_id: str = _sid("TaskBindings")
+    description: str = "Which instance fills each role for this task; a role left out the executor fills."
+    type_value_list_element: str = "SubmodelElementCollection"
+    semantic_id_list_element: str = _sid("TaskBinding")
+    order_relevant: bool = False
+    item_type: ClassVar = TaskBinding
+    value: List[TaskBinding] = []
+
+
+class TaskPlannedStart(Property):
+    id_short: str = "PlannedStart"
+    semantic_id: str = _sid("TaskPlannedStart")
+    description: str = "When the schedule starts the task."
+    value_type: str = "xs:dateTime"
+
+
+class TaskPlannedEnd(Property):
+    id_short: str = "PlannedEnd"
+    semantic_id: str = _sid("TaskPlannedEnd")
+    description: str = "When the schedule has the task end."
+    value_type: str = "xs:dateTime"
+
+
+class RecipeTask(SubmodelElementCollection):
+    """One task of the order: one unit of one order line."""
+    semantic_id: str = _sid("Task")
+    Index: TaskIndex = TaskIndex()
+    OrderLine: TaskOrderLine = TaskOrderLine(value="0")
+    Sampled: TaskSampled = TaskSampled(value="false")
+    Status: TaskStatus = TaskStatus()
+    Task: Optional[TaskIri] = None
+    Unit: Optional[TaskUnit] = None
+    SourceSlot: Optional[TaskSourceSlot] = None
+    Bindings: Optional[TaskBindings] = None
+    PlannedStart: Optional[TaskPlannedStart] = None
+    PlannedEnd: Optional[TaskPlannedEnd] = None
+
+
+class RecipeTasks(SubmodelElementList):
+    id_short: str = "Tasks"
+    semantic_id: str = _sid("Tasks")
+    description: str = "The order's tasks, by order line and index."
+    type_value_list_element: str = "SubmodelElementCollection"
+    semantic_id_list_element: str = _sid("Task")
+    order_relevant: bool = True
+    item_type: ClassVar = RecipeTask
+    value: List[RecipeTask] = []
+
+
+class ControlRecipe(Submodel):
+    id_short: str = "ControlRecipe"
+    semantic_id: str = SM_CONTROL_RECIPE
+    description: str = ("The order's tasks, one per unit (ISA-88's control recipe): written when the order is scheduled, "
+                        "filled in as they run.")
+    Process: Optional[RecipeProcess] = None
+    RecipeRevision: Optional[RecipeRevision] = None
+    Tasks: RecipeTasks = RecipeTasks()

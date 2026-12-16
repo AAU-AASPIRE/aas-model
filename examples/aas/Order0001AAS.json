@@ -20,6 +20,15 @@
           "keys": [
             {
               "type": "Submodel",
+              "value": "https://smartproductionlab.aau.dk/aas/Order0001AAS/submodels/ControlRecipe"
+            }
+          ],
+          "type": "ModelReference"
+        },
+        {
+          "keys": [
+            {
+              "type": "Submodel",
               "value": "https://smartproductionlab.aau.dk/aas/Order0001AAS/submodels/OrderInformation"
             }
           ],
@@ -38,6 +47,1178 @@
     }
   ],
   "submodels": [
+    {
+      "description": [
+        {
+          "language": "en",
+          "text": "The order's tasks, one per unit (ISA-88's control recipe): written when the order is scheduled, filled in as they run."
+        }
+      ],
+      "id": "https://smartproductionlab.aau.dk/aas/Order0001AAS/submodels/ControlRecipe",
+      "idShort": "ControlRecipe",
+      "modelType": "Submodel",
+      "semanticId": {
+        "keys": [
+          {
+            "type": "GlobalReference",
+            "value": "https://smartproductionlab.aau.dk/submodels/ControlRecipe/1/0"
+          }
+        ],
+        "type": "ExternalReference"
+      },
+      "submodelElements": [
+        {
+          "description": [
+            {
+              "language": "en",
+              "text": "The Process AAS the tasks instantiate: the master recipe (its precedence graph, D54)."
+            }
+          ],
+          "idShort": "Process",
+          "modelType": "ReferenceElement",
+          "semanticId": {
+            "keys": [
+              {
+                "type": "GlobalReference",
+                "value": "https://smartproductionlab.aau.dk/order/RecipeProcess/1/0"
+              }
+            ],
+            "type": "ExternalReference"
+          },
+          "value": {
+            "keys": [
+              {
+                "type": "AssetAdministrationShell",
+                "value": "https://smartproductionlab.aau.dk/aas/Order0001ProcessAAS"
+              }
+            ],
+            "type": "ModelReference"
+          }
+        },
+        {
+          "description": [
+            {
+              "language": "en",
+              "text": "The order's tasks, by order line and index."
+            }
+          ],
+          "idShort": "Tasks",
+          "modelType": "SubmodelElementList",
+          "orderRelevant": true,
+          "semanticId": {
+            "keys": [
+              {
+                "type": "GlobalReference",
+                "value": "https://smartproductionlab.aau.dk/order/Tasks/1/0"
+              }
+            ],
+            "type": "ExternalReference"
+          },
+          "semanticIdListElement": {
+            "keys": [
+              {
+                "type": "GlobalReference",
+                "value": "https://smartproductionlab.aau.dk/order/Task/1/0"
+              }
+            ],
+            "type": "ExternalReference"
+          },
+          "typeValueListElement": "SubmodelElementCollection",
+          "value": [
+            {
+              "modelType": "SubmodelElementCollection",
+              "semanticId": {
+                "keys": [
+                  {
+                    "type": "GlobalReference",
+                    "value": "https://smartproductionlab.aau.dk/order/Task/1/0"
+                  }
+                ],
+                "type": "ExternalReference"
+              },
+              "value": [
+                {
+                  "description": [
+                    {
+                      "language": "en",
+                      "text": "The unit's place in its order line, from 0: what sampling counts and a trace names it by."
+                    }
+                  ],
+                  "idShort": "Index",
+                  "modelType": "Property",
+                  "semanticId": {
+                    "keys": [
+                      {
+                        "type": "GlobalReference",
+                        "value": "https://smartproductionlab.aau.dk/order/TaskIndex/1/0"
+                      }
+                    ],
+                    "type": "ExternalReference"
+                  },
+                  "value": "0",
+                  "valueType": "xs:int"
+                },
+                {
+                  "description": [
+                    {
+                      "language": "en",
+                      "text": "The order line the unit is of, from 0."
+                    }
+                  ],
+                  "idShort": "OrderLine",
+                  "modelType": "Property",
+                  "semanticId": {
+                    "keys": [
+                      {
+                        "type": "GlobalReference",
+                        "value": "https://smartproductionlab.aau.dk/order/TaskOrderLine/1/0"
+                      }
+                    ],
+                    "type": "ExternalReference"
+                  },
+                  "value": "0",
+                  "valueType": "xs:int"
+                },
+                {
+                  "description": [
+                    {
+                      "language": "en",
+                      "text": "Whether the unit is sampled (its line's Sampling and its Index, D56 (3)): the unit's Sampled fact."
+                    }
+                  ],
+                  "idShort": "Sampled",
+                  "modelType": "Property",
+                  "semanticId": {
+                    "keys": [
+                      {
+                        "type": "GlobalReference",
+                        "value": "https://smartproductionlab.aau.dk/order/TaskSampled/1/0"
+                      }
+                    ],
+                    "type": "ExternalReference"
+                  },
+                  "supplementalSemanticIds": [
+                    {
+                      "keys": [
+                        {
+                          "type": "GlobalReference",
+                          "value": "https://smartproductionlab.aau.dk/semantics/Sampled"
+                        }
+                      ],
+                      "type": "ExternalReference"
+                    }
+                  ],
+                  "value": "true",
+                  "valueType": "xs:boolean"
+                },
+                {
+                  "description": [
+                    {
+                      "language": "en",
+                      "text": "Where the task stands: Scheduled, Released, Running, Delivered, Rejected, Failed, Aborted."
+                    }
+                  ],
+                  "idShort": "Status",
+                  "modelType": "Property",
+                  "semanticId": {
+                    "keys": [
+                      {
+                        "type": "GlobalReference",
+                        "value": "https://smartproductionlab.aau.dk/order/TaskStatus/1/0"
+                      }
+                    ],
+                    "type": "ExternalReference"
+                  },
+                  "value": "Scheduled",
+                  "valueType": "xs:string"
+                }
+              ]
+            },
+            {
+              "modelType": "SubmodelElementCollection",
+              "semanticId": {
+                "keys": [
+                  {
+                    "type": "GlobalReference",
+                    "value": "https://smartproductionlab.aau.dk/order/Task/1/0"
+                  }
+                ],
+                "type": "ExternalReference"
+              },
+              "value": [
+                {
+                  "description": [
+                    {
+                      "language": "en",
+                      "text": "The unit's place in its order line, from 0: what sampling counts and a trace names it by."
+                    }
+                  ],
+                  "idShort": "Index",
+                  "modelType": "Property",
+                  "semanticId": {
+                    "keys": [
+                      {
+                        "type": "GlobalReference",
+                        "value": "https://smartproductionlab.aau.dk/order/TaskIndex/1/0"
+                      }
+                    ],
+                    "type": "ExternalReference"
+                  },
+                  "value": "1",
+                  "valueType": "xs:int"
+                },
+                {
+                  "description": [
+                    {
+                      "language": "en",
+                      "text": "The order line the unit is of, from 0."
+                    }
+                  ],
+                  "idShort": "OrderLine",
+                  "modelType": "Property",
+                  "semanticId": {
+                    "keys": [
+                      {
+                        "type": "GlobalReference",
+                        "value": "https://smartproductionlab.aau.dk/order/TaskOrderLine/1/0"
+                      }
+                    ],
+                    "type": "ExternalReference"
+                  },
+                  "value": "0",
+                  "valueType": "xs:int"
+                },
+                {
+                  "description": [
+                    {
+                      "language": "en",
+                      "text": "Whether the unit is sampled (its line's Sampling and its Index, D56 (3)): the unit's Sampled fact."
+                    }
+                  ],
+                  "idShort": "Sampled",
+                  "modelType": "Property",
+                  "semanticId": {
+                    "keys": [
+                      {
+                        "type": "GlobalReference",
+                        "value": "https://smartproductionlab.aau.dk/order/TaskSampled/1/0"
+                      }
+                    ],
+                    "type": "ExternalReference"
+                  },
+                  "supplementalSemanticIds": [
+                    {
+                      "keys": [
+                        {
+                          "type": "GlobalReference",
+                          "value": "https://smartproductionlab.aau.dk/semantics/Sampled"
+                        }
+                      ],
+                      "type": "ExternalReference"
+                    }
+                  ],
+                  "value": "false",
+                  "valueType": "xs:boolean"
+                },
+                {
+                  "description": [
+                    {
+                      "language": "en",
+                      "text": "Where the task stands: Scheduled, Released, Running, Delivered, Rejected, Failed, Aborted."
+                    }
+                  ],
+                  "idShort": "Status",
+                  "modelType": "Property",
+                  "semanticId": {
+                    "keys": [
+                      {
+                        "type": "GlobalReference",
+                        "value": "https://smartproductionlab.aau.dk/order/TaskStatus/1/0"
+                      }
+                    ],
+                    "type": "ExternalReference"
+                  },
+                  "value": "Scheduled",
+                  "valueType": "xs:string"
+                }
+              ]
+            },
+            {
+              "modelType": "SubmodelElementCollection",
+              "semanticId": {
+                "keys": [
+                  {
+                    "type": "GlobalReference",
+                    "value": "https://smartproductionlab.aau.dk/order/Task/1/0"
+                  }
+                ],
+                "type": "ExternalReference"
+              },
+              "value": [
+                {
+                  "description": [
+                    {
+                      "language": "en",
+                      "text": "The unit's place in its order line, from 0: what sampling counts and a trace names it by."
+                    }
+                  ],
+                  "idShort": "Index",
+                  "modelType": "Property",
+                  "semanticId": {
+                    "keys": [
+                      {
+                        "type": "GlobalReference",
+                        "value": "https://smartproductionlab.aau.dk/order/TaskIndex/1/0"
+                      }
+                    ],
+                    "type": "ExternalReference"
+                  },
+                  "value": "2",
+                  "valueType": "xs:int"
+                },
+                {
+                  "description": [
+                    {
+                      "language": "en",
+                      "text": "The order line the unit is of, from 0."
+                    }
+                  ],
+                  "idShort": "OrderLine",
+                  "modelType": "Property",
+                  "semanticId": {
+                    "keys": [
+                      {
+                        "type": "GlobalReference",
+                        "value": "https://smartproductionlab.aau.dk/order/TaskOrderLine/1/0"
+                      }
+                    ],
+                    "type": "ExternalReference"
+                  },
+                  "value": "0",
+                  "valueType": "xs:int"
+                },
+                {
+                  "description": [
+                    {
+                      "language": "en",
+                      "text": "Whether the unit is sampled (its line's Sampling and its Index, D56 (3)): the unit's Sampled fact."
+                    }
+                  ],
+                  "idShort": "Sampled",
+                  "modelType": "Property",
+                  "semanticId": {
+                    "keys": [
+                      {
+                        "type": "GlobalReference",
+                        "value": "https://smartproductionlab.aau.dk/order/TaskSampled/1/0"
+                      }
+                    ],
+                    "type": "ExternalReference"
+                  },
+                  "supplementalSemanticIds": [
+                    {
+                      "keys": [
+                        {
+                          "type": "GlobalReference",
+                          "value": "https://smartproductionlab.aau.dk/semantics/Sampled"
+                        }
+                      ],
+                      "type": "ExternalReference"
+                    }
+                  ],
+                  "value": "false",
+                  "valueType": "xs:boolean"
+                },
+                {
+                  "description": [
+                    {
+                      "language": "en",
+                      "text": "Where the task stands: Scheduled, Released, Running, Delivered, Rejected, Failed, Aborted."
+                    }
+                  ],
+                  "idShort": "Status",
+                  "modelType": "Property",
+                  "semanticId": {
+                    "keys": [
+                      {
+                        "type": "GlobalReference",
+                        "value": "https://smartproductionlab.aau.dk/order/TaskStatus/1/0"
+                      }
+                    ],
+                    "type": "ExternalReference"
+                  },
+                  "value": "Scheduled",
+                  "valueType": "xs:string"
+                }
+              ]
+            },
+            {
+              "modelType": "SubmodelElementCollection",
+              "semanticId": {
+                "keys": [
+                  {
+                    "type": "GlobalReference",
+                    "value": "https://smartproductionlab.aau.dk/order/Task/1/0"
+                  }
+                ],
+                "type": "ExternalReference"
+              },
+              "value": [
+                {
+                  "description": [
+                    {
+                      "language": "en",
+                      "text": "The unit's place in its order line, from 0: what sampling counts and a trace names it by."
+                    }
+                  ],
+                  "idShort": "Index",
+                  "modelType": "Property",
+                  "semanticId": {
+                    "keys": [
+                      {
+                        "type": "GlobalReference",
+                        "value": "https://smartproductionlab.aau.dk/order/TaskIndex/1/0"
+                      }
+                    ],
+                    "type": "ExternalReference"
+                  },
+                  "value": "3",
+                  "valueType": "xs:int"
+                },
+                {
+                  "description": [
+                    {
+                      "language": "en",
+                      "text": "The order line the unit is of, from 0."
+                    }
+                  ],
+                  "idShort": "OrderLine",
+                  "modelType": "Property",
+                  "semanticId": {
+                    "keys": [
+                      {
+                        "type": "GlobalReference",
+                        "value": "https://smartproductionlab.aau.dk/order/TaskOrderLine/1/0"
+                      }
+                    ],
+                    "type": "ExternalReference"
+                  },
+                  "value": "0",
+                  "valueType": "xs:int"
+                },
+                {
+                  "description": [
+                    {
+                      "language": "en",
+                      "text": "Whether the unit is sampled (its line's Sampling and its Index, D56 (3)): the unit's Sampled fact."
+                    }
+                  ],
+                  "idShort": "Sampled",
+                  "modelType": "Property",
+                  "semanticId": {
+                    "keys": [
+                      {
+                        "type": "GlobalReference",
+                        "value": "https://smartproductionlab.aau.dk/order/TaskSampled/1/0"
+                      }
+                    ],
+                    "type": "ExternalReference"
+                  },
+                  "supplementalSemanticIds": [
+                    {
+                      "keys": [
+                        {
+                          "type": "GlobalReference",
+                          "value": "https://smartproductionlab.aau.dk/semantics/Sampled"
+                        }
+                      ],
+                      "type": "ExternalReference"
+                    }
+                  ],
+                  "value": "true",
+                  "valueType": "xs:boolean"
+                },
+                {
+                  "description": [
+                    {
+                      "language": "en",
+                      "text": "Where the task stands: Scheduled, Released, Running, Delivered, Rejected, Failed, Aborted."
+                    }
+                  ],
+                  "idShort": "Status",
+                  "modelType": "Property",
+                  "semanticId": {
+                    "keys": [
+                      {
+                        "type": "GlobalReference",
+                        "value": "https://smartproductionlab.aau.dk/order/TaskStatus/1/0"
+                      }
+                    ],
+                    "type": "ExternalReference"
+                  },
+                  "value": "Scheduled",
+                  "valueType": "xs:string"
+                }
+              ]
+            },
+            {
+              "modelType": "SubmodelElementCollection",
+              "semanticId": {
+                "keys": [
+                  {
+                    "type": "GlobalReference",
+                    "value": "https://smartproductionlab.aau.dk/order/Task/1/0"
+                  }
+                ],
+                "type": "ExternalReference"
+              },
+              "value": [
+                {
+                  "description": [
+                    {
+                      "language": "en",
+                      "text": "The unit's place in its order line, from 0: what sampling counts and a trace names it by."
+                    }
+                  ],
+                  "idShort": "Index",
+                  "modelType": "Property",
+                  "semanticId": {
+                    "keys": [
+                      {
+                        "type": "GlobalReference",
+                        "value": "https://smartproductionlab.aau.dk/order/TaskIndex/1/0"
+                      }
+                    ],
+                    "type": "ExternalReference"
+                  },
+                  "value": "4",
+                  "valueType": "xs:int"
+                },
+                {
+                  "description": [
+                    {
+                      "language": "en",
+                      "text": "The order line the unit is of, from 0."
+                    }
+                  ],
+                  "idShort": "OrderLine",
+                  "modelType": "Property",
+                  "semanticId": {
+                    "keys": [
+                      {
+                        "type": "GlobalReference",
+                        "value": "https://smartproductionlab.aau.dk/order/TaskOrderLine/1/0"
+                      }
+                    ],
+                    "type": "ExternalReference"
+                  },
+                  "value": "0",
+                  "valueType": "xs:int"
+                },
+                {
+                  "description": [
+                    {
+                      "language": "en",
+                      "text": "Whether the unit is sampled (its line's Sampling and its Index, D56 (3)): the unit's Sampled fact."
+                    }
+                  ],
+                  "idShort": "Sampled",
+                  "modelType": "Property",
+                  "semanticId": {
+                    "keys": [
+                      {
+                        "type": "GlobalReference",
+                        "value": "https://smartproductionlab.aau.dk/order/TaskSampled/1/0"
+                      }
+                    ],
+                    "type": "ExternalReference"
+                  },
+                  "supplementalSemanticIds": [
+                    {
+                      "keys": [
+                        {
+                          "type": "GlobalReference",
+                          "value": "https://smartproductionlab.aau.dk/semantics/Sampled"
+                        }
+                      ],
+                      "type": "ExternalReference"
+                    }
+                  ],
+                  "value": "false",
+                  "valueType": "xs:boolean"
+                },
+                {
+                  "description": [
+                    {
+                      "language": "en",
+                      "text": "Where the task stands: Scheduled, Released, Running, Delivered, Rejected, Failed, Aborted."
+                    }
+                  ],
+                  "idShort": "Status",
+                  "modelType": "Property",
+                  "semanticId": {
+                    "keys": [
+                      {
+                        "type": "GlobalReference",
+                        "value": "https://smartproductionlab.aau.dk/order/TaskStatus/1/0"
+                      }
+                    ],
+                    "type": "ExternalReference"
+                  },
+                  "value": "Scheduled",
+                  "valueType": "xs:string"
+                }
+              ]
+            },
+            {
+              "modelType": "SubmodelElementCollection",
+              "semanticId": {
+                "keys": [
+                  {
+                    "type": "GlobalReference",
+                    "value": "https://smartproductionlab.aau.dk/order/Task/1/0"
+                  }
+                ],
+                "type": "ExternalReference"
+              },
+              "value": [
+                {
+                  "description": [
+                    {
+                      "language": "en",
+                      "text": "The unit's place in its order line, from 0: what sampling counts and a trace names it by."
+                    }
+                  ],
+                  "idShort": "Index",
+                  "modelType": "Property",
+                  "semanticId": {
+                    "keys": [
+                      {
+                        "type": "GlobalReference",
+                        "value": "https://smartproductionlab.aau.dk/order/TaskIndex/1/0"
+                      }
+                    ],
+                    "type": "ExternalReference"
+                  },
+                  "value": "5",
+                  "valueType": "xs:int"
+                },
+                {
+                  "description": [
+                    {
+                      "language": "en",
+                      "text": "The order line the unit is of, from 0."
+                    }
+                  ],
+                  "idShort": "OrderLine",
+                  "modelType": "Property",
+                  "semanticId": {
+                    "keys": [
+                      {
+                        "type": "GlobalReference",
+                        "value": "https://smartproductionlab.aau.dk/order/TaskOrderLine/1/0"
+                      }
+                    ],
+                    "type": "ExternalReference"
+                  },
+                  "value": "0",
+                  "valueType": "xs:int"
+                },
+                {
+                  "description": [
+                    {
+                      "language": "en",
+                      "text": "Whether the unit is sampled (its line's Sampling and its Index, D56 (3)): the unit's Sampled fact."
+                    }
+                  ],
+                  "idShort": "Sampled",
+                  "modelType": "Property",
+                  "semanticId": {
+                    "keys": [
+                      {
+                        "type": "GlobalReference",
+                        "value": "https://smartproductionlab.aau.dk/order/TaskSampled/1/0"
+                      }
+                    ],
+                    "type": "ExternalReference"
+                  },
+                  "supplementalSemanticIds": [
+                    {
+                      "keys": [
+                        {
+                          "type": "GlobalReference",
+                          "value": "https://smartproductionlab.aau.dk/semantics/Sampled"
+                        }
+                      ],
+                      "type": "ExternalReference"
+                    }
+                  ],
+                  "value": "false",
+                  "valueType": "xs:boolean"
+                },
+                {
+                  "description": [
+                    {
+                      "language": "en",
+                      "text": "Where the task stands: Scheduled, Released, Running, Delivered, Rejected, Failed, Aborted."
+                    }
+                  ],
+                  "idShort": "Status",
+                  "modelType": "Property",
+                  "semanticId": {
+                    "keys": [
+                      {
+                        "type": "GlobalReference",
+                        "value": "https://smartproductionlab.aau.dk/order/TaskStatus/1/0"
+                      }
+                    ],
+                    "type": "ExternalReference"
+                  },
+                  "value": "Scheduled",
+                  "valueType": "xs:string"
+                }
+              ]
+            },
+            {
+              "modelType": "SubmodelElementCollection",
+              "semanticId": {
+                "keys": [
+                  {
+                    "type": "GlobalReference",
+                    "value": "https://smartproductionlab.aau.dk/order/Task/1/0"
+                  }
+                ],
+                "type": "ExternalReference"
+              },
+              "value": [
+                {
+                  "description": [
+                    {
+                      "language": "en",
+                      "text": "The unit's place in its order line, from 0: what sampling counts and a trace names it by."
+                    }
+                  ],
+                  "idShort": "Index",
+                  "modelType": "Property",
+                  "semanticId": {
+                    "keys": [
+                      {
+                        "type": "GlobalReference",
+                        "value": "https://smartproductionlab.aau.dk/order/TaskIndex/1/0"
+                      }
+                    ],
+                    "type": "ExternalReference"
+                  },
+                  "value": "6",
+                  "valueType": "xs:int"
+                },
+                {
+                  "description": [
+                    {
+                      "language": "en",
+                      "text": "The order line the unit is of, from 0."
+                    }
+                  ],
+                  "idShort": "OrderLine",
+                  "modelType": "Property",
+                  "semanticId": {
+                    "keys": [
+                      {
+                        "type": "GlobalReference",
+                        "value": "https://smartproductionlab.aau.dk/order/TaskOrderLine/1/0"
+                      }
+                    ],
+                    "type": "ExternalReference"
+                  },
+                  "value": "0",
+                  "valueType": "xs:int"
+                },
+                {
+                  "description": [
+                    {
+                      "language": "en",
+                      "text": "Whether the unit is sampled (its line's Sampling and its Index, D56 (3)): the unit's Sampled fact."
+                    }
+                  ],
+                  "idShort": "Sampled",
+                  "modelType": "Property",
+                  "semanticId": {
+                    "keys": [
+                      {
+                        "type": "GlobalReference",
+                        "value": "https://smartproductionlab.aau.dk/order/TaskSampled/1/0"
+                      }
+                    ],
+                    "type": "ExternalReference"
+                  },
+                  "supplementalSemanticIds": [
+                    {
+                      "keys": [
+                        {
+                          "type": "GlobalReference",
+                          "value": "https://smartproductionlab.aau.dk/semantics/Sampled"
+                        }
+                      ],
+                      "type": "ExternalReference"
+                    }
+                  ],
+                  "value": "true",
+                  "valueType": "xs:boolean"
+                },
+                {
+                  "description": [
+                    {
+                      "language": "en",
+                      "text": "Where the task stands: Scheduled, Released, Running, Delivered, Rejected, Failed, Aborted."
+                    }
+                  ],
+                  "idShort": "Status",
+                  "modelType": "Property",
+                  "semanticId": {
+                    "keys": [
+                      {
+                        "type": "GlobalReference",
+                        "value": "https://smartproductionlab.aau.dk/order/TaskStatus/1/0"
+                      }
+                    ],
+                    "type": "ExternalReference"
+                  },
+                  "value": "Scheduled",
+                  "valueType": "xs:string"
+                }
+              ]
+            },
+            {
+              "modelType": "SubmodelElementCollection",
+              "semanticId": {
+                "keys": [
+                  {
+                    "type": "GlobalReference",
+                    "value": "https://smartproductionlab.aau.dk/order/Task/1/0"
+                  }
+                ],
+                "type": "ExternalReference"
+              },
+              "value": [
+                {
+                  "description": [
+                    {
+                      "language": "en",
+                      "text": "The unit's place in its order line, from 0: what sampling counts and a trace names it by."
+                    }
+                  ],
+                  "idShort": "Index",
+                  "modelType": "Property",
+                  "semanticId": {
+                    "keys": [
+                      {
+                        "type": "GlobalReference",
+                        "value": "https://smartproductionlab.aau.dk/order/TaskIndex/1/0"
+                      }
+                    ],
+                    "type": "ExternalReference"
+                  },
+                  "value": "7",
+                  "valueType": "xs:int"
+                },
+                {
+                  "description": [
+                    {
+                      "language": "en",
+                      "text": "The order line the unit is of, from 0."
+                    }
+                  ],
+                  "idShort": "OrderLine",
+                  "modelType": "Property",
+                  "semanticId": {
+                    "keys": [
+                      {
+                        "type": "GlobalReference",
+                        "value": "https://smartproductionlab.aau.dk/order/TaskOrderLine/1/0"
+                      }
+                    ],
+                    "type": "ExternalReference"
+                  },
+                  "value": "0",
+                  "valueType": "xs:int"
+                },
+                {
+                  "description": [
+                    {
+                      "language": "en",
+                      "text": "Whether the unit is sampled (its line's Sampling and its Index, D56 (3)): the unit's Sampled fact."
+                    }
+                  ],
+                  "idShort": "Sampled",
+                  "modelType": "Property",
+                  "semanticId": {
+                    "keys": [
+                      {
+                        "type": "GlobalReference",
+                        "value": "https://smartproductionlab.aau.dk/order/TaskSampled/1/0"
+                      }
+                    ],
+                    "type": "ExternalReference"
+                  },
+                  "supplementalSemanticIds": [
+                    {
+                      "keys": [
+                        {
+                          "type": "GlobalReference",
+                          "value": "https://smartproductionlab.aau.dk/semantics/Sampled"
+                        }
+                      ],
+                      "type": "ExternalReference"
+                    }
+                  ],
+                  "value": "false",
+                  "valueType": "xs:boolean"
+                },
+                {
+                  "description": [
+                    {
+                      "language": "en",
+                      "text": "Where the task stands: Scheduled, Released, Running, Delivered, Rejected, Failed, Aborted."
+                    }
+                  ],
+                  "idShort": "Status",
+                  "modelType": "Property",
+                  "semanticId": {
+                    "keys": [
+                      {
+                        "type": "GlobalReference",
+                        "value": "https://smartproductionlab.aau.dk/order/TaskStatus/1/0"
+                      }
+                    ],
+                    "type": "ExternalReference"
+                  },
+                  "value": "Scheduled",
+                  "valueType": "xs:string"
+                }
+              ]
+            },
+            {
+              "modelType": "SubmodelElementCollection",
+              "semanticId": {
+                "keys": [
+                  {
+                    "type": "GlobalReference",
+                    "value": "https://smartproductionlab.aau.dk/order/Task/1/0"
+                  }
+                ],
+                "type": "ExternalReference"
+              },
+              "value": [
+                {
+                  "description": [
+                    {
+                      "language": "en",
+                      "text": "The unit's place in its order line, from 0: what sampling counts and a trace names it by."
+                    }
+                  ],
+                  "idShort": "Index",
+                  "modelType": "Property",
+                  "semanticId": {
+                    "keys": [
+                      {
+                        "type": "GlobalReference",
+                        "value": "https://smartproductionlab.aau.dk/order/TaskIndex/1/0"
+                      }
+                    ],
+                    "type": "ExternalReference"
+                  },
+                  "value": "8",
+                  "valueType": "xs:int"
+                },
+                {
+                  "description": [
+                    {
+                      "language": "en",
+                      "text": "The order line the unit is of, from 0."
+                    }
+                  ],
+                  "idShort": "OrderLine",
+                  "modelType": "Property",
+                  "semanticId": {
+                    "keys": [
+                      {
+                        "type": "GlobalReference",
+                        "value": "https://smartproductionlab.aau.dk/order/TaskOrderLine/1/0"
+                      }
+                    ],
+                    "type": "ExternalReference"
+                  },
+                  "value": "0",
+                  "valueType": "xs:int"
+                },
+                {
+                  "description": [
+                    {
+                      "language": "en",
+                      "text": "Whether the unit is sampled (its line's Sampling and its Index, D56 (3)): the unit's Sampled fact."
+                    }
+                  ],
+                  "idShort": "Sampled",
+                  "modelType": "Property",
+                  "semanticId": {
+                    "keys": [
+                      {
+                        "type": "GlobalReference",
+                        "value": "https://smartproductionlab.aau.dk/order/TaskSampled/1/0"
+                      }
+                    ],
+                    "type": "ExternalReference"
+                  },
+                  "supplementalSemanticIds": [
+                    {
+                      "keys": [
+                        {
+                          "type": "GlobalReference",
+                          "value": "https://smartproductionlab.aau.dk/semantics/Sampled"
+                        }
+                      ],
+                      "type": "ExternalReference"
+                    }
+                  ],
+                  "value": "false",
+                  "valueType": "xs:boolean"
+                },
+                {
+                  "description": [
+                    {
+                      "language": "en",
+                      "text": "Where the task stands: Scheduled, Released, Running, Delivered, Rejected, Failed, Aborted."
+                    }
+                  ],
+                  "idShort": "Status",
+                  "modelType": "Property",
+                  "semanticId": {
+                    "keys": [
+                      {
+                        "type": "GlobalReference",
+                        "value": "https://smartproductionlab.aau.dk/order/TaskStatus/1/0"
+                      }
+                    ],
+                    "type": "ExternalReference"
+                  },
+                  "value": "Scheduled",
+                  "valueType": "xs:string"
+                }
+              ]
+            },
+            {
+              "modelType": "SubmodelElementCollection",
+              "semanticId": {
+                "keys": [
+                  {
+                    "type": "GlobalReference",
+                    "value": "https://smartproductionlab.aau.dk/order/Task/1/0"
+                  }
+                ],
+                "type": "ExternalReference"
+              },
+              "value": [
+                {
+                  "description": [
+                    {
+                      "language": "en",
+                      "text": "The unit's place in its order line, from 0: what sampling counts and a trace names it by."
+                    }
+                  ],
+                  "idShort": "Index",
+                  "modelType": "Property",
+                  "semanticId": {
+                    "keys": [
+                      {
+                        "type": "GlobalReference",
+                        "value": "https://smartproductionlab.aau.dk/order/TaskIndex/1/0"
+                      }
+                    ],
+                    "type": "ExternalReference"
+                  },
+                  "value": "9",
+                  "valueType": "xs:int"
+                },
+                {
+                  "description": [
+                    {
+                      "language": "en",
+                      "text": "The order line the unit is of, from 0."
+                    }
+                  ],
+                  "idShort": "OrderLine",
+                  "modelType": "Property",
+                  "semanticId": {
+                    "keys": [
+                      {
+                        "type": "GlobalReference",
+                        "value": "https://smartproductionlab.aau.dk/order/TaskOrderLine/1/0"
+                      }
+                    ],
+                    "type": "ExternalReference"
+                  },
+                  "value": "0",
+                  "valueType": "xs:int"
+                },
+                {
+                  "description": [
+                    {
+                      "language": "en",
+                      "text": "Whether the unit is sampled (its line's Sampling and its Index, D56 (3)): the unit's Sampled fact."
+                    }
+                  ],
+                  "idShort": "Sampled",
+                  "modelType": "Property",
+                  "semanticId": {
+                    "keys": [
+                      {
+                        "type": "GlobalReference",
+                        "value": "https://smartproductionlab.aau.dk/order/TaskSampled/1/0"
+                      }
+                    ],
+                    "type": "ExternalReference"
+                  },
+                  "supplementalSemanticIds": [
+                    {
+                      "keys": [
+                        {
+                          "type": "GlobalReference",
+                          "value": "https://smartproductionlab.aau.dk/semantics/Sampled"
+                        }
+                      ],
+                      "type": "ExternalReference"
+                    }
+                  ],
+                  "value": "true",
+                  "valueType": "xs:boolean"
+                },
+                {
+                  "description": [
+                    {
+                      "language": "en",
+                      "text": "Where the task stands: Scheduled, Released, Running, Delivered, Rejected, Failed, Aborted."
+                    }
+                  ],
+                  "idShort": "Status",
+                  "modelType": "Property",
+                  "semanticId": {
+                    "keys": [
+                      {
+                        "type": "GlobalReference",
+                        "value": "https://smartproductionlab.aau.dk/order/TaskStatus/1/0"
+                      }
+                    ],
+                    "type": "ExternalReference"
+                  },
+                  "value": "Scheduled",
+                  "valueType": "xs:string"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
     {
       "description": [
         {
@@ -362,7 +1543,7 @@
             ],
             "type": "ExternalReference"
           },
-          "value": "Created",
+          "value": "Scheduled",
           "valueType": "xs:string"
         },
         {
@@ -454,6 +1635,138 @@
                     "type": "ExternalReference"
                   },
                   "value": "2026-12-16T09:00:00+00:00",
+                  "valueType": "xs:dateTime"
+                }
+              ]
+            },
+            {
+              "modelType": "SubmodelElementCollection",
+              "semanticId": {
+                "keys": [
+                  {
+                    "type": "GlobalReference",
+                    "value": "https://smartproductionlab.aau.dk/order/HistoryEntry/1/0"
+                  }
+                ],
+                "type": "ExternalReference"
+              },
+              "value": [
+                {
+                  "idShort": "State",
+                  "modelType": "Property",
+                  "semanticId": {
+                    "keys": [
+                      {
+                        "type": "GlobalReference",
+                        "value": "https://smartproductionlab.aau.dk/order/State/1/0"
+                      }
+                    ],
+                    "type": "ExternalReference"
+                  },
+                  "value": "Planning",
+                  "valueType": "xs:string"
+                },
+                {
+                  "idShort": "At",
+                  "modelType": "Property",
+                  "semanticId": {
+                    "keys": [
+                      {
+                        "type": "GlobalReference",
+                        "value": "https://smartproductionlab.aau.dk/order/At/1/0"
+                      }
+                    ],
+                    "type": "ExternalReference"
+                  },
+                  "value": "2026-12-16T09:00:01+00:00",
+                  "valueType": "xs:dateTime"
+                }
+              ]
+            },
+            {
+              "modelType": "SubmodelElementCollection",
+              "semanticId": {
+                "keys": [
+                  {
+                    "type": "GlobalReference",
+                    "value": "https://smartproductionlab.aau.dk/order/HistoryEntry/1/0"
+                  }
+                ],
+                "type": "ExternalReference"
+              },
+              "value": [
+                {
+                  "idShort": "State",
+                  "modelType": "Property",
+                  "semanticId": {
+                    "keys": [
+                      {
+                        "type": "GlobalReference",
+                        "value": "https://smartproductionlab.aau.dk/order/State/1/0"
+                      }
+                    ],
+                    "type": "ExternalReference"
+                  },
+                  "value": "Checked",
+                  "valueType": "xs:string"
+                },
+                {
+                  "idShort": "At",
+                  "modelType": "Property",
+                  "semanticId": {
+                    "keys": [
+                      {
+                        "type": "GlobalReference",
+                        "value": "https://smartproductionlab.aau.dk/order/At/1/0"
+                      }
+                    ],
+                    "type": "ExternalReference"
+                  },
+                  "value": "2026-12-16T09:00:03+00:00",
+                  "valueType": "xs:dateTime"
+                }
+              ]
+            },
+            {
+              "modelType": "SubmodelElementCollection",
+              "semanticId": {
+                "keys": [
+                  {
+                    "type": "GlobalReference",
+                    "value": "https://smartproductionlab.aau.dk/order/HistoryEntry/1/0"
+                  }
+                ],
+                "type": "ExternalReference"
+              },
+              "value": [
+                {
+                  "idShort": "State",
+                  "modelType": "Property",
+                  "semanticId": {
+                    "keys": [
+                      {
+                        "type": "GlobalReference",
+                        "value": "https://smartproductionlab.aau.dk/order/State/1/0"
+                      }
+                    ],
+                    "type": "ExternalReference"
+                  },
+                  "value": "Scheduled",
+                  "valueType": "xs:string"
+                },
+                {
+                  "idShort": "At",
+                  "modelType": "Property",
+                  "semanticId": {
+                    "keys": [
+                      {
+                        "type": "GlobalReference",
+                        "value": "https://smartproductionlab.aau.dk/order/At/1/0"
+                      }
+                    ],
+                    "type": "ExternalReference"
+                  },
+                  "value": "2026-12-16T09:05:00+00:00",
                   "valueType": "xs:dateTime"
                 }
               ]

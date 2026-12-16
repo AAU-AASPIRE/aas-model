@@ -26,7 +26,7 @@ def test_the_order_asks_for_order_lines_on_a_line_by_a_date_and_names_no_nests()
     (shell,) = doc["assetAdministrationShells"]
     assert shell["id"] == AAS_ID and shell["assetInformation"]["assetType"] == ORDER_ASSET_TYPE
     subs = {sm["idShort"]: sm for sm in doc["submodels"]}
-    assert set(subs) == {"OrderInformation", "OrderStatus"}
+    assert set(subs) == {"OrderInformation", "OrderStatus", "ControlRecipe"}
     info = subs["OrderInformation"]
     assert info["semanticId"]["keys"][0]["value"] == SM_ORDER_INFORMATION
     i = _by_name(info["submodelElements"])
@@ -54,9 +54,27 @@ def test_the_status_is_the_order_managers_record():
     status = {sm["idShort"]: sm for sm in _document()["submodels"]}["OrderStatus"]
     assert status["semanticId"]["keys"][0]["value"] == SM_ORDER_STATUS
     s = _by_name(status["submodelElements"])
-    assert s["State"]["value"] == "Created" and "Created" in STATES
-    (entry,) = s["History"]["value"]
-    assert {e["idShort"]: e["value"] for e in entry["value"]} == {"State": "Created", "At": "2026-12-16T09:00:00+00:00"}
+    assert s["State"]["value"] == "Scheduled" and set(STATES) >= {"Created", "Scheduled"}
+    first = s["History"]["value"][0]
+    assert {e["idShort"]: e["value"] for e in first["value"]} == {"State": "Created", "At": "2026-12-16T09:00:00+00:00"}
+
+
+def test_the_control_recipe_has_a_task_per_unit_with_its_index_and_whether_it_is_sampled():
+    """4.16 gaps 4 and 9: one task per unit, its index in its order line and Sampled from the line's sampling (every
+    third from 0); the task's and unit's IRIs, the source slot, the bindings and the schedule are not known yet."""
+    from aas_model.constants import SM_CONTROL_RECIPE
+    from aas_model.order_instances.vial_2ml_order import PROCESS
+    recipe = {sm["idShort"]: sm for sm in _document()["submodels"]}["ControlRecipe"]
+    assert recipe["semanticId"]["keys"][0]["value"] == SM_CONTROL_RECIPE
+    r = _by_name(recipe["submodelElements"])
+    assert r["Process"]["value"]["keys"][0]["value"] == PROCESS
+    tasks = [{e["idShort"]: e["value"] for e in task["value"]} for task in r["Tasks"]["value"]]
+    assert [t["Index"] for t in tasks] == [str(i) for i in range(10)]
+    assert [i for i, t in enumerate(tasks) if t["Sampled"] == "true"] == [0, 3, 6, 9]
+    assert all(t["Status"] == "Scheduled" and t["OrderLine"] == "0" for t in tasks)
+    assert all(set(t) == {"Index", "OrderLine", "Sampled", "Status"} for t in tasks)
+    sampled = next(e for e in r["Tasks"]["value"][0]["value"] if e["idShort"] == "Sampled")
+    assert sampled["supplementalSemanticIds"][0]["keys"][0]["value"].endswith("/semantics/Sampled")
 
 
 def test_the_order_reads_back_with_the_basyx_deserializer():
