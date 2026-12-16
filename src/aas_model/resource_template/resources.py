@@ -374,6 +374,13 @@ def _mounted_here(capability: str, nest: int, capability_set: str = OFFERED_CAPA
                      subject_ref(capability_set, capability, 0), description="Nest mounted here")
 
 
+def _nest_for(capability: str, nest: int, purpose: str, text: str, capability_set: str = OFFERED_CAPABILITIES) -> dict:
+    """The nest is for ``purpose`` (lab:Supply, lab:Delivery, lab:Rejection; vocabulary 0.24): a station takes units from
+    and puts them into the nests mounted at it, each for its purpose; no order names a nest (plan D57)."""
+    return condition(f"{LAB}NestPurpose", subject_ref(capability_set, capability, nest), "eq", individual(f"{LAB}{purpose}"),
+                     description=text)
+
+
 def _occupying_from_a_nest() -> ModuleCapabilityContainer:
     """The loading station's Occupying (Occupy): it starts serving the task and takes the unit from a nest mounted here.
     Subjects: the station, the unit, the task, the nest."""
@@ -389,7 +396,8 @@ def _occupying_from_a_nest() -> ModuleCapabilityContainer:
                                      nest_subject("Nest it is taken from")]),
             ConditionSet=ConditionSet(Pre=PreTerms(term={
                 "Term_00": condition(f"{LAB}HeldBy", at(1), "eq", at(3), description="Unit in the nest"),
-                "Term_01": _mounted_here("Occupying", 3, MODULE_CONTROL)})),
+                "Term_01": _mounted_here("Occupying", 3, MODULE_CONTROL),
+                "Term_02": _nest_for("Occupying", 3, "Supply", "A supply nest", MODULE_CONTROL)})),
             EffectSet=EffectSet(End=EndTerms(term={
                 "Term_00": effect(f"{LAB}HeldBy", at(1), "assign", at(0), description="Unit held here"),
                 "Term_01": effect(f"{LAB}OccupiedBy", at(0), "assign", at(2), description="Serves the task")})),
@@ -474,8 +482,9 @@ class UnloadingStation(AtAProcessingPoint):
     takes a unit off), Unloading puts it into a nest mounted here
     (custody to the nest, plan D51 (2)), and its Releasing needs no shuttle to hand it back to. So a unit's plan ends
     here, and the shuttle can be released once the station's Occupying has taken the unit, while it unloads (plan D46).
-    Which nest (the order's good destination or its reject place) the goal says. The Call is the instance's, whose
-    Operation it is."""
+    Unloading puts a finished unit into a delivery nest and marks it delivered (lab:Delivered), Scrap a rejected one into a
+    rejection nest: the station's own nests, by their purpose (plan D57), so no order names them. The Call is the
+    instance's, whose Operation it is."""
     asset_type: str = f"{MODULE_TYPE}/UnloadingStation"
     derived_from: str = f"{TYPE_AAS}UnloadingStation"
     capability_description: ModuleCapabilityDescription = OperationalCapabilityDescription(
@@ -498,10 +507,14 @@ class UnloadingStation(AtAProcessingPoint):
                         ConditionSet=ConditionSet(Pre=PreTerms(term={
                             "Term_00": condition(f"{LAB}HeldBy", subject_ref(OFFERED_CAPABILITIES, "Unloading", 1), "eq",
                                                  subject_ref(OFFERED_CAPABILITIES, "Unloading", 0), description="Unit held here"),
-                            "Term_01": _mounted_here("Unloading", 3)})),
-                        EffectSet=EffectSet(End=EndTerms(term={"Term_00": effect(
-                            f"{LAB}HeldBy", subject_ref(OFFERED_CAPABILITIES, "Unloading", 1), "assign",
-                            subject_ref(OFFERED_CAPABILITIES, "Unloading", 3), description="Unit in the nest")})),
+                            "Term_01": _mounted_here("Unloading", 3),
+                            "Term_02": _nest_for("Unloading", 3, "Delivery", "A delivery nest")})),
+                        EffectSet=EffectSet(End=EndTerms(term={
+                            "Term_00": effect(f"{LAB}HeldBy", subject_ref(OFFERED_CAPABILITIES, "Unloading", 1), "assign",
+                                              subject_ref(OFFERED_CAPABILITIES, "Unloading", 3), description="Unit in the nest"),
+                            "Term_01": effect(f"{LAB}Delivered", subject_ref(OFFERED_CAPABILITIES, "Unloading", 1), "assign",
+                                              TermValue(value="true", value_type="xs:boolean"), description="Unit delivered"),
+                        })),
                         Duration=ExecutionDuration(Value=TermValue(value="2.0", value_type="xs:double")),  # nominal, s
                     ),
                 ),
@@ -519,6 +532,7 @@ class UnloadingStation(AtAProcessingPoint):
                             "Term_00": condition(f"{LAB}HeldBy", subject_ref(OFFERED_CAPABILITIES, "Scrap", 1), "eq",
                                                  subject_ref(OFFERED_CAPABILITIES, "Scrap", 0), description="Unit held here"),
                             "Term_01": _mounted_here("Scrap", 3),
+                            "Term_02": _nest_for("Scrap", 3, "Rejection", "A rejection nest"),
                         })),
                         EffectSet=EffectSet(End=EndTerms(term={
                             "Term_00": effect(f"{LAB}HeldBy", subject_ref(OFFERED_CAPABILITIES, "Scrap", 1), "assign",
@@ -571,8 +585,10 @@ class InspectionStation(AtAProcessingPoint):
 
 class Nest(Resource):
     """A passive carrier with slots, mounted at a station whose robot loads from it or unloads into it (vocabulary 0.22,
-    plan D51's nest): the units in it are held by it (their HeldBy). Where it is mounted (MountedAt) is asserted, its
-    instance's Initial. No module control: it is no device. How many slots it has (Parameters' Slots) is the
+    plan D51's nest): the units in it are held by it (their HeldBy). The station owns it (plan D57): where it is mounted
+    (MountedAt), what it is for there (NestPurpose: Supply, Delivery or Rejection) and, for a supply nest, what it holds
+    (Material: the part's asset, as a product's bill of material names it) are asserted, its instance's Initials; an
+    order names no nest. No module control: it is no device. How many slots it has (Parameters' Slots) is the
     scheduler's (D51 (5)), not the planner's."""
     asset_type: str = NEST_TYPE
     derived_from: str = f"{TYPE_AAS}Nest"
@@ -581,7 +597,9 @@ class Nest(Resource):
 
     @classmethod
     def knowledge(cls) -> Dict[str, StateVariable]:
-        return {"MountedAt": StateVariable.own(f"{LAB}MountedAt")}
+        return {"MountedAt": StateVariable.own(f"{LAB}MountedAt"),
+                "NestPurpose": StateVariable.own(f"{LAB}NestPurpose"),
+                "Material": StateVariable.own(f"{LAB}Material")}
 
 
 class Shuttle(Resource):

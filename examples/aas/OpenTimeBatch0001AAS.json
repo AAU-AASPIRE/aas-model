@@ -42,7 +42,7 @@
       "description": [
         {
           "language": "en",
-          "text": "What the batch makes, how many, and from where to where."
+          "text": "What the batch makes, and how many."
         }
       ],
       "id": "https://smartproductionlab.aau.dk/aas/OpenTimeBatch0001AAS/submodels/BatchInformation",

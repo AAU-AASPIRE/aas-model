@@ -1,32 +1,39 @@
-"""The nests the line's robots load from and unload into (plan D51 (2), vocabulary 0.22): the input nest at the loading
-station, the good and the reject nest at the unloading station. Which nest is an order's source, good destination and
-reject place the order (the batch) says; where each is mounted is its own (MountedAt, asserted)."""
+"""The nests the line's robots load from and unload into (plan D51 (2), vocabulary 0.22): the supply nest at the loading
+station, the delivery and the rejection nest at the unloading station. They are the stations' (plan D57, vocabulary
+0.24): where each is mounted (MountedAt), what it is for there (NestPurpose) and what a supply nest holds (Material, the
+part's asset as a product's bill of material names it) are its own, asserted; an order names no nest."""
 
 from aas_model.constants import BASE_URL
 from aas_model.resource_template.modules import lab_nameplate
 from aas_model.resource_template.resources import Nest
 from aas_model.submodel_templates.knowledge import StateVariableInitial
 
+LAB = "https://smartproductionlab.aau.dk/semantics/"
 LOADING_STATION = f"{BASE_URL}/aas/LoadingStationAAS"
 UNLOADING_STATION = f"{BASE_URL}/aas/UnloadingStationAAS"
+VIAL_2R = f"{BASE_URL}/assets/Vial2R"          # the empty 2R glass vial, as the vial's bill of material names it
 
 
-def nest(identity: str, text: str, station: str) -> Nest:
+def nest(identity: str, text: str, station: str, purpose: str, material: str | None = None) -> Nest:
     resource = Nest(id_short=identity, id=f"{BASE_URL}/aas/{identity}", nameplate=lab_nameplate(text))
-    resource.variables.Knowledge.variable["MountedAt"].Initial = StateVariableInitial(value=station, value_type="xs:anyURI")
+    knowledge = resource.variables.Knowledge.variable
+    knowledge["MountedAt"].Initial = StateVariableInitial(value=station, value_type="xs:anyURI")
+    knowledge["NestPurpose"].Initial = StateVariableInitial(value=f"{LAB}{purpose}", value_type="xs:anyURI")
+    if material:
+        knowledge["Material"].Initial = StateVariableInitial(value=material, value_type="xs:anyURI")
     return resource
 
 
 def input_nest() -> Nest:
-    return nest("InputNestAAS", "Nest of empty vials at the loading station", LOADING_STATION)
+    return nest("InputNestAAS", "Nest of empty vials at the loading station", LOADING_STATION, "Supply", VIAL_2R)
 
 
 def good_nest() -> Nest:
-    return nest("GoodNestAAS", "Nest of finished vials at the unloading station", UNLOADING_STATION)
+    return nest("GoodNestAAS", "Nest of finished vials at the unloading station", UNLOADING_STATION, "Delivery")
 
 
 def reject_nest() -> Nest:
-    return nest("RejectNestAAS", "Nest of rejected vials at the unloading station", UNLOADING_STATION)
+    return nest("RejectNestAAS", "Nest of rejected vials at the unloading station", UNLOADING_STATION, "Rejection")
 
 
 NESTS = (input_nest, good_nest, reject_nest)

@@ -3,8 +3,8 @@ The batch's submodels (D10, D13, D35): what is made, how many, and the goal ever
 
 A custom (non-IDTA) set of submodels, as the MES writes them::
 
-    BatchInformation          ProductType (the product type AAS), Quantity (how many units), and where the units come
-                              from and go (D51 (1)): Source, GoodDestination, RejectDestination (nest AASs)
+    BatchInformation          ProductType (the product type AAS), Quantity (how many units); no nests: the stations own
+                              theirs, each for its purpose (plan D57)
     Goal
     ├── Subjects              SML, as a capability's: who the goal is about; a UnitSubject is the unit
     ├── Condition             the goal's phase-like container (like Pre): terms, all of which are to hold at the end (an implicit And)
@@ -33,7 +33,7 @@ from aas_pydantic import Property, ReferenceElement, Submodel, SubmodelElementCo
 from pydantic import model_validator
 
 from aas_model.constants import (
-    BATCH_GOOD_DESTINATION, BATCH_PRODUCT_TYPE, BATCH_QUANTITY, BATCH_REJECT_DESTINATION, BATCH_SOURCE, GOAL_CONDITION, GOAL_CONSTRAINT_ALWAYS, GOAL_CONSTRAINT_AT_MOST_ONCE,
+    BATCH_PRODUCT_TYPE, BATCH_QUANTITY, GOAL_CONDITION, GOAL_CONSTRAINT_ALWAYS, GOAL_CONSTRAINT_AT_MOST_ONCE,
     GOAL_CONSTRAINT_SOMETIME, GOAL_CONSTRAINT_SOMETIME_AFTER,
     GOAL_CONSTRAINT_SOMETIME_BEFORE, GOAL_CONSTRAINT_TIME, GOAL_CONSTRAINT_TRIGGER, GOAL_CONSTRAINT_WITHIN,
     GOAL_CONSTRAINT_WITNESS, GOAL_CONSTRAINTS, GOAL_METRIC, GOAL_PREFERENCE,
@@ -65,39 +65,12 @@ class BatchQuantity(Property):
 BatchQuantity_t: TypeAlias = BatchQuantity  # a field may share the class's id_short
 
 
-class BatchSource(ReferenceElement):
-    id_short: str = "Source"
-    semantic_id: str = BATCH_SOURCE
-    description: str = "The nest the units start in (its AAS), at the station that loads them (plan D51 (1))."
-
-BatchSource_t: TypeAlias = BatchSource  # a field may share the class's id_short
-
-
-class BatchGoodDestination(ReferenceElement):
-    id_short: str = "GoodDestination"
-    semantic_id: str = BATCH_GOOD_DESTINATION
-    description: str = "The nest a finished unit ends in (its AAS)."
-
-BatchGoodDestination_t: TypeAlias = BatchGoodDestination  # a field may share the class's id_short
-
-
-class BatchRejectDestination(ReferenceElement):
-    id_short: str = "RejectDestination"
-    semantic_id: str = BATCH_REJECT_DESTINATION
-    description: str = "The nest a rejected unit ends in (its AAS)."
-
-BatchRejectDestination_t: TypeAlias = BatchRejectDestination  # a field may share the class's id_short
-
-
 class BatchInformation(Submodel):
     id_short: str = "BatchInformation"
     semantic_id: str = SM_BATCH_INFORMATION
-    description: str = "What the batch makes, how many, and from where to where."
+    description: str = "What the batch makes, and how many."
     ProductType: BatchProductType_t = BatchProductType()
     Quantity: BatchQuantity_t = BatchQuantity()
-    Source: Optional[BatchSource_t] = None
-    GoodDestination: Optional[BatchGoodDestination_t] = None
-    RejectDestination: Optional[BatchRejectDestination_t] = None
 
 
 # ── Goal ─────────────────────────────────────────────────────────────────────

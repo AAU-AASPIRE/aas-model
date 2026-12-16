@@ -165,7 +165,7 @@ TYPES: Dict[str, TypeSpec] = {spec.name: spec for spec in (
              lambda **ids: r.PlanarShuttle(**ids, **_no_protocol(), skills=_module_control_skills()),
              ("CapabilityDescription/AuxiliaryCapabilities/MoveToPosition",)),
     TypeSpec("Nest", NEST_TYPE, "Resource", lambda **ids: r.Nest(**ids, **_no_protocol()),
-             ("Variables/Knowledge/MountedAt",)),
+             ("Variables/Knowledge/MountedAt", "Variables/Knowledge/NestPurpose", "Variables/Knowledge/Material")),
     TypeSpec("System", SYSTEM_TYPE, "Resource", _system(), ("HierarchicalStructures",)),
     TypeSpec("ProductionSystem", PRODUCTION_SYSTEM_TYPE, "System", _system()),
     TypeSpec("ProductionLine", PRODUCTION_LINE_TYPE, "System", _system(r.ProductionLine)),

@@ -738,8 +738,11 @@ Inspection   Inspected = true · InspectionResult = lab:Passed
 ```
 
 **The product's goal** is the state the steps' Posts reach in the Production Sequence's order (a later Post on the same
-property replaces an earlier one), or the unit rejected (`Rejected = true`); a planner plans a batch with no Goal of its own
-to it (D13: the product carries a goal). **The order**: a step's actions need the Posts of the steps right before it. A
+property replaces an earlier one) and the unit delivered (`Delivered = true`: Unloading put it into a delivery nest), or
+the unit rejected (`Rejected = true`: Scrap put it into a rejection nest); a planner plans a batch with no Goal of its own
+to it (D13: the product carries a goal). The batch names no nests: a station owns the nests mounted at it, each for its
+purpose (`NestPurpose`: Supply, Delivery, Rejection), and a supply nest says what it holds (`Material`, the part's asset as
+the product's bill of material names it; D57). **The order**: a step's actions need the Posts of the steps right before it. A
 step whose Post is no different from the state before it is an error.
 
 ## 9. Call (D40; until D40 a Lua Translation, D34 and D38)

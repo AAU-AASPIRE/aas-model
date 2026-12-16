@@ -74,21 +74,23 @@ def vial_2ml() -> LiquidProduct:
         ),
 
         # ── Hierarchical Structures (IDTA 02011): the bill of material ──────────────────────────────────────
+        # Each part a bought material with an asset of its own (a self-managed entity naming it): what a station's holder
+        # holds is checked against it (lab:Material, plan D57).
         hierarchical_structures=BillOfMaterial(EntryNode=ProductEntry(
             display_name={"en": "Vial 2 mL"}, global_asset_id=ASSET_ID,
             Node={
-                "Vial": ProductPart(display_name={"en": "Glass vial 2R"},
-                                    Quantity=PartQuantity(value="1.0"),
-                                    QuantityUnit=PartQuantityUnit(value="piece")),
-                "Liquid": ProductPart(display_name={"en": "Demo liquid"},
-                                      Quantity=PartQuantity(value="2.0"),
-                                    QuantityUnit=PartQuantityUnit(value="mL")),
-                "Stopper": ProductPart(display_name={"en": "Rubber stopper 13 mm"},
-                                       Quantity=PartQuantity(value="1.0"),
-                                    QuantityUnit=PartQuantityUnit(value="piece")),
-                "Cap": ProductPart(display_name={"en": "Crimp cap 13 mm"},
-                                   Quantity=PartQuantity(value="1.0"),
-                                    QuantityUnit=PartQuantityUnit(value="piece")),
+                "Vial": ProductPart(display_name={"en": "Glass vial 2R"}, entity_type="SelfManagedEntity",
+                                  global_asset_id=f"{BASE_URL}/assets/Vial2R",
+                                  Quantity=PartQuantity(value="1.0"), QuantityUnit=PartQuantityUnit(value="piece")),
+                "Liquid": ProductPart(display_name={"en": "Demo liquid"}, entity_type="SelfManagedEntity",
+                                  global_asset_id=f"{BASE_URL}/assets/DemoLiquid",
+                                  Quantity=PartQuantity(value="2.0"), QuantityUnit=PartQuantityUnit(value="mL")),
+                "Stopper": ProductPart(display_name={"en": "Rubber stopper 13 mm"}, entity_type="SelfManagedEntity",
+                                  global_asset_id=f"{BASE_URL}/assets/RubberStopper13",
+                                  Quantity=PartQuantity(value="1.0"), QuantityUnit=PartQuantityUnit(value="piece")),
+                "Cap": ProductPart(display_name={"en": "Crimp cap 13 mm"}, entity_type="SelfManagedEntity",
+                                  global_asset_id=f"{BASE_URL}/assets/CrimpCap13",
+                                  Quantity=PartQuantity(value="1.0"), QuantityUnit=PartQuantityUnit(value="piece")),
             },
         )),
 

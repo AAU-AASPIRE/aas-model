@@ -156,6 +156,7 @@ class LiquidProduct(Product):
             "Inspected": boolean("Inspected"),
             "InspectionResult": StateVariable(supplemental_semantic_ids=[f"{LAB}InspectionResult"]),
             "Rejected": boolean("Rejected"),
+            "Delivered": boolean("Delivered"),          # into a delivery nest (plan D57)
             **super().knowledge(),
         }
 

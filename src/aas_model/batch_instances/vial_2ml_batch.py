@@ -13,11 +13,7 @@ from aas_pydantic import Key, ModelReference
 from aas_model.batch_template import Batch
 from aas_model.constants import BASE_URL, LAB
 from aas_model.product_instances.vial_2ml import AAS_ID as VIAL, REQUIRED_SET
-from aas_model.resource_instances.nests import good_nest, input_nest, reject_nest
-from aas_model.submodel_templates.batch import (
-    BatchGoodDestination, BatchInformation, BatchProductType, BatchQuantity, BatchRejectDestination, BatchSource, Goal,
-    GoalCondition,
-)
+from aas_model.submodel_templates.batch import BatchInformation, BatchProductType, BatchQuantity, Goal, GoalCondition
 from aas_model.submodel_templates.execution import And, Or, Subjects, TermValue, UnitSubject, condition, individual
 
 AAS_ID = f"{BASE_URL}/aas/Vial2mLBatch0001AAS"
@@ -32,10 +28,6 @@ REQUIRED_FILL_VOLUME = ModelReference(key=(
     Key(type_="SubmodelElementCollection", value="FillVolume"), Key(type_="Property", value="Value")))
 
 
-def _shell(aas: str) -> ModelReference:
-    return ModelReference(key=(Key(type_="AssetAdministrationShell", value=aas),))
-
-
 def vial_2ml_batch() -> Batch:
     return Batch(
         id_short="Vial2mLBatch0001AAS", id=AAS_ID, display_name={"en": "Batch 0001 of 2 mL vials"},
@@ -43,14 +35,9 @@ def vial_2ml_batch() -> Batch:
             ProductType=BatchProductType(value=ModelReference(key=(
                 Key(type_="AssetAdministrationShell", value=VIAL),))),
             Quantity=BatchQuantity(value=str(QUANTITY)),
-            # Where the units come from and go (plan D51 (1)): the goal generated from the product's steps puts a finished
-            # unit into the good nest, a rejected one into the reject nest; the hand-written Goal below still overrides.
-            Source=BatchSource(value=_shell(input_nest().id)),
-            GoodDestination=BatchGoodDestination(value=_shell(good_nest().id)),
-            RejectDestination=BatchRejectDestination(value=_shell(reject_nest().id)),
-        ),
-        # The unit filled with the vial's fill volume, weighed, and its weight in tolerance, or else rejected; it holds
-        # for every unit of the batch.
+        ),       # no nests: the stations own theirs, and the goal asks for the unit delivered or rejected (plan D57)
+        # The unit filled with the vial's fill volume, weighed, its weight in tolerance and delivered (into a delivery
+        # nest, D57), or else rejected (into a rejection nest); it holds for every unit of the batch.
         goal=Goal(
             Subjects=Subjects(value=[UnitSubject(display_name={"en": "The unit"})]),
             Condition=GoalCondition(term={"Term_00": Or(description="Good, or rejected", term={
@@ -61,6 +48,8 @@ def vial_2ml_batch() -> Batch:
                                          TermValue(value="true", value_type="xs:boolean"), description="Weighed"),
                     "Term_02": condition(f"{LAB}FillResult", THE_UNIT, "eq", individual(f"{LAB}InTolerance"),
                                          description="Fill in tolerance"),
+                    "Term_03": condition(f"{LAB}Delivered", THE_UNIT, "eq",
+                                         TermValue(value="true", value_type="xs:boolean"), description="Delivered"),
                 }),
                 "Term_01": condition(f"{LAB}Rejected", THE_UNIT, "eq", TermValue(value="true", value_type="xs:boolean"),
                                      description="Rejected"),

@@ -56,7 +56,7 @@
       "description": [
         {
           "language": "en",
-          "text": "What the batch makes, how many, and from where to where."
+          "text": "What the batch makes, and how many."
         }
       ],
       "id": "https://smartproductionlab.aau.dk/aas/fixtures/d38-metric-unknown/batch/submodels/BatchInformation",
