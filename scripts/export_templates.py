@@ -34,6 +34,8 @@ TEMPLATES = (
     "aas_model.submodel_templates.aimc:DmpAimc",
     "aas_model.submodel_templates.time_series:TimeSeriesSubmodel",
     "aas_model.submodel_templates.process_structure:ProcessStructure",
+    "aas_model.submodel_templates.order:OrderInformation",
+    "aas_model.submodel_templates.order:OrderStatus",
 )
 
 

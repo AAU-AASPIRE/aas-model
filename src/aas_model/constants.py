@@ -98,6 +98,13 @@ SKILL_CONDITIONS = f"{BASE_URL}/skill/Conditions"
 # What an action costs, in the unit of the goal's metric (draft 2, feature action-costs): beside Duration.
 EXECUTION_COST = f"{BASE_URL}/execution/Cost/1/0"
 
+# The order AAS (plan D56, 4.16 gap 1): what is asked (order lines: a product type and how many, each with its sampling;
+# a due date, a priority, the line) and where the order stands (the order manager's record). It names no nests (D57).
+ORDER_ASSET_TYPE = f"{BASE_URL}/Order"
+SM_ORDER_INFORMATION = f"{BASE_URL}/submodels/OrderInformation/1/0"
+SM_ORDER_STATUS = f"{BASE_URL}/submodels/OrderStatus/1/0"
+ORDER = f"{BASE_URL}/order"            # the elements' semantic ids: f"{ORDER}/<Name>/1/0"
+
 # The batch AAS (D10, D13): what is made, how many, and the goal every unit is to reach. Units are not listed: each
 # BT instance mints the IRI of the unit it makes (urn:uuid:<uuid>, D35).
 BATCH_ASSET_TYPE = f"{BASE_URL}/Batch"

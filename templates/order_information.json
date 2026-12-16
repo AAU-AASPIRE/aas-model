@@ -1,0 +1,552 @@
+{
+  "assetAdministrationShells": [
+    {
+      "idShort": "OrderInformationAAS",
+      "modelType": "AssetAdministrationShell",
+      "id": "https://smartproductionlab.aau.dk/templates/aas/OrderInformation",
+      "assetInformation": {
+        "assetKind": "Type",
+        "globalAssetId": "https://smartproductionlab.aau.dk/templates/asset/OrderInformation"
+      },
+      "submodels": [
+        {
+          "type": "ModelReference",
+          "keys": [
+            {
+              "type": "Submodel",
+              "value": "https://smartproductionlab.aau.dk/templates/submodel/OrderInformation"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "submodels": [
+    {
+      "idShort": "OrderInformation",
+      "description": [
+        {
+          "language": "en",
+          "text": "What the order asks: what to make and how many, on which line, by when; it names no nests (D57)."
+        }
+      ],
+      "modelType": "Submodel",
+      "id": "https://smartproductionlab.aau.dk/templates/submodel/OrderInformation",
+      "semanticId": {
+        "type": "ExternalReference",
+        "keys": [
+          {
+            "type": "GlobalReference",
+            "value": "https://smartproductionlab.aau.dk/submodels/OrderInformation/1/0"
+          }
+        ]
+      },
+      "kind": "Template",
+      "submodelElements": [
+        {
+          "idShort": "OrderNumber",
+          "description": [
+            {
+              "language": "en",
+              "text": "The business's number for the order."
+            }
+          ],
+          "modelType": "Property",
+          "semanticId": {
+            "type": "ExternalReference",
+            "keys": [
+              {
+                "type": "GlobalReference",
+                "value": "https://smartproductionlab.aau.dk/order/OrderNumber/1/0"
+              }
+            ]
+          },
+          "qualifiers": [
+            {
+              "value": "ZeroToOne",
+              "kind": "TemplateQualifier",
+              "valueType": "xs:string",
+              "type": "SMT/Cardinality"
+            }
+          ],
+          "valueType": "xs:string"
+        },
+        {
+          "idShort": "Line",
+          "description": [
+            {
+              "language": "en",
+              "text": "The production line to make the order on (its AAS)."
+            }
+          ],
+          "modelType": "ReferenceElement",
+          "semanticId": {
+            "type": "ExternalReference",
+            "keys": [
+              {
+                "type": "GlobalReference",
+                "value": "https://smartproductionlab.aau.dk/order/Line/1/0"
+              }
+            ]
+          },
+          "qualifiers": [
+            {
+              "value": "ZeroToOne",
+              "kind": "TemplateQualifier",
+              "valueType": "xs:string",
+              "type": "SMT/Cardinality"
+            }
+          ]
+        },
+        {
+          "idShort": "DueDate",
+          "description": [
+            {
+              "language": "en",
+              "text": "By when the order is to be finished."
+            }
+          ],
+          "modelType": "Property",
+          "semanticId": {
+            "type": "ExternalReference",
+            "keys": [
+              {
+                "type": "GlobalReference",
+                "value": "https://smartproductionlab.aau.dk/order/DueDate/1/0"
+              }
+            ]
+          },
+          "qualifiers": [
+            {
+              "value": "ZeroToOne",
+              "kind": "TemplateQualifier",
+              "valueType": "xs:string",
+              "type": "SMT/Cardinality"
+            }
+          ],
+          "valueType": "xs:dateTime"
+        },
+        {
+          "idShort": "Priority",
+          "description": [
+            {
+              "language": "en",
+              "text": "Which order goes first: a higher priority first; 0 the default."
+            }
+          ],
+          "modelType": "Property",
+          "semanticId": {
+            "type": "ExternalReference",
+            "keys": [
+              {
+                "type": "GlobalReference",
+                "value": "https://smartproductionlab.aau.dk/order/Priority/1/0"
+              }
+            ]
+          },
+          "qualifiers": [
+            {
+              "value": "ZeroToOne",
+              "kind": "TemplateQualifier",
+              "valueType": "xs:string",
+              "type": "SMT/Cardinality"
+            }
+          ],
+          "valueType": "xs:int"
+        },
+        {
+          "idShort": "Instances",
+          "description": [
+            {
+              "language": "en",
+              "text": "How many units are made at once; 0: the backend's choice."
+            }
+          ],
+          "modelType": "Property",
+          "semanticId": {
+            "type": "ExternalReference",
+            "keys": [
+              {
+                "type": "GlobalReference",
+                "value": "https://smartproductionlab.aau.dk/order/Instances/1/0"
+              }
+            ]
+          },
+          "qualifiers": [
+            {
+              "value": "ZeroToOne",
+              "kind": "TemplateQualifier",
+              "valueType": "xs:string",
+              "type": "SMT/Cardinality"
+            }
+          ],
+          "valueType": "xs:int"
+        },
+        {
+          "idShort": "OrderLines",
+          "description": [
+            {
+              "language": "en",
+              "text": "The order's lines: one product type each, in order."
+            }
+          ],
+          "modelType": "SubmodelElementList",
+          "semanticId": {
+            "type": "ExternalReference",
+            "keys": [
+              {
+                "type": "GlobalReference",
+                "value": "https://smartproductionlab.aau.dk/order/OrderLines/1/0"
+              }
+            ]
+          },
+          "qualifiers": [
+            {
+              "value": "ZeroToOne",
+              "kind": "TemplateQualifier",
+              "valueType": "xs:string",
+              "type": "SMT/Cardinality"
+            }
+          ],
+          "orderRelevant": true,
+          "typeValueListElement": "SubmodelElementCollection",
+          "semanticIdListElement": {
+            "type": "ExternalReference",
+            "keys": [
+              {
+                "type": "GlobalReference",
+                "value": "https://smartproductionlab.aau.dk/order/OrderLine/1/0"
+              }
+            ]
+          },
+          "value": [
+            {
+              "modelType": "SubmodelElementCollection",
+              "semanticId": {
+                "type": "ExternalReference",
+                "keys": [
+                  {
+                    "type": "GlobalReference",
+                    "value": "https://smartproductionlab.aau.dk/order/OrderLine/1/0"
+                  }
+                ]
+              },
+              "qualifiers": [
+                {
+                  "value": "One",
+                  "kind": "TemplateQualifier",
+                  "valueType": "xs:string",
+                  "type": "SMT/Cardinality"
+                }
+              ],
+              "value": [
+                {
+                  "idShort": "ProductType",
+                  "description": [
+                    {
+                      "language": "en",
+                      "text": "The product type AAS the line makes units of."
+                    }
+                  ],
+                  "modelType": "ReferenceElement",
+                  "semanticId": {
+                    "type": "ExternalReference",
+                    "keys": [
+                      {
+                        "type": "GlobalReference",
+                        "value": "https://smartproductionlab.aau.dk/order/ProductType/1/0"
+                      }
+                    ]
+                  },
+                  "qualifiers": [
+                    {
+                      "value": "ZeroToOne",
+                      "kind": "TemplateQualifier",
+                      "valueType": "xs:string",
+                      "type": "SMT/Cardinality"
+                    }
+                  ]
+                },
+                {
+                  "idShort": "Quantity",
+                  "description": [
+                    {
+                      "language": "en",
+                      "text": "How many units the line is to make."
+                    }
+                  ],
+                  "modelType": "Property",
+                  "semanticId": {
+                    "type": "ExternalReference",
+                    "keys": [
+                      {
+                        "type": "GlobalReference",
+                        "value": "https://smartproductionlab.aau.dk/order/Quantity/1/0"
+                      }
+                    ]
+                  },
+                  "qualifiers": [
+                    {
+                      "value": "ZeroToOne",
+                      "kind": "TemplateQualifier",
+                      "valueType": "xs:string",
+                      "type": "SMT/Cardinality"
+                    }
+                  ],
+                  "valueType": "xs:int"
+                },
+                {
+                  "idShort": "Process",
+                  "description": [
+                    {
+                      "language": "en",
+                      "text": "The Process AAS the line runs: pinned when the order is created (an approved master recipe, gap 2), else the one the order manager planned for it."
+                    }
+                  ],
+                  "modelType": "ReferenceElement",
+                  "semanticId": {
+                    "type": "ExternalReference",
+                    "keys": [
+                      {
+                        "type": "GlobalReference",
+                        "value": "https://smartproductionlab.aau.dk/order/Process/1/0"
+                      }
+                    ]
+                  },
+                  "qualifiers": [
+                    {
+                      "value": "ZeroToOne",
+                      "kind": "TemplateQualifier",
+                      "valueType": "xs:string",
+                      "type": "SMT/Cardinality"
+                    }
+                  ]
+                },
+                {
+                  "idShort": "RecipeRevision",
+                  "description": [
+                    {
+                      "language": "en",
+                      "text": "The revision of the Process AAS the line runs (its ProcessInformation's RecipeRevision)."
+                    }
+                  ],
+                  "modelType": "Property",
+                  "semanticId": {
+                    "type": "ExternalReference",
+                    "keys": [
+                      {
+                        "type": "GlobalReference",
+                        "value": "https://smartproductionlab.aau.dk/order/RecipeRevision/1/0"
+                      }
+                    ]
+                  },
+                  "qualifiers": [
+                    {
+                      "value": "ZeroToOne",
+                      "kind": "TemplateQualifier",
+                      "valueType": "xs:string",
+                      "type": "SMT/Cardinality"
+                    }
+                  ],
+                  "valueType": "xs:string"
+                },
+                {
+                  "idShort": "Sampling",
+                  "modelType": "SubmodelElementCollection",
+                  "semanticId": {
+                    "type": "ExternalReference",
+                    "keys": [
+                      {
+                        "type": "GlobalReference",
+                        "value": "https://smartproductionlab.aau.dk/order/Sampling/1/0"
+                      }
+                    ]
+                  },
+                  "qualifiers": [
+                    {
+                      "value": "ZeroToOne",
+                      "kind": "TemplateQualifier",
+                      "valueType": "xs:string",
+                      "type": "SMT/Cardinality"
+                    }
+                  ],
+                  "value": [
+                    {
+                      "idShort": "Kind",
+                      "description": [
+                        {
+                          "language": "en",
+                          "text": "Which units are sampled: All, Every (every n-th, from Offset) or Rate (a share, by Method)."
+                        }
+                      ],
+                      "modelType": "Property",
+                      "semanticId": {
+                        "type": "ExternalReference",
+                        "keys": [
+                          {
+                            "type": "GlobalReference",
+                            "value": "https://smartproductionlab.aau.dk/order/SamplingKind/1/0"
+                          }
+                        ]
+                      },
+                      "qualifiers": [
+                        {
+                          "value": "ZeroToOne",
+                          "kind": "TemplateQualifier",
+                          "valueType": "xs:string",
+                          "type": "SMT/Cardinality"
+                        }
+                      ],
+                      "value": "All",
+                      "valueType": "xs:string"
+                    },
+                    {
+                      "idShort": "Every",
+                      "description": [
+                        {
+                          "language": "en",
+                          "text": "Every n-th unit is sampled (Kind Every)."
+                        }
+                      ],
+                      "modelType": "Property",
+                      "semanticId": {
+                        "type": "ExternalReference",
+                        "keys": [
+                          {
+                            "type": "GlobalReference",
+                            "value": "https://smartproductionlab.aau.dk/order/SamplingEvery/1/0"
+                          }
+                        ]
+                      },
+                      "qualifiers": [
+                        {
+                          "value": "ZeroToOne",
+                          "kind": "TemplateQualifier",
+                          "valueType": "xs:string",
+                          "type": "SMT/Cardinality"
+                        }
+                      ],
+                      "valueType": "xs:int"
+                    },
+                    {
+                      "idShort": "Offset",
+                      "description": [
+                        {
+                          "language": "en",
+                          "text": "The index of the first sampled unit, from 0 (Kind Every)."
+                        }
+                      ],
+                      "modelType": "Property",
+                      "semanticId": {
+                        "type": "ExternalReference",
+                        "keys": [
+                          {
+                            "type": "GlobalReference",
+                            "value": "https://smartproductionlab.aau.dk/order/SamplingOffset/1/0"
+                          }
+                        ]
+                      },
+                      "qualifiers": [
+                        {
+                          "value": "ZeroToOne",
+                          "kind": "TemplateQualifier",
+                          "valueType": "xs:string",
+                          "type": "SMT/Cardinality"
+                        }
+                      ],
+                      "valueType": "xs:int"
+                    },
+                    {
+                      "idShort": "Rate",
+                      "description": [
+                        {
+                          "language": "en",
+                          "text": "The share of units sampled, from 0 to 1 (Kind Rate)."
+                        }
+                      ],
+                      "modelType": "Property",
+                      "semanticId": {
+                        "type": "ExternalReference",
+                        "keys": [
+                          {
+                            "type": "GlobalReference",
+                            "value": "https://smartproductionlab.aau.dk/order/SamplingRate/1/0"
+                          }
+                        ]
+                      },
+                      "qualifiers": [
+                        {
+                          "value": "ZeroToOne",
+                          "kind": "TemplateQualifier",
+                          "valueType": "xs:string",
+                          "type": "SMT/Cardinality"
+                        }
+                      ],
+                      "valueType": "xs:double"
+                    },
+                    {
+                      "idShort": "Method",
+                      "description": [
+                        {
+                          "language": "en",
+                          "text": "How a Rate picks units: Systematic (evenly spread) or Random (by Seed)."
+                        }
+                      ],
+                      "modelType": "Property",
+                      "semanticId": {
+                        "type": "ExternalReference",
+                        "keys": [
+                          {
+                            "type": "GlobalReference",
+                            "value": "https://smartproductionlab.aau.dk/order/SamplingMethod/1/0"
+                          }
+                        ]
+                      },
+                      "qualifiers": [
+                        {
+                          "value": "ZeroToOne",
+                          "kind": "TemplateQualifier",
+                          "valueType": "xs:string",
+                          "type": "SMT/Cardinality"
+                        }
+                      ],
+                      "valueType": "xs:string"
+                    },
+                    {
+                      "idShort": "Seed",
+                      "description": [
+                        {
+                          "language": "en",
+                          "text": "The seed of a Random Rate, so the same units are picked again."
+                        }
+                      ],
+                      "modelType": "Property",
+                      "semanticId": {
+                        "type": "ExternalReference",
+                        "keys": [
+                          {
+                            "type": "GlobalReference",
+                            "value": "https://smartproductionlab.aau.dk/order/SamplingSeed/1/0"
+                          }
+                        ]
+                      },
+                      "qualifiers": [
+                        {
+                          "value": "ZeroToOne",
+                          "kind": "TemplateQualifier",
+                          "valueType": "xs:string",
+                          "type": "SMT/Cardinality"
+                        }
+                      ],
+                      "valueType": "xs:int"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

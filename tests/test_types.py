@@ -11,6 +11,7 @@ from basyx.aas.adapter.json import json_serialization
 
 from aas_model import build_from_model
 from aas_model.batch_instances import BATCH_FACTORIES
+from aas_model.order_instances import ORDER_FACTORIES
 from aas_model.conformance import conformance, derived_from, mandatory
 from aas_model.open_time_instances import OPEN_TIME_FACTORIES
 from aas_model.product_instances import PRODUCT_FACTORIES
@@ -65,15 +66,16 @@ def test_what_module_control_and_a_shuttles_mount_make_mandatory(types):
     assert {"Variables/Knowledge/InnerBottomHeight", "Variables/Knowledge/HeldBy"} <= set(mandatory(types["LiquidProduct"]))
 
 
-EXAMPLES = {**MODULE_FACTORIES, **PRODUCT_FACTORIES, **BATCH_FACTORIES, **OPEN_TIME_FACTORIES, **RESOURCE_FACTORIES}
+EXAMPLES = {**MODULE_FACTORIES, **PRODUCT_FACTORIES, **BATCH_FACTORIES, **ORDER_FACTORIES, **OPEN_TIME_FACTORIES,
+            **RESOURCE_FACTORIES}
 
 
 @pytest.mark.parametrize("name", sorted(EXAMPLES))
 def test_every_aas_conforms_to_the_type_it_is_derived_from(name, types):
     made = document(build_from_model(EXAMPLES[name]()))
     parent = derived_from(made)
-    if parent is None:                       # a batch is an instance of no kind with a type (yet)
-        assert made["assetAdministrationShells"][0]["assetInformation"]["assetType"].endswith("/Batch")
+    if parent is None:                       # a batch or an order is an instance of no kind with a type (yet)
+        assert made["assetAdministrationShells"][0]["assetInformation"]["assetType"].endswith(("/Batch", "/Order"))
         return
     assert parent in BY_ID, f"{name} is derived from {parent}, which is no type"
     assert conformance(made, types[BY_ID[parent]]) == []

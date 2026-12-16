@@ -1,0 +1,466 @@
+{
+  "assetAdministrationShells": [
+    {
+      "assetInformation": {
+        "assetKind": "Instance",
+        "assetType": "https://smartproductionlab.aau.dk/Order",
+        "globalAssetId": "https://smartproductionlab.aau.dk/aas/Order0001AAS"
+      },
+      "displayName": [
+        {
+          "language": "en",
+          "text": "Order 0001: ten 2 mL vials"
+        }
+      ],
+      "id": "https://smartproductionlab.aau.dk/aas/Order0001AAS",
+      "idShort": "Order0001AAS",
+      "modelType": "AssetAdministrationShell",
+      "submodels": [
+        {
+          "keys": [
+            {
+              "type": "Submodel",
+              "value": "https://smartproductionlab.aau.dk/aas/Order0001AAS/submodels/OrderInformation"
+            }
+          ],
+          "type": "ModelReference"
+        },
+        {
+          "keys": [
+            {
+              "type": "Submodel",
+              "value": "https://smartproductionlab.aau.dk/aas/Order0001AAS/submodels/OrderStatus"
+            }
+          ],
+          "type": "ModelReference"
+        }
+      ]
+    }
+  ],
+  "submodels": [
+    {
+      "description": [
+        {
+          "language": "en",
+          "text": "What the order asks: what to make and how many, on which line, by when; it names no nests (D57)."
+        }
+      ],
+      "id": "https://smartproductionlab.aau.dk/aas/Order0001AAS/submodels/OrderInformation",
+      "idShort": "OrderInformation",
+      "modelType": "Submodel",
+      "semanticId": {
+        "keys": [
+          {
+            "type": "GlobalReference",
+            "value": "https://smartproductionlab.aau.dk/submodels/OrderInformation/1/0"
+          }
+        ],
+        "type": "ExternalReference"
+      },
+      "submodelElements": [
+        {
+          "description": [
+            {
+              "language": "en",
+              "text": "The business's number for the order."
+            }
+          ],
+          "idShort": "OrderNumber",
+          "modelType": "Property",
+          "semanticId": {
+            "keys": [
+              {
+                "type": "GlobalReference",
+                "value": "https://smartproductionlab.aau.dk/order/OrderNumber/1/0"
+              }
+            ],
+            "type": "ExternalReference"
+          },
+          "value": "0001",
+          "valueType": "xs:string"
+        },
+        {
+          "description": [
+            {
+              "language": "en",
+              "text": "The production line to make the order on (its AAS)."
+            }
+          ],
+          "idShort": "Line",
+          "modelType": "ReferenceElement",
+          "semanticId": {
+            "keys": [
+              {
+                "type": "GlobalReference",
+                "value": "https://smartproductionlab.aau.dk/order/Line/1/0"
+              }
+            ],
+            "type": "ExternalReference"
+          },
+          "value": {
+            "keys": [
+              {
+                "type": "AssetAdministrationShell",
+                "value": "https://smartproductionlab.aau.dk/aas/aauFillingLineAAS"
+              }
+            ],
+            "type": "ModelReference"
+          }
+        },
+        {
+          "description": [
+            {
+              "language": "en",
+              "text": "By when the order is to be finished."
+            }
+          ],
+          "idShort": "DueDate",
+          "modelType": "Property",
+          "semanticId": {
+            "keys": [
+              {
+                "type": "GlobalReference",
+                "value": "https://smartproductionlab.aau.dk/order/DueDate/1/0"
+              }
+            ],
+            "type": "ExternalReference"
+          },
+          "value": "2026-12-20T12:00:00+00:00",
+          "valueType": "xs:dateTime"
+        },
+        {
+          "description": [
+            {
+              "language": "en",
+              "text": "Which order goes first: a higher priority first; 0 the default."
+            }
+          ],
+          "idShort": "Priority",
+          "modelType": "Property",
+          "semanticId": {
+            "keys": [
+              {
+                "type": "GlobalReference",
+                "value": "https://smartproductionlab.aau.dk/order/Priority/1/0"
+              }
+            ],
+            "type": "ExternalReference"
+          },
+          "value": "1",
+          "valueType": "xs:int"
+        },
+        {
+          "description": [
+            {
+              "language": "en",
+              "text": "The order's lines: one product type each, in order."
+            }
+          ],
+          "idShort": "OrderLines",
+          "modelType": "SubmodelElementList",
+          "orderRelevant": true,
+          "semanticId": {
+            "keys": [
+              {
+                "type": "GlobalReference",
+                "value": "https://smartproductionlab.aau.dk/order/OrderLines/1/0"
+              }
+            ],
+            "type": "ExternalReference"
+          },
+          "semanticIdListElement": {
+            "keys": [
+              {
+                "type": "GlobalReference",
+                "value": "https://smartproductionlab.aau.dk/order/OrderLine/1/0"
+              }
+            ],
+            "type": "ExternalReference"
+          },
+          "typeValueListElement": "SubmodelElementCollection",
+          "value": [
+            {
+              "modelType": "SubmodelElementCollection",
+              "semanticId": {
+                "keys": [
+                  {
+                    "type": "GlobalReference",
+                    "value": "https://smartproductionlab.aau.dk/order/OrderLine/1/0"
+                  }
+                ],
+                "type": "ExternalReference"
+              },
+              "value": [
+                {
+                  "description": [
+                    {
+                      "language": "en",
+                      "text": "The product type AAS the line makes units of."
+                    }
+                  ],
+                  "idShort": "ProductType",
+                  "modelType": "ReferenceElement",
+                  "semanticId": {
+                    "keys": [
+                      {
+                        "type": "GlobalReference",
+                        "value": "https://smartproductionlab.aau.dk/order/ProductType/1/0"
+                      }
+                    ],
+                    "type": "ExternalReference"
+                  },
+                  "value": {
+                    "keys": [
+                      {
+                        "type": "AssetAdministrationShell",
+                        "value": "https://smartproductionlab.aau.dk/aas/Vial2mLAAS"
+                      }
+                    ],
+                    "type": "ModelReference"
+                  }
+                },
+                {
+                  "description": [
+                    {
+                      "language": "en",
+                      "text": "How many units the line is to make."
+                    }
+                  ],
+                  "idShort": "Quantity",
+                  "modelType": "Property",
+                  "semanticId": {
+                    "keys": [
+                      {
+                        "type": "GlobalReference",
+                        "value": "https://smartproductionlab.aau.dk/order/Quantity/1/0"
+                      }
+                    ],
+                    "type": "ExternalReference"
+                  },
+                  "value": "10",
+                  "valueType": "xs:int"
+                },
+                {
+                  "idShort": "Sampling",
+                  "modelType": "SubmodelElementCollection",
+                  "semanticId": {
+                    "keys": [
+                      {
+                        "type": "GlobalReference",
+                        "value": "https://smartproductionlab.aau.dk/order/Sampling/1/0"
+                      }
+                    ],
+                    "type": "ExternalReference"
+                  },
+                  "value": [
+                    {
+                      "description": [
+                        {
+                          "language": "en",
+                          "text": "Which units are sampled: All, Every (every n-th, from Offset) or Rate (a share, by Method)."
+                        }
+                      ],
+                      "idShort": "Kind",
+                      "modelType": "Property",
+                      "semanticId": {
+                        "keys": [
+                          {
+                            "type": "GlobalReference",
+                            "value": "https://smartproductionlab.aau.dk/order/SamplingKind/1/0"
+                          }
+                        ],
+                        "type": "ExternalReference"
+                      },
+                      "value": "Every",
+                      "valueType": "xs:string"
+                    },
+                    {
+                      "description": [
+                        {
+                          "language": "en",
+                          "text": "Every n-th unit is sampled (Kind Every)."
+                        }
+                      ],
+                      "idShort": "Every",
+                      "modelType": "Property",
+                      "semanticId": {
+                        "keys": [
+                          {
+                            "type": "GlobalReference",
+                            "value": "https://smartproductionlab.aau.dk/order/SamplingEvery/1/0"
+                          }
+                        ],
+                        "type": "ExternalReference"
+                      },
+                      "value": "3",
+                      "valueType": "xs:int"
+                    },
+                    {
+                      "description": [
+                        {
+                          "language": "en",
+                          "text": "The index of the first sampled unit, from 0 (Kind Every)."
+                        }
+                      ],
+                      "idShort": "Offset",
+                      "modelType": "Property",
+                      "semanticId": {
+                        "keys": [
+                          {
+                            "type": "GlobalReference",
+                            "value": "https://smartproductionlab.aau.dk/order/SamplingOffset/1/0"
+                          }
+                        ],
+                        "type": "ExternalReference"
+                      },
+                      "value": "0",
+                      "valueType": "xs:int"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "description": [
+        {
+          "language": "en",
+          "text": "Where the order stands; only the order manager writes it (plan D56 (1))."
+        }
+      ],
+      "id": "https://smartproductionlab.aau.dk/aas/Order0001AAS/submodels/OrderStatus",
+      "idShort": "OrderStatus",
+      "modelType": "Submodel",
+      "semanticId": {
+        "keys": [
+          {
+            "type": "GlobalReference",
+            "value": "https://smartproductionlab.aau.dk/submodels/OrderStatus/1/0"
+          }
+        ],
+        "type": "ExternalReference"
+      },
+      "submodelElements": [
+        {
+          "description": [
+            {
+              "language": "en",
+              "text": "Where the order stands: Created, Planning, Checked, Scheduled, Released, Running, Finished, Refused, Aborted, Held."
+            }
+          ],
+          "idShort": "State",
+          "modelType": "Property",
+          "semanticId": {
+            "keys": [
+              {
+                "type": "GlobalReference",
+                "value": "https://smartproductionlab.aau.dk/order/State/1/0"
+              }
+            ],
+            "type": "ExternalReference"
+          },
+          "value": "Created",
+          "valueType": "xs:string"
+        },
+        {
+          "description": [
+            {
+              "language": "en",
+              "text": "The order's units so far."
+            }
+          ],
+          "idShort": "Progress",
+          "modelType": "SubmodelElementCollection",
+          "semanticId": {
+            "keys": [
+              {
+                "type": "GlobalReference",
+                "value": "https://smartproductionlab.aau.dk/order/Progress/1/0"
+              }
+            ],
+            "type": "ExternalReference"
+          }
+        },
+        {
+          "description": [
+            {
+              "language": "en",
+              "text": "The states the order went through, oldest first."
+            }
+          ],
+          "idShort": "History",
+          "modelType": "SubmodelElementList",
+          "orderRelevant": true,
+          "semanticId": {
+            "keys": [
+              {
+                "type": "GlobalReference",
+                "value": "https://smartproductionlab.aau.dk/order/History/1/0"
+              }
+            ],
+            "type": "ExternalReference"
+          },
+          "semanticIdListElement": {
+            "keys": [
+              {
+                "type": "GlobalReference",
+                "value": "https://smartproductionlab.aau.dk/order/HistoryEntry/1/0"
+              }
+            ],
+            "type": "ExternalReference"
+          },
+          "typeValueListElement": "SubmodelElementCollection",
+          "value": [
+            {
+              "modelType": "SubmodelElementCollection",
+              "semanticId": {
+                "keys": [
+                  {
+                    "type": "GlobalReference",
+                    "value": "https://smartproductionlab.aau.dk/order/HistoryEntry/1/0"
+                  }
+                ],
+                "type": "ExternalReference"
+              },
+              "value": [
+                {
+                  "idShort": "State",
+                  "modelType": "Property",
+                  "semanticId": {
+                    "keys": [
+                      {
+                        "type": "GlobalReference",
+                        "value": "https://smartproductionlab.aau.dk/order/State/1/0"
+                      }
+                    ],
+                    "type": "ExternalReference"
+                  },
+                  "value": "Created",
+                  "valueType": "xs:string"
+                },
+                {
+                  "idShort": "At",
+                  "modelType": "Property",
+                  "semanticId": {
+                    "keys": [
+                      {
+                        "type": "GlobalReference",
+                        "value": "https://smartproductionlab.aau.dk/order/At/1/0"
+                      }
+                    ],
+                    "type": "ExternalReference"
+                  },
+                  "value": "2026-12-16T09:00:00+00:00",
+                  "valueType": "xs:dateTime"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

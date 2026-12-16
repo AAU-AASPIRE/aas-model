@@ -24,13 +24,14 @@ from basyx.aas.adapter.json import json_serialization  # noqa: E402
 from aas_model import build_from_model  # noqa: E402
 from aas_model.batch_instances import BATCH_FACTORIES  # noqa: E402
 from aas_model.open_time_instances import OPEN_TIME_FACTORIES  # noqa: E402
+from aas_model.order_instances import ORDER_FACTORIES  # noqa: E402
 from aas_model.process_instances import PROCESS_FACTORIES  # noqa: E402
 from aas_model.product_instances import PRODUCT_FACTORIES  # noqa: E402
 from aas_model.resource_instances.modules import MODULE_FACTORIES  # noqa: E402
 from aas_model.types import TYPES, build_type  # noqa: E402
 
 OUTPUT = os.path.join(_ROOT, "examples", "aas")
-FACTORIES = {**MODULE_FACTORIES, **PRODUCT_FACTORIES, **BATCH_FACTORIES, **OPEN_TIME_FACTORIES, **PROCESS_FACTORIES}
+FACTORIES = {**MODULE_FACTORIES, **PRODUCT_FACTORIES, **BATCH_FACTORIES, **ORDER_FACTORIES, **OPEN_TIME_FACTORIES, **PROCESS_FACTORIES}
 
 
 def documents() -> dict[str, str]:

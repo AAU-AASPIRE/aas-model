@@ -188,7 +188,9 @@ Two of them are written out here too, with the execution model: the filling modu
 (`aas_model.resource_instances.modules`: each component offers its capability in its own AAS, in
 `AuxiliaryCapabilities`; the module states what holds of each in this station, a specialization of the
 component's (GeneralizedBy across the AASs), and the offered Filling derived from them) the 2 mL vial (`aas_model.product_instances`, with the Knowledge
-of its units) and a batch of three of them with its goal (`aas_model.batch_instances`); `tests/test_example_line.py` builds them as one line and resolves every reference across them. Their AAS JSON is checked in under `examples/aas/`
+of its units), a batch of three of them with its goal (`aas_model.batch_instances`), and an order of ten of them,
+every third sampled (`aas_model.order_instances`: the Order AAS, its OrderInformation with its order lines and its
+OrderStatus, the order manager's record; plan D56, 4.16 gap 1); `tests/test_example_line.py` builds them as one line and resolves every reference across them. Their AAS JSON is checked in under `examples/aas/`
 (`scripts/export_examples.py`).
 
 The lab's reference instances, written out in full, are in iec61499-mgmt-py: the products
