@@ -112,7 +112,7 @@ def test_a_shuttle_sinks_its_occupant_and_clears_it_when_free():
     mapping = _mapping(dict(_stores())["planarShuttle1"], "OccupiedBy")
     task = "https://smartproductionlab.aau.dk/aas/Order0007ProcessAAS/tasks/1"
     out = _transform(mapping, {"State": 6, "OccupiedBy": task})
-    assert out["OccupiedBy"] == task and out["Live"] == {"PackMLState": 6, "OccupationState": json.dumps([task])}
+    assert out["OccupiedBy"] == task and out["Live"] == {"PackMLState": "EXECUTE", "OccupationState": json.dumps([task])}
     free = _transform(mapping, {"State": 6, "OccupiedBy": ""})
     assert free["OccupiedBy"] is None and free["Live"]["OccupationState"] == "[]"
 

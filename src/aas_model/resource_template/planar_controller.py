@@ -119,13 +119,19 @@ REPLY = """function aimc_main(sources, requestSources)
 end
 """
 
-# One row into Variables/State/Station and, into the state store, who the module serves: its occupant's session, the
-# task's IRI (D50); cleared (null) when it is free.
-STATE = """function aimc_main(sources)
+# One row into Variables/State/Station (the state by its name, as the stations report it) and, into the state store, who
+# the module serves: its occupant's session, the task's IRI (D50); cleared (null) when it is free.
+STATE = """local NAMES = { [0] = "UNDEFINED", "CLEARING", "STOPPED", "STARTING", "IDLE", "SUSPENDED", "EXECUTE", "STOPPING",
+    "ABORTING", "ABORTED", "HOLDING", "HELD", "UNHOLDING", "SUSPENDING", "UNSUSPENDING", "RESETTING", "COMPLETING",
+    "COMPLETE" }
+
+function aimc_main(sources)
     local by = sources.OccupiedBy
     local free = by == nil or by == ""
+    local state = tonumber(sources.State)
     return {
-        Live = { PackMLState = sources.State, OccupationState = free and "[]" or json.encode({ by }) },
+        Live = { PackMLState = state and NAMES[state] or tostring(sources.State),
+                 OccupationState = free and "[]" or json.encode({ by }) },
         OccupiedBy = free and json.null or by,
     }
 end
