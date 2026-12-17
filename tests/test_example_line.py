@@ -18,8 +18,11 @@ from aas_model.constants import (
 from aas_model.batch_instances import BATCH_FACTORIES
 from aas_model.product_instances import PRODUCT_FACTORIES
 from aas_model.resource_instances.modules import MODULE_FACTORIES
+from aas_model.resource_instances.systems.planar_table import planar_table
 
-FACTORIES = {**MODULE_FACTORIES, **PRODUCT_FACTORIES, **BATCH_FACTORIES}
+# The planar table too: the filling module's base is relative to its TableBase (the line's frame).
+
+FACTORIES = {**MODULE_FACTORIES, **PRODUCT_FACTORIES, **BATCH_FACTORIES, "planarTable": planar_table}
 
 
 def _store() -> model.DictIdentifiableStore:

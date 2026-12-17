@@ -8,7 +8,7 @@ from aas_pydantic.submodel_templates.hierarchical_structures import EntryNode, N
 from aas_model.resource_template.operational import (
     OperationalMqttSkills, OperationalMqttInterfaces, OperationalMqttMappings, OperationalVariables,
 )
-from aas_model.resource_template.resources import InspectionStation, locate
+from aas_model.resource_template.resources import InspectionStation, locate, place
 from aas_pydantic.submodel_templates.asset_interfaces_mapping_configuration import SourcesItem, SinksItem
 from aas_model.submodel_templates import AimcMappingConfiguration, DmpResponseSink, DmpResponseSource
 from aas_model.resource_template.calls import packml_call
@@ -58,9 +58,7 @@ def inspection_station() -> InspectionStation:
     mqtt = resource.asset_interfaces_description.InterfaceTemplateForMQTT["interface_mqtt"]
     mqtt.title.value = "Inspection station"
     mqtt.EndpointMetadata.base.value = f"{BROKER}/{SITE}/QualityControl/"
-    position = resource.parameters.parameter["Location"]
-    position.x.parameter.value = 480.0
-    position.y.parameter.value = 240.0
+    place(resource, 720.0, 600.0, 90.0)    # the right edge, row 2 (its point 660, 600)
     name = "Capture"
     interaction = resource.asset_interfaces_description.InterfaceTemplateForMQTT[
         "interface_mqtt"

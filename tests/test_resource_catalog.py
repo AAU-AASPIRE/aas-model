@@ -505,3 +505,35 @@ def test_the_vial_states_the_geometry_its_liquid_product_type_declares():
     assert {name: known[name].Initial.value for name in ("InnerDiameter", "InnerBottomHeight", "RimHeight")} == {
         "InnerDiameter": "14.0", "InnerBottomHeight": "0.7", "RimHeight": "35.0"}
     assert all(known[name].Initial is None for name in ("HeldBy",))
+
+
+def test_the_modules_stand_around_the_table_and_their_points_are_where_a_shuttle_stops():
+    """Each module's base is relative to the planar table's base; the robots (Loading, Unloading) stand in the bottom
+    corners and reach the corner flyway beside them, the other modules stand on an edge with their point where a
+    shuttle stands against it (its centre 60 mm in): one loop from Loading to Unloading (17 Dec 2026)."""
+    import math
+    from aas_model.resource_instances.modules.filling_module import filling_module
+    from aas_model.resource_instances.stations.capping_station import capping_station
+    from aas_model.resource_instances.stations.inspection_station import inspection_station
+    from aas_model.resource_instances.stations.loading_station import loading_station
+    from aas_model.resource_instances.stations.stoppering_station import stoppering_station
+    from aas_model.resource_instances.stations.unloading_station import unloading_station
+    from aas_model.resource_template.resources import TABLE
+
+    def value(coordinate, axis):
+        found = getattr(coordinate, axis, None)
+        return float(found.value) if found is not None else 0.0
+
+    expected = {loading_station: ("Process", (120, 120)), filling_module: ("Fill", (60, 600)),
+                stoppering_station: ("Process", (120, 900)), capping_station: ("Process", (600, 900)),
+                inspection_station: ("Process", (660, 600)), unloading_station: ("Process", (600, 120))}
+    for factory, (name, (x, y)) in expected.items():
+        coordinates = factory().variables.Measurements.value["Coordinates"].coordinate
+        base, point = coordinates["ModuleBase"], coordinates[name]
+        assert base.RelativeTo.value.key[0].value == f"{TABLE}/submodels/Variables", factory.__name__
+        assert [k.value for k in base.RelativeTo.value.key[1:]] == ["Measurements", "Coordinates", "TableBase"]
+        yaw = math.radians(value(base, "Yaw"))
+        px, py = value(point, "X"), value(point, "Y")
+        at = (value(base, "X") + px * math.cos(yaw) - py * math.sin(yaw),
+              value(base, "Y") + px * math.sin(yaw) + py * math.cos(yaw))
+        assert at == pytest.approx((x, y), abs=1e-6), factory.__name__

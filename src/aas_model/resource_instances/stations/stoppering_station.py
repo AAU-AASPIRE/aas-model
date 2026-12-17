@@ -9,7 +9,7 @@ from aas_model.resource_template.operational import (
     COMMAND_RESPONSE_SCHEMA, COMMAND_RESPONSE_SCHEMA_URL, COMMAND_SCHEMA, COMMAND_SCHEMA_URL,
     OperationalMqttSkills, OperationalMqttInterfaces, OperationalMqttMappings, OperationalVariables,
 )
-from aas_model.resource_template.resources import StopperingStation, locate
+from aas_model.resource_template.resources import StopperingStation, locate, place
 from aas_model.resource_template.calls import packml_call
 from aas_model.resource_template.references import (
     MQTT_INTERFACE, subject_ref, action_member_ref, affordance_ref, capability_ref, operation_variable_ref, skill_ref,
@@ -50,7 +50,7 @@ def stoppering_station() -> StopperingStation:
     mqtt = resource.asset_interfaces_description.InterfaceTemplateForMQTT[MQTT_INTERFACE]
     mqtt.title.value = "Stoppering station"
     mqtt.EndpointMetadata.base.value = f"{BROKER}/{SITE}/Stoppering/"
-    resource.parameters.parameter["Location"].x.parameter.value = 480.0
+    place(resource, 120.0, 960.0, 180.0)   # the top edge, on the left (its point 120, 900)
 
     # Stoppering: CMD/Stoppering answered on DATA/Stoppering (command / commandResponse).
     name = "Stoppering"

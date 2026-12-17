@@ -12856,6 +12856,46 @@
                       "description": [
                         {
                           "language": "en",
+                          "text": "The coordinate this one is relative to (a ModelReference to its SMC, in this AAS or another)."
+                        }
+                      ],
+                      "idShort": "RelativeTo",
+                      "modelType": "ReferenceElement",
+                      "semanticId": {
+                        "keys": [
+                          {
+                            "type": "GlobalReference",
+                            "value": "https://smartproductionlab.aau.dk/variables/Coordinate/RelativeTo/1/0"
+                          }
+                        ],
+                        "type": "ExternalReference"
+                      },
+                      "value": {
+                        "keys": [
+                          {
+                            "type": "Submodel",
+                            "value": "https://smartproductionlab.aau.dk/aas/planarTableAAS/submodels/Variables"
+                          },
+                          {
+                            "type": "SubmodelElementCollection",
+                            "value": "Measurements"
+                          },
+                          {
+                            "type": "SubmodelElementCollection",
+                            "value": "Coordinates"
+                          },
+                          {
+                            "type": "SubmodelElementCollection",
+                            "value": "TableBase"
+                          }
+                        ],
+                        "type": "ModelReference"
+                      }
+                    },
+                    {
+                      "description": [
+                        {
+                          "language": "en",
                           "text": "The translation along the parent's X axis, in mm."
                         }
                       ],
@@ -12878,7 +12918,7 @@
                         ],
                         "type": "ExternalReference"
                       },
-                      "value": "240.0",
+                      "value": "0.0",
                       "valueType": "xs:double"
                     },
                     {
@@ -12907,7 +12947,7 @@
                         ],
                         "type": "ExternalReference"
                       },
-                      "value": "720.0",
+                      "value": "600.0",
                       "valueType": "xs:double"
                     },
                     {
@@ -13023,7 +13063,7 @@
                         ],
                         "type": "ExternalReference"
                       },
-                      "value": "180.0",
+                      "value": "270.0",
                       "valueType": "xs:double"
                     }
                   ]

@@ -7,7 +7,7 @@ from aas_pydantic.submodel_templates.hierarchical_structures import EntryNode, N
 from aas_model.resource_template.operational import (
     OperationalMqttSkills, OperationalMqttInterfaces, OperationalMqttMappings, OperationalVariables,
 )
-from aas_model.resource_template.resources import LoadingStation, locate
+from aas_model.resource_template.resources import LoadingStation, locate, place, reach
 from aas_model.constants import SCHEMA_BASE
 from aas_model.json_schema_aid import datapoint_from_schema, load_schema
 from aas_model.resource_template.references import (
@@ -49,10 +49,9 @@ def loading_station() -> LoadingStation:
     mqtt = resource.asset_interfaces_description.InterfaceTemplateForMQTT["interface_mqtt"]
     mqtt.title.value = "Loading station"
     mqtt.EndpointMetadata.base.value = f"{BROKER}/{SITE}/Loading/"
-    position = resource.parameters.parameter["Location"]
-    position.x.parameter.value = 360.0
-    position.y.parameter.value = 840.0
-    position.yaw.parameter.value = 270.0
+    # A robot in the table's corner (KUKA1, as the web UI's live view has it): its base is the robot's, and it reaches
+    # the corner flyway beside it (centre 120, 120), where the shuttle stands for it.
+    place(resource, -125.0, -125.0, 90.0)
     name = "Loading"
     input_url = f"{SCHEMA_BASE}/command.schema.json"
     output_url = f"{SCHEMA_BASE}/commandResponse.schema.json"
@@ -98,4 +97,4 @@ def loading_station() -> LoadingStation:
         id_short=f"RealizedBy_{name}", first=capability_ref(OFFERED_CAPABILITIES, name), second=skill_ref(name))
     # The command carries the Session: the task the station serves, whose unit it loads (D50).
     container.CapabilityRelations.Call = packml_call(name, {"Uuid": subject_ref(OFFERED_CAPABILITIES, name, 2)}, uuid=())
-    return locate(resource)
+    return reach(locate(resource), 120.0, 120.0)

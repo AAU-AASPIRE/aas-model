@@ -7,7 +7,7 @@ from aas_pydantic.submodel_templates.hierarchical_structures import EntryNode, N
 from aas_model.resource_template.operational import (
     OperationalMqttSkills, OperationalMqttInterfaces, OperationalMqttMappings, OperationalVariables,
 )
-from aas_model.resource_template.resources import CappingStation, locate
+from aas_model.resource_template.resources import CappingStation, locate, place
 from aas_model.constants import SCHEMA_BASE
 from aas_model.json_schema_aid import datapoint_from_schema, load_schema
 from aas_model.resource_template.calls import packml_call
@@ -49,8 +49,7 @@ def capping_station() -> CappingStation:
     mqtt = resource.asset_interfaces_description.InterfaceTemplateForMQTT["interface_mqtt"]
     mqtt.title.value = "Capping station"
     mqtt.EndpointMetadata.base.value = f"{BROKER}/{SITE}/Capping/"
-    resource.parameters.parameter["Location"].x.parameter.value = 240.0
-    resource.parameters.parameter["Location"].y.parameter.value = 240.0
+    place(resource, 600.0, 960.0, 180.0)   # the top edge, on the right (its point 600, 900)
     name = "Capping"
     input_url = f"{SCHEMA_BASE}/command.schema.json"
     output_url = f"{SCHEMA_BASE}/commandResponse.schema.json"

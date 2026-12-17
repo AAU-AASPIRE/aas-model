@@ -23,7 +23,7 @@ from aas_pydantic.submodel_templates.nameplate import (
 )
 
 from aas_model.constants import (
-    CSSX, LAB, MODULE_TYPE, PLANAR_TABLE_TYPE, PRODUCTION_LINE_TYPE, RESOURCE_TYPE, SHUTTLE_ASSET_TYPE, SOFTWARE_TYPE,
+    BASE_URL, CSSX, LAB, MODULE_TYPE, PLANAR_TABLE_TYPE, PRODUCTION_LINE_TYPE, RESOURCE_TYPE, SHUTTLE_ASSET_TYPE, SOFTWARE_TYPE,
     SYSTEM_TYPE, NEST_TYPE, TYPE_AAS,
 )
 from aas_model.submodel_templates import Aimc, AimcMappingConfigurations
@@ -215,6 +215,34 @@ class AtAProcessingPoint(Station):
         }
 
 
+TABLE = f"{BASE_URL}/aas/planarTableAAS"
+"""The planar table the line's modules stand around: their bases are relative to its TableBase (the line's frame)."""
+
+
+def place(station, x: float, y: float, yaw: float):
+    """Where a module stands around the planar table (720 x 960 mm, X across its 3 flyways, Y along its 4): its base in
+    mm and degrees in the table's frame. A module on an edge has its base on that edge, turned to face the table
+    (bottom 0, left 270, top 180, right 90), so its point, 60 mm in front of the base, is where a shuttle stands
+    against the edge (its centre 60 mm in; the module reaches about 20 mm over the edge, onto the shuttle)."""
+    where = station.parameters.parameter["Location"]
+    where.x.parameter.value, where.y.parameter.value, where.yaw.parameter.value = float(x), float(y), float(yaw)
+    return station
+
+
+def reach(station, x: float, y: float):
+    """A station whose point is not 60 mm in front of its base (a robot, which reaches a flyway from its corner): its
+    Process point set, relative to its base, so that it is at (x, y) mm in the table's frame."""
+    import math
+    where = station.parameters.parameter["Location"]
+    bx, by = float(where.x.parameter.value), float(where.y.parameter.value)
+    yaw = math.radians(float(where.yaw.parameter.value or 0.0))
+    dx, dy = x - bx, y - by
+    point = station.variables.Measurements.value["Coordinates"].coordinate["Process"]
+    point.X = CoordinateX(value=str(round(dx * math.cos(yaw) + dy * math.sin(yaw), 6)))
+    point.Y = CoordinateY(value=str(round(-dx * math.sin(yaw) + dy * math.cos(yaw), 6)))
+    return station
+
+
 PROCESS_POINT_TRANSFORMATION = """function aimc_main(sources)
   local base, point = sources.ModuleBase, sources.Process
   local yaw = math.rad(tonumber(base.Yaw) or 0)
@@ -228,7 +256,7 @@ end
 
 
 def locate(station: AtAProcessingPoint) -> AtAProcessingPoint:
-    """The station's base where its Parameters/Location says it stands (placeholders until measured), and the mapping
+    """The station's base where its Parameters/Location says it stands (``place``), relative to the table's base, and the mapping
     that puts its processing point's position in the line's frame into the state store (static sources, read again
     when one changes), as the filling module's Fill mapping."""
     from aas_pydantic.submodel_templates.asset_interfaces_mapping_configuration import SinksItem, SourcesItem
@@ -239,6 +267,7 @@ def locate(station: AtAProcessingPoint) -> AtAProcessingPoint:
     base = measured["Coordinates"].coordinate["ModuleBase"]
     for field, cls, given in (("X", CoordinateX, where.x), ("Y", CoordinateY, where.y), ("Yaw", CoordinateYaw, where.yaw)):
         setattr(base, field, cls(value=str(float(given.parameter.value or 0.0))))
+    base.RelativeTo = CoordinateRelativeTo(value=coordinate_ref("TableBase", TABLE))
     mappings = station.asset_interfaces_mapping_configuration.MappingConfigurations.value
     if not any(m.id_short == "Process" for m in mappings):
         mappings.append(AimcMappingConfiguration(

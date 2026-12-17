@@ -52,6 +52,8 @@ from aas_pydantic.submodel_templates.capability_description import (
 from aas_pydantic.submodel_templates.time_series import Name
 
 from aas_model.constants import BASE_URL, COMPONENT_TYPE, LAB, MODULE_TYPE
+from aas_model.resource_template.references import coordinate_ref
+from aas_model.resource_template.resources import TABLE
 from aas_model.resource_template.modules import (
     Component, LocatedEntryNode, LocatedNode, LocatedStructures, Module, ModuleSkill, ModuleSkills, lab_nameplate,
 )
@@ -772,14 +774,16 @@ def filling_module() -> Module:
 
         # ── Variables: where the needle is, what the scale weighs, and what is known of the module ───────────
         variables=Variables(id_short="Variables", Measurements=MeasurementsGroup(value={
-            # Where the module and its fill point are. The base is to be relative to the planar table's base once
-            # the table declares one (the line's root); the values are placeholders until the station is measured.
+            # Where the module and its fill point are: its base on the table's left edge, row 2, facing the table and
+            # relative to the table's base (the line's frame), so the fill point is where a shuttle stands against
+            # the edge (60, 600; resources.place).
             # Fill is the place a shuttle is sent to (the Target place of its MoveToPosition): a processing point, where the
             # vial stands under the needle.
             "Coordinates": Coordinates(coordinate={
                 "ModuleBase": RelativeCoordinate(
                     id_short="ModuleBase", supplemental_semantic_ids=[f"{LAB}ModuleBase"],
-                    X=CoordinateX(value="240.0"), Y=CoordinateY(value="720.0"), Yaw=CoordinateYaw(value="180.0")),
+                    RelativeTo=CoordinateRelativeTo(value=coordinate_ref("TableBase", TABLE)),
+                    X=CoordinateX(value="0.0"), Y=CoordinateY(value="600.0"), Yaw=CoordinateYaw(value="270.0")),
                 "Fill": RelativeCoordinate(
                     id_short="Fill", display_name={"en": "Where a shuttle stands for filling"},
                     supplemental_semantic_ids=[f"{LAB}ProcessingPoint"],
