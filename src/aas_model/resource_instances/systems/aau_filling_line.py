@@ -14,6 +14,7 @@ def aau_filling_line() -> ProductionLine:
         "StopperingStationAAS", "CappingStationAAS",
         "DispensingStationAAS", "LoadingStationAAS",
         "UnloadingStationAAS", "InspectionStationAAS", "planarTableAAS",
+        "FillingModuleAAS",              # the example's filling module (examples/aas), a module of this line
     )
     return ProductionLine(
         id_short=identity,

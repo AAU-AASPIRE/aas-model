@@ -4,6 +4,7 @@ entity that exists, in the same submodel (IsPartOf, HasPart) or in the related r
 from __future__ import annotations
 
 import json
+from pathlib import Path
 
 from basyx.aas.adapter.json import json_serialization
 
@@ -12,11 +13,13 @@ from aas_model.resource_instances import RESOURCE_FACTORIES
 
 
 def _submodels() -> dict:
-    """Every built submodel of the catalog by its id."""
+    """Every built submodel of the catalog by its id, and the example filling module's, which the line names as a part."""
     found = {}
     for factory in RESOURCE_FACTORIES.values():
         document = json.loads(json_serialization.object_store_to_json(build_from_model(factory())))
         found.update({submodel["id"]: submodel for submodel in document["submodels"]})
+    example = Path(__file__).resolve().parents[1] / "examples" / "aas" / "FillingModuleAAS.json"
+    found.update({sm["id"]: sm for sm in json.loads(example.read_text(encoding="utf-8"))["submodels"]})
     return found
 
 

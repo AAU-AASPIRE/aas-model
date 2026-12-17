@@ -157,7 +157,7 @@ def test_filling_line_and_table_topology_matches_catalog_identities():
     stations = [RESOURCE_FACTORIES[name]() for name in station_names]
     assert set(line.hierarchical_structures.EntryNode.Node) == {
         station.id_short for station in stations
-    } | {table.id_short}
+    } | {table.id_short, "FillingModuleAAS"}                      # and the example's filling module (examples/aas)
     for station in stations:
         assert station.hierarchical_structures.ArcheType.value == "OneUp"
         assert set(station.hierarchical_structures.EntryNode.Node) == {line.id_short}
