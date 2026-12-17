@@ -219,14 +219,36 @@ TABLE = f"{BASE_URL}/aas/planarTableAAS"
 """The planar table the line's modules stand around: their bases are relative to its TableBase (the line's frame)."""
 
 
+TABLE_WIDTH, TABLE_DEPTH, FLYWAY = 720.0, 960.0, 240.0
+"""The planar table: X across its 3 flyways, Y along its 4, in mm."""
+
+
 def place(station, x: float, y: float, yaw: float):
-    """Where a module stands around the planar table (720 x 960 mm, X across its 3 flyways, Y along its 4): its base in
-    mm and degrees in the table's frame. A module on an edge has its base on that edge, turned to face the table
-    (bottom 0, left 270, top 180, right 90), so its point, 60 mm in front of the base, is where a shuttle stands
-    against the edge (its centre 60 mm in; the module reaches about 20 mm over the edge, onto the shuttle)."""
+    """Where a module's base is in the table's frame (mm, degrees): its Parameters/Location, which ``locate`` copies
+    into its ModuleBase."""
     where = station.parameters.parameter["Location"]
     where.x.parameter.value, where.y.parameter.value, where.yaw.parameter.value = float(x), float(y), float(yaw)
     return station
+
+
+def _in_frame(x: float, y: float, yaw: float, u: float, v: float) -> tuple[float, float]:
+    import math
+    r = math.radians(yaw)
+    return round(x + u * math.cos(r) - v * math.sin(r), 6) + 0.0, round(y + u * math.sin(r) + v * math.cos(r), 6) + 0.0
+
+
+def on_edge(station, side: str, along: float) -> tuple[float, float]:
+    """A module standing against one of the table's edges (bottom, top, left, right) with the middle of its front
+    ``along`` mm along that edge, placed as the web UI's Configurator places one (its moduleBase): one flyway wide and
+    deep, outside the table, its base its back right corner seen from the module towards the table, turned so that X
+    points towards the table and Y to its left. Returns its point in the table's frame: where a shuttle stands against
+    the edge, its centre 60 mm in (the module reaches about 20 mm over the edge, onto the shuttle)."""
+    front = {"bottom": (along, 0.0, 0.0), "top": (along, TABLE_DEPTH, 180.0),
+             "left": (0.0, along, -90.0), "right": (TABLE_WIDTH, along, 90.0)}[side]
+    x, y = _in_frame(*front, FLYWAY / 2, -FLYWAY)
+    yaw = (front[2] + 90.0) % 360.0
+    place(station, x, y, yaw - 360.0 if yaw > 180.0 else yaw)
+    return _in_frame(*front, 0.0, 60.0)
 
 
 def reach(station, x: float, y: float):

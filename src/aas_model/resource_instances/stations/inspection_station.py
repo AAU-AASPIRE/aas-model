@@ -8,7 +8,7 @@ from aas_pydantic.submodel_templates.hierarchical_structures import EntryNode, N
 from aas_model.resource_template.operational import (
     OperationalMqttSkills, OperationalMqttInterfaces, OperationalMqttMappings, OperationalVariables,
 )
-from aas_model.resource_template.resources import InspectionStation, locate, place
+from aas_model.resource_template.resources import InspectionStation, locate, on_edge, reach
 from aas_pydantic.submodel_templates.asset_interfaces_mapping_configuration import SourcesItem, SinksItem
 from aas_model.submodel_templates import AimcMappingConfiguration, DmpResponseSink, DmpResponseSource
 from aas_model.resource_template.calls import packml_call
@@ -58,7 +58,7 @@ def inspection_station() -> InspectionStation:
     mqtt = resource.asset_interfaces_description.InterfaceTemplateForMQTT["interface_mqtt"]
     mqtt.title.value = "Inspection station"
     mqtt.EndpointMetadata.base.value = f"{BROKER}/{SITE}/QualityControl/"
-    place(resource, 720.0, 600.0, 90.0)    # the right edge, row 2 (its point 660, 600)
+    point = on_edge(resource, "right", 600.0)   # the right edge, row 2 (E3)
     name = "Capture"
     interaction = resource.asset_interfaces_description.InterfaceTemplateForMQTT[
         "interface_mqtt"
@@ -159,4 +159,4 @@ def inspection_station() -> InspectionStation:
                            "return { Live = { Uuid = result.Uuid, Result = result.Result } } end",
         ),
     ])
-    return locate(resource)
+    return reach(locate(resource), *point)

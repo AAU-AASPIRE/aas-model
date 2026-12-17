@@ -510,7 +510,8 @@ def test_the_vial_states_the_geometry_its_liquid_product_type_declares():
 def test_the_modules_stand_around_the_table_and_their_points_are_where_a_shuttle_stops():
     """Each module's base is relative to the planar table's base; the robots (Loading, Unloading) stand in the bottom
     corners and reach the corner flyway beside them, the other modules stand on an edge with their point where a
-    shuttle stands against it (its centre 60 mm in): one loop from Loading to Unloading (17 Dec 2026)."""
+    shuttle stands against it (its centre 60 mm in), their bases as the web UI's Configurator places them: one loop from
+    Loading to Unloading (17 Dec 2026)."""
     import math
     from aas_model.resource_instances.modules.filling_module import filling_module
     from aas_model.resource_instances.stations.capping_station import capping_station
@@ -527,6 +528,11 @@ def test_the_modules_stand_around_the_table_and_their_points_are_where_a_shuttle
     expected = {loading_station: ("Process", (120, 120)), filling_module: ("Fill", (60, 600)),
                 stoppering_station: ("Process", (120, 900)), capping_station: ("Process", (600, 900)),
                 inspection_station: ("Process", (660, 600)), unloading_station: ("Process", (600, 120))}
+    # The web UI's Configurator's convention (its moduleBase): a module one flyway wide and deep outside the edge, its
+    # base its back right corner, X towards the table; the robots' bases are the robots' (its live view's KUKA1, KUKA4).
+    bases = {loading_station: (-125.0, -125.0, 90.0), filling_module: (-240.0, 480.0, 0.0),
+             stoppering_station: (0.0, 1200.0, -90.0), capping_station: (480.0, 1200.0, -90.0),
+             inspection_station: (960.0, 720.0, 180.0), unloading_station: (845.0, -125.0, 90.0)}
     for factory, (name, (x, y)) in expected.items():
         coordinates = factory().variables.Measurements.value["Coordinates"].coordinate
         base, point = coordinates["ModuleBase"], coordinates[name]
@@ -537,3 +543,4 @@ def test_the_modules_stand_around_the_table_and_their_points_are_where_a_shuttle
         at = (value(base, "X") + px * math.cos(yaw) - py * math.sin(yaw),
               value(base, "Y") + px * math.sin(yaw) + py * math.cos(yaw))
         assert at == pytest.approx((x, y), abs=1e-6), factory.__name__
+        assert (value(base, "X"), value(base, "Y"), value(base, "Yaw")) == bases[factory], factory.__name__

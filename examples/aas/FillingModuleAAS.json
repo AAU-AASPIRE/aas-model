@@ -12918,7 +12918,7 @@
                         ],
                         "type": "ExternalReference"
                       },
-                      "value": "0.0",
+                      "value": "-240.0",
                       "valueType": "xs:double"
                     },
                     {
@@ -12947,7 +12947,7 @@
                         ],
                         "type": "ExternalReference"
                       },
-                      "value": "600.0",
+                      "value": "480.0",
                       "valueType": "xs:double"
                     },
                     {
@@ -13063,7 +13063,7 @@
                         ],
                         "type": "ExternalReference"
                       },
-                      "value": "270.0",
+                      "value": "0.0",
                       "valueType": "xs:double"
                     }
                   ]
@@ -13170,7 +13170,7 @@
                         ],
                         "type": "ExternalReference"
                       },
-                      "value": "0.0",
+                      "value": "300.0",
                       "valueType": "xs:double"
                     },
                     {
@@ -13199,7 +13199,7 @@
                         ],
                         "type": "ExternalReference"
                       },
-                      "value": "60.0",
+                      "value": "120.0",
                       "valueType": "xs:double"
                     },
                     {

@@ -774,21 +774,21 @@ def filling_module() -> Module:
 
         # ── Variables: where the needle is, what the scale weighs, and what is known of the module ───────────
         variables=Variables(id_short="Variables", Measurements=MeasurementsGroup(value={
-            # Where the module and its fill point are: its base on the table's left edge, row 2, facing the table and
-            # relative to the table's base (the line's frame), so the fill point is where a shuttle stands against
-            # the edge (60, 600; resources.place).
+            # Where the module and its fill point are: against the table's left edge, row 2 (W3), its base its back
+            # right corner relative to the table's base (the line's frame; resources.on_edge, as the web UI's
+            # Configurator places a module), so the fill point is where a shuttle stands against the edge (60, 600).
             # Fill is the place a shuttle is sent to (the Target place of its MoveToPosition): a processing point, where the
             # vial stands under the needle.
             "Coordinates": Coordinates(coordinate={
                 "ModuleBase": RelativeCoordinate(
                     id_short="ModuleBase", supplemental_semantic_ids=[f"{LAB}ModuleBase"],
                     RelativeTo=CoordinateRelativeTo(value=coordinate_ref("TableBase", TABLE)),
-                    X=CoordinateX(value="0.0"), Y=CoordinateY(value="600.0"), Yaw=CoordinateYaw(value="270.0")),
+                    X=CoordinateX(value="-240.0"), Y=CoordinateY(value="480.0"), Yaw=CoordinateYaw(value="0.0")),
                 "Fill": RelativeCoordinate(
                     id_short="Fill", display_name={"en": "Where a shuttle stands for filling"},
                     supplemental_semantic_ids=[f"{LAB}ProcessingPoint"],
                     RelativeTo=CoordinateRelativeTo(value=ModelReference(key=MODULE_BASE)),
-                    Y=CoordinateY(value="60.0")),
+                    X=CoordinateX(value="300.0"), Y=CoordinateY(value="120.0")),
                 # Where the needle's axis is fixed, at its zero (the limit switch), above the fill point: the
                 # needle's tip is Position mm below it (a placeholder until the station is measured): 100 mm above
                 # the table, so 70 mm above the face the container stands on (a shuttle's Mount, 30 mm).
