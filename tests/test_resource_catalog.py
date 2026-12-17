@@ -181,12 +181,13 @@ def test_motion_schema_operation_and_mapping_describe_the_same_payload():
     ]
     # Only the pose: which place, and on whose behalf, is the capability's Call's to turn into it.
     assert not skill.Start.SkillOperation["Start"].input_variable[3:]
-    action = shuttle.asset_interfaces_description.InterfaceTemplateForMQTT[
-        "interface_mqtt"
+    # The planar controller's Skills/MoveToPosition/Start(Session, X, Y, Rz) of the shuttle's module, over OPC UA.
+    action = shuttle.asset_interfaces_description.InterfaceTemplateForOPCUA[
+        "interface_opcua"
     ].InteractionMetadata.actions.property_name["MoveToPosition"]
-    assert f"{SCHEMA_BASE}/moveToPosition.schema.json" in action.input.supplemental_semantic_ids
-    assert action.forms.href.value == "CMD/XYMotion"
-    assert action.forms.mqv_responseTopic.value == "DATA/XYMotion"
+    assert action.forms.href.value == "/0:Objects/2:PlanarShuttle1/2:Skills/2:MoveToPosition/2:Start"
+    assert action.uav_componentOf.value == "/0:Objects/2:PlanarShuttle1/2:Skills/2:MoveToPosition"
+    assert action.synchronous.value == "true"
     assert [v.id_short for v in skill.Start.SkillOperation["Start"].in_output_variable] == ["Uuid", "ProductID"]
     mapping = next(
         m for m in shuttle.asset_interfaces_mapping_configuration.MappingConfigurations.value
@@ -195,8 +196,8 @@ def test_motion_schema_operation_and_mapping_describe_the_same_payload():
     assert [source.SourceId.value for source in mapping.Sources.value] == [
         "Uuid", "ProductID", "X", "Y", "Theta",
     ]
-    assert b"Position = {sources.X, sources.Y, sources.Theta}" in mapping.Transformation.value
-    assert b"Uuid = sources.Uuid" in mapping.Transformation.value
+    assert b"X = sources.X, Y = sources.Y, Rz = sources.Theta" in mapping.Transformation.value
+    assert b"Session = sources.Uuid" in mapping.Transformation.value
     assert [sink.SinkId.value for sink in mapping.ResponseSinks.value] == [
         "Uuid", "State", "Outcome", "ProductID",
     ]

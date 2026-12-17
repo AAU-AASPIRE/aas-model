@@ -23,12 +23,12 @@ UNIT = "urn:uuid:7f3a9c2e-5b1d-4e8a-9f60-2d4c8b1a0e57"
 PLACE_X, PLACE_Y = 240.0, 660.0
 
 SANDBOX = """
-local json_decode, json_encode = ...
+local json_decode, json_encode, json_null = ...
 return function(code, name)
   local env = { assert = assert, error = error, ipairs = ipairs, next = next, pairs = pairs, pcall = pcall,
                 select = select, tonumber = tonumber, tostring = tostring, type = type,
                 math = math, string = string, table = table,
-                json = { decode = json_decode, encode = json_encode } }
+                json = { decode = json_decode, encode = json_encode, null = json_null } }
   local chunk, err = load(code, name, "t", env)
   if not chunk then error(err) end
   chunk()
@@ -37,7 +37,9 @@ end
 """
 
 _lua = lupa.LuaRuntime(unpack_returned_tuples=True)
-_load = _lua.execute(SANDBOX, lambda text: _table(json.loads(text)), lambda value: json.dumps(_py(value)))
+_NULL = _lua.table()                                    # the DMP's json.null: a value that clears its sink
+_same = _lua.eval("rawequal")
+_load = _lua.execute(SANDBOX, lambda text: _table(json.loads(text)), lambda value: json.dumps(_py(value)), _NULL)
 
 
 def _table(value):
@@ -49,6 +51,8 @@ def _table(value):
 
 
 def _py(value):
+    if lupa.lua_type(value) == "table" and _same(value, _NULL):
+        return None
     if lupa.lua_type(value) == "table":
         items = {k: _py(v) for k, v in value.items()}
         if items and list(items) == list(range(1, len(items) + 1)):
@@ -96,10 +100,21 @@ def test_a_station_sinks_the_head_of_its_queue_as_who_it_serves():
     assert "OccupiedBy" not in _transform(mapping, {"State": "IDLE", "ProcessQueue": []})    # none: free
 
 
-def test_a_shuttle_sinks_its_reported_position_beside_the_series_row():
+def test_a_shuttle_sinks_its_measured_pose_beside_the_series_row():
+    """The planar controller's Equipment/Xbot X, Y and Rz, as it publishes them: the position into the store."""
     mapping = _mapping(dict(_stores())["planarShuttle1"], "X")
-    out = _transform(mapping, {"Location": {"Position": [240.0, 660.0, 0.5]}})
+    out = _transform(mapping, {"X": 240.0, "Y": 660.0, "Rz": 0.5})
     assert (out["X"], out["Y"]) == (240.0, 660.0) and out["Live"]["yaw"] == 0.5
+
+
+def test_a_shuttle_sinks_its_occupant_and_clears_it_when_free():
+    """The controller's Occupation/OccupiedBy (the task's IRI, D50) is who the shuttle serves; empty clears it."""
+    mapping = _mapping(dict(_stores())["planarShuttle1"], "OccupiedBy")
+    task = "https://smartproductionlab.aau.dk/aas/Order0007ProcessAAS/tasks/1"
+    out = _transform(mapping, {"State": 6, "OccupiedBy": task})
+    assert out["OccupiedBy"] == task and out["Live"] == {"PackMLState": 6, "OccupationState": json.dumps([task])}
+    free = _transform(mapping, {"State": 6, "OccupiedBy": ""})
+    assert free["OccupiedBy"] is None and free["Live"]["OccupationState"] == "[]"
 
 
 def test_the_fill_points_position_is_composed_with_its_base():
