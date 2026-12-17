@@ -13,9 +13,10 @@ names that action; the AIMC mapping that has the Operation as its Source binds t
 
 from __future__ import annotations
 
-from typing import Dict
+from typing import Dict, Optional
 
-from aas_pydantic import ModelReference
+from aas_pydantic import ModelReference, Property
+from aas_pydantic.aas_model import AasIdString
 
 from aas_model.constants import BASE_URL
 from aas_model.submodel_templates.arso import skills as arso
@@ -30,9 +31,21 @@ COMPOSITE = f"{SKILL}/Composite"
 MODULE_CONTROL = f"{SKILL}/ModuleControl"
 
 
+class ExpectedDuration(Property):
+    """How long the skill is expected to take, in seconds: an expression over its parameters (ST arithmetic, ``Volume
+    / FlowRate + 6.6``) or a number, as its module's spec gives it (modgen.timing). An agent evaluates it for the
+    values a step asks for, so a station quotes its own time; where a step's time is not known (a sensor ends it)
+    the qualifier Complete is false, and what the module measures has to say."""
+    id_short: AasIdString = "ExpectedDuration"
+    semantic_id: str = f"{SKILL}/ExpectedDuration"
+    value_type: str = "xs:string"
+
+
 class ModuleSkill(arso.Skill):
     """A skill as its commands (Start, Stop, Abort, Reset), each with the interface action that calls
-    it, its Operation and, for a composite, its steps."""
+    it, its Operation and, for a composite, its steps; how long it is expected to take (the lab's, beside
+    ARSO's)."""
+    ExpectedDuration: Optional[ExpectedDuration] = None
 
 
 class ModuleSkills(arso.Skills):
