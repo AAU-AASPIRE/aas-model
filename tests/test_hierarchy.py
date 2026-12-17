@@ -10,12 +10,14 @@ from basyx.aas.adapter.json import json_serialization
 
 from aas_model import build_from_model
 from aas_model.resource_instances import RESOURCE_FACTORIES
+from aas_model.resource_instances.stations.robots import ROBOT_FACTORIES
 
 
 def _submodels() -> dict:
-    """Every built submodel of the catalog by its id, and the example filling module's, which the line names as a part."""
+    """Every built submodel of the catalog by its id, the robots' (parts of the loading and unloading modules), and the
+    example filling module's, which the line names as a part."""
     found = {}
-    for factory in RESOURCE_FACTORIES.values():
+    for factory in (*RESOURCE_FACTORIES.values(), *ROBOT_FACTORIES.values()):
         document = json.loads(json_serialization.object_store_to_json(build_from_model(factory())))
         found.update({submodel["id"]: submodel for submodel in document["submodels"]})
     example = Path(__file__).resolve().parents[1] / "examples" / "aas" / "FillingModuleAAS.json"

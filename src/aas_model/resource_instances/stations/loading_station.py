@@ -3,7 +3,6 @@
 from aas_pydantic import Property
 from aas_model.constants import BASE_URL, BROKER, SITE
 from aas_model.resource_template.modules import lab_nameplate
-from aas_pydantic.submodel_templates.hierarchical_structures import EntryNode, Node
 from aas_model.resource_template.operational import (
     OperationalMqttSkills, OperationalMqttInterfaces, OperationalMqttMappings, OperationalVariables,
 )
@@ -22,7 +21,8 @@ from aas_pydantic.submodel_templates.asset_interfaces_mapping_configuration impo
 from aas_model.submodel_templates import AimcMappingConfiguration, DmpResponseSink, DmpResponseSource
 from aas_model.submodel_templates.capability_description import OFFERED_CAPABILITIES, ModuleCapabilityRelations, RealizedBySkill
 from aas_model.submodel_templates.aid import DmpActionInput, DmpActionOutput, MqttAction, MqttActionForm
-from aas_model.submodel_templates.hierarchical_structures import ResourceHierarchicalStructures
+from aas_model.resource_instances.stations.robots import KUKA1
+from aas_model.submodel_templates.hierarchical_structures import part_with_parts
 
 
 def loading_station() -> LoadingStation:
@@ -33,12 +33,9 @@ def loading_station() -> LoadingStation:
         id_short=identity,
         id=resource_id,
         nameplate=lab_nameplate("Loading station of the AP2030 filling line"),
-        hierarchical_structures=ResourceHierarchicalStructures(
-            ArcheType="OneUp",
-            EntryNode=EntryNode(
-                global_asset_id=resource_id, Node={parent: Node(global_asset_id=f"{BASE_URL}/aas/{parent}")}
-            ),
-        ),
+        # A part of the line, built around its robot (KUKA1, a component of it: stations/robots.py).
+        hierarchical_structures=part_with_parts(
+            resource_id, {parent: f"{BASE_URL}/aas/{parent}"}, {"KUKA1AAS": KUKA1}),
         asset_interfaces_description=OperationalMqttInterfaces(id_short="AssetInterfacesDescription"),
         skills=OperationalMqttSkills(id_short="Skills"),
         asset_interfaces_mapping_configuration=OperationalMqttMappings(

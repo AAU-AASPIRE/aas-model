@@ -158,9 +158,11 @@ def test_filling_line_and_table_topology_matches_catalog_identities():
     assert set(line.hierarchical_structures.EntryNode.Node) == {
         station.id_short for station in stations
     } | {table.id_short, "FillingModuleAAS"}                      # and the example's filling module (examples/aas)
+    robots = {"LoadingStationAAS": "KUKA1AAS", "UnloadingStationAAS": "KUKA4AAS"}   # the robot modules' robots
     for station in stations:
-        assert station.hierarchical_structures.ArcheType.value == "OneUp"
-        assert set(station.hierarchical_structures.EntryNode.Node) == {line.id_short}
+        robot = robots.get(station.id_short)
+        assert station.hierarchical_structures.ArcheType.value == ("Full" if robot else "OneUp")
+        assert set(station.hierarchical_structures.EntryNode.Node) == {line.id_short, *([robot] if robot else [])}
     for number in (1, 2, 3):
         shuttle = RESOURCE_FACTORIES[f"planarShuttle{number}"]()
         assert shuttle.id_short in table.hierarchical_structures.EntryNode.Node
@@ -544,3 +546,23 @@ def test_the_modules_stand_around_the_table_and_their_points_are_where_a_shuttle
               value(base, "Y") + px * math.sin(yaw) + py * math.cos(yaw))
         assert at == pytest.approx((x, y), abs=1e-6), factory.__name__
         assert (value(base, "X"), value(base, "Y"), value(base, "Yaw")) == bases[factory], factory.__name__
+
+
+def test_the_loading_and_unloading_modules_are_built_around_their_robots():
+    """KUKA1 and KUKA4 are Robot components of the loading and unloading modules (their HierarchicalStructures have
+    them as parts, beside the line they are part of), each based where its module is (17 Dec 2026)."""
+    from aas_model.resource_instances.stations.loading_station import loading_station
+    from aas_model.resource_instances.stations.robots import KUKA1, KUKA4, ROBOT_TYPE, kuka1, kuka4
+    from aas_model.resource_instances.stations.unloading_station import unloading_station
+
+    for station, robot, robot_id in ((loading_station(), kuka1(), KUKA1), (unloading_station(), kuka4(), KUKA4)):
+        entry = station.hierarchical_structures.EntryNode
+        assert station.hierarchical_structures.ArcheType.value == "Full"
+        assert {node.global_asset_id for node in entry.Node.values()} == {
+            robot_id, "https://smartproductionlab.aau.dk/aas/aauFillingLineAAS"}
+        assert [r.second.key[-1].value for r in entry.HasPart.values()] == [robot_id.rsplit("/", 1)[-1]]
+        assert [r.second.key[-1].value for r in entry.IsPartOf.values()] == ["aauFillingLineAAS"]
+        assert robot.id == robot_id and robot.asset_type == ROBOT_TYPE
+        base = robot.variables.Measurements.value["Coordinates"].coordinate["RobotBase"]
+        assert base.RelativeTo.value.key[0].value == f"{station.id}/submodels/Variables"
+        assert [k.value for k in base.RelativeTo.value.key[1:]] == ["Measurements", "Coordinates", "ModuleBase"]
