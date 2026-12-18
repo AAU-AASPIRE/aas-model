@@ -176,7 +176,7 @@ DYNAMICS_KEYS = {"aas", "kind", "subjects", "condition", "effects", "features"}
 METRIC_USES = {"metric": {"total-time", "total-cost"}}
 KNOWLEDGE_KEYS = {"aas", "subject", "property", "valueType", "cardinality", "initial", "kind"}
 OPERATORS_OF_AST = {"+", "-", "*", "/"}
-FUNCTIONS_OF_AST = {"min", "max"}
+FUNCTIONS_OF_AST = {"min", "max", "sqrt"}
 
 
 class Malformed(AssertionError):
@@ -202,7 +202,10 @@ def _one_key(value, allowed: set, where: str) -> tuple:
 def _ast(value, used: set, where: str):
     key, body = _one_key(value, {"number", "pi", "argument", "neg"} | OPERATORS_OF_AST | FUNCTIONS_OF_AST, where)
     if key in FUNCTIONS_OF_AST:
-        _check(isinstance(body, list) and len(body) >= 2, f"{where}: {key} has two arguments or more")
+        if key == "sqrt":
+            _check(isinstance(body, list) and len(body) == 1, f"{where}: sqrt has one argument")
+        else:
+            _check(isinstance(body, list) and len(body) >= 2, f"{where}: {key} has two arguments or more")
         for part in body:
             _ast(part, used, where)
     elif key == "number":

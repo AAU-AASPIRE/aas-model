@@ -46,7 +46,9 @@ def _references(element):
         yield element.id_short, element.value
     if isinstance(element, model.RelationshipElement):
         for end in (element.first, element.second):
-            if isinstance(end, model.ModelReference):
+            # an Argument's element of a run-time subject is in the subject's Type AAS (draft 10): another AAS, which
+            # modreg's reference.type-element checks
+            if isinstance(end, model.ModelReference) and not end.key[0].value.startswith(TYPE_AAS):
                 yield element.id_short, end
     if isinstance(element, (model.SubmodelElementCollection, model.SubmodelElementList)):
         for child in element.value:

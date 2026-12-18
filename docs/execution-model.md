@@ -439,15 +439,16 @@ Formula    ::= Term ( ( "+" | "-" ) Term )*
 Term       ::= Factor ( ( "*" | "/" ) Factor )*
 Factor     ::= Number | "pi" | Alias | Function | "(" Formula ")" | "-" Factor
 Function   ::= ( "min" | "max" ) "(" Formula ( "," Formula )+ ")"     /* two or more arguments */
+             | "sqrt" "(" Formula ")"                                /* one argument */
 Number     ::= Digit+ ( "." Digit+ )? ( [eE] [+-]? Digit+ )?
 Alias      ::= "$" Digit+                  /* the 0-based index of an item of this formula's Arguments */
 ```
 
-Whitespace between tokens is ignored; `min`, `max` and `pi` are the names of OpenMath's `minmax1#min`, `minmax1#max` and
-`nums1#pi`. The formula must parse [`formula.syntax`], every index in it must be an Argument [`formula.argument`], every Argument must have an
+Whitespace between tokens is ignored; `min`, `max`, `sqrt` and `pi` are the names of OpenMath's `minmax1#min`, `minmax1#max`,
+`arith1#root` (of degree 2) and `nums1#pi`. The formula must parse [`formula.syntax`], every index in it must be an Argument [`formula.argument`], every Argument must have an
 English display name [`formula.argument-name`], and every Argument should be used [`formula.unused`, warning]. The parse is the reading's AST
 (15): `+`, `-`, `*` and `/` binary and left-associative (`a + b + c` is `(a + b) + c`), unary minus `neg`, `min` and `max` of two
-or more, numbers as floats. Numbers are in the unit of the property the term is about (its concept description); literals carry no
+or more, `sqrt` of one, numbers as floats. Numbers are in the unit of the property the term is about (its concept description); literals carry no
 units, and the author converts (`1000 * ContentVolume` for mL to mm³).
 
 **Linearity** is a rule on the parsed formula. It is linear in every index whose Argument is a state variable some effect in the
@@ -457,7 +458,9 @@ or more of them, or a `/` whose divisor reads one); constants and parameters may
 cannot take them over one: a `min` or `max` over a changing state counts as **non-linear** where the condition is watched over
 time (an Invariant, a Process's condition, an Event's condition) [`formula.linear`]. Over constants and parameters it is allowed
 anywhere, and over a changing state where the value is read at one instant (a Pre, a Post, an effect's operand, a Duration, a
-Cost, a goal's condition and metric).
+Cost, a goal's condition and metric). `sqrt` (18 Dec: a distance, `sqrt(($2 - $0) * ($2 - $0) + ($3 - $1) * ($3 - $1))`) is not
+linear: over a state some effect changes it counts as a product of two [`formula.linear`]; over constants, parameters and what no
+effect changes (a place's position, a shuttle's reported pose) it is a number when it is read.
 
 **No readable view** (draft 8). The displayName of the `Formula` Property is `Formula` (5.9); the text with the arguments' names put in
 (draft 7's `2 · Position / Speed`) is not stored. A renderer that wants it substitutes the Arguments' display names itself.
@@ -1077,7 +1080,7 @@ these paths unique across its AASs (a reader of a whole line keys by AAS id and 
   | | `exists`, `forall` | `quant1` | the same |
   | | `when`, `oneOf` | lab `exec-effects` | the same |
   | constraint's `kind` | `always`, `sometime`, `atMostOnce`, `sometimeBefore`, `sometimeAfter`, `within` | lab `exec-temporal` | the same |
-  | formula's key (the parse of the text, 5.5) | `+` `*` `-` `/` `neg` `min` `max` `pi` | none in the AAS: the signs of the text; `min`, `max` and `pi` are the names of `minmax1#min`, `minmax1#max` and `nums1#pi` | the same |
+  | formula's key (the parse of the text, 5.5) | `+` `*` `-` `/` `neg` `min` `max` `sqrt` `pi` | none in the AAS: the signs of the text; `min`, `max`, `sqrt` and `pi` are the names of `minmax1#min`, `minmax1#max`, `arith1#root` and `nums1#pi` | the same |
 
 - **Operands:** `{"number": 2.0}`, `{"boolean": true}`, `{"string": "…"}` (literals) and `{"iri": "lab:InTolerance"}` (a vocabulary individual; **draft 9 keeps this reading**: the meaning is the same, only the AAS form changed from an `xs:anyURI` Property to a ValueReference with an ExternalReference to the IRI, so a reader maps that ExternalReference to `iri` and an `xs:anyURI` Property is `operand.type`);
   `{"fluent": {"subject": ref, "property": IRI}}` (draft 6: a Fluent as the second argument of a relation or effect, not in a
@@ -1094,7 +1097,7 @@ these paths unique across its AASs (a reader of a whole line keys by AAS id and 
   each an operand and none a formula; their display names are not in the reading), with `"meaning": IRI` and `"unit": "…"` where the Formula says what
   its result is (draft 10; its name is not in the reading) with AST `{"number": x}`, `{"pi": true}`, `{"argument": i}` (the index `$i` of the text, an
   index of `arguments`), `{"neg": AST}`, `{"+": [AST, AST]}`, `{"-": [AST, AST]}`, `{"*": [AST, AST]}` and
-  `{"/": [AST, AST]}` of exactly two, left-associative as parsed, `{"min": [AST, ...]}` and `{"max": [AST, ...]}` of two or more,
+  `{"/": [AST, AST]}` of exactly two, left-associative as parsed, `{"min": [AST, ...]}` and `{"max": [AST, ...]}` of two or more, `{"sqrt": [AST]}` of one,
   brackets not in the tree.
 - **Duration:** an operand, or `null` where none is stated (5.7's rule 2 is an evaluator's, not the reader's).
 - **Cost** (draft 2): `"cost": operand`, **absent where none is stated** (the new keys of draft 2 are absent where they do not

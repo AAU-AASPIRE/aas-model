@@ -85,7 +85,7 @@ class Evaluation:
             else:
                 values.append(self.reference(argument.second))
         text = re.sub(r"\$(\d+)", lambda m: f"({float(values[int(m.group(1))])!r})", _child(formula, "Text").value)
-        return float(eval(text, {"__builtins__": {}}, {"min": min, "max": max, "pi": math.pi}))
+        return float(eval(text, {"__builtins__": {}}, {"min": min, "max": max, "sqrt": math.sqrt, "pi": math.pi}))
 
     def operand(self, holder, names=("Value", "ValueReference", "Formula", "Fluent", "Term_01")):
         for name in names:

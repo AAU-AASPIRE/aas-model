@@ -262,7 +262,7 @@ FormulaArguments_t: TypeAlias = FormulaArguments  # a field may share the class'
 
 
 class FormulaText(Property):
-    """The formula: infix text over numbers, ``pi``, + - * /, brackets, ``min(...)``, ``max(...)`` and ``$i``, the i-th (from
+    """The formula: infix text over numbers, ``pi``, + - * /, brackets, ``min(...)``, ``max(...)``, ``sqrt(...)`` and ``$i``, the i-th (from
     0) item of the formula's Arguments."""
     id_short: str = "Text"
     semantic_id: str = EXECUTION_FORMULA_TEXT
@@ -338,7 +338,7 @@ class StateEffect(SubmodelElementCollection):
 
 
 _FORMULA_NAME = re.compile(r"(?<![0-9A-Za-z_.$])[A-Za-z_][A-Za-z0-9_]*")
-FORMULA_RESERVED = frozenset({"pi", "min", "max"})       # the names of nums1#pi, minmax1#min and minmax1#max
+FORMULA_RESERVED = frozenset({"pi", "min", "max", "sqrt"})   # nums1#pi, minmax1#min, minmax1#max, arith1#root
 
 
 def type_element(type_name: str, *path: str, leaf: str = "SubmodelElementCollection") -> ModelReference:

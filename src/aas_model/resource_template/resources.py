@@ -14,7 +14,8 @@ from __future__ import annotations
 
 from typing import Dict, Optional
 
-from aas_pydantic import AAS, Capability
+from aas_pydantic import AAS, Capability, Key, ModelReference
+from aas_pydantic.submodel_templates.capability_description import PropertyProperty
 from pydantic import model_validator
 from aas_pydantic.submodel_templates.hierarchical_structures import HierarchicalStructures
 from aas_pydantic.submodel_templates.nameplate import (
@@ -23,16 +24,18 @@ from aas_pydantic.submodel_templates.nameplate import (
 )
 
 from aas_model.constants import (
-    BASE_URL, CSSX, LAB, MODULE_TYPE, PLANAR_TABLE_TYPE, PRODUCTION_LINE_TYPE, RESOURCE_TYPE, SHUTTLE_ASSET_TYPE, SOFTWARE_TYPE,
+    CAPABILITIES_SUBMODEL_ID, BASE_URL, CSSX, LAB, MODULE_TYPE, PLANAR_TABLE_TYPE, PRODUCTION_LINE_TYPE, RESOURCE_TYPE, SHUTTLE_ASSET_TYPE, SOFTWARE_TYPE,
     SYSTEM_TYPE, NEST_TYPE, TYPE_AAS,
 )
 from aas_model.submodel_templates import Aimc, AimcMappingConfigurations
 from aas_model.submodel_templates.capability_description import (
     AUXILIARY_CAPABILITIES, OFFERED_CAPABILITIES,
     ModuleCapabilityContainer, ModuleCapabilityDescription, ModuleCapabilityRelations, ModuleCapabilitySet, RealizedBySkill,
+    StatedProperty, StatedPropertySet,
 )
 from aas_model.submodel_templates.execution import (
     CarrierSubject, condition, ConditionSet, effect, EffectSet, EndTerms, ExecutionDuration, ExecutionSubject, individual,
+    FormulaOperand, formula_fields, SubjectElement, type_element,
     InvariantTerms, OccupantSubject, PlaceSubject, PreTerms, type_reference,
     RequirementSubject, SelfSubject, Subjects, TermValue, UnitSubject, fluent, OneOfEffects, Outcome, OutcomeCondition,
 )
@@ -707,6 +710,36 @@ def _move_to_place_call():
         "Theta": TermValue(value="0.0", value_type="xs:double")}, uuid=())
 
 
+# How fast a planar shuttle moves (the planar controller's XBOT_SPEED and XBOT_ACCEL, in mm), and what a call takes
+# besides the motion: the PropertySet of its MoveToPosition, which its Duration reads; in the units the vocabulary
+# gives (mm/s, mm/s², s).
+SHUTTLE_MOTION = {"Speed": "500.0", "Acceleration": "2000.0", "CallOverhead": "0.5"}
+
+
+def _move_property(name: str) -> ModelReference:
+    return ModelReference(key=(Key(type_="Submodel", value=CAPABILITIES_SUBMODEL_ID),
+                               *(Key(type_="SubmodelElementCollection", value=v) for v in
+                                 (AUXILIARY_CAPABILITIES, "MoveToPosition", "PropertySet", name)),
+                               Key(type_="Property", value="Value")))
+
+
+# A move takes as long as its distance at the shuttle's speed profile (18 Dec, plan D60): straight from where the shuttle
+# is when the call starts (its reported X and Y) to the target place's absolute pose, at top speed after accelerating
+# and before braking (d / v + v / a, exact for a move longer than v² / a, 125 mm, as every move between stations is),
+# and the call's own time. The scheduler evaluates it per move, from the place the move before it left the shuttle at.
+def _move_duration() -> dict:
+    def subject(i: int, element: Optional[ModelReference], axis: str) -> SubjectElement:
+        place = subject_ref(AUXILIARY_CAPABILITIES, "MoveToPosition", i)
+        return SubjectElement(place, element or place, f"{LAB}Absolute{axis}")
+    shuttle = lambda axis: subject(0, type_element("Shuttle", "Variables", "Knowledge", axis), axis)
+    return formula_fields(FormulaOperand.of(
+        "sqrt((X1 - X0) * (X1 - X0) + (Y1 - Y0) * (Y1 - Y0)) / Speed + Speed / Acceleration + CallOverhead",
+        X0=shuttle("X"), Y0=shuttle("Y"), X1=subject(1, None, "X"), Y1=subject(1, None, "Y"),
+        Speed=_move_property("Speed"), Acceleration=_move_property("Acceleration"),
+        CallOverhead=_move_property("CallOverhead"),
+    ).typed(name="Travel time"))
+
+
 class PlanarShuttle(Shuttle):
     """A mover of a planar table; the instance binds MoveToPosition and its protocol (MQTT, ``mqtt_contract``).
 
@@ -728,6 +761,10 @@ class PlanarShuttle(Shuttle):
                     Capability=Capability(
                         semantic_id=f"{CSSX}#MoveToPosition", supplemental_semantic_ids=[f"{LAB}Transporting"],
                     ),
+                    PropertySet={"PropertySet": StatedPropertySet(PropertyContainer={
+                        name: StatedProperty(PropertyProperty={"Value": PropertyProperty(
+                            value=value, value_type="xs:double", supplemental_semantic_ids=[f"{LAB}{name}"])})
+                        for name, value in SHUTTLE_MOTION.items()})},
                     CapabilityRelations=ModuleCapabilityRelations(
                         Subjects=Subjects(value=[SelfSubject(display_name={"en": "This shuttle"}),
                                                 PlaceSubject(display_name={"en": "Target place"}),
@@ -740,8 +777,8 @@ class PlanarShuttle(Shuttle):
                                                                                  "assign",
                                                                                  subject_ref(AUXILIARY_CAPABILITIES, "MoveToPosition", 1),
                                                                                  description="Shuttle at the target place")})),
-                        # Nominal, until the time series says how long moves take (D11).
-                        Duration=ExecutionDuration(Value=TermValue(value="3.0", value_type="xs:double")),
+                        # From the distance (D60); learned durations replace it (D11).
+                        Duration=ExecutionDuration(**_move_duration()),
                         Call=_move_to_place_call(),
                     ),
                 ),
