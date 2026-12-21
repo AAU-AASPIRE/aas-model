@@ -454,12 +454,12 @@ local function packml_state(value)
     local number = tonumber(value)
     local name = number and PACKML[number] or nil
     if name == nil and type(value) == "string" and value ~= "" then name = capitalised(value) end
-    if name == nil then return json.null end
+    if name == nil then return nil end
     return LAB .. "PackML" .. name
 end
 local function unit_mode(value)
-    if value == nil or value == "" or value == json.null then return LAB .. "ProductionMode" end
-    return LAB .. capitalised(tostring(value)) .. "Mode"
+    if type(value) ~= "string" or value == "" then return LAB .. "ProductionMode" end
+    return LAB .. capitalised(value) .. "Mode"
 end
 """.replace("@LAB@", LAB)
 
