@@ -1517,6 +1517,8 @@ its action with that Session within the span; the DMP's own invocation id stays 
 | `exec_node` | node of the graph (a leaf, and later a composite) | task, node, capability, resource, role | status (`succeeded`, `failed`, `halted`, `skipped`), outcome, error, invocation, the call's status and message |
 | `exec_step` | phase of a leaf's call cycle | task, node, phase | duration; `invoke` with the invocation |
 | `exec_check` | evaluation episode of a condition | task, node, check | result, polls, the query as evaluated, on false the evidence |
+| `exec_solve` | solve of the scheduler | trigger (`start`; later `failure`, `outcome`, `drift`) | status (`optimal`, `feasible`, `infeasible`, `timeout`, `invalid`), objective, makespan_ms, n, units, instances, origin_ns (the wall-clock time of the schedule's time 0), inputs (what it assumed, JSON: each instance's availability, each leaf's role and durations, the outcomes taken at guarded edges, the time limit), conflicts (without a schedule) |
+| `exec_planned` | leaf of a task as scheduled, at its planned start | task, node, capability, role, resource (the instance) | status `planned`, start_ms (from the schedule's time 0), assumed_ms, the **reason** for its start (`after <leaf>`, `after <task> on <instance>`, `<instance> available`, `release`, `timing limit before <leaf>`, `slack`), path, solve_ns; its parent is the solve |
 
 Every point also carries the run's tags: `process` (the Process AAS), `run`, `task_kind`, `controller` (the
 writer), `batch` where the run names one. The fields `span_id`, `parent_id`, `end_ns` and `duration_ms` are on every
@@ -1535,8 +1537,10 @@ evaluated again (an Invariant while the call runs) is recorded when its result c
 - **Never in the way.** Records are written after the store's commit and never delay or fail a node; one that cannot be
   written is a gap in history (plan D25).
 
-The scheduler's records (`exec_solve`, `exec_planned`: its inputs, and per planned span the constraint that fixes its
-start) follow with the scheduler (plan 4.15).
+**The schedule** (draft 19, plan 4.15 step 3). A planned span names its node as the executor's `exec_node` does (the
+leaf's idShort), so plan and run join on (task, node): a node's delay is its start against the planned start, its
+overrun its duration against `assumed_ms`, and the planned span's reason says what held it. Where a task was scheduled
+more than once, the solve that ended last before the node started (`solve_ns`) is the one it ran against.
 
 ## 18. Left open (for later phases)
 
