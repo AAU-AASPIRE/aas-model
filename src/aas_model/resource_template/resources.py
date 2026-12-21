@@ -390,14 +390,16 @@ class CappingStation(AtAProcessingPoint):
 
 class DispensingStation(Station):
     """Fills a unit (the lab's Filling): it needs the unit empty. What the unit ends holding, and how a call is built
-    (the Call), is the instance's, whose Operation it is; the volume is what the unit's product requires."""
+    (the Call), is the instance's, whose Operation it is; the volume is what the unit's product requires. Its offered
+    capability is named Filling, as the lab's filling module (modreg) names the one it derives: the module is a
+    dispensing station and conforms to this type."""
     asset_type: str = f"{MODULE_TYPE}/DispensingStation"
     derived_from: str = f"{TYPE_AAS}DispensingStation"
     capability_description: ModuleCapabilityDescription = OperationalCapabilityDescription(
         id_short="CapabilityDescription",
         CapabilitySet={
             OFFERED_CAPABILITIES: ModuleCapabilitySet(CapabilityContainer={
-                "Dispensing": ModuleCapabilityContainer(
+                "Filling": ModuleCapabilityContainer(
                     Capability=Capability(
                         semantic_id=f"{CSSX}#Dispensing", supplemental_semantic_ids=[f"{LAB}Filling"],
                     ),
@@ -409,7 +411,7 @@ class DispensingStation(Station):
                             OccupantSubject(display_name={"en": "Task served"}),
                         ]),
                         ConditionSet=ConditionSet(Pre=PreTerms(term={"Term_00": condition(
-                            f"{LAB}ContentVolume", subject_ref(OFFERED_CAPABILITIES, "Dispensing", 1), "eq",
+                            f"{LAB}ContentVolume", subject_ref(OFFERED_CAPABILITIES, "Filling", 1), "eq",
                             TermValue(value="0.0", value_type="xs:double"), description="Unit empty")})),
                     ),
                 ),

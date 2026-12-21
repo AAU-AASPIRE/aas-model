@@ -298,7 +298,7 @@
                   "text": "A Container for one capability and all its additional descriptive elements."
                 }
               ],
-              "idShort": "Dispensing",
+              "idShort": "Filling",
               "modelType": "SubmodelElementCollection",
               "qualifiers": [
                 {
@@ -821,7 +821,7 @@
                                           },
                                           {
                                             "type": "SubmodelElementCollection",
-                                            "value": "Dispensing"
+                                            "value": "Filling"
                                           },
                                           {
                                             "type": "SubmodelElementCollection",

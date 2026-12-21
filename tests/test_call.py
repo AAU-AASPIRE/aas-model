@@ -142,7 +142,7 @@ IDS = [f"{n}-{c.id_short}" for n, c, *_ in CALLED]
 def test_the_capabilities_the_behaviour_tree_runs_have_calls():
     named = {(name, container.id_short) for name, container, *_ in CALLED}
     assert {("fillingModule", "Filling"), ("fillingModule", "Occupying"), ("fillingModule", "Releasing"),
-            ("dispensingStation", "Dispensing"), ("dispensingStation", "Occupying"), ("dispensingStation", "Releasing"),
+            ("dispensingStation", "Filling"), ("dispensingStation", "Occupying"), ("dispensingStation", "Releasing"),
             ("stopperingStation", "Occupying"), ("planarShuttle1", "MoveToPosition"),
             ("planarShuttle1", "Occupying")} <= named
 
@@ -184,8 +184,8 @@ def test_filling_classifies_the_weight_against_what_the_product_requires():
 def test_a_station_command_carries_the_task_its_queue_holds():
     named = {(n, c.id_short): (r, s) for n, c, r, o, s in CALLED}
     assert _call(*named["dispensingStation", "Occupying"]) == {"Uuid": TASK}
-    assert _call(*named["dispensingStation", "Dispensing"]) == {"Uuid": TASK, "Volume": 2.0}
-    assert _reply(*named["dispensingStation", "Dispensing"], {"Uuid": "x", "State": "ABORTED"}) == {"ok": False}
+    assert _call(*named["dispensingStation", "Filling"]) == {"Uuid": TASK, "Volume": 2.0}
+    assert _reply(*named["dispensingStation", "Filling"], {"Uuid": "x", "State": "ABORTED"}) == {"ok": False}
 
 
 def test_a_move_goes_to_the_places_pose_for_the_unit_the_shuttle_serves():

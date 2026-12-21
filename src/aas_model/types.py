@@ -135,7 +135,7 @@ def _offered(capability: str) -> str:
 STATIONS = {
     "StopperingStation": (r.StopperingStation, ("Stoppering",)),
     "CappingStation": (r.CappingStation, ("Capping",)),
-    "DispensingStation": (r.DispensingStation, ("Dispensing",)),
+    "DispensingStation": (r.DispensingStation, ("Filling",)),
     "LoadingStation": (r.LoadingStation, ("Loading",)),
     "UnloadingStation": (r.UnloadingStation, ("Unloading", "Scrap")),
     "InspectionStation": (r.InspectionStation, ("Capture",)),

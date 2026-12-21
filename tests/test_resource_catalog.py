@@ -298,7 +298,7 @@ def test_dispensing_type_declares_capability_but_not_vendor_skill_or_weight():
     from aas_model.resource_template.resources import DispensingStation
 
     station = DispensingStation(id_short="GenericDispensing")
-    assert set(station.capability_description.CapabilitySet["OfferedCapabilities"].CapabilityContainer) == {"Dispensing"}
+    assert set(station.capability_description.CapabilitySet["OfferedCapabilities"].CapabilityContainer) == {"Filling"}
     assert station.variables.Measurements is None
     assert "Dispensing" not in station.skills.Skill
     assert _interfaces(station) == {}
@@ -416,7 +416,7 @@ def test_capability_realization_is_explicit_and_not_a_skill_naming_rule():
     resource = RESOURCE_FACTORIES["dispensingStation"]()
     relations = resource.capability_description.CapabilitySet[
         "OfferedCapabilities"
-    ].CapabilityContainer["Dispensing"].CapabilityRelations.CapabilityRealizedBy
+    ].CapabilityContainer["Filling"].CapabilityRelations.CapabilityRealizedBy
     assert relations["RealizedBy_Dispensing"].first.key[-1].value == "Capability"
     # The realizing skill is an element of this AAS: a ModelReference into its Skills.
     assert relations["RealizedBy_Dispensing"].second == skill_ref("Dispensing")
@@ -434,7 +434,7 @@ def test_capability_realization_is_explicit_and_not_a_skill_naming_rule():
 @pytest.mark.parametrize("name, group, capability, skill", [
     ("stopperingStation", "OfferedCapabilities", "Stoppering", "Stoppering"),
     ("cappingStation", "OfferedCapabilities", "Capping", "Capping"),
-    ("dispensingStation", "OfferedCapabilities", "Dispensing", "Dispensing"),
+    ("dispensingStation", "OfferedCapabilities", "Filling", "Dispensing"),
     ("loadingStation", "OfferedCapabilities", "Loading", "Loading"),
     ("unloadingStation", "OfferedCapabilities", "Unloading", "Unloading"),
     ("unloadingStation", "OfferedCapabilities", "Scrap", "Scrap"),

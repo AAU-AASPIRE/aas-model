@@ -123,7 +123,7 @@ def test_module_control_states_what_it_needs_and_changes_in_its_relations():
 def test_dispensing_binds_the_unit_and_the_volume_of_its_operation():
     resource = RESOURCE_FACTORIES["dispensingStation"]()
     relations = resource.capability_description.CapabilitySet["OfferedCapabilities"].CapabilityContainer[
-        "Dispensing"].CapabilityRelations
+        "Filling"].CapabilityRelations
     unit = relations.Subjects.value[1]
     # Draft 10: a run-time subject stands for the Type AAS of its kind; the unit's content is LiquidProduct's.
     assert unit.value.type_ == "ExternalReference" and unit.value.key[0].value == f"{TYPE_AAS}LiquidProduct"
@@ -232,10 +232,10 @@ def test_term_kinds_nest_survive_json_and_are_told_apart_by_semantic_id_in_aas()
 
     resource = RESOURCE_FACTORIES["dispensingStation"]()
     relations = resource.capability_description.CapabilitySet["OfferedCapabilities"].CapabilityContainer[
-        "Dispensing"].CapabilityRelations
+        "Filling"].CapabilityRelations
     relations.ConditionSet, relations.EffectSet = conditions, effects
     built = _capability_description(build_from_model(resource)).get_referable(
-        ["OfferedCapabilities", "Dispensing", "CapabilityRelations"])
+        ["OfferedCapabilities", "Filling", "CapabilityRelations"])
     ids = {path: built.get_referable(path.split("/")).semantic_id.key[0].value for path in (
         "ConditionSet/Pre/Term_00", "ConditionSet/Pre/Term_00/Term_01", "ConditionSet/Pre/Term_01",
         "ConditionSet/Pre/Term_00/Term_00", "ConditionSet/Pre/Term_00/Term_00/Term_00", "ConditionSet/Pre/Term_02/Term_00", "EffectSet/End/Term_00", "EffectSet/End/Term_01",
