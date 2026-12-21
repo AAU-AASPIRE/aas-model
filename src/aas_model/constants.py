@@ -112,6 +112,10 @@ BATCH_ASSET_TYPE = f"{BASE_URL}/Batch"
 SM_BATCH_INFORMATION = f"{BASE_URL}/submodels/BatchInformation/1/0"
 SM_GOAL = f"{BASE_URL}/submodels/Goal/1/0"
 BATCH_PRODUCT_TYPE = f"{BASE_URL}/batch/ProductType/1/0"
+
+# The task AAS (D64 (4), 4.18): work on the line that makes no unit (bringing resources up after a restart, taking one
+# out of production), stated as a goal over resources; planned like a unit's work and run as a task without a unit.
+TASK_ASSET_TYPE = f"{BASE_URL}/Task"
 BATCH_QUANTITY = f"{BASE_URL}/batch/Quantity/1/0"
 GOAL_CONDITION = f"{BASE_URL}/goal/Condition/1/0"
 # Beside the Goal's Condition (draft 2): trajectory constraints over the whole plan (PDDL3), soft goals, a metric.
