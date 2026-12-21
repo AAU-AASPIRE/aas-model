@@ -497,9 +497,12 @@ class LoadingModule(AtAProcessingPoint):
                             "Term_04": condition(f"{LAB}Location", subject_ref(OFFERED_CAPABILITIES, "Loading", 3), "eq",
                                                  coordinate_ref("Process"), description="Shuttle at the processing point"),
                         })),
-                        EffectSet=EffectSet(End=EndTerms(term={"Term_00": effect(
-                            f"{LAB}HeldBy", subject_ref(OFFERED_CAPABILITIES, "Loading", 1), "assign",
-                            subject_ref(OFFERED_CAPABILITIES, "Loading", 3), description="Unit on the shuttle")})),
+                        EffectSet=EffectSet(End=EndTerms(term={
+                            "Term_00": effect(f"{LAB}HeldBy", subject_ref(OFFERED_CAPABILITIES, "Loading", 1), "assign",
+                                              subject_ref(OFFERED_CAPABILITIES, "Loading", 3), description="Unit on the shuttle"),
+                            "Term_01": effect(f"{LAB}Occupancy", subject_ref(OFFERED_CAPABILITIES, "Loading", 3), "increase",
+                                              TermValue(value="1", value_type="xs:double"), description="One more on the shuttle"),
+                        })),
                         Duration=ExecutionDuration(Value=TermValue(value="5.0", value_type="xs:double")),  # nominal, s
                     ),
                 ),
@@ -544,6 +547,8 @@ class UnloadingModule(AtAProcessingPoint):
                         EffectSet=EffectSet(End=EndTerms(term={
                             "Term_00": effect(f"{LAB}HeldBy", subject_ref(OFFERED_CAPABILITIES, "Unloading", 1), "assign",
                                               subject_ref(OFFERED_CAPABILITIES, "Unloading", 3), description="Unit in the nest"),
+                            "Term_02": effect(f"{LAB}Occupancy", subject_ref(OFFERED_CAPABILITIES, "Unloading", 4), "decrease",
+                                              TermValue(value="1", value_type="xs:double"), description="One fewer on the shuttle"),
                             "Term_01": effect(f"{LAB}Delivered", subject_ref(OFFERED_CAPABILITIES, "Unloading", 1), "assign",
                                               TermValue(value="true", value_type="xs:boolean"), description="Unit delivered"),
                         })),
@@ -570,6 +575,8 @@ class UnloadingModule(AtAProcessingPoint):
                         EffectSet=EffectSet(End=EndTerms(term={
                             "Term_00": effect(f"{LAB}HeldBy", subject_ref(OFFERED_CAPABILITIES, "Rejecting", 1), "assign",
                                               subject_ref(OFFERED_CAPABILITIES, "Rejecting", 3), description="Unit in the nest"),
+                            "Term_02": effect(f"{LAB}Occupancy", subject_ref(OFFERED_CAPABILITIES, "Rejecting", 4), "decrease",
+                                              TermValue(value="1", value_type="xs:double"), description="One fewer on the shuttle"),
                             "Term_01": effect(f"{LAB}Rejected", subject_ref(OFFERED_CAPABILITIES, "Rejecting", 1), "assign",
                                               TermValue(value="true", value_type="xs:boolean"), description="Unit rejected"),
                         })),

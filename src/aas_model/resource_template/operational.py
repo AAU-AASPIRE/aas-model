@@ -64,7 +64,8 @@ from aas_model.submodel_templates.skills import (
 )
 from aas_model.submodel_templates.variables import LogGroup, StateGroup, Variables
 from aas_model.submodel_templates.execution import (
-    CarrierSubject, condition, ConditionSet, effect, EffectSet, EndTerms, ExecutionDuration, Not, PreTerms,
+    CarrierSubject, condition, ConditionSet, effect, EffectSet, EndTerms, ExecutionDuration, individual, Not, Or, PreTerms,
+    StateRelation,
     OccupantSubject, SelfSubject, Subjects, TermValue, UnitSubject,
 )
 from aas_model.resource_template.calls import packml_call
@@ -154,6 +155,26 @@ class OperationalVariables(Variables):
 
 # ── Capabilities: what Occupy and Release need and change ───────────────────
 
+def ready_for_production(this) -> dict:
+    """What a production task's Occupying needs of the device ``this`` (a subject reference), D64: it is ready (PackML Idle
+    or Execute, observed; a restarted device waits in Stopped or Aborted until the line has reset and started it) and in
+    Production (a resource in Maintenance serves maintenance tasks only)."""
+    return {
+        "Ready": Or(description="Ready: PackML Idle or Execute", term={
+            "Term_00": condition(f"{LAB}PackMLState", this, "eq", individual(f"{LAB}PackMLIdle"), description="Idle"),
+            "Term_01": condition(f"{LAB}PackMLState", this, "eq", individual(f"{LAB}PackMLExecute"), description="Execute"),
+        }),
+        "Production": condition(f"{LAB}UnitMode", this, "eq", individual(f"{LAB}ProductionMode"),
+                                description="In Production"),
+    }
+
+
+def empty(this) -> StateRelation:
+    """A carrier holds no unit (D64): its Occupancy, kept by the effects that put a unit on it and take it off, is zero.
+    So a shuttle that kept a unit after a failure is never claimed for production again until the unit is off it."""
+    return condition(f"{LAB}Occupancy", this, "eq", TermValue(value="0", value_type="xs:double"), description="Holds no unit")
+
+
 class ModuleControlCapabilities(ModuleCapabilitySet):
     """Occupying (Occupy) and Releasing (Release) of a processing station: it starts serving the task whose unit a shuttle
     brings, and stops. No custody moves: the unit stays on the shuttle from its loading to its unloading, the station
@@ -181,6 +202,8 @@ class ModuleControlCapabilities(ModuleCapabilitySet):
                     "Term_00": condition(f"{LAB}HeldBy", subject_ref(MODULE_CONTROL, "Occupying", 2), "eq",
                                          subject_ref(MODULE_CONTROL, "Occupying", 1),
                                          description="Unit on the shuttle"),
+                    **dict(zip(("Term_01", "Term_02"),
+                               ready_for_production(subject_ref(MODULE_CONTROL, "Occupying", 0)).values())),
                 })),
                 EffectSet=EffectSet(End=EndTerms(term={
                     "Term_00": effect(f"{LAB}OccupiedBy", subject_ref(MODULE_CONTROL, "Occupying", 0), "assign",
@@ -219,11 +242,13 @@ class ModuleControlCapabilities(ModuleCapabilitySet):
     }
 
 
-def occupying_without_handover(this: str) -> ModuleCapabilityContainer:
+def occupying_without_handover(this: str, carrier: bool = False) -> ModuleCapabilityContainer:
     """Occupying (Occupy) with no unit at hand: the device starts serving the task, the unit staying where it is. A
     shuttle's (the unit is put on it later), a robot cell's (the loading station's, the unit in a nest; the unloading
-    station's, the unit on the shuttle it unloads). End: it serves the task."""
+    station's, the unit on the shuttle it unloads). Pre: the device is ready and in Production, a ``carrier`` also empty
+    (D64). End: it serves the task."""
     at = lambda i: subject_ref(MODULE_CONTROL, "Occupying", i)                                       # noqa: E731
+    pre = list(ready_for_production(at(0)).values()) + ([empty(at(0))] if carrier else [])
     return ModuleCapabilityContainer(
         Capability=Capability(supplemental_semantic_ids=[f"{LAB}Occupying"]),
         CapabilityRelations=ModuleCapabilityRelations(
@@ -232,6 +257,7 @@ def occupying_without_handover(this: str) -> ModuleCapabilityContainer:
             )},
             Subjects=Subjects(value=[SelfSubject(display_name={"en": this}),
                                      OccupantSubject(display_name={"en": "Task served"})]),
+            ConditionSet=ConditionSet(Pre=PreTerms(term={f"Term_{i:02d}": t for i, t in enumerate(pre)})),
             EffectSet=EffectSet(End=EndTerms(term={
                 "Term_00": effect(f"{LAB}OccupiedBy", at(0), "assign", at(1), description="Serves the task"),
             })),
@@ -277,7 +303,7 @@ class CarrierControlCapabilities(ModuleCapabilitySet):
     the unit: the shuttle is released once the unit is off it. Who the shuttle serves
     (OccupiedBy, observed: the head of its queue) is the task its moves are made for (D50)."""
     CapabilityContainer: Dict[str, ModuleCapabilityContainer] = {
-        "Occupying": occupying_without_handover("This shuttle"),
+        "Occupying": occupying_without_handover("This shuttle", carrier=True),
         "Releasing": releasing_without_handover("This shuttle", "Unit released"),
     }
 

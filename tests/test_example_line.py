@@ -751,6 +751,10 @@ def test_a_shuttle_brings_a_vial_the_module_takes_it_and_fills_it():
     module = _submodel(store, MODULE, "CapabilityDescription")
     move = _submodel(store, shuttle.id, "CapabilityDescription").get_referable(["AuxiliaryCapabilities", "MoveToPosition"])
     state = {(vial, f"{LAB}HeldBy"): shuttle.id, (vial, f"{LAB}ContentVolume"): 0.0, **state_initial}
+    for device in (shuttle.id, MODULE):                   # ready and in Production (D64); the shuttle counted empty, as the
+        state[(device, f"{LAB}PackMLState")] = f"{LAB}PackMLExecute"      # example has no Loading put the vial on it
+        state[(device, f"{LAB}UnitMode")] = f"{LAB}ProductionMode"
+    state[(shuttle.id, f"{LAB}Occupancy")] = 0.0
     line = _Ground(store, state)
 
     # Each call's Grounding: who the capability's subjects are, in their order (fixed ones as the model states them).
@@ -790,7 +794,14 @@ def test_a_shuttle_brings_a_vial_the_module_takes_it_and_fills_it():
     for identifiable in build_from_model(station):
         store.add(identifiable)
     unloading = _submodel(store, station.id, "CapabilityDescription")
-    line.apply(unloading.get_referable(["ModuleControl", "Occupying"]), [station.id, task])
+    occupy = unloading.get_referable(["ModuleControl", "Occupying"])
+    with pytest.raises(AssertionError, match="Ready: PackML Idle or Execute"):     # it reports nothing yet (D64)
+        line.apply(occupy, [station.id, task])
+    state[(station.id, f"{LAB}PackMLState")] = f"{LAB}PackMLIdle"
+    with pytest.raises(AssertionError, match="In Production"):
+        line.apply(occupy, [station.id, task])
+    state[(station.id, f"{LAB}UnitMode")] = f"{LAB}ProductionMode"
+    line.apply(occupy, [station.id, task])
     assert state[(vial, f"{LAB}HeldBy")] == shuttle.id and state[(station.id, f"{LAB}OccupiedBy")] == task
     with pytest.raises(AssertionError, match="Unit no longer held here"):
         line.apply(released, [shuttle.id, vial, task])                      # occupying the station took nothing off
@@ -807,8 +818,10 @@ def test_a_shuttle_brings_a_vial_the_module_takes_it_and_fills_it():
     with pytest.raises(AssertionError, match="A delivery nest"):             # the station's nests, by purpose (D57)
         line.apply(unload, [station.id, vial, task, nest.id, shuttle.id])
     state[(nest.id, f"{LAB}NestPurpose")] = f"{LAB}Delivery"                  # asserted, the nest's Initial
+    state[(shuttle.id, f"{LAB}Occupancy")] = 1.0                               # as a Loading would have left it
     line.apply(unload, [station.id, vial, task, nest.id, shuttle.id])
     assert state[(vial, f"{LAB}HeldBy")] == nest.id                          # in the delivery nest
+    assert state[(shuttle.id, f"{LAB}Occupancy")] == 0                        # the shuttle empty again (D64)
     assert state[(vial, f"{LAB}Delivered")] is True
     line.apply(unloading.get_referable(["ModuleControl", "Releasing"]), [station.id, vial, task])
     line.apply(released, [shuttle.id, vial, task])
