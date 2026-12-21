@@ -26,7 +26,7 @@ def test_the_order_asks_for_order_lines_on_a_line_by_a_date_and_names_no_nests()
     (shell,) = doc["assetAdministrationShells"]
     assert shell["id"] == AAS_ID and shell["assetInformation"]["assetType"] == ORDER_ASSET_TYPE
     subs = {sm["idShort"]: sm for sm in doc["submodels"]}
-    assert set(subs) == {"OrderInformation", "OrderStatus", "ControlRecipe"}
+    assert set(subs) == {"OrderInformation", "OrderStatus", "ControlRecipe", "Variables"}   # Variables: its trace
     info = subs["OrderInformation"]
     assert info["semanticId"]["keys"][0]["value"] == SM_ORDER_INFORMATION
     i = _by_name(info["submodelElements"])
@@ -41,7 +41,7 @@ def test_the_order_asks_for_order_lines_on_a_line_by_a_date_and_names_no_nests()
     assert "Process" not in fields                          # none pinned: the order manager plans one (D56 (1))
     sampling = {e["idShort"]: e["value"] for e in fields["Sampling"]["value"]}
     assert sampling == {"Kind": "Every", "Every": "3", "Offset": "0"}                  # the order's sampling (D56 (3))
-    every = [e for sm in doc["submodels"] for e in _walk(sm["submodelElements"])]
+    every = [e for sm in doc["submodels"] if sm["idShort"] != "Variables" for e in _walk(sm["submodelElements"])]
     assert all(e["semanticId"]["keys"][0]["value"].startswith(ORDER) for e in every)
 
 
@@ -117,3 +117,36 @@ def test_every_optional_element_of_the_order_takes_a_value():
                            History=t.OrderHistory(value=[t.HistoryEntry(Note=t.HistoryNote(value="n"))]))
     assert status.History.value[0].Note.value == "n" and status.Reasons is not None
     assert status.Outcome.value == "Fulfilled" and status.Progress.Rejected.value == "1"
+
+
+def test_an_order_declares_the_execution_trace_it_collects():
+    """Variables/Log on the Order AAS (plan 4.15): a series per record kind of spec 17.10, its rows in the bucket
+    execution, selected by the order's own id; the columns that differ per row are RecordTags."""
+    from aas_model.id_injector import inject_ids
+    from aas_model.order_instances.vial_2ml_order import vial_2ml_order
+    from aas_model.submodel_templates.execution_trace import SERIES
+    from aas_model.submodel_templates.time_series import RecordField, RecordTag
+
+    order = vial_2ml_order()
+    inject_ids(order)
+    log = order.variables.Log.value
+    assert list(log) == list(SERIES)
+    measurements = {name: s.Segments.LinkedSegment["Live"].InfluxDb2Target.Measurement.value for name, s in log.items()}
+    assert measurements == {"Tasks": "exec_task", "Nodes": "exec_node", "Steps": "exec_step", "Checks": "exec_check",
+                            "Solves": "exec_solve", "Planned": "exec_planned"}
+    for series in log.values():
+        target = series.Segments.LinkedSegment["Live"].InfluxDb2Target
+        assert target.Bucket.value == "execution"
+        assert target.Tags.tag["batch"].value == order.id
+    nodes = log["Nodes"].Metadata.Record.field
+    assert isinstance(nodes["task"], RecordTag) and isinstance(nodes["node"], RecordTag)
+    assert isinstance(nodes["span_id"], RecordField) and isinstance(nodes["outcome"], RecordField)
+
+
+def test_a_tag_value_may_be_an_iri_but_not_break_a_flux_string():
+    import pytest
+    from aas_model.submodel_templates.time_series import Tag
+
+    assert Tag(id_short="batch", value="https://smartproductionlab.aau.dk/aas/Order0032").value.endswith("Order0032")
+    with pytest.raises(ValueError):
+        Tag(id_short="batch", value='a" or "b')

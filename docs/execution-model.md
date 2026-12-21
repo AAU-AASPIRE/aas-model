@@ -1543,6 +1543,15 @@ join ignores): a node's delay is its start against the planned start, its
 overrun its duration against `assumed_ms`, and the planned span's reason says what held it. Where a task was scheduled
 more than once, the solve that ended last before the node started (`solve_ns`) is the one it ran against.
 
+**Where an order's records go** (draft 20, plan 4.15). The Order AAS declares the trace it collects as a resource declares
+the calls it logs: `Variables/Log` holds one TimeSeries SMC per measurement above (`Tasks`, `Nodes`, `Steps`, `Checks`,
+`Solves`, `Planned`; aas-model's `execution_trace`). Its Record is the row: the tags as **RecordTags** (columns kept as
+InfluxDB tags, a value per row), the rest as fields. Its LinkedSegment's `InfluxDb2Target` says where the rows go: the
+Bucket (`execution` by default), the Measurement, and the fixed tag `batch` (the order's AAS id). The executor reads it
+from the Order AAS when it starts the order and writes accordingly; the InfluxDB origin and its token stay the executor's
+configuration. A run without an Order AAS, or an order that declares no Log, is recorded where the executor's
+configuration says. The columns are this section's, the same for every order: an executor reads only where to write.
+
 ## 18. Left open (for later phases)
 
 | Question | What remains | Needed by |
