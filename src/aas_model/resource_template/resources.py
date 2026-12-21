@@ -51,6 +51,7 @@ from aas_model.submodel_templates.coordinates import (
 from aas_model.submodel_templates.variables import MeasurementsGroup, Variables
 from aas_model.resource_template.operational import (
     CarrierControlCapabilities, ModuleControlCapabilities, OperationalCapabilityDescription, occupying_without_handover,
+    PlanarCarrierControlCapabilities,
     releasing_without_handover,
 )
 from aas_model.submodel_templates.capability_description import MODULE_CONTROL_CAPABILITIES as MODULE_CONTROL
@@ -743,7 +744,7 @@ class PlanarShuttle(Shuttle):
     capability_description: ModuleCapabilityDescription = OperationalCapabilityDescription(
         id_short="CapabilityDescription",
         CapabilitySet={
-            MODULE_CONTROL: CarrierControlCapabilities(id_short=MODULE_CONTROL),
+            MODULE_CONTROL: PlanarCarrierControlCapabilities(id_short=MODULE_CONTROL),
             AUXILIARY_CAPABILITIES: ModuleCapabilitySet(CapabilityContainer={
                 "MoveToPosition": ModuleCapabilityContainer(
                     Capability=Capability(

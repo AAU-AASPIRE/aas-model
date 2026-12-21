@@ -5,7 +5,8 @@ The controller offers the table and every xbot as a module of its own, in its na
 ``urn:aau:smartproductionlab:planar`` (index 2 on its server)::
 
   /Objects/<Module>/Occupation      Occupy(Session), Release(Session) -> Accepted, ErrorID; Occupied, OccupiedBy
-  /Objects/<Module>/Module          Reset, Start, Stop, Abort, Clear (Session) -> Accepted, ErrorID; State, ErrorID
+  /Objects/<Module>/Module          Reset, Start, Stop, Abort, Clear (Session), ChangeMode (Session, Mode)
+                                    -> Accepted, ErrorID; State, UnitMode, ErrorID
   /Objects/<Module>/Skills/<Skill>  Start(Session, <parameters>) -> Accepted, ErrorID; State, ErrorID, Parameters, Results
   /Objects/<Module>/Equipment/Xbot  a shuttle's pose: X, Y (mm), Rz (deg), XbotState
 
@@ -27,7 +28,7 @@ from aas_pydantic.submodel_templates.asset_interfaces_mapping_configuration impo
 
 from aas_model.json_schema_aid import datapoint_from_schema
 from aas_model.resource_template.operational import (
-    INVOKE_ONLY_SKILLS, LOGGED_SKILLS, PACKML_LUA, OperationalOpcuaSkills, OperationalVariables,
+    INVOKE_ONLY_SKILLS, LOGGED_SKILLS, MODULE_COMMANDS, PACKML_LUA, CommandedOpcuaSkills, CommandedVariables,
 )
 from aas_model.resource_template.references import (
     OPCUA_INTERFACE, action_member_ref, affordance_ref, operation_variable_ref, series_segment_ref, state_variable_ref,
@@ -44,8 +45,13 @@ from aas_model.submodel_templates.aid.bindings.opcua import OpcuaInteractionMeta
 PLANAR_CONTROLLER = "opc.tcp://host.docker.internal:4842/"
 NAMESPACE_INDEX = 2
 
-# The module's command each PackML skill is: Occupy and Release the occupation's, Halt the module's Stop.
-COMMANDS = {"Occupy": "Occupation/Occupy", "Release": "Occupation/Release", "Halt": "Module/Stop"}
+# The module's command each PackML skill is: Occupy and Release the occupation's, Halt the module's Stop; the commands
+# of D64 the module's Clear, Reset and Start, and its ChangeMode with the mode each one sends (1 Production, 2 Maintenance).
+COMMANDS = {"Occupy": "Occupation/Occupy", "Release": "Occupation/Release", "Halt": "Module/Stop",
+            "Clear": "Module/Clear", "Reset": "Module/Reset", "Start": "Module/Start",
+            "ToMaintenance": "Module/ChangeMode", "ToProduction": "Module/ChangeMode"}
+MODES = {"ToMaintenance": 2, "ToProduction": 1}
+MODE = {"type": "integer", "title": "Mode", "description": "The PackML unit mode: 1 Production, 2 Maintenance"}
 
 SESSION = {"type": "string", "title": "Session", "description": "The occupation's session: the task's IRI (D50)"}
 ANSWER = {"type": "object", "properties": {
@@ -146,7 +152,7 @@ def mappings(extra: list[AimcMappingConfiguration] = ()) -> Aimc:
         AimcMappingConfiguration(
             id_short="StationState", DefaultPollingInterval="0.0",
             Sources=[SourcesItem(SourceId=name, Source=affordance_ref(OPCUA_INTERFACE, "properties", name))
-                     for name in ("State", "OccupiedBy")],
+                     for name in ("State", "OccupiedBy", "UnitMode")],
             Sinks=[SinksItem(SinkId="Live", Sink=series_segment_ref("State", "Station")),
                    *[SinksItem(SinkId=name, Sink=state_variable_ref(name))
                      for name in ("OccupiedBy", "PackMLState", "UnitMode")]],
@@ -162,14 +168,15 @@ def mappings(extra: list[AimcMappingConfiguration] = ()) -> Aimc:
             id_short=name, DefaultPollingInterval="0.0",
             Sources=[SourcesItem(SourceId="Uuid", Source=operation_variable_ref(name, "Uuid"))],
             Sinks=[SinksItem(SinkId=name, Sink=action_member_ref(OPCUA_INTERFACE, name, "input"))],
-            Transformation=f"function aimc_main(sources) return {{ {name} = {{ Session = sources.Uuid }} }} end",
+            Transformation=f"function aimc_main(sources) return {{ {name} = {{ Session = sources.Uuid"
+                           f"{f', Mode = {MODES[name]}' if name in MODES else ''} }} }} end",
             ResponseSources=[DmpResponseSource(SourceId="Reply",
                                                Source=action_member_ref(OPCUA_INTERFACE, name, "output"))],
             ResponseTransformation=REPLY,
             ResponseSinks=[DmpResponseSink(SinkId="Uuid", Sink=operation_variable_ref(name, "Uuid")),
                            DmpResponseSink(SinkId="State", Sink=operation_variable_ref(name, "State")),
                            DmpResponseSink(SinkId="Log", Sink=series_segment_ref("Log", name))],
-        ) for name in LOGGED_SKILLS],
+        ) for name in (*LOGGED_SKILLS, *MODULE_COMMANDS)],
         *extra,
     ]))
 
@@ -180,16 +187,19 @@ def planar_contract(module: str, title: str, actions: dict | None = None, proper
     its PackML commands and state, and ``actions``, ``properties`` and their ``extra`` mappings beside them."""
     return {
         "asset_interfaces_description": interface(module, title, {
-            **{name: method(module, node, f"{name} ({node})") for name, node in COMMANDS.items()},
+            **{name: method(module, node, f"{name} ({node})", {"Mode": MODE} if name in MODES else None)
+               for name, node in COMMANDS.items()},
             **(actions or {}),
         }, {
             "State": variable(module, "Module/State", "State", "PackML state: 2 Stopped, 4 Idle, 6 Execute, ...",
                               "integer"),
+            "UnitMode": variable(module, "Module/UnitMode", "UnitMode", "PackML unit mode: 1 Production, 2 Maintenance, "
+                                 "3 Manual", "integer"),
             "OccupiedBy": variable(module, "Occupation/OccupiedBy", "OccupiedBy",
                                    "The session of the occupant (its task's IRI, D50), empty when free", "string"),
             **(properties or {}),
         }),
-        "skills": OperationalOpcuaSkills(id_short="Skills"),
+        "skills": CommandedOpcuaSkills(id_short="Skills"),
         "asset_interfaces_mapping_configuration": mappings(list(extra)),
-        "variables": OperationalVariables(),
+        "variables": CommandedVariables(),
     }

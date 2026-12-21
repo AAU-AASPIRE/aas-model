@@ -62,7 +62,11 @@ def _references(element):
 def test_every_operational_device_has_module_control_realized_by_its_packml_skills(name):
     resource = FACTORIES[name]()
     containers = resource.capability_description.CapabilitySet[MODULE_CONTROL].CapabilityContainer
-    assert set(containers) == {"Occupying", "Releasing"}
+    commands = {"Clearing", "Resetting", "Starting", "ToMaintenance", "ToProduction"} if "Shuttle" in name else set()
+    assert set(containers) == {"Occupying", "Releasing"} | commands       # a planar shuttle's commands too (D64)
+    for command in commands:
+        (realized,) = containers[command].CapabilityRelations.CapabilityRealizedBy.values()
+        assert realized.second.key[-1].value in resource.skills.Skill
     assert containers["Occupying"].Capability.supplemental_semantic_ids == [f"{LAB}Occupying"]
     assert containers["Releasing"].Capability.supplemental_semantic_ids == [f"{LAB}Releasing"]
     skills = resource.skills.Skill

@@ -37,7 +37,7 @@ instance picks them for the protocol its asset speaks, all four at once with
 constructed model; the contracts are made anew per call.
 """
 
-from typing import Dict
+from typing import ClassVar, Dict
 
 from aas_pydantic import Capability, Property
 from aas_model.submodel_templates.capability_description import (
@@ -130,6 +130,7 @@ class OperationalVariables(Variables):
     The series are added unless authored, not class defaults: a class default is recorded in the AAS, and the
     resource restored from JSON holds a plain Variables without it."""
     id_short: AasIdString = "Variables"
+    logged: ClassVar[tuple] = LOGGED_SKILLS
 
     @model_validator(mode="after")
     def _series_follow_from_the_station(self):
@@ -149,8 +150,9 @@ class OperationalVariables(Variables):
                 Segments=TimeSeriesSegments(LinkedSegment={
                     "Live": DmpLinkedSegment(InfluxDb2Target=InfluxDb2Target(Measurement=f"operation_{name.lower()}")),
                 }),
-            ) for name in LOGGED_SKILLS})
+            ) for name in self.logged})
         return self
+
 
 
 # ── Capabilities: what Occupy and Release need and change ───────────────────
@@ -316,6 +318,76 @@ class CarrierControlCapabilities(ModuleCapabilitySet):
     }
 
 
+# The PackML commands as capabilities (D64 (4), (5); vocabulary 0.29): skill -> (capability, its meaning, the states it is
+# taken in, the state or mode it leads to). Each is called with the task it is planned for as its session, and changes
+# the device's state or mode only (observed: the tree waits until the device reports it), never a unit.
+WAITING_STATES = ("Stopped", "Idle", "Aborted")
+MODULE_COMMANDS = {
+    "Clear": ("Clearing", "Clearing", ("Aborted",), ("PackMLState", "PackMLStopped")),
+    "Reset": ("Resetting", "Resetting", ("Stopped",), ("PackMLState", "PackMLIdle")),
+    "Start": ("Starting", "Starting", ("Idle",), ("PackMLState", "PackMLExecute")),
+    "ToMaintenance": ("ToMaintenance", "ToMaintenance", WAITING_STATES, ("UnitMode", "MaintenanceMode")),
+    "ToProduction": ("ToProduction", "ToProduction", WAITING_STATES, ("UnitMode", "ProductionMode")),
+}
+
+
+class CommandedVariables(OperationalVariables):
+    """A device's Variables whose PackML commands (``MODULE_COMMANDS``) are skills too: their calls logged as well."""
+    logged: ClassVar[tuple] = (*LOGGED_SKILLS, *MODULE_COMMANDS)
+
+def module_command(skill: str, this: str = "This device", carrier: bool = False) -> ModuleCapabilityContainer:
+    """The capability of the PackML command ``skill`` (``MODULE_COMMANDS``). Pre: the device in a state that takes it
+    (PackML's own condition, which the device enforces; the model mirrors it so a plan never sends one it refuses), and,
+    for a ``carrier``'s Reset, empty (the readiness condition of D64 (4): a shuttle comes back into production only
+    without a unit on it). End: the state or mode it leads to."""
+    name, meaning, states, (prop, value) = MODULE_COMMANDS[skill]
+    at = lambda i: subject_ref(MODULE_CONTROL, name, i)                                             # noqa: E731
+    taken = [condition(f"{LAB}PackMLState", at(0), "eq", individual(f"{LAB}PackML{s}"), description=s) for s in states]
+    pre = [taken[0] if len(taken) == 1 else Or(description=f"In {', '.join(states)}",
+                                               term={f"Term_{i:02d}": t for i, t in enumerate(taken)})]
+    if carrier and skill == "Reset":
+        pre.append(empty(at(0)))
+    return ModuleCapabilityContainer(
+        Capability=Capability(supplemental_semantic_ids=[f"{LAB}{meaning}"]),
+        CapabilityRelations=ModuleCapabilityRelations(
+            CapabilityRealizedBy={f"RealizedBy_{skill}": RealizedBySkill(
+                first=capability_ref(MODULE_CONTROL, name), second=skill_ref(skill))},
+            Subjects=Subjects(value=[SelfSubject(display_name={"en": this}),
+                                     OccupantSubject(display_name={"en": "Task it is done for"})]),
+            ConditionSet=ConditionSet(Pre=PreTerms(term={f"Term_{i:02d}": t for i, t in enumerate(pre)})),
+            EffectSet=EffectSet(End=EndTerms(term={
+                "Term_00": effect(f"{LAB}{prop}", at(0), "assign", individual(f"{LAB}{value}"),
+                                  description=value.removeprefix("PackML")),
+            })),
+            Duration=ExecutionDuration(Value=TermValue(value="2.0", value_type="xs:double")),   # nominal, s
+            Call=packml_call(skill, {"Uuid": at(1)}, uuid=()),
+        ),
+    )
+
+
+def module_command_capabilities(this: str = "This device", carrier: bool = False) -> Dict[str, ModuleCapabilityContainer]:
+    """Every PackML command's capability, by capability name."""
+    return {MODULE_COMMANDS[s][0]: module_command(s, this, carrier) for s in MODULE_COMMANDS}
+
+
+def module_command_skills(interface: str) -> Dict[str, ModuleSkill]:
+    """The PackML commands' skills on ``interface``: each returns the command's Uuid with its State."""
+    return {name: command_skill(name, MODULE_CONTROL_SKILL, affordance_ref(interface, "actions", name), SkillOperation(
+        in_output_variable=[Property(id_short="Uuid", description="The UUID of the command")],
+        output_variable=[Property(id_short="State", description="The state of the command being executed")],
+    )) for name in MODULE_COMMANDS}
+
+
+class PlanarCarrierControlCapabilities(ModuleCapabilitySet):
+    """A planar shuttle's module control: a carrier's Occupying and Releasing, and its PackML commands (D64): the
+    controller gives every shuttle a state machine and a unit mode of its own."""
+    CapabilityContainer: Dict[str, ModuleCapabilityContainer] = {
+        "Occupying": occupying_without_handover("This shuttle", carrier=True),
+        "Releasing": releasing_without_handover("This shuttle", "Unit released"),
+        **module_command_capabilities("This shuttle", carrier=True),
+    }
+
+
 class OperationalCapabilityDescription(ModuleCapabilityDescription):
     """An operational device's capabilities: its own, and the module control every one of them has.
 
@@ -354,6 +426,11 @@ class OperationalMqttSkills(ModuleSkills):
 class OperationalOpcuaSkills(ModuleSkills):
     """The Skills of a station with the PackML contract over OPC UA: Halt, Occupy and Release."""
     Skill: Dict[str, ModuleSkill] = _packml_skills(OPCUA_INTERFACE)
+
+
+class CommandedOpcuaSkills(ModuleSkills):
+    """Halt, Occupy and Release, and the PackML commands (``MODULE_COMMANDS``), over OPC UA (D64)."""
+    Skill: Dict[str, ModuleSkill] = {**_packml_skills(OPCUA_INTERFACE), **module_command_skills(OPCUA_INTERFACE)}
 
 
 # ── Asset interfaces ─────────────────────────────────────────────────────────
@@ -491,7 +568,10 @@ local function packml_state(value)
     if name == nil then return nil end
     return LAB .. "PackML" .. name
 end
+local MODES = { [1] = "Production", [2] = "Maintenance", [3] = "Manual" }
 local function unit_mode(value)
+    local number = tonumber(value)
+    if number then return LAB .. (MODES[number] or "Production") .. "Mode" end
     if type(value) ~= "string" or value == "" then return LAB .. "ProductionMode" end
     return LAB .. capitalised(value) .. "Mode"
 end
