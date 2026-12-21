@@ -723,8 +723,8 @@ Argument's value with no arithmetic: `minimize total-time`). An Argument (or the
 An Argument that is none of these (an unknown external reference, a preference that is not in this Goal) is an error
 [`metric.unknown`]. A goal with Preferences and **no Metric** is read as *minimize the total number of violations* (the sum of the violation counts of its
 preferences: an implicit metric, which a reader makes and the reading does not write, 15). A preference no Argument refers to adds nothing where a Metric
-exists. The units of `total-time` and `total-cost` are not reconciled: the author's formula weighs them, and weighs the violations: the open-time example
-minimizes `Time + 10 * Cost + 100 * Violations`.
+exists. The units of `total-time` and `total-cost` are not reconciled: the author's formula weighs them, and weighs the violations, for example
+`Time + 10 * Cost + 100 * Violations`.
 
 ### 8.4 The goal a product's steps give (draft 15, plan D49)
 

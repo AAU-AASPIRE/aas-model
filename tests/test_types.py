@@ -13,7 +13,6 @@ from aas_model import build_from_model
 from aas_model.batch_instances import BATCH_FACTORIES
 from aas_model.order_instances import ORDER_FACTORIES
 from aas_model.conformance import conformance, derived_from, mandatory
-from aas_model.open_time_instances import OPEN_TIME_FACTORIES
 from aas_model.product_instances import PRODUCT_FACTORIES
 from aas_model.resource_instances import RESOURCE_FACTORIES
 from aas_model.resource_instances.modules import MODULE_FACTORIES
@@ -66,8 +65,7 @@ def test_what_module_control_and_a_shuttles_mount_make_mandatory(types):
     assert {"Variables/Knowledge/InnerBottomHeight", "Variables/Knowledge/HeldBy"} <= set(mandatory(types["LiquidProduct"]))
 
 
-EXAMPLES = {**MODULE_FACTORIES, **PRODUCT_FACTORIES, **BATCH_FACTORIES, **ORDER_FACTORIES, **OPEN_TIME_FACTORIES,
-            **RESOURCE_FACTORIES}
+EXAMPLES = {**MODULE_FACTORIES, **PRODUCT_FACTORIES, **BATCH_FACTORIES, **ORDER_FACTORIES, **RESOURCE_FACTORIES}
 
 
 @pytest.mark.parametrize("name", sorted(EXAMPLES))

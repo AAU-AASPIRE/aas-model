@@ -12,7 +12,7 @@ from __future__ import annotations
 from aas_pydantic import Key, ModelReference
 
 from aas_model.constants import BASE_URL
-from aas_model.open_time_instances import _required
+from aas_model.required_capability import required_capability
 from aas_model.process_template import Process
 from aas_model.submodel_templates.process import process_information as pi, validation as v
 from aas_model.submodel_templates.process_structure import (
@@ -65,7 +65,7 @@ def shell(aas_id: str) -> ModelReference:
 
 def leaf(meaning: str, **kwargs) -> GraphProcess:
     """A process that requires the capability ``meaning`` (a class of the lab's vocabulary)."""
-    return GraphProcess(RequiredCapability=NodeRequiredCapability(Capability=_required(meaning).Capability), **kwargs)
+    return GraphProcess(RequiredCapability=NodeRequiredCapability(Capability=required_capability(meaning).Capability), **kwargs)
 
 
 def _edge(first: str, second: str, outcome: str = "", submodel_id: str = PROCESS_STRUCTURE_SUBMODEL_ID):
