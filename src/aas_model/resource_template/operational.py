@@ -64,7 +64,8 @@ from aas_model.submodel_templates.skills import (
 )
 from aas_model.submodel_templates.variables import LogGroup, StateGroup, Variables
 from aas_model.submodel_templates.execution import (
-    CarrierSubject, condition, ConditionSet, effect, EffectSet, EndTerms, ExecutionDuration, individual, Not, Or, PreTerms,
+    CarrierSubject, condition, ConditionSet, effect, EffectSet, EndTerms, ExecutionDuration, ExecutionSubject, individual,
+    Not, Or, PreTerms, type_reference,
     StateRelation,
     OccupantSubject, SelfSubject, Subjects, TermValue, UnitSubject,
 )
@@ -335,11 +336,18 @@ class CommandedVariables(OperationalVariables):
     """A device's Variables whose PackML commands (``MODULE_COMMANDS``) are skills too: their calls logged as well."""
     logged: ClassVar[tuple] = (*LOGGED_SKILLS, *MODULE_COMMANDS)
 
-def module_command(skill: str, this: str = "This device", carrier: bool = False) -> ModuleCapabilityContainer:
+# What a part's Reset and Start need of the system it is part of (``parent``), as planar-controller enforces it for a
+# shuttle on its table: its Reset the table Idle or in Execute, its Start the table in Execute.
+PARENT_STATES = {"Reset": ("Idle", "Execute"), "Start": ("Execute",)}
+
+
+def module_command(skill: str, this: str = "This device", carrier: bool = False,
+                   parent: str | None = None) -> ModuleCapabilityContainer:
     """The capability of the PackML command ``skill`` (``MODULE_COMMANDS``). Pre: the device in a state that takes it
     (PackML's own condition, which the device enforces; the model mirrors it so a plan never sends one it refuses), and,
     for a ``carrier``'s Reset, empty (the readiness condition of D64 (4): a shuttle comes back into production only
-    without a unit on it). End: the state or mode it leads to."""
+    without a unit on it). ``parent``: the type of the system the device is part of (``PlanarTable``), a run-time subject
+    whose state a Reset or Start needs (``PARENT_STATES``). End: the state or mode it leads to."""
     name, meaning, states, (prop, value) = MODULE_COMMANDS[skill]
     at = lambda i: subject_ref(MODULE_CONTROL, name, i)                                             # noqa: E731
     taken = [condition(f"{LAB}PackMLState", at(0), "eq", individual(f"{LAB}PackML{s}"), description=s) for s in states]
@@ -347,13 +355,19 @@ def module_command(skill: str, this: str = "This device", carrier: bool = False)
                                                term={f"Term_{i:02d}": t for i, t in enumerate(taken)})]
     if carrier and skill == "Reset":
         pre.append(empty(at(0)))
+    subjects = [SelfSubject(display_name={"en": this}), OccupantSubject(display_name={"en": "Task it is done for"})]
+    if parent and skill in PARENT_STATES:
+        subjects.append(ExecutionSubject(display_name={"en": "The system it is part of"}, value=type_reference(parent)))
+        up = [condition(f"{LAB}PackMLState", at(2), "eq", individual(f"{LAB}PackML{s}"), description=f"System {s}")
+              for s in PARENT_STATES[skill]]
+        pre.append(up[0] if len(up) == 1 else Or(description=f"System in {' or '.join(PARENT_STATES[skill])}",
+                                                 term={f"Term_{i:02d}": t for i, t in enumerate(up)}))
     return ModuleCapabilityContainer(
         Capability=Capability(supplemental_semantic_ids=[f"{LAB}{meaning}"]),
         CapabilityRelations=ModuleCapabilityRelations(
             CapabilityRealizedBy={f"RealizedBy_{skill}": RealizedBySkill(
                 first=capability_ref(MODULE_CONTROL, name), second=skill_ref(skill))},
-            Subjects=Subjects(value=[SelfSubject(display_name={"en": this}),
-                                     OccupantSubject(display_name={"en": "Task it is done for"})]),
+            Subjects=Subjects(value=subjects),
             ConditionSet=ConditionSet(Pre=PreTerms(term={f"Term_{i:02d}": t for i, t in enumerate(pre)})),
             EffectSet=EffectSet(End=EndTerms(term={
                 "Term_00": effect(f"{LAB}{prop}", at(0), "assign", individual(f"{LAB}{value}"),
@@ -365,9 +379,10 @@ def module_command(skill: str, this: str = "This device", carrier: bool = False)
     )
 
 
-def module_command_capabilities(this: str = "This device", carrier: bool = False) -> Dict[str, ModuleCapabilityContainer]:
+def module_command_capabilities(this: str = "This device", carrier: bool = False,
+                                parent: str | None = None) -> Dict[str, ModuleCapabilityContainer]:
     """Every PackML command's capability, by capability name."""
-    return {MODULE_COMMANDS[s][0]: module_command(s, this, carrier) for s in MODULE_COMMANDS}
+    return {MODULE_COMMANDS[s][0]: module_command(s, this, carrier, parent) for s in MODULE_COMMANDS}
 
 
 def module_command_skills(interface: str) -> Dict[str, ModuleSkill]:
@@ -384,7 +399,7 @@ class PlanarCarrierControlCapabilities(ModuleCapabilitySet):
     CapabilityContainer: Dict[str, ModuleCapabilityContainer] = {
         "Occupying": occupying_without_handover("This shuttle", carrier=True),
         "Releasing": releasing_without_handover("This shuttle", "Unit released"),
-        **module_command_capabilities("This shuttle", carrier=True),
+        **module_command_capabilities("This shuttle", carrier=True, parent="PlanarTable"),
     }
 
 
