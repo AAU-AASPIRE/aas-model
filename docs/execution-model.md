@@ -1,5 +1,10 @@
 # The execution model: specification
 
+> **Draft 19, 21 Dec 2026**: **Occupying and Releasing never move a unit** (17.4, plan D61). They only let a task use a
+> resource, at every station; custody changes only in the capabilities that work on the unit. The loading station's
+> Loading takes the unit from its supply nest onto the shuttle, the unloading station's Unloading and Scrap take it off the
+> shuttle into a nest; their Occupying no longer does. So the shuttle is released after Unloading or Scrap, no longer while they run.
+
 > **Draft 18, 15 Dec 2026** makes the process graph **flat** (section 17, plan D54): the ProcessStructure 2.0 is no longer
 > an IDTA Hierarchical Structures submodel but holds `Roles`, `Processes` (every one a leaf), `Precedes` (a
 > RelationshipElement where unguarded, an AnnotatedRelationshipElement with an Outcome of first's capability or a
@@ -1332,9 +1337,11 @@ the comparison of levels (section 10) leaves it out. Capacity is 1: a resource s
 **Occupying and Releasing are processes.** Because of the implied term, a plan holds an Occupying of every resource the
 unit runs a skill on, and a Releasing after its last use, and the graph keeps them as processes bound to that resource, ordered by
 the Precedes the plan's causal links give. Nothing in the graph pairs an Occupying with its Releasing or asks that the
-resources a unit holds nest: a hand-over overlaps, as the plan has it. A station whose Occupying takes custody of the unit
-(`HeldBy(unit)` set to it) is occupied before the shuttle that brought the unit is released, and the shuttle's Releasing,
-which needs `HeldBy(unit) ≠ shuttle` (4.14 step 4), may run while the station works.
+resources a unit holds nest: a hand-over overlaps, as the plan has it. **Occupying and Releasing never move a unit** (draft
+19, plan D61): they only let a task use a resource, and custody (`HeldBy`) changes only in the capabilities that work on the
+unit, as a robot cell's Loading, Unloading or Scrap. So the station that takes a unit off a shuttle is occupied before the
+shuttle is released, and the shuttle's Releasing, which needs `HeldBy(unit) ≠ shuttle` (4.14 step 4), waits for the
+station's work that takes the unit off.
 
 - **Running an Occupying.** It waits until the store shows `OccupiedBy(r)` unknown, nothing or the occupant, then runs its
   call cycle; refused with `NotPermitted` (another took it between the query and the call), it waits and tries again. The
@@ -1394,28 +1401,28 @@ Processes  a  OccupyShuttle      Occupying                        role Shuttle
            d  Filling            Filling                          role FillingModule (Refines Vial2mL's Filling step)
            e  ReleaseModule      Releasing                        role FillingModule
            f  MoveToUnloading    MoveToPosition (to unloading)    role Shuttle
-           g  OccupyUnloading    Occupying                        role UnloadingStation (takes custody)
+           g  OccupyUnloading    Occupying                        role UnloadingStation
            h  Unloading          Unloading                        role UnloadingStation (the unit leaves the line)
            i  ReleaseUnloading   Releasing                        role UnloadingStation
            j  MoveToRejection    MoveToPosition (to rejection)    role Shuttle
-           k  OccupyRejection    Occupying                        role RejectionStation (takes custody)
+           k  OccupyRejection    Occupying                        role RejectionStation
            l  Rejecting          Rejecting                        role RejectionStation
            m  ReleaseRejection   Releasing                        role RejectionStation
            n  ReleaseShuttle     Releasing                        role Shuttle
 Precedes   a → b · b → d · c → d · d → e
-           d → f  Outcome InTolerance · f → g · g → h · h → i · g → n
-           d → j  Outcome OutOfTolerance · j → k · k → l · l → m · k → n
+           d → f  Outcome InTolerance · f → g · g → h · h → i · h → n
+           d → j  Outcome OutOfTolerance · j → k · k → l · l → m · l → n
 ```
 
 The module is occupied while the shuttle moves (c has no predecessor) and released right after Filling; it never holds the
 vial, which stays `HeldBy` the shuttle (section 14). The guards sit on the edges out of Filling. The shuttle is released
-once a station has taken the vial (g → n, k → n): its Releasing needs `HeldBy(unit) ≠ shuttle`, which the station's
-Occupying makes true, so it overlaps Unloading instead of waiting for it.
+once a station has taken the vial off it (h → n, l → n): its Releasing needs `HeldBy(unit) ≠ shuttle`, which Unloading or
+Rejecting makes true. Occupying a station moves nothing (17.4), so the shuttle is held until the vial is off it.
 
 - **In tolerance.** a takes the shuttle the unit was admitted on (it holds the vial); b moves it while c waits until the
   store shows the module free and occupies it. d runs Filling; its End shows `FillResult = lab:InTolerance`: d → f is
-  true, d → j false, and e releases the module. j is skipped, so are k, l and m, and k → n is false. f, g, h and i run (g
-  enters the unloading station's queue and takes the vial); g → n is true, so n runs: one true edge into it is enough
+  true, d → j false, and e releases the module. j is skipped, so are k, l and m, and l → n is false. f, g, h and i run (g
+  enters the unloading station's queue, h takes the vial off the shuttle); h → n is true, so n runs: one true edge into it is enough
   (17.2). Every process has ended and the goal holds.
 - **Out of tolerance.** The same to d; then j, k, l, m and n run, and f, g, h and i are skipped.
 - **Filling fails** (its Call returns ErrorID ≠ 0). The unit fails; the executor releases the module (occupied by the

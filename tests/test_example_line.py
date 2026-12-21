@@ -780,9 +780,9 @@ def test_a_shuttle_brings_a_vial_the_module_takes_it_and_fills_it():
     goal = _submodel(store, BATCH, "Goal")
     assert line.holds(goal, [vial]) and not line.holds(goal, ["urn:uuid:00000000-0000-4000-8000-000000000018"])
 
-    # The shuttle lets the vial go only once it no longer holds it (plan D43, D45): the unloading station's robot, the
-    # only one that takes a unit off, takes it at the station's processing point (its Occupying: custody to the station) and into a nest mounted there (Unloading: custody to the nest, D51 (2)),
-    # and is released with no shuttle to hand it back to; then the shuttle is free.
+    # The shuttle lets the vial go only once it no longer holds it (plan D43, D45): the unloading station's Unloading takes
+    # it off at the station's processing point and into a nest mounted there (custody from the shuttle to the nest, D51
+    # (2)). Occupying the station moves nothing (as at every station): the vial stays on the shuttle until Unloading.
     released = _submodel(store, shuttle.id, "CapabilityDescription").get_referable(["ModuleControl", "Releasing"])
     with pytest.raises(AssertionError, match="Unit no longer held here"):
         line.apply(released, [shuttle.id, vial, task])                      # the vial is still on it
@@ -790,22 +790,24 @@ def test_a_shuttle_brings_a_vial_the_module_takes_it_and_fills_it():
     for identifiable in build_from_model(station):
         store.add(identifiable)
     unloading = _submodel(store, station.id, "CapabilityDescription")
-    occupying = unloading.get_referable(["ModuleControl", "Occupying"])
+    line.apply(unloading.get_referable(["ModuleControl", "Occupying"]), [station.id, task])
+    assert state[(vial, f"{LAB}HeldBy")] == shuttle.id and state[(station.id, f"{LAB}OccupiedBy")] == task
+    with pytest.raises(AssertionError, match="Unit no longer held here"):
+        line.apply(released, [shuttle.id, vial, task])                      # occupying the station took nothing off
+    from aas_model.resource_instances.nests import good_nest
+    nest = good_nest()
+    state[(nest.id, f"{LAB}MountedAt")] = station.id                         # asserted, the nest's Initial
+    unload = unloading.get_referable(["OfferedCapabilities", "Unloading"])
     with pytest.raises(AssertionError, match="Shuttle at the processing point"):
-        line.apply(occupying, [station.id, shuttle.id, vial, task])          # its robot reaches only its point
+        line.apply(unload, [station.id, vial, task, nest.id, shuttle.id])    # its robot reaches only its point
     point = _reference_key(ModelReference(key=(Key(type_="Submodel", value=f"{station.id}/submodels/Variables"),
                                                *(Key(type_="SubmodelElementCollection", value=v)
                                                  for v in ("Measurements", "Coordinates", "Process")))))
     line.apply(move, [shuttle.id, point, task])                             # the shuttle drives the vial there
-    line.apply(occupying, [station.id, shuttle.id, vial, task])
-    assert state[(vial, f"{LAB}HeldBy")] == station.id and state[(station.id, f"{LAB}OccupiedBy")] == task
-    from aas_model.resource_instances.nests import good_nest
-    nest = good_nest()
-    state[(nest.id, f"{LAB}MountedAt")] = station.id                         # asserted, the nest's Initial
     with pytest.raises(AssertionError, match="A delivery nest"):             # the station's nests, by purpose (D57)
-        line.apply(unloading.get_referable(["OfferedCapabilities", "Unloading"]), [station.id, vial, task, nest.id])
+        line.apply(unload, [station.id, vial, task, nest.id, shuttle.id])
     state[(nest.id, f"{LAB}NestPurpose")] = f"{LAB}Delivery"                  # asserted, the nest's Initial
-    line.apply(unloading.get_referable(["OfferedCapabilities", "Unloading"]), [station.id, vial, task, nest.id])
+    line.apply(unload, [station.id, vial, task, nest.id, shuttle.id])
     assert state[(vial, f"{LAB}HeldBy")] == nest.id                          # in the delivery nest
     assert state[(vial, f"{LAB}Delivered")] is True
     line.apply(unloading.get_referable(["ModuleControl", "Releasing"]), [station.id, vial, task])

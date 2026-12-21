@@ -2,7 +2,7 @@
 
 On a shuttle (the role Shuttle, any planar shuttle: the one the unit was admitted on, else the first free; D53), to the filling module (occupied
 while the shuttle moves, released after Filling), then by Filling's outcome to unloading or to rejection; the shuttle is
-released once a station has taken the vial. Occupying and Releasing are leaves like any other (section 17.4). Rejecting
+released once a station has taken the vial off it (Unloading or Rejecting; Occupying moves nothing). Occupying and Releasing are leaves like any other (section 17.4). Rejecting
 stands for any reaction to a vial out of tolerance; the example line has no such station yet, so its leaves name an AAS
 that does not exist.
 """
@@ -54,9 +54,9 @@ LEAVES = {
 ORDER = [("OccupyShuttle", "MoveToModule"), ("MoveToModule", "Filling"), ("OccupyModule", "Filling"),
          ("Filling", "ReleaseModule"), ("Filling", "MoveToUnloading", "InTolerance"),
          ("MoveToUnloading", "OccupyUnloading"), ("OccupyUnloading", "Unloading"), ("Unloading", "ReleaseUnloading"),
-         ("OccupyUnloading", "ReleaseShuttle"), ("Filling", "MoveToRejection", "OutOfTolerance"),
+         ("Unloading", "ReleaseShuttle"), ("Filling", "MoveToRejection", "OutOfTolerance"),
          ("MoveToRejection", "OccupyRejection"), ("OccupyRejection", "Rejecting"), ("Rejecting", "ReleaseRejection"),
-         ("OccupyRejection", "ReleaseShuttle")]
+         ("Rejecting", "ReleaseShuttle")]
 
 
 def shell(aas_id: str) -> ModelReference:

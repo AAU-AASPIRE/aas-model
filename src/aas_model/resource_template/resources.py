@@ -50,7 +50,8 @@ from aas_model.submodel_templates.coordinates import (
 )
 from aas_model.submodel_templates.variables import MeasurementsGroup, Variables
 from aas_model.resource_template.operational import (
-    CarrierControlCapabilities, ModuleControlCapabilities, OperationalCapabilityDescription, releasing_without_handover,
+    CarrierControlCapabilities, ModuleControlCapabilities, OperationalCapabilityDescription, occupying_without_handover,
+    releasing_without_handover,
 )
 from aas_model.submodel_templates.capability_description import MODULE_CONTROL_CAPABILITIES as MODULE_CONTROL
 from aas_model.resource_template.references import (
@@ -437,71 +438,20 @@ def _nest_for(capability: str, nest: int, purpose: str, text: str, capability_se
                      description=text)
 
 
-def _occupying_from_a_nest() -> ModuleCapabilityContainer:
-    """The loading station's Occupying (Occupy): it starts serving the task and takes the unit from a nest mounted here.
-    Subjects: the station, the unit, the task, the nest."""
-    at = lambda i: subject_ref(MODULE_CONTROL, "Occupying", i)                                       # noqa: E731
-    return ModuleCapabilityContainer(
-        Capability=Capability(supplemental_semantic_ids=[f"{LAB}Occupying"]),
-        CapabilityRelations=ModuleCapabilityRelations(
-            CapabilityRealizedBy={"RealizedBy_Occupy": RealizedBySkill(
-                first=capability_ref(MODULE_CONTROL, "Occupying"), second=skill_ref("Occupy"))},
-            Subjects=Subjects(value=[SelfSubject(display_name={"en": "This station"}),
-                                     UnitSubject(display_name={"en": "Unit received"}),
-                                     OccupantSubject(display_name={"en": "Task served"}),
-                                     nest_subject("Nest it is taken from")]),
-            ConditionSet=ConditionSet(Pre=PreTerms(term={
-                "Term_00": condition(f"{LAB}HeldBy", at(1), "eq", at(3), description="Unit in the nest"),
-                "Term_01": _mounted_here("Occupying", 3, MODULE_CONTROL),
-                "Term_02": _nest_for("Occupying", 3, "Supply", "A supply nest", MODULE_CONTROL)})),
-            EffectSet=EffectSet(End=EndTerms(term={
-                "Term_00": effect(f"{LAB}HeldBy", at(1), "assign", at(0), description="Unit held here"),
-                "Term_01": effect(f"{LAB}OccupiedBy", at(0), "assign", at(2), description="Serves the task")})),
-            Duration=ExecutionDuration(Value=TermValue(value="2.0", value_type="xs:double")),   # nominal, s
-            Call=packml_call("Occupy", {"Uuid": at(2)}, uuid=()),
-        ),
-    )
-
-
-def _occupying_off_a_shuttle() -> ModuleCapabilityContainer:
-    """The unloading station's Occupying (Occupy): it starts serving the task and its robot takes the unit off the shuttle
-    at its processing point (custody to the station). Subjects as a station's Occupying: the station, the shuttle, the
-    unit, the task."""
-    at = lambda i: subject_ref(MODULE_CONTROL, "Occupying", i)                                       # noqa: E731
-    there = at_the_point("Occupying", 2, 1, MODULE_CONTROL)
-    return ModuleCapabilityContainer(
-        Capability=Capability(supplemental_semantic_ids=[f"{LAB}Occupying"]),
-        CapabilityRelations=ModuleCapabilityRelations(
-            CapabilityRealizedBy={"RealizedBy_Occupy": RealizedBySkill(
-                first=capability_ref(MODULE_CONTROL, "Occupying"), second=skill_ref("Occupy"))},
-            Subjects=Subjects(value=[SelfSubject(display_name={"en": "This station"}),
-                                     CarrierSubject(display_name={"en": "Delivering shuttle"}),
-                                     UnitSubject(display_name={"en": "Unit received"}),
-                                     OccupantSubject(display_name={"en": "Task served"})]),
-            ConditionSet=ConditionSet(Pre=PreTerms(term={"Term_00": there["unit"], "Term_01": there["point"]})),
-            EffectSet=EffectSet(End=EndTerms(term={
-                "Term_00": effect(f"{LAB}HeldBy", at(2), "assign", at(0), description="Unit held here"),
-                "Term_01": effect(f"{LAB}OccupiedBy", at(0), "assign", at(3), description="Serves the task")})),
-            Duration=ExecutionDuration(Value=TermValue(value="2.0", value_type="xs:double")),   # nominal, s
-            Call=packml_call("Occupy", {"Uuid": at(3)}, uuid=()),
-        ),
-    )
-
-
 class LoadingStation(AtAProcessingPoint):
-    """Where a unit enters the line (the lab's robot cell, its skills PickFromTray and PlaceOnShuttle), as every station
-    works on a unit: its Occupying takes the unit, from a nest mounted here (custody to the station; its Occupy queues the
-    shuttle to the station, as every station's does), Loading puts it on the shuttle the task occupies, standing at its
-    processing point (custody to the shuttle, until the unloading station's robot takes it off), and its Releasing hands nothing back: it needs only that the unit has left (plan D51 (2)). Loading is
-    auxiliary (vocabulary 0.22): the planner inserts it where a step needs the unit on a shuttle. The Call is the
-    instance's, whose Operation it is."""
+    """Where a unit enters the line (the lab's robot cell, its skills PickFromTray and PlaceOnShuttle). Its Occupying and
+    Releasing only let a task use it, as every station's (nothing happens physically; its Occupy queues the shuttle to the
+    station, as every station's does). Loading takes the unit from a nest mounted here and puts it on the shuttle the task
+    occupies, standing at its processing point (custody from the nest to the shuttle, until the unloading station's
+    Unloading or Scrap takes it off; plan D51 (2)). Loading is auxiliary (vocabulary 0.22): the planner inserts it where a
+    step needs the unit on a shuttle. The Call is the instance's, whose Operation it is."""
     asset_type: str = f"{MODULE_TYPE}/LoadingStation"
     derived_from: str = f"{TYPE_AAS}LoadingStation"
     capability_description: ModuleCapabilityDescription = OperationalCapabilityDescription(
         id_short="CapabilityDescription",
         CapabilitySet={
             MODULE_CONTROL: ModuleControlCapabilities(id_short=MODULE_CONTROL, CapabilityContainer={
-                "Occupying": _occupying_from_a_nest(),
+                "Occupying": occupying_without_handover("This station"),
                 "Releasing": releasing_without_handover("This station", "Unit released"),
             }),
             OFFERED_CAPABILITIES: ModuleCapabilitySet(CapabilityContainer={
@@ -511,14 +461,17 @@ class LoadingStation(AtAProcessingPoint):
                         Subjects=Subjects(value=[SelfSubject(display_name={"en": "This station"}),
                                                  UnitSubject(display_name={"en": "Unit loaded"}),
                                                  OccupantSubject(display_name={"en": "Task served"}),
-                                                 CarrierSubject(display_name={"en": "Receiving shuttle"})]),
+                                                 CarrierSubject(display_name={"en": "Receiving shuttle"}),
+                                                 nest_subject("Nest it is taken from")]),
                         ConditionSet=ConditionSet(Pre=PreTerms(term={
                             "Term_00": condition(f"{LAB}HeldBy", subject_ref(OFFERED_CAPABILITIES, "Loading", 1), "eq",
-                                                 subject_ref(OFFERED_CAPABILITIES, "Loading", 0), description="Unit held here"),
-                            "Term_01": condition(f"{LAB}OccupiedBy", subject_ref(OFFERED_CAPABILITIES, "Loading", 3), "eq",
+                                                 subject_ref(OFFERED_CAPABILITIES, "Loading", 4), description="Unit in the nest"),
+                            "Term_01": _mounted_here("Loading", 4),
+                            "Term_02": _nest_for("Loading", 4, "Supply", "A supply nest"),
+                            "Term_03": condition(f"{LAB}OccupiedBy", subject_ref(OFFERED_CAPABILITIES, "Loading", 3), "eq",
                                                  subject_ref(OFFERED_CAPABILITIES, "Loading", 2),
                                                  description="The shuttle serves the task"),
-                            "Term_02": condition(f"{LAB}Location", subject_ref(OFFERED_CAPABILITIES, "Loading", 3), "eq",
+                            "Term_04": condition(f"{LAB}Location", subject_ref(OFFERED_CAPABILITIES, "Loading", 3), "eq",
                                                  coordinate_ref("Process"), description="Shuttle at the processing point"),
                         })),
                         EffectSet=EffectSet(End=EndTerms(term={"Term_00": effect(
@@ -533,21 +486,20 @@ class LoadingStation(AtAProcessingPoint):
 
 
 class UnloadingStation(AtAProcessingPoint):
-    """Where a unit leaves the line (the lab's robot cell, its skills PickFromShuttle and PlaceInTray): its Occupying takes
-    the unit off the shuttle at its processing point (custody moves to the station: a robot cell, the only kind that
-    takes a unit off), Unloading puts it into a nest mounted here
-    (custody to the nest, plan D51 (2)), and its Releasing needs no shuttle to hand it back to. So a unit's plan ends
-    here, and the shuttle can be released once the station's Occupying has taken the unit, while it unloads (plan D46).
-    Unloading puts a finished unit into a delivery nest and marks it delivered (lab:Delivered), Scrap a rejected one into a
-    rejection nest: the station's own nests, by their purpose (plan D57), so no order names them. The Call is the
-    instance's, whose Operation it is."""
+    """Where a unit leaves the line (the lab's robot cell, its skills PickFromShuttle and PlaceInTray). Its Occupying and
+    Releasing only let a task use it, as every station's (nothing happens physically). Unloading takes a finished unit
+    off the shuttle standing at its processing point and puts it into a delivery nest mounted here, marking it delivered
+    (lab:Delivered); Scrap does so with a rejected one, into a rejection nest (custody from the shuttle to the nest, plan
+    D51 (2)). The nests are the station's own, by their purpose (plan D57), so no order names them. So a unit's plan ends
+    here, and the shuttle is released once Unloading or Scrap has taken the unit off it. The Call is the instance's,
+    whose Operation it is."""
     asset_type: str = f"{MODULE_TYPE}/UnloadingStation"
     derived_from: str = f"{TYPE_AAS}UnloadingStation"
     capability_description: ModuleCapabilityDescription = OperationalCapabilityDescription(
         id_short="CapabilityDescription",
         CapabilitySet={
             MODULE_CONTROL: ModuleControlCapabilities(id_short=MODULE_CONTROL, CapabilityContainer={
-                "Occupying": _occupying_off_a_shuttle(),
+                "Occupying": occupying_without_handover("This station"),
                 "Releasing": releasing_without_handover("This device", "Unit released"),
             }),
             OFFERED_CAPABILITIES: ModuleCapabilitySet(CapabilityContainer={
@@ -559,12 +511,13 @@ class UnloadingStation(AtAProcessingPoint):
                         Subjects=Subjects(value=[SelfSubject(display_name={"en": "This station"}),
                                                  UnitSubject(display_name={"en": "Unit unloaded"}),
                                                  OccupantSubject(display_name={"en": "Task served"}),
-                                                 nest_subject("Nest it is put into")]),
+                                                 nest_subject("Nest it is put into"),
+                                                 CarrierSubject(display_name={"en": "Delivering shuttle"})]),
                         ConditionSet=ConditionSet(Pre=PreTerms(term={
-                            "Term_00": condition(f"{LAB}HeldBy", subject_ref(OFFERED_CAPABILITIES, "Unloading", 1), "eq",
-                                                 subject_ref(OFFERED_CAPABILITIES, "Unloading", 0), description="Unit held here"),
-                            "Term_01": _mounted_here("Unloading", 3),
-                            "Term_02": _nest_for("Unloading", 3, "Delivery", "A delivery nest")})),
+                            "Term_00": at_the_point("Unloading", 1, 4)["unit"],
+                            "Term_01": at_the_point("Unloading", 1, 4)["point"],
+                            "Term_02": _mounted_here("Unloading", 3),
+                            "Term_03": _nest_for("Unloading", 3, "Delivery", "A delivery nest")})),
                         EffectSet=EffectSet(End=EndTerms(term={
                             "Term_00": effect(f"{LAB}HeldBy", subject_ref(OFFERED_CAPABILITIES, "Unloading", 1), "assign",
                                               subject_ref(OFFERED_CAPABILITIES, "Unloading", 3), description="Unit in the nest"),
@@ -583,12 +536,13 @@ class UnloadingStation(AtAProcessingPoint):
                         Subjects=Subjects(value=[SelfSubject(display_name={"en": "This station"}),
                                                  UnitSubject(display_name={"en": "Unit rejected"}),
                                                  OccupantSubject(display_name={"en": "Task served"}),
-                                                 nest_subject("Nest it is put into")]),
+                                                 nest_subject("Nest it is put into"),
+                                                 CarrierSubject(display_name={"en": "Delivering shuttle"})]),
                         ConditionSet=ConditionSet(Pre=PreTerms(term={
-                            "Term_00": condition(f"{LAB}HeldBy", subject_ref(OFFERED_CAPABILITIES, "Scrap", 1), "eq",
-                                                 subject_ref(OFFERED_CAPABILITIES, "Scrap", 0), description="Unit held here"),
-                            "Term_01": _mounted_here("Scrap", 3),
-                            "Term_02": _nest_for("Scrap", 3, "Rejection", "A rejection nest"),
+                            "Term_00": at_the_point("Scrap", 1, 4)["unit"],
+                            "Term_01": at_the_point("Scrap", 1, 4)["point"],
+                            "Term_02": _mounted_here("Scrap", 3),
+                            "Term_03": _nest_for("Scrap", 3, "Rejection", "A rejection nest"),
                         })),
                         EffectSet=EffectSet(End=EndTerms(term={
                             "Term_00": effect(f"{LAB}HeldBy", subject_ref(OFFERED_CAPABILITIES, "Scrap", 1), "assign",
