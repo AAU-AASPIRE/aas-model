@@ -287,7 +287,7 @@ def test_every_capability_the_tree_runs_has_a_call_and_the_skill_is_the_devices_
             continue
         assert _has(container, "CapabilityRelations/Call"), container.id_short
         translated.add(skill.id_short)
-    assert translated == {"Dispensing", "Occupy", "Release"} and primitives == {"MoveAxis", "Dispense", "Weigh"}
+    assert translated == {"Filling", "Occupy", "Release"} and primitives == {"MoveAxis", "Dispense", "Weigh"}
 
 
 def _state_sinks(store, aas: str) -> dict:

@@ -49,12 +49,12 @@ def test_a_variable_is_marked_optional_by_its_qualifier():
 
 def test_collection_and_list_variables_export_with_their_optional_marks():
     resource = RESOURCE_FACTORIES["dispensingStation"]()
-    operation = resource.skills.Skill["Dispensing"].Start.SkillOperation["Start"]
+    operation = resource.skills.Skill["Filling"].Start.SkillOperation["Start"]
     operation.output_variable = [*operation.output_variable, Result(id_short="Result"),
                                  SubmodelElementList(id_short="Samples", type_value_list_element="Property",
                                                      value_type_list_element="xs:int", qualifiers=[OptionalVariable()])]
     skills = _exported_skills(resource)
-    outputs = {v["value"]["idShort"]: v["value"] for v in _operation(skills, "Dispensing")["outputVariables"]}
+    outputs = {v["value"]["idShort"]: v["value"] for v in _operation(skills, "Filling")["outputVariables"]}
     assert outputs["Result"]["modelType"] == "SubmodelElementCollection"
     assert outputs["Samples"]["modelType"] == "SubmodelElementList"
     members = {m["idShort"]: m for m in outputs["Result"]["value"]}
@@ -64,9 +64,9 @@ def test_collection_and_list_variables_export_with_their_optional_marks():
 
 def test_operation_aimc_uses_explicit_input_and_output_variable_references():
     resource = RESOURCE_FACTORIES["dispensingStation"]()
-    operation = resource.skills.Skill["Dispensing"].Start.SkillOperation["Start"]
+    operation = resource.skills.Skill["Filling"].Start.SkillOperation["Start"]
     mapping = next(mc for mc in resource.asset_interfaces_mapping_configuration
-                   .MappingConfigurations.value if mc.id_short == "Dispensing")
+                   .MappingConfigurations.value if mc.id_short == "Filling")
 
     source_ids = [source.SourceId.value for source in mapping.Sources.value]
     declared_inputs = {variable.id_short for variable in (*operation.input_variable, *operation.in_output_variable)}

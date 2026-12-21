@@ -4,7 +4,7 @@ their Operations.
 The classes of ARSO's Skills are generated (``submodel_templates.arso.skills``). Declared here is what they leave
 open: ``ModuleSkill``, a skill under a class name of its own (an element is read back as the class its dump names), and
 ``command_skill``, a skill of one command (Start) that a device carries out on one action of its interface: a station's
-PackML commands (Occupy, Release, Halt) and its process skill (Loading, Dispensing, ...).
+PackML commands (Occupy, Release, Halt) and its process skill (Loading, Filling, ...).
 
 A command's Operation is delegated to the DMP (its ``invocationDelegation`` qualifier, filled in when the AAS is built,
 ``invocation_authoring``); its variables are what the device's action takes and answers. Its ``InterfaceReference``

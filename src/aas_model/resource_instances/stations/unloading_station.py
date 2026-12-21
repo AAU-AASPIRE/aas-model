@@ -53,7 +53,7 @@ def unloading_station() -> UnloadingStation:
         "interface_mqtt"
     ].InteractionMetadata.actions.property_name
     mappings = resource.asset_interfaces_mapping_configuration.MappingConfigurations.value
-    for name in ("Unloading", "Scrap"):
+    for name in ("Unloading", "Rejecting"):
         input_url = f"{SCHEMA_BASE}/command.schema.json"
         output_url = f"{SCHEMA_BASE}/commandResponse.schema.json"
         mqtt_actions[name] = MqttAction(
@@ -94,7 +94,7 @@ def unloading_station() -> UnloadingStation:
             container.CapabilityRelations = ModuleCapabilityRelations()
         container.CapabilityRelations.CapabilityRealizedBy[f"RealizedBy_{name}"] = RealizedBySkill(
             id_short=f"RealizedBy_{name}", first=capability_ref(OFFERED_CAPABILITIES, name), second=skill_ref(name))
-        if name in ("Unloading", "Scrap"):
+        if name in ("Unloading", "Rejecting"):
             # The command carries the Session: the task the station serves, whose unit it takes out of the line (D50).
             container.CapabilityRelations.Call = packml_call(name, {"Uuid": subject_ref(OFFERED_CAPABILITIES, name, 2)},
                                                              uuid=())

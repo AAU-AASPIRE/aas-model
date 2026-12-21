@@ -4817,7 +4817,7 @@
                   "text": "A Container for one capability and all its additional descriptive elements."
                 }
               ],
-              "idShort": "Scrap",
+              "idShort": "Rejecting",
               "modelType": "SubmodelElementCollection",
               "qualifiers": [
                 {
@@ -4870,7 +4870,7 @@
                     "keys": [
                       {
                         "type": "GlobalReference",
-                        "value": "http://www.w3id.org/aau-ra/cssx#Scrap"
+                        "value": "http://www.w3id.org/aau-ra/cssx#Rejecting"
                       }
                     ],
                     "type": "ExternalReference"
@@ -5362,7 +5362,7 @@
                                           },
                                           {
                                             "type": "SubmodelElementCollection",
-                                            "value": "Scrap"
+                                            "value": "Rejecting"
                                           },
                                           {
                                             "type": "SubmodelElementCollection",
@@ -5429,7 +5429,7 @@
                                       },
                                       {
                                         "type": "SubmodelElementCollection",
-                                        "value": "Scrap"
+                                        "value": "Rejecting"
                                       },
                                       {
                                         "type": "SubmodelElementCollection",
@@ -5602,7 +5602,7 @@
                                           },
                                           {
                                             "type": "SubmodelElementCollection",
-                                            "value": "Scrap"
+                                            "value": "Rejecting"
                                           },
                                           {
                                             "type": "SubmodelElementCollection",
@@ -5834,7 +5834,7 @@
                                           },
                                           {
                                             "type": "SubmodelElementCollection",
-                                            "value": "Scrap"
+                                            "value": "Rejecting"
                                           },
                                           {
                                             "type": "SubmodelElementCollection",
@@ -5901,7 +5901,7 @@
                                       },
                                       {
                                         "type": "SubmodelElementCollection",
-                                        "value": "Scrap"
+                                        "value": "Rejecting"
                                       },
                                       {
                                         "type": "SubmodelElementCollection",
@@ -6074,7 +6074,7 @@
                                           },
                                           {
                                             "type": "SubmodelElementCollection",
-                                            "value": "Scrap"
+                                            "value": "Rejecting"
                                           },
                                           {
                                             "type": "SubmodelElementCollection",
@@ -6370,7 +6370,7 @@
                                           },
                                           {
                                             "type": "SubmodelElementCollection",
-                                            "value": "Scrap"
+                                            "value": "Rejecting"
                                           },
                                           {
                                             "type": "SubmodelElementCollection",
@@ -6437,7 +6437,7 @@
                                       },
                                       {
                                         "type": "SubmodelElementCollection",
-                                        "value": "Scrap"
+                                        "value": "Rejecting"
                                       },
                                       {
                                         "type": "SubmodelElementCollection",
@@ -6610,7 +6610,7 @@
                                           },
                                           {
                                             "type": "SubmodelElementCollection",
-                                            "value": "Scrap"
+                                            "value": "Rejecting"
                                           },
                                           {
                                             "type": "SubmodelElementCollection",

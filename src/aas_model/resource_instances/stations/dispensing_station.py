@@ -1,4 +1,4 @@
-"""The dispensing station: the PackML contract, a Dispensing skill
+"""The filling station: the PackML contract, a Filling skill
 with a configurable volume and the scale's live weight, all over OPC UA."""
 
 from aas_pydantic import Property
@@ -9,7 +9,7 @@ from aas_model.resource_template.operational import (
     COMMAND_RESPONSE_SCHEMA, COMMAND_RESPONSE_SCHEMA_URL, OPCUA_STATION, OperationalOpcuaSkills,
     OperationalOpcuaInterfaces, OperationalOpcuaMappings, OperationalVariables,
 )
-from aas_model.resource_template.resources import DispensingStation
+from aas_model.resource_template.resources import FillingStation
 from aas_model.resource_template.calls import packml_call
 from aas_pydantic.submodel_templates.asset_interfaces_mapping_configuration import SourcesItem, SinksItem
 from aas_model.resource_template.references import (
@@ -35,7 +35,7 @@ from aas_pydantic.submodel_templates.time_series import Name
 from aas_model.submodel_templates.hierarchical_structures import ResourceHierarchicalStructures
 
 
-# The Dispensing Method's InputArguments: the command plus the volume to fill.
+# The Filling Method's InputArguments: the command plus the volume to fill.
 DISPENSE_COMMAND = {
     "type": "object",
     "properties": {
@@ -46,14 +46,14 @@ DISPENSE_COMMAND = {
 }
 
 
-def dispensing_station() -> DispensingStation:
+def dispensing_station() -> FillingStation:
     identity = "DispensingStationAAS"
     parent = "aauFillingLineAAS"
     resource_id = f"{BASE_URL}/aas/{identity}"
-    resource = DispensingStation(
+    resource = FillingStation(
         id_short=identity,
         id=resource_id,
-        nameplate=lab_nameplate("Dispensing station of the AP2030 filling line"),
+        nameplate=lab_nameplate("Filling station of the AP2030 filling line"),
         hierarchical_structures=ResourceHierarchicalStructures(
             ArcheType="OneUp",
             EntryNode=EntryNode(
@@ -68,14 +68,14 @@ def dispensing_station() -> DispensingStation:
         variables=OperationalVariables(),
     )
     opcua = resource.asset_interfaces_description.InterfaceTemplateForOPCUA[OPCUA_INTERFACE]
-    opcua.title.value = "Dispensing station"
+    opcua.title.value = "Filling station"
     opcua.EndpointMetadata.base.value = "opc.tcp://dispensing-station:4840/dispensing/"
     resource.parameters.parameter["Location"].x.parameter.value = 240.0
     interaction = opcua.InteractionMetadata
     mappings = resource.asset_interfaces_mapping_configuration.MappingConfigurations.value
 
-    # Dispensing: the Method Station.Dispensing(Uuid, Volume) -> commandResponse.
-    name = "Dispensing"
+    # Filling: the Method Station.Filling(Uuid, Volume) -> commandResponse.
+    name = "Filling"
     interaction.actions.property_name[name] = OpcuaAction(
         title=name,
         uav_componentOf=OPCUA_STATION,
@@ -129,7 +129,7 @@ def dispensing_station() -> DispensingStation:
             DmpResponseSink(SinkId=member, Sink=operation_variable_ref(name, member)) for member in reply
         ],
     ))
-    capability = "Filling"                                # the type's container: realized by the skill Dispensing
+    capability = "Filling"                                # the type's container: realized by the skill Filling
     container = resource.capability_description.CapabilitySet[OFFERED_CAPABILITIES].CapabilityContainer[capability]
     relations = container.CapabilityRelations
     relations.CapabilityRealizedBy[f"RealizedBy_{name}"] = RealizedBySkill(
@@ -141,7 +141,7 @@ def dispensing_station() -> DispensingStation:
         f"{LAB}ContentVolume", subject_ref(OFFERED_CAPABILITIES, capability, 1), "increase",
         operation_variable_ref(name, "Volume"), description="Unit holds the volume")}))
     name_capability_terms(relations)                      # the display names are generated from the terms
-    # Dispensing's call: the volume the unit's product requires, for the task whose IRI heads the station's queue (D50).
+    # Filling's call: the volume the unit's product requires, for the task whose IRI heads the station's queue (D50).
     relations.Call = packml_call(name, {"Uuid": subject_ref(OFFERED_CAPABILITIES, capability, 3),
                                         "Volume": subject_ref(OFFERED_CAPABILITIES, capability, 2)}, uuid=())
 

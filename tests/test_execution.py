@@ -143,7 +143,7 @@ def test_dispensing_binds_the_unit_and_the_volume_of_its_operation():
     sent = {i.Variable.value.key[-1].value: i.ValueReference.value.key[-1].value for i in relations.Call.Inputs.value}
     assert sent == {"Uuid": "3", "Volume": "2"}                           # the call: the task's IRI, that volume (D50)
 
-    operation = resource.skills.Skill["Dispensing"].Start.SkillOperation["Start"]
+    operation = resource.skills.Skill["Filling"].Start.SkillOperation["Start"]
     variables = {v.id_short: v for v in operation.input_variable}
     assert set(variables) == {"Volume"}                                   # the device's, nothing else
     assert variables["Volume"].semantic_id == OPERATION_VARIABLE_PARAMETER

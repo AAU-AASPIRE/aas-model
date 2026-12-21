@@ -59,7 +59,7 @@ def inspection_station() -> InspectionStation:
     mqtt.title.value = "Inspection station"
     mqtt.EndpointMetadata.base.value = f"{BROKER}/{SITE}/QualityControl/"
     point = on_edge(resource, "right", 600.0)   # the right edge, row 2 (E3)
-    name = "Capture"
+    name = "Inspection"
     interaction = resource.asset_interfaces_description.InterfaceTemplateForMQTT[
         "interface_mqtt"
     ].InteractionMetadata

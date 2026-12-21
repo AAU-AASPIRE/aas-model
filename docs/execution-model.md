@@ -2,8 +2,8 @@
 
 > **Draft 19, 21 Dec 2026**: **Occupying and Releasing never move a unit** (17.4, plan D61). They only let a task use a
 > resource, at every station; custody changes only in the capabilities that work on the unit. The loading station's
-> Loading takes the unit from its supply nest onto the shuttle, the unloading station's Unloading and Scrap take it off the
-> shuttle into a nest; their Occupying no longer does. So the shuttle is released after Unloading or Scrap, no longer while they run.
+> Loading takes the unit from its supply nest onto the shuttle, the unloading station's Unloading and Rejecting take it off the
+> shuttle into a nest; their Occupying no longer does. So the shuttle is released after Unloading or Rejecting, no longer while they run.
 
 > **Draft 18, 15 Dec 2026** makes the process graph **flat** (section 17, plan D54): the ProcessStructure 2.0 is no longer
 > an IDTA Hierarchical Structures submodel but holds `Roles`, `Processes` (every one a leaf), `Precedes` (a
@@ -297,7 +297,7 @@ id would move that rule into the symbol's prefix.
 | `Value` | Property; its valueType matches the Fluent's property's value type (`xs:double` for number, `xs:boolean`, `xs:string`); a reference-valued property has no literal, so an `xs:anyURI` Value is a finding (draft 9) [`operand.type`] | a literal: a number, a boolean or a string |
 | `ValueReference` to an individual | ExternalReference with one `GlobalReference` key, the IRI of a vocabulary individual (`lab:InTolerance`); its display name the individual's local name (`InTolerance`); the Fluent's property is reference-valued [`operand.type`] | the individual, an IRI (draft 9: it was an `xs:anyURI` Property) |
 | `ValueReference` to a Subjects item | ModelReference ending in `Subjects/<i>` | the subject's bound identity (`HeldBy := This module`) |
-| `ValueReference` to an Operation variable | ModelReference passing through an Operation (`Skills/Dispensing/Start/Start/Volume`) | the value the call sent (input) or the device answered (output); known when the call is made or answered |
+| `ValueReference` to an Operation variable | ModelReference passing through an Operation (`Skills/Filling/Start/Start/Volume`) | the value the call sent (input) or the device answered (output); known when the call is made or answered |
 | `ValueReference` to another element | ModelReference to a Property or Range of an AAS: a PropertySet `Value`, a step binding of a composite skill, another capability's `Duration/Value` | a constant, read with the model |
 | `Formula` | an SMC holding its `Text` and its `Arguments` (draft 10; section 5.5) | a number |
 | **Fluent** | a Fluent (`Position(S0) ≥ Position(S2)`, `HeldBy(S1) := Location(S0)`) | the value of that property of that subject **in the state the term is evaluated in** (before the phase, for an effect). Its value type must be the first Fluent's, and it must be single-valued (the operand of `in`, `notin`, `add` and `remove` is one element) [`operand.type`]. Unknown: a relation does not hold (5.6); an effect is a run-time error of the action, as an `increase` of an unknown value is |
@@ -747,7 +747,7 @@ Inspection   Inspected = true · InspectionResult = lab:Passed
 
 **The product's goal** is the state the steps' Posts reach in the Production Sequence's order (a later Post on the same
 property replaces an earlier one), with the unit delivered where the goal ends a unit's run on the line (`Delivered =
-true`: Unloading put it into a delivery nest), or the unit rejected (`Rejected = true`: Scrap put it into a rejection nest); a planner plans a batch with no Goal of its own
+true`: Unloading put it into a delivery nest), or the unit rejected (`Rejected = true`: Rejecting put it into a rejection nest); a planner plans a batch with no Goal of its own
 to it (D13: the product carries a goal). The batch names no nests: a station owns the nests mounted at it, each for its
 purpose (`NestPurpose`: Supply, Delivery, Rejection), and a supply nest says what it holds (`Material`, the part's asset as
 the product's bill of material names it; D57). **The order**: a step's actions need the Posts of the steps right before it. A
@@ -793,7 +793,7 @@ plan's value in place of the operand. An output of one action handed to an input
 blackboard the same way.
 
 Nothing in the Call writes state. The outputs reach the state as **operands of End effects** (a ValueReference to the
-output: `FillWeight(S1) := Dispensing.Weight`); a planner reads such an assign as a value known once the action has run,
+output: `FillWeight(S1) := Filling.Weight`); a planner reads such an assign as a value known once the action has run,
 as `measured`. Where the End effects hold a `OneOf`, each `Outcome` holds a **`Condition`** (`exec:OneOf/Outcome/Condition`):
 terms on the state after the action, its other End effects applied; the outcome that happened is the one whose Condition
 holds, and exactly one must. An Outcome's effect may restate what its own Condition says holds (the verdict an End effect
@@ -946,7 +946,7 @@ The store is Oxigraph (execution plan 4.1, chosen 26 Nov), reached with SPARQL 1
 ## 14. The slice on paper
 
 The slice is one dispensing station and one planar shuttle. aas-model models dispensing twice: the AP2030
-`dispensingStation` (one capability, Filling, realized by its skill Dispensing; no components) and the filling module with its linear axis, pump and
+`dispensingStation` (one capability, Filling, realized by its skill Filling; no components) and the filling module with its linear axis, pump and
 scale. The slice uses the filling module, the one with components, specializations and a OneOf. One-line view, generated from aas-model's examples (`examples/aas/`, and `planarShuttle1` built from
 `RESOURCE_FACTORIES`) on 26 Nov:
 
@@ -973,12 +973,12 @@ FillingModule.Filling           [S0 This module · S1 Unit being filled → Liqu
                                  · S4 Shuttle holding it → Shuttle type]
   Pre        S1.ContentVolume = 0.0
   Invariant  S1.HeldBy = S4 · S4.Location = Coordinates/TransferPoint · S0.OccupiedBy = S1
-  End        S1.ContentVolume += Dispensing.Volume  rate (the dosing step's FlowRate)
-             S1.Weighed := true · S1.FillWeight := Dispensing.Weight
+  End        S1.ContentVolume += Filling.Volume  rate (the dosing step's FlowRate)
+             S1.Weighed := true · S1.FillWeight := Filling.Weight
              OneOf lab:FillResult   InTolerance    (S1.FillWeight in S3):    S1.FillResult := lab:InTolerance
                                     OutOfTolerance (S1.FillWeight notin S3): S1.FillResult := lab:OutOfTolerance
   Duration   2 · Position / Speed + Volume / FlowRate + Weighing
-  Call       Volume := S2 · ErrorCode Dispensing.ErrorID (≠ 0: the skill's error with that code)
+  Call       Volume := S2 · ErrorCode Filling.ErrorID (≠ 0: the skill's error with that code)
 
 FillingModule.Releasing         [S0 This module · S1 Transfer point · S2 Collecting shuttle · S3 Unit released]
   Pre        S2.Location = S1 · S3.HeldBy = S2 · S0.OccupiedBy = S3
@@ -993,14 +993,14 @@ against Shuttle1's mount. Each Pre is established by the effects before it; the 
 in both outcomes (the plan does not branch, since the goal does not read FillResult). Features used: numeric,
 durative, continuous, non-deterministic.
 
-**The derived offered capability** (Filling, from the module's composite `Dispensing`: position the needle, dose,
+**The derived offered capability** (Filling, from the module's composite `Filling`: position the needle, dose,
 retract, weigh; Phase 5 makes modplan compose write it):
 
 | Filling's term | Derived from |
 |---|---|
 | End `ContentVolume += Volume` rate FlowRate | the pump's Dosing End effect, with the step's bound FlowRate |
 | End `Weighed := true` | Dosing sets false, Weighing sets true afterwards: the later one wins |
-| End `FillWeight := Dispensing.Weight` | the scale's Weighing measures it; the composite's output Weight carries it (D40) |
+| End `FillWeight := Filling.Weight` | the scale's Weighing measures it; the composite's output Weight carries it (D40) |
 | Invariant `HeldBy = S4`, `S4.Location = TransferPoint`, `OccupiedBy = S1` | composition rule: the unit stays on the shuttle under the needle, served by the module, throughout (plan 4.2.5; draft 10: custody at the carrier) |
 | Duration | the steps in sequence: two needle moves (`Position / Speed` each), dosing (`Volume / FlowRate`), weighing |
 | the needle's Pre and Invariants | internal: established and kept by the steps; the needle starts and ends at rest |
@@ -1339,7 +1339,7 @@ unit runs a skill on, and a Releasing after its last use, and the graph keeps th
 the Precedes the plan's causal links give. Nothing in the graph pairs an Occupying with its Releasing or asks that the
 resources a unit holds nest: a hand-over overlaps, as the plan has it. **Occupying and Releasing never move a unit** (draft
 19, plan D61): they only let a task use a resource, and custody (`HeldBy`) changes only in the capabilities that work on the
-unit, as a robot cell's Loading, Unloading or Scrap. So the station that takes a unit off a shuttle is occupied before the
+unit, as a robot cell's Loading, Unloading or Rejecting. So the station that takes a unit off a shuttle is occupied before the
 shuttle is released, and the shuttle's Releasing, which needs `HeldBy(unit) ≠ shuttle` (4.14 step 4), waits for the
 station's work that takes the unit off.
 

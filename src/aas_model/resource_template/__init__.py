@@ -11,7 +11,7 @@ The submodel templates these build on (IDTA templates and our extensions) are in
 """
 
 from .resources import (
-    CappingStation, CompositeResource, DispensingStation, InspectionStation, LoadingStation, PlanarShuttle,
+    CappingStation, CompositeResource, FillingStation, InspectionStation, LoadingStation, PlanarShuttle,
     PlanarTable, ProductionLine, Resource, ResourceNameplate, ResourceTypeAAS, Shuttle, SoftwareResource, Station,
     StopperingStation, System, UnloadingStation,
 )
@@ -24,7 +24,7 @@ from .references import (
 
 __all__ = [
     "Resource", "ResourceNameplate", "ResourceTypeAAS",
-    "Station", "StopperingStation", "CappingStation", "DispensingStation", "LoadingStation", "UnloadingStation",
+    "Station", "StopperingStation", "CappingStation", "FillingStation", "LoadingStation", "UnloadingStation",
     "InspectionStation",
     "Shuttle", "PlanarShuttle",
     "SoftwareResource",

@@ -135,10 +135,10 @@ def _offered(capability: str) -> str:
 STATIONS = {
     "StopperingStation": (r.StopperingStation, ("Stoppering",)),
     "CappingStation": (r.CappingStation, ("Capping",)),
-    "DispensingStation": (r.DispensingStation, ("Filling",)),
+    "FillingStation": (r.FillingStation, ("Filling",)),
     "LoadingStation": (r.LoadingStation, ("Loading",)),
-    "UnloadingStation": (r.UnloadingStation, ("Unloading", "Scrap")),
-    "InspectionStation": (r.InspectionStation, ("Capture",)),
+    "UnloadingStation": (r.UnloadingStation, ("Unloading", "Rejecting")),
+    "InspectionStation": (r.InspectionStation, ("Inspection",)),
 }
 
 SHUTTLE_PATHS = (

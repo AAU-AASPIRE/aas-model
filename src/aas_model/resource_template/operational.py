@@ -163,7 +163,7 @@ class ModuleControlCapabilities(ModuleCapabilitySet):
     has to be is said by the capability that works on the unit (the shuttle at the station's processing point), not
     here. Both calls carry the task's IRI (the Call), the claim the station queues. Occupying and Releasing never move a
     unit, at any station: a robot cell takes the unit in its own capabilities (``resources``: the loading station's
-    Loading, the unloading station's Unloading and Scrap), and its Occupying and Releasing need no unit on a shuttle."""
+    Loading, the unloading station's Unloading and Rejecting), and its Occupying and Releasing need no unit on a shuttle."""
     CapabilityContainer: Dict[str, ModuleCapabilityContainer] = {
         "Occupying": ModuleCapabilityContainer(
             Capability=Capability(supplemental_semantic_ids=[f"{LAB}Occupying"]),
@@ -243,7 +243,7 @@ def occupying_without_handover(this: str) -> ModuleCapabilityContainer:
 
 def releasing_without_handover(this: str, unit: str) -> ModuleCapabilityContainer:
     """Releasing (Release) where the unit is not handed back: the device stops serving a unit it does not hold. A shuttle
-    is released once the unit has left it (the unloading station's Unloading or Scrap took it off), a robot cell once its
+    is released once the unit has left it (the unloading station's Unloading or Rejecting took it off), a robot cell once its
     work on the unit is done. Pre: it serves the task, and the unit is not known to be held here (`Not(Equals(HeldBy,
     this))`, true also where custody was cleared, 5.6); End: it is free again."""
     at = lambda i: subject_ref(MODULE_CONTROL, "Releasing", i)                                       # noqa: E731
@@ -273,7 +273,7 @@ def releasing_without_handover(this: str, unit: str) -> ModuleCapabilityContaine
 class CarrierControlCapabilities(ModuleCapabilitySet):
     """A carrier's Occupying (Occupy) and Releasing (Release): the shuttle starts serving the unit it carries, and stops
     once the unit has left it. No custody moves: the unit is put on the shuttle by the loading station's robot and taken
-    off by the unloading station's (its Unloading or Scrap), so the shuttle's Releasing needs only that it no longer holds
+    off by the unloading station's (its Unloading or Rejecting), so the shuttle's Releasing needs only that it no longer holds
     the unit: the shuttle is released once the unit is off it. Who the shuttle serves
     (OccupiedBy, observed: the head of its queue) is the task its moves are made for (D50)."""
     CapabilityContainer: Dict[str, ModuleCapabilityContainer] = {

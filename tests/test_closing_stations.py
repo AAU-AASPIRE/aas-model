@@ -34,14 +34,14 @@ def test_capping_needs_the_unit_stoppered_and_not_capped_and_caps_it():
 
 def test_inspection_writes_the_stations_verdict_and_branches_on_it():
     resource = inspection_station()
-    relations = _relations(resource, "Capture")
+    relations = _relations(resource, "Inspection")
     end = relations.EffectSet.End.term
     verdict = end["Term_02"]
     assert verdict.Term_01.value.key[-1].value == "Result"                  # the Operation's output
     one_of = end["Term_01"]
     assert isinstance(one_of, OneOfEffects) and set(one_of.outcome) == {"Passed", "Failed"}
     mapping = next(m for m in resource.asset_interfaces_mapping_configuration.MappingConfigurations.value
-                   if m.id_short == "Capture")
+                   if m.id_short == "Inspection")
     lua = mapping.ResponseTransformation.value.decode("utf-8")
     assert "Passed" in lua and "Failed" in lua
 
@@ -52,7 +52,7 @@ def test_the_inspection_mapping_translates_the_stations_answer_and_nothing_more(
     pytest.importorskip("lupa.lua52")
     from test_state_mappings import _load, _py, _table
     mapping = next(m for m in inspection_station().asset_interfaces_mapping_configuration.MappingConfigurations.value
-                   if m.id_short == "Capture")
+                   if m.id_short == "Inspection")
     main = _load(mapping.ResponseTransformation.value.decode("utf-8"), "ResponseTransformation").aimc_main
     answer = lambda **reply: _py(main(_table({"Reply": {"Uuid": "u", **reply}})))
     assert answer(State="SUCCESS", Result="Ok")["Result"].endswith("Passed")

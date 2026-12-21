@@ -295,16 +295,16 @@ def test_module_control_and_location_are_declared_where_they_hold():
 
 
 def test_dispensing_type_declares_capability_but_not_vendor_skill_or_weight():
-    from aas_model.resource_template.resources import DispensingStation
+    from aas_model.resource_template.resources import FillingStation
 
-    station = DispensingStation(id_short="GenericDispensing")
+    station = FillingStation(id_short="GenericFilling")
     assert set(station.capability_description.CapabilitySet["OfferedCapabilities"].CapabilityContainer) == {"Filling"}
     assert station.variables.Measurements is None
-    assert "Dispensing" not in station.skills.Skill
+    assert "Filling" not in station.skills.Skill
     assert _interfaces(station) == {}
     concrete = RESOURCE_FACTORIES["dispensingStation"]()
-    assert "Dispensing" in concrete.skills.Skill
-    action = _interfaces(concrete)["interface_opcua"].InteractionMetadata.actions.property_name["Dispensing"]
+    assert "Filling" in concrete.skills.Skill
+    action = _interfaces(concrete)["interface_opcua"].InteractionMetadata.actions.property_name["Filling"]
     assert set(action.input.properties.property_name) == {"Uuid", "Volume"}
     assert f"{SCHEMA_BASE}/commandResponse.schema.json" in action.output.supplemental_semantic_ids
 
@@ -417,12 +417,12 @@ def test_capability_realization_is_explicit_and_not_a_skill_naming_rule():
     relations = resource.capability_description.CapabilitySet[
         "OfferedCapabilities"
     ].CapabilityContainer["Filling"].CapabilityRelations.CapabilityRealizedBy
-    assert relations["RealizedBy_Dispensing"].first.key[-1].value == "Capability"
+    assert relations["RealizedBy_Filling"].first.key[-1].value == "Capability"
     # The realizing skill is an element of this AAS: a ModelReference into its Skills.
-    assert relations["RealizedBy_Dispensing"].second == skill_ref("Dispensing")
+    assert relations["RealizedBy_Filling"].second == skill_ref("Filling")
     relations["RealizedBy_AlternativeImplementation"] = CapabilityRealizedBy(
         id_short="RealizedBy_AlternativeImplementation",
-        first=relations["RealizedBy_Dispensing"].first.model_copy(deep=True),
+        first=relations["RealizedBy_Filling"].first.model_copy(deep=True),
         second=ExternalReference(key=(Key(
             type_="GlobalReference",
             value="{aas_id}/submodels/Skills/AlternativeImplementation",
@@ -434,11 +434,11 @@ def test_capability_realization_is_explicit_and_not_a_skill_naming_rule():
 @pytest.mark.parametrize("name, group, capability, skill", [
     ("stopperingStation", "OfferedCapabilities", "Stoppering", "Stoppering"),
     ("cappingStation", "OfferedCapabilities", "Capping", "Capping"),
-    ("dispensingStation", "OfferedCapabilities", "Filling", "Dispensing"),
+    ("dispensingStation", "OfferedCapabilities", "Filling", "Filling"),
     ("loadingStation", "OfferedCapabilities", "Loading", "Loading"),
     ("unloadingStation", "OfferedCapabilities", "Unloading", "Unloading"),
-    ("unloadingStation", "OfferedCapabilities", "Scrap", "Scrap"),
-    ("inspectionStation", "OfferedCapabilities", "Capture", "Capture"),
+    ("unloadingStation", "OfferedCapabilities", "Rejecting", "Rejecting"),
+    ("inspectionStation", "OfferedCapabilities", "Inspection", "Inspection"),
     ("planarShuttle1", "AuxiliaryCapabilities", "MoveToPosition", "MoveToPosition"),
     ("orchestrator", "AuxiliaryCapabilities", "Orchestrate", "Start"),
     ("productionPlanner", "AuxiliaryCapabilities", "Plan", "Plan"),
@@ -469,7 +469,7 @@ def test_optional_operation_outputs_carry_the_dmp_qualifier_through_export():
 
     doc = json.loads(json_serialization.object_store_to_json(build_from_model(RESOURCE_FACTORIES["dispensingStation"]())))
     skills = next(s for s in doc["submodels"] if s["idShort"] == "Skills")
-    skill = next(s for s in skills["submodelElements"] if s["idShort"] == "Dispensing")
+    skill = next(s for s in skills["submodelElements"] if s["idShort"] == "Filling")
     start = next(e for e in skill["value"] if e["idShort"] == "Start")
     operation = next(e for e in start["value"] if e["modelType"] == "Operation")
     qualifiers = {v["value"]["idShort"]: v["value"].get("qualifiers", [])

@@ -389,20 +389,20 @@ class CappingStation(AtAProcessingPoint):
     )
 
 
-class DispensingStation(Station):
+class FillingStation(Station):
     """Fills a unit (the lab's Filling): it needs the unit empty. What the unit ends holding, and how a call is built
     (the Call), is the instance's, whose Operation it is; the volume is what the unit's product requires. Its offered
     capability is named Filling, as the lab's filling module (modreg) names the one it derives: the module is a
     dispensing station and conforms to this type."""
-    asset_type: str = f"{MODULE_TYPE}/DispensingStation"
-    derived_from: str = f"{TYPE_AAS}DispensingStation"
+    asset_type: str = f"{MODULE_TYPE}/FillingStation"
+    derived_from: str = f"{TYPE_AAS}FillingStation"
     capability_description: ModuleCapabilityDescription = OperationalCapabilityDescription(
         id_short="CapabilityDescription",
         CapabilitySet={
             OFFERED_CAPABILITIES: ModuleCapabilitySet(CapabilityContainer={
                 "Filling": ModuleCapabilityContainer(
                     Capability=Capability(
-                        semantic_id=f"{CSSX}#Dispensing", supplemental_semantic_ids=[f"{LAB}Filling"],
+                        semantic_id=f"{CSSX}#Filling", supplemental_semantic_ids=[f"{LAB}Filling"],
                     ),
                     CapabilityRelations=ModuleCapabilityRelations(
                         Subjects=Subjects(value=[
@@ -443,7 +443,7 @@ class LoadingStation(AtAProcessingPoint):
     Releasing only let a task use it, as every station's (nothing happens physically; its Occupy queues the shuttle to the
     station, as every station's does). Loading takes the unit from a nest mounted here and puts it on the shuttle the task
     occupies, standing at its processing point (custody from the nest to the shuttle, until the unloading station's
-    Unloading or Scrap takes it off; plan D51 (2)). Loading is auxiliary (vocabulary 0.22): the planner inserts it where a
+    Unloading or Rejecting takes it off; plan D51 (2)). Loading is auxiliary (vocabulary 0.22): the planner inserts it where a
     step needs the unit on a shuttle. The Call is the instance's, whose Operation it is."""
     asset_type: str = f"{MODULE_TYPE}/LoadingStation"
     derived_from: str = f"{TYPE_AAS}LoadingStation"
@@ -489,9 +489,9 @@ class UnloadingStation(AtAProcessingPoint):
     """Where a unit leaves the line (the lab's robot cell, its skills PickFromShuttle and PlaceInTray). Its Occupying and
     Releasing only let a task use it, as every station's (nothing happens physically). Unloading takes a finished unit
     off the shuttle standing at its processing point and puts it into a delivery nest mounted here, marking it delivered
-    (lab:Delivered); Scrap does so with a rejected one, into a rejection nest (custody from the shuttle to the nest, plan
+    (lab:Delivered); Rejecting does so with a rejected one, into a rejection nest (custody from the shuttle to the nest, plan
     D51 (2)). The nests are the station's own, by their purpose (plan D57), so no order names them. So a unit's plan ends
-    here, and the shuttle is released once Unloading or Scrap has taken the unit off it. The Call is the instance's,
+    here, and the shuttle is released once Unloading or Rejecting has taken the unit off it. The Call is the instance's,
     whose Operation it is."""
     asset_type: str = f"{MODULE_TYPE}/UnloadingStation"
     derived_from: str = f"{TYPE_AAS}UnloadingStation"
@@ -527,11 +527,11 @@ class UnloadingStation(AtAProcessingPoint):
                         Duration=ExecutionDuration(Value=TermValue(value="2.0", value_type="xs:double")),  # nominal, s
                     ),
                 ),
-                # Rejecting (vocabulary 0.19): a unit leaves the line apart from the good ones, into a reject nest; the Scrap
+                # Rejecting (vocabulary 0.19): a unit leaves the line apart from the good ones, into a reject nest; the Rejecting
                 # skill realizes it. Only physics here: which unit is to be rejected is the product's (its disposition, plan
                 # D49 (4)), and the planner adds it.
-                "Scrap": ModuleCapabilityContainer(
-                    Capability=Capability(semantic_id=f"{CSSX}#Scrap", supplemental_semantic_ids=[f"{LAB}Rejecting"]),
+                "Rejecting": ModuleCapabilityContainer(
+                    Capability=Capability(semantic_id=f"{CSSX}#Rejecting", supplemental_semantic_ids=[f"{LAB}Rejecting"]),
                     CapabilityRelations=ModuleCapabilityRelations(
                         Subjects=Subjects(value=[SelfSubject(display_name={"en": "This station"}),
                                                  UnitSubject(display_name={"en": "Unit rejected"}),
@@ -539,15 +539,15 @@ class UnloadingStation(AtAProcessingPoint):
                                                  nest_subject("Nest it is put into"),
                                                  CarrierSubject(display_name={"en": "Delivering shuttle"})]),
                         ConditionSet=ConditionSet(Pre=PreTerms(term={
-                            "Term_00": at_the_point("Scrap", 1, 4)["unit"],
-                            "Term_01": at_the_point("Scrap", 1, 4)["point"],
-                            "Term_02": _mounted_here("Scrap", 3),
-                            "Term_03": _nest_for("Scrap", 3, "Rejection", "A rejection nest"),
+                            "Term_00": at_the_point("Rejecting", 1, 4)["unit"],
+                            "Term_01": at_the_point("Rejecting", 1, 4)["point"],
+                            "Term_02": _mounted_here("Rejecting", 3),
+                            "Term_03": _nest_for("Rejecting", 3, "Rejection", "A rejection nest"),
                         })),
                         EffectSet=EffectSet(End=EndTerms(term={
-                            "Term_00": effect(f"{LAB}HeldBy", subject_ref(OFFERED_CAPABILITIES, "Scrap", 1), "assign",
-                                              subject_ref(OFFERED_CAPABILITIES, "Scrap", 3), description="Unit in the nest"),
-                            "Term_01": effect(f"{LAB}Rejected", subject_ref(OFFERED_CAPABILITIES, "Scrap", 1), "assign",
+                            "Term_00": effect(f"{LAB}HeldBy", subject_ref(OFFERED_CAPABILITIES, "Rejecting", 1), "assign",
+                                              subject_ref(OFFERED_CAPABILITIES, "Rejecting", 3), description="Unit in the nest"),
+                            "Term_01": effect(f"{LAB}Rejected", subject_ref(OFFERED_CAPABILITIES, "Rejecting", 1), "assign",
                                               TermValue(value="true", value_type="xs:boolean"), description="Unit rejected"),
                         })),
                         Duration=ExecutionDuration(Value=TermValue(value="2.0", value_type="xs:double")),  # nominal, s
@@ -582,10 +582,10 @@ class InspectionStation(AtAProcessingPoint):
         id_short="CapabilityDescription",
         CapabilitySet={
             OFFERED_CAPABILITIES: ModuleCapabilitySet(CapabilityContainer={
-                "Capture": _closing(
-                    "Capture", f"{LAB}Inspection", "Unit inspected",
+                "Inspection": _closing(
+                    "Inspection", f"{LAB}Inspection", "Unit inspected",
                     [("Inspected", "eq", _boolean(False), "Unit not inspected")],
-                    "Inspected", "Unit inspected", 3.0, outcomes=_verdict("Capture")),
+                    "Inspected", "Unit inspected", 3.0, outcomes=_verdict("Inspection")),
             }),
         },
     )

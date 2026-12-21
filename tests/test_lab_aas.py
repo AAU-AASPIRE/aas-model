@@ -53,8 +53,8 @@ def pump() -> Component:
 
 
 def module() -> Module:
-    """A module whose skill Dispensing runs the pump's Dispense, handing down its Volume."""
-    own_volume = reference(("Submodel", f"{MODULE_ID}/submodels/Skills"), ("SubmodelElementCollection", "Dispensing"),
+    """A module whose skill Filling runs the pump's Dispense, handing down its Volume."""
+    own_volume = reference(("Submodel", f"{MODULE_ID}/submodels/Skills"), ("SubmodelElementCollection", "Filling"),
                            ("SubmodelElementCollection", "Start"), ("Operation", "Start"), ("Property", "Volume"))
     step = s.SkillStep(
         id_short="Step_0000", NodeId=s.NodeId(value="Dispense"), Kind=s.Kind(value="step"),
@@ -67,9 +67,9 @@ def module() -> Module:
                     SkillOperation={"Start": s.SkillOperation(id_short="Start", semantic_id=f"{SKILL}/Start", input_variable=[
                         Property(id_short="Volume", value_type="xs:double")])})
     made = Module(id_short="DemoModuleAAS", id=MODULE_ID)
-    made.skills.Skill["Dispensing"] = ModuleSkill(
-        id_short="Dispensing", supplemental_semantic_ids=[f"{SKILL}/Composite"],
-        SemanticId=s.SemanticId(value=f"{BASE_URL}/skills/Dispensing"), Start=start)
+    made.skills.Skill["Filling"] = ModuleSkill(
+        id_short="Filling", supplemental_semantic_ids=[f"{SKILL}/Composite"],
+        SemanticId=s.SemanticId(value=f"{BASE_URL}/skills/Filling"), Start=start)
     made.variables.Measurements = MeasurementsGroup(value={
         "Weight": VariableProp(id_short="Weight", value="0", value_type="xs:double")})
     return made
@@ -85,7 +85,7 @@ def test_a_module_is_a_resource_with_skills_and_variables():
     assert doc["assetAdministrationShells"][0]["assetInformation"]["assetType"] == f"{BASE_URL}/Resource/Module"
     skills = submodel(doc, "Skills")
     assert skills["semanticId"]["keys"][0]["value"] == f"{BASE_URL}/ARSO/Skills/1/0/Submodel"
-    dispensing = next(e for e in skills["submodelElements"] if e["idShort"] == "Dispensing")
+    dispensing = next(e for e in skills["submodelElements"] if e["idShort"] == "Filling")
     assert [r["keys"][0]["value"] for r in dispensing["supplementalSemanticIds"]] == [f"{SKILL}/Composite"]
 
 
@@ -93,7 +93,7 @@ def test_an_authored_module_reads_back_from_its_json():
     made = module()
     again = Module.model_validate_json(made.model_dump_json())
     assert json.loads(again.model_dump_json()) == json.loads(made.model_dump_json())
-    binding = again.skills.Skill["Dispensing"].Start.Steps.SkillStep["Step_0000"].Bindings.StepBinding["Binding_0000"]
+    binding = again.skills.Skill["Filling"].Start.Steps.SkillStep["Step_0000"].Bindings.StepBinding["Binding_0000"]
     assert isinstance(binding, s.StepBinding) and binding.SourceElement.value.key[-1].value == "Volume"
 
 
@@ -140,7 +140,7 @@ def test_a_process_binds_a_products_recipe_to_a_line():
                                         ("SubmodelElementCollection", "Step_0000"))),
             Resource=b.Resource(value=reference(("AssetAdministrationShell", MODULE_ID))),
             Skill=b.BoundSkill(value=reference(("Submodel", f"{MODULE_ID}/submodels/Skills"),
-                                          ("SubmodelElementCollection", "Dispensing"))),
+                                          ("SubmodelElementCollection", "Filling"))),
             ExecutionMode=b.ExecutionMode(value="station"))}),
         validation=v.Validation(id_short="Validation", Result=v.Result(value="Fits"),
                                 CheckedBy=v.CheckedBy(value="plan_check")))
@@ -149,4 +149,4 @@ def test_a_process_binds_a_products_recipe_to_a_line():
     assert shell["assetInformation"]["assetKind"] == "Type"
     assert sorted(sm["idShort"] for sm in doc["submodels"]) == ["Bindings", "ProcessInformation", "Validation"]
     again = Process.model_validate_json(made.model_dump_json())
-    assert again.bindings.StepBinding["Filling"].Skill.value.key[-1].value == "Dispensing"
+    assert again.bindings.StepBinding["Filling"].Skill.value.key[-1].value == "Filling"

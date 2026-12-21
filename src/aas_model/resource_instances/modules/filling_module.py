@@ -2,7 +2,7 @@
 
 The module (``cell/modules/filling.yaml`` in iec61499-mgmt-py) fills a liquid into the container under its
 needle and weighs it. It is built from three components, each an AAS of its own: a linear axis that moves the
-needle (MoveAxis, Home), a pump (Dispense) and a scale (Tare, Weigh). Its composite skill Dispensing runs them:
+needle (MoveAxis, Home), a pump (Dispense) and a scale (Tare, Weigh). Its composite skill Filling runs them:
 needle down to the fill position, dispense the volume, needle up, weigh.
 
 Who says what:
@@ -26,7 +26,7 @@ Who says what:
   (Releasing, by Release). Custody (HeldBy) stays at the shuttle: the container stands on its mount under the needle
   (D39). Where the shuttle waits is the planar controller's (it queues them); Filling needs it at the Fill point, so a
   shuttle's move there, Occupying and Filling chain: each one's preconditions are what the one before made true.
-- **What the module offers**, Filling, realized by Dispensing and composed of the module's three capabilities,
+- **What the module offers**, Filling, realized by its composite skill Filling and composed of the module's three capabilities,
   with conditions and effects **derived** from theirs and the composite's steps: the net effect, and as
   preconditions what no step provides. modplan's compose is to write it; here it is written out by hand.
 
@@ -51,7 +51,7 @@ from aas_pydantic.submodel_templates.capability_description import (
 )
 from aas_pydantic.submodel_templates.time_series import Name
 
-from aas_model.constants import BASE_URL, COMPONENT_TYPE, LAB, MODULE_TYPE
+from aas_model.constants import BASE_URL, COMPONENT_TYPE, LAB, MODULE_TYPE, TYPE_AAS
 from aas_model.resource_template.references import coordinate_ref
 from aas_model.resource_template.resources import TABLE
 from aas_model.resource_template.modules import (
@@ -127,7 +127,7 @@ OCCUPYING = (MODULE_CAPABILITIES, Key(type_=SMC, value=MODULE_CONTROL), Key(type
 RELEASING = (MODULE_CAPABILITIES, Key(type_=SMC, value=MODULE_CONTROL), Key(type_=SMC, value="Releasing"))
 
 # The composite, its Operation and its steps.
-DISPENSING = (MODULE_SKILLS, Key(type_=SMC, value="Dispensing"))
+DISPENSING = (MODULE_SKILLS, Key(type_=SMC, value="Filling"))
 DISPENSING_START = (*DISPENSING, Key(type_=SMC, value="Start"), Key(type_="Operation", value="Start"))
 DISPENSING_STEPS = (*DISPENSING, Key(type_=SMC, value="Start"), Key(type_=SMC, value="Steps"))
 
@@ -138,7 +138,7 @@ WEIGHING = (MODULE_CAPABILITIES, Key(type_=SMC, value=AUXILIARY), Key(type_=SMC,
 FILLING = (MODULE_CAPABILITIES, Key(type_=SMC, value=OFFERED_CAPABILITIES), Key(type_=SMC, value="Filling"))
 
 # The errors the module's answer can carry (its ErrorID): each is an outcome a FOND plan branches on, beside success
-# (D23). Codes as the module's program reports them in Dispensing's ErrorID (Filling's Call, D40).
+# (D23). Codes as the module's program reports them in Filling's ErrorID (Filling's Call, D40).
 ERRORS = (
     ("NoContainer", "1", "No container in the nest"),
     ("AxisFault", "2", "The needle axis did not reach its position"),
@@ -179,7 +179,7 @@ def _property(capability: tuple, name: str, kind: str = "Property") -> ModelRefe
 
 
 def start(name: str) -> ModelReference:
-    """A variable of Dispensing's Start Operation."""
+    """A variable of Filling's Start Operation."""
     return ModelReference(key=(*DISPENSING_START, Key(type_="Property", value=name)))
 
 
@@ -526,7 +526,7 @@ def filling_module() -> Module:
         ),
     )
 
-    # What the module offers: Filling, realized by Dispensing and composed of the three capabilities above. What
+    # What the module offers: Filling, realized by its composite skill Filling and composed of the three capabilities above. What
     # it needs and changes is derived from theirs (and so from the components' they specialize) and from the steps:
     # what they add up to for the unit, the components' state hidden (every cycle starts and ends at rest): the
     # unit empty and in the module's custody, then holding the volume it was given, dosed at the station's flow
@@ -683,7 +683,8 @@ def filling_module() -> Module:
     )
 
     return Module(
-        id_short="FillingModuleAAS", id=MODULE, asset_type=f"{MODULE_TYPE}/FillingModule",
+        id_short="FillingModuleAAS", id=MODULE, asset_type=f"{MODULE_TYPE}/FillingStation",
+        derived_from=f"{TYPE_AAS}FillingStation",   # a filling station (its type names its capability Filling, as here)
         nameplate=lab_nameplate("Filling module of the AP2030 filling line"),
         # The fill point's position in the line's frame, into the state store: the coordinate and the base it is
         # relative to are the mapping's sources (static elements, read again when one changes), composed in its Lua.
@@ -716,9 +717,9 @@ def filling_module() -> Module:
                 Start=s.Start(semantic_id=f"{SKILL}/Start", SkillOperation={"Start": s.SkillOperation(
                     id_short="Start", semantic_id=f"{SKILL}/Start")}),
             ) for name in ("Occupy", "Release")},
-            "Dispensing": ModuleSkill(
+            "Filling": ModuleSkill(
             supplemental_semantic_ids=[f"{SKILL}/Composite"],
-            SemanticId=s.SemanticId(value=f"{SKILL_TYPE}/Dispensing"),
+            SemanticId=s.SemanticId(value=f"{SKILL_TYPE}/Filling"),
             Start=s.Start(
                 semantic_id=f"{SKILL}/Start",
                 SkillOperation={"Start": s.SkillOperation(

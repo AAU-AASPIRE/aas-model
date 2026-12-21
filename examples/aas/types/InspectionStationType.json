@@ -298,7 +298,7 @@
                   "text": "A Container for one capability and all its additional descriptive elements."
                 }
               ],
-              "idShort": "Capture",
+              "idShort": "Inspection",
               "modelType": "SubmodelElementCollection",
               "qualifiers": [
                 {
@@ -351,7 +351,7 @@
                     "keys": [
                       {
                         "type": "GlobalReference",
-                        "value": "http://www.w3id.org/aau-ra/cssx#Capture"
+                        "value": "http://www.w3id.org/aau-ra/cssx#Inspection"
                       }
                     ],
                     "type": "ExternalReference"
@@ -810,7 +810,7 @@
                                           },
                                           {
                                             "type": "SubmodelElementCollection",
-                                            "value": "Capture"
+                                            "value": "Inspection"
                                           },
                                           {
                                             "type": "SubmodelElementCollection",
@@ -1061,7 +1061,7 @@
                                           },
                                           {
                                             "type": "SubmodelElementCollection",
-                                            "value": "Capture"
+                                            "value": "Inspection"
                                           },
                                           {
                                             "type": "SubmodelElementCollection",
@@ -1128,7 +1128,7 @@
                                       },
                                       {
                                         "type": "SubmodelElementCollection",
-                                        "value": "Capture"
+                                        "value": "Inspection"
                                       },
                                       {
                                         "type": "SubmodelElementCollection",
@@ -1301,7 +1301,7 @@
                                           },
                                           {
                                             "type": "SubmodelElementCollection",
-                                            "value": "Capture"
+                                            "value": "Inspection"
                                           },
                                           {
                                             "type": "SubmodelElementCollection",
@@ -1533,7 +1533,7 @@
                                           },
                                           {
                                             "type": "SubmodelElementCollection",
-                                            "value": "Capture"
+                                            "value": "Inspection"
                                           },
                                           {
                                             "type": "SubmodelElementCollection",
@@ -1600,7 +1600,7 @@
                                       },
                                       {
                                         "type": "SubmodelElementCollection",
-                                        "value": "Capture"
+                                        "value": "Inspection"
                                       },
                                       {
                                         "type": "SubmodelElementCollection",
@@ -1849,7 +1849,7 @@
                                           },
                                           {
                                             "type": "SubmodelElementCollection",
-                                            "value": "Capture"
+                                            "value": "Inspection"
                                           },
                                           {
                                             "type": "SubmodelElementCollection",
@@ -2180,7 +2180,7 @@
                                                       },
                                                       {
                                                         "type": "SubmodelElementCollection",
-                                                        "value": "Capture"
+                                                        "value": "Inspection"
                                                       },
                                                       {
                                                         "type": "SubmodelElementCollection",
@@ -2402,7 +2402,7 @@
                                                   },
                                                   {
                                                     "type": "SubmodelElementCollection",
-                                                    "value": "Capture"
+                                                    "value": "Inspection"
                                                   },
                                                   {
                                                     "type": "SubmodelElementCollection",
@@ -2689,7 +2689,7 @@
                                                       },
                                                       {
                                                         "type": "SubmodelElementCollection",
-                                                        "value": "Capture"
+                                                        "value": "Inspection"
                                                       },
                                                       {
                                                         "type": "SubmodelElementCollection",
@@ -2911,7 +2911,7 @@
                                                   },
                                                   {
                                                     "type": "SubmodelElementCollection",
-                                                    "value": "Capture"
+                                                    "value": "Inspection"
                                                   },
                                                   {
                                                     "type": "SubmodelElementCollection",
