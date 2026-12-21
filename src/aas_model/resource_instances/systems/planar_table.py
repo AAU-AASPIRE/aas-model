@@ -4,20 +4,8 @@ from aas_model.constants import BASE_URL
 from aas_pydantic.submodel_templates.hierarchical_structures import EntryNode, Node
 from aas_pydantic.submodel_templates.nameplate import ManufacturerName, ManufacturerProductDesignation
 from aas_model.resource_template import ResourceNameplate
-from aas_model.resource_template.planar_controller import interface, method
+from aas_model.resource_template.planar_controller import planar_contract
 from aas_model.resource_template.resources import PlanarTable
-from aas_model.resource_template.references import (
-    OPCUA_INTERFACE, action_member_ref, affordance_ref, operation_variable_ref,
-)
-from aas_model.submodel_templates.control_component_instance import (
-    SkillOperation,
-)
-from aas_model.submodel_templates.skills import MODULE_CONTROL, command_skill
-from aas_model.submodel_templates.aimc import DmpMappingConfiguration
-from aas_pydantic import Property
-from aas_pydantic.submodel_templates.asset_interfaces_mapping_configuration import (
-    Sink as SinkReference, SourcesItem, SinksItem,
-)
 from aas_model.submodel_templates.hierarchical_structures import ResourceHierarchicalStructures
 
 
@@ -50,21 +38,7 @@ def planar_table() -> PlanarTable:
             ),
         ),
         # Halting the entire table is distinct from halting an individual shuttle: the table module's Stop, which
-        # reaches the shuttles.
-        asset_interfaces_description=interface("PlanarTable", "Planar Motors Table",
-                                               {"Halt": method("PlanarTable", "Module/Stop", "Halt (Module/Stop)")}, {}),
-    )
-    name = "Halt"
-    table.skills.Skill[name] = command_skill(name, MODULE_CONTROL, affordance_ref(OPCUA_INTERFACE, "actions", name),
-                                             SkillOperation(input_variable=[
-                                                 Property(id_short="Uuid", description="The UUID of the command")]))
-    table.asset_interfaces_mapping_configuration.MappingConfigurations.value.append(
-        DmpMappingConfiguration(
-            id_short=name,
-            DefaultPollingInterval="0.0",
-            Transformation=f"function aimc_main(sources) return {{ {name} = {{ Session = sources.Uuid }} }} end",
-            Sources=[SourcesItem(SourceId="Uuid", Source=operation_variable_ref(name, "Uuid"))],
-            Sinks=[SinksItem(Sink=SinkReference(value=action_member_ref(OPCUA_INTERFACE, name, "input")), SinkId=name)],
-        ),
+        # reaches the shuttles. Its commands and state as every module's of the controller (D64).
+        **planar_contract("PlanarTable", "Planar Motors Table"),
     )
     return table

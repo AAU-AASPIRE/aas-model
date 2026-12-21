@@ -399,3 +399,18 @@ def test_a_product_declares_the_state_of_its_units():
     assert variables.id.endswith("/submodels/Variables")
     assert [e.id_short for e in variables.submodel_element] == ["Knowledge"]       # a product type's Variables
     assert {e.id_short for e in variables.get_referable("Knowledge").value} == {"ContentVolume", "Target"}
+
+
+def test_the_planar_table_offers_its_packml_commands_and_reports_its_state_and_mode():
+    """D64: the line brings the table up after a restart (its Reset and Start reach the shuttles), and sees its state."""
+    from aas_model.resource_instances.systems.planar_table import planar_table
+    table = planar_table()
+    containers = table.capability_description.CapabilitySet[MODULE_CONTROL].CapabilityContainer
+    assert set(containers) == {"Clearing", "Resetting", "Starting", "ToMaintenance", "ToProduction"}
+    for container in containers.values():
+        (realized,) = container.CapabilityRelations.CapabilityRealizedBy.values()
+        assert realized.second.key[-1].value in table.skills.Skill
+    assert {"PackMLState", "UnitMode", "OccupiedBy"} <= set(type(table).knowledge())
+    (state,) = [m for m in table.asset_interfaces_mapping_configuration.MappingConfigurations.value
+                if m.id_short == "StationState"]
+    assert {sink.SinkId.value for sink in state.Sinks.value} >= {"PackMLState", "UnitMode"}

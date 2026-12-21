@@ -388,6 +388,12 @@ class PlanarCarrierControlCapabilities(ModuleCapabilitySet):
     }
 
 
+class TableControlCapabilities(ModuleCapabilitySet):
+    """A planar table's module control: its PackML commands (D64). Its Reset and Start reach the shuttles in the matching
+    state, its Stop and Abort every one (planar-controller); it carries no unit, so no claim of it is planned."""
+    CapabilityContainer: Dict[str, ModuleCapabilityContainer] = module_command_capabilities("This table")
+
+
 class OperationalCapabilityDescription(ModuleCapabilityDescription):
     """An operational device's capabilities: its own, and the module control every one of them has.
 

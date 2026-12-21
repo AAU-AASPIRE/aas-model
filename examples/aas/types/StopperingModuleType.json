@@ -9579,7 +9579,7 @@
                     ],
                     "type": "ExternalReference"
                   },
-                  "value": "https://smartproductionlab.aau.dk/semantics/PackMLIdle",
+                  "value": "https://smartproductionlab.aau.dk/semantics/PackMLExecute",
                   "valueType": "xs:anyURI"
                 }
               ]

@@ -51,7 +51,7 @@ from aas_model.submodel_templates.coordinates import (
 from aas_model.submodel_templates.variables import MeasurementsGroup, Variables
 from aas_model.resource_template.operational import (
     CarrierControlCapabilities, ModuleControlCapabilities, OperationalCapabilityDescription, occupying_without_handover,
-    PlanarCarrierControlCapabilities,
+    PlanarCarrierControlCapabilities, TableControlCapabilities,
     releasing_without_handover,
 )
 from aas_model.submodel_templates.capability_description import MODULE_CONTROL_CAPABILITIES as MODULE_CONTROL
@@ -180,15 +180,17 @@ def occupied_by() -> StateVariable:
     return StateVariable.own(f"{LAB}OccupiedBy")
 
 
-# What a plan of types assumes of a resource it occupies (D64): ready (Idle) and in Production. Observed, so never
+# What a plan of types assumes of a resource it occupies (D64): running (Execute) and in Production. Observed, so never
 # written by anyone but the DMP; the Initial is the nominal value a plan starts from, the executor checks the store.
-NOMINAL_STATE = f"{LAB}PackMLIdle"
+# Execute, not Idle: no PackML command applies in it (Start needs Idle, the mode changes a waiting state), so a
+# production plan never holds one (ENHSP's greedy search took the table's Start in, harmless to its heuristic).
+NOMINAL_STATE = f"{LAB}PackMLExecute"
 NOMINAL_MODE = f"{LAB}ProductionMode"
 
 
 def readiness() -> Dict[str, StateVariable]:
     """A resource's PackML state and unit mode (D64), observed: the station-state mapping sinks them beside OccupiedBy.
-    Production occupies a resource only in Idle or Execute and in Production."""
+    Production occupies a resource only in its production cycle and in Production."""
     return {
         "PackMLState": StateVariable.own(f"{LAB}PackMLState",
                                          Initial=StateVariableInitial(value=NOMINAL_STATE, value_type="xs:anyURI")),
@@ -809,6 +811,16 @@ class PlanarTable(System):
     """A planar table (magnetic levitation): its shuttles, which it owns; a line owns it."""
     asset_type: str = PLANAR_TABLE_TYPE
     derived_from: str = f"{TYPE_AAS}PlanarTable"
+    # Its PackML commands (D64): after a restart the line brings it up, and the shuttles with it.
+    capability_description: ModuleCapabilityDescription = ModuleCapabilityDescription(
+        id_short="CapabilityDescription",
+        CapabilitySet={MODULE_CONTROL: TableControlCapabilities(id_short=MODULE_CONTROL)},
+    )
+
+    # Its state and mode (observed, D64), and who it serves (the controller offers its occupation as every module's).
+    @classmethod
+    def knowledge(cls) -> Dict[str, StateVariable]:
+        return {"OccupiedBy": occupied_by(), **readiness()}
 
     # Its base is the root of its line's coordinates: its shuttles' movers are relative to it.
     @classmethod
