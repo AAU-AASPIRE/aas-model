@@ -43,7 +43,7 @@ reads an element back as the class its dump names.
 
 The 2 mL vial on the filling line in iec61499-mgmt-py
 (`cell/examples/processes/vial_2ml_on_filling_line.py`): Filling bound to the filling module's
-Dispensing, its Volume taken from the vial's FillVolume; Stoppering, Capping and Inspection bound to
+Filling, its Volume taken from the vial's FillVolume; Stoppering, Capping and Inspection bound to
 the modules of the same names, handed nothing.
 
 ## Elements

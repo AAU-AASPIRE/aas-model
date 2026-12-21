@@ -33,11 +33,11 @@ Skills
 
 - **Three kinds of skill**, told apart by a supplemental semantic id: `.../skill/Primitive` (one
   function block of the program moves one component: MoveAxis, Dispense, Weigh), `.../skill/Composite`
-  (a module level skill whose steps run primitives: Dispensing), `.../skill/ModuleControl` (the
+  (a module level skill whose steps run primitives: Filling), `.../skill/ModuleControl` (the
   module's own commands: Occupy, Release, Reset, Start, Stop, Abort, Clear). A second supplemental id
   says what the skill does (a skill type of the lab's vocabulary).
 - **A primitive is in the AAS of the component it moves**, a composite in the module's. A step of a
-  composite refers to the skill it runs by a model reference, so the steps of Dispensing lead into the
+  composite refers to the skill it runs by a model reference, so the steps of Filling lead into the
   pump's, the axis' and the scale's AASs. A component's commands refer to actions of its module's
   interface description: the module carries them out.
 - **A command is called through its Operation.** The Operation delegates the call to the action named
@@ -53,7 +53,7 @@ Skills
   each skill out on one action of its interface: the skill has a Start command whose `InterfaceReference`
   names that action and whose Operation (`Skills/<skill>/Start/Start`) holds the action's variables
   (`Uuid`, `State`, `Outcome` and the parameters); `command_skill` builds it. Occupy, Release and Halt are
-  `.../skill/ModuleControl`, the process skill (Loading, Dispensing, MoveToPosition) `.../skill/Primitive`.
+  `.../skill/ModuleControl`, the process skill (Loading, Filling, MoveToPosition) `.../skill/Primitive`.
   The AIMC mapping that has the Operation's variables as Sources binds the call to the action (its
   Sinks); the DMP matches nothing by name.
 - **Deployment**: `Built` when the module's program carries the skill out, `Described` when it is in
@@ -83,7 +83,7 @@ Skills
 
 ## Example
 
-The filling module's Dispensing in iec61499-mgmt-py (`cell/modules/filling.yaml`, built by `modreg`):
+The filling module's Filling in iec61499-mgmt-py (`cell/modules/filling.yaml`, built by `modreg`):
 a composite whose Start runs MoveAxis, Dispense, Home and Weigh of the axis', pump's and scale's AASs,
 handing its own `Volume` to Dispense; its Stop runs Home.
 
