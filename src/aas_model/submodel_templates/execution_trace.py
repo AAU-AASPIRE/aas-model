@@ -57,7 +57,10 @@ SERIES: Dict[str, tuple] = {
               {"outcome": ("xs:string", "The outcome the call answered"), "error": ("xs:string", "The skill's error"),
                "message": ("xs:string", "The call's message"), "invocation": ("xs:string", "The invocation's id"),
                "call_status": ("xs:string", "The call's status"),
-               "capability_path": ("xs:string", "The capability in its resource's AAS")}),
+               "capability_path": ("xs:string", "The capability in its resource's AAS"),
+               "inputs": ("xs:string", "What the call sent the resource, as sent (JSON)"),
+               "outputs": ("xs:string", "What the Operation answered (JSON)"),
+               "subjects": ("xs:string", "The subjects' ids and state as read for the call (JSON)")}),
     "Steps": ("exec_step", "Call-cycle phases", {"task": "The task's IRI", "node": "The node", "phase": "The phase: pre, "
               "start-effects, call, invoke, reply, end-effects, await, post, cond-wait"},
               {"invocation": ("xs:string", "The invocation's id (invoke)")}),

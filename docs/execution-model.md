@@ -1514,7 +1514,7 @@ its action with that Session within the span; the DMP's own invocation id stays 
 | Measurement | One span per | Tags | Fields |
 |---|---|---|---|
 | `exec_task` | task | task | status (`running`, `succeeded`, `failed`, `halted`; later `quarantined`, `goal-not-reached`), duration |
-| `exec_node` | node of the graph (a leaf, and later a composite) | task, node, capability, resource, role | status (`succeeded`, `failed`, `halted`, `skipped`), outcome, error, invocation, the call's status and message |
+| `exec_node` | node of the graph (a leaf, and later a composite) | task, node, capability, resource, role | status (`succeeded`, `failed`, `halted`, `skipped`), outcome, error, invocation, the call's status and message; for a call sent, what it sent (`inputs`), answered (`outputs`) and read of its subjects (`subjects`: each one's id and state, a Duration's Arguments among them), each as JSON |
 | `exec_step` | phase of a leaf's call cycle | task, node, phase | duration; `invoke` with the invocation |
 | `exec_check` | evaluation episode of a condition | task, node, check | result, polls, the query as evaluated, on false the evidence |
 | `exec_solve` | solve of the scheduler | trigger (`start`; later `failure`, `outcome`, `drift`) | status (`optimal`, `feasible`, `infeasible`, `timeout`, `invalid`), objective, makespan_ms, n, units, instances, origin_ns (the wall-clock time of the schedule's time 0), inputs (what it assumed, JSON: each instance's availability, each leaf's role and durations, the outcomes taken at guarded edges, the time limit), conflicts (without a schedule) |
