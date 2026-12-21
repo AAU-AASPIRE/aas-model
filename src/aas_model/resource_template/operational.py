@@ -278,12 +278,21 @@ def occupying_without_handover(this: str, carrier: bool = False) -> ModuleCapabi
     )
 
 
-def releasing_without_handover(this: str, unit: str) -> ModuleCapabilityContainer:
+def releasing_without_handover(this: str, unit: str, maintenance: bool = False) -> ModuleCapabilityContainer:
     """Releasing (Release) where the unit is not handed back: the device stops serving a unit it does not hold. A shuttle
     is released once the unit has left it (the unloading station's Unloading or Rejecting took it off), a robot cell once its
     work on the unit is done. Pre: it serves the task, and the unit is not known to be held here (`Not(Equals(HeldBy,
-    this))`, true also where custody was cleared, 5.6); End: it is free again."""
+    this))`, true also where custody was cleared, 5.6); with ``maintenance``, or the device is in Maintenance (D64 (7)):
+    a failed task lets go of the carrier the unit is still on once it took it out of production, for a maintenance task
+    to recover the unit. End: it is free again."""
     at = lambda i: subject_ref(MODULE_CONTROL, "Releasing", i)                                       # noqa: E731
+    gone = Not(description="Unit no longer held here", term={
+        "Term_00": condition(f"{LAB}HeldBy", at(1), "eq", at(0), description="Unit held here")})
+    if maintenance:
+        gone = Or(description="Unit gone, or out of production", term={
+            "Term_00": gone,
+            "Term_01": condition(f"{LAB}UnitMode", at(0), "eq", individual(f"{LAB}MaintenanceMode"),
+                                 description="In Maintenance")})
     return ModuleCapabilityContainer(
         Capability=Capability(supplemental_semantic_ids=[f"{LAB}Releasing"]),
         CapabilityRelations=ModuleCapabilityRelations(
@@ -295,8 +304,7 @@ def releasing_without_handover(this: str, unit: str) -> ModuleCapabilityContaine
                                      OccupantSubject(display_name={"en": "Task served"})]),
             ConditionSet=ConditionSet(Pre=PreTerms(term={
                 "Term_00": condition(f"{LAB}OccupiedBy", at(0), "eq", at(2), description="Serves the task"),
-                "Term_01": Not(description="Unit no longer held here", term={
-                    "Term_00": condition(f"{LAB}HeldBy", at(1), "eq", at(0), description="Unit held here")}),
+                "Term_01": gone,
             })),
             EffectSet=EffectSet(End=EndTerms(term={
                 "Term_00": effect(f"{LAB}OccupiedBy", at(0), "clear", description="Free again"),
@@ -327,6 +335,7 @@ MODULE_COMMANDS = {
     "Clear": ("Clearing", "Clearing", ("Aborted",), ("PackMLState", "PackMLStopped")),
     "Reset": ("Resetting", "Resetting", ("Stopped",), ("PackMLState", "PackMLIdle")),
     "Start": ("Starting", "Starting", ("Idle",), ("PackMLState", "PackMLExecute")),
+    "Stop": ("Stopping", "Stopping", ("Idle", "Starting", "Execute", "Resetting"), ("PackMLState", "PackMLStopped")),
     "ToMaintenance": ("ToMaintenance", "ToMaintenance", WAITING_STATES, ("UnitMode", "MaintenanceMode")),
     "ToProduction": ("ToProduction", "ToProduction", WAITING_STATES, ("UnitMode", "ProductionMode")),
 }
@@ -398,7 +407,7 @@ class PlanarCarrierControlCapabilities(ModuleCapabilitySet):
     controller gives every shuttle a state machine and a unit mode of its own."""
     CapabilityContainer: Dict[str, ModuleCapabilityContainer] = {
         "Occupying": occupying_without_handover("This shuttle", carrier=True),
-        "Releasing": releasing_without_handover("This shuttle", "Unit released"),
+        "Releasing": releasing_without_handover("This shuttle", "Unit released", maintenance=True),
         **module_command_capabilities("This shuttle", carrier=True, parent="PlanarTable"),
     }
 
