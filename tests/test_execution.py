@@ -62,7 +62,7 @@ def _references(element):
 def test_every_operational_device_has_module_control_realized_by_its_packml_skills(name):
     resource = FACTORIES[name]()
     containers = resource.capability_description.CapabilitySet[MODULE_CONTROL].CapabilityContainer
-    commands = {"Clearing", "Resetting", "Starting", "Stopping", "ToMaintenance", "ToProduction"} if "Shuttle" in name else set()
+    commands = {"Clearing", "Resetting", "Starting", "ToMaintenance", "ToProduction"} if "Shuttle" in name else set()
     assert set(containers) == {"Occupying", "Releasing"} | commands       # a planar shuttle's commands too (D64)
     for command in commands:
         (realized,) = containers[command].CapabilityRelations.CapabilityRealizedBy.values()
@@ -406,7 +406,7 @@ def test_the_planar_table_offers_its_packml_commands_and_reports_its_state_and_m
     from aas_model.resource_instances.systems.planar_table import planar_table
     table = planar_table()
     containers = table.capability_description.CapabilitySet[MODULE_CONTROL].CapabilityContainer
-    assert set(containers) == {"Clearing", "Resetting", "Starting", "Stopping", "ToMaintenance", "ToProduction"}
+    assert set(containers) == {"Clearing", "Resetting", "Starting", "ToMaintenance", "ToProduction"}
     for container in containers.values():
         (realized,) = container.CapabilityRelations.CapabilityRealizedBy.values()
         assert realized.second.key[-1].value in table.skills.Skill

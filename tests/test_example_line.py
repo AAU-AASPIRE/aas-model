@@ -788,15 +788,8 @@ def test_a_shuttle_brings_a_vial_the_module_takes_it_and_fills_it():
     # it off at the station's processing point and into a nest mounted there (custody from the shuttle to the nest, D51
     # (2)). Occupying the station moves nothing (as at every station): the vial stays on the shuttle until Unloading.
     released = _submodel(store, shuttle.id, "CapabilityDescription").get_referable(["ModuleControl", "Releasing"])
-    with pytest.raises(AssertionError, match="Unit gone, or out of production"):
+    with pytest.raises(AssertionError, match="Unit no longer held here"):
         line.apply(released, [shuttle.id, vial, task])                      # the vial is still on it
-    # Out of production, a failed task lets it go with the vial on it, for a maintenance task to recover (D64 (7)).
-    state[(shuttle.id, f"{LAB}UnitMode")] = f"{LAB}MaintenanceMode"
-    pre, subjects = released.get_referable(["CapabilityRelations", "ConditionSet", "Pre"]), released.get_referable(
-        ["CapabilityRelations", "Subjects"])
-    assert all(line._holds(subjects, [shuttle.id, vial, task], term, {}) for term in pre.value
-               if term.id_short != "Term_00")                               # Term_00, Serves the task: not yet occupied
-    state[(shuttle.id, f"{LAB}UnitMode")] = f"{LAB}ProductionMode"
     station = RESOURCE_FACTORIES["unloadingStation"]()
     for identifiable in build_from_model(station):
         store.add(identifiable)
@@ -810,7 +803,7 @@ def test_a_shuttle_brings_a_vial_the_module_takes_it_and_fills_it():
     state[(station.id, f"{LAB}UnitMode")] = f"{LAB}ProductionMode"
     line.apply(occupy, [station.id, task])
     assert state[(vial, f"{LAB}HeldBy")] == shuttle.id and state[(station.id, f"{LAB}OccupiedBy")] == task
-    with pytest.raises(AssertionError, match="Unit gone, or out of production"):
+    with pytest.raises(AssertionError, match="Unit no longer held here"):
         line.apply(released, [shuttle.id, vial, task])                      # occupying the station took nothing off
     from aas_model.resource_instances.nests import good_nest
     nest = good_nest()

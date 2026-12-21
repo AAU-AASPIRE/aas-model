@@ -48,7 +48,7 @@ NAMESPACE_INDEX = 2
 # The module's command each PackML skill is: Occupy and Release the occupation's, Halt the module's Stop; the commands
 # of D64 the module's Clear, Reset and Start, and its ChangeMode with the mode each one sends (1 Production, 2 Maintenance).
 COMMANDS = {"Occupy": "Occupation/Occupy", "Release": "Occupation/Release", "Halt": "Module/Stop",
-            "Clear": "Module/Clear", "Reset": "Module/Reset", "Start": "Module/Start", "Stop": "Module/Stop",
+            "Clear": "Module/Clear", "Reset": "Module/Reset", "Start": "Module/Start",
             "ToMaintenance": "Module/ChangeMode", "ToProduction": "Module/ChangeMode"}
 MODES = {"ToMaintenance": 2, "ToProduction": 1}
 MODE = {"type": "integer", "title": "Mode", "description": "The PackML unit mode: 1 Production, 2 Maintenance"}
