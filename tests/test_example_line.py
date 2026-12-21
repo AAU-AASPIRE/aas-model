@@ -795,7 +795,7 @@ def test_a_shuttle_brings_a_vial_the_module_takes_it_and_fills_it():
         store.add(identifiable)
     unloading = _submodel(store, station.id, "CapabilityDescription")
     occupy = unloading.get_referable(["ModuleControl", "Occupying"])
-    with pytest.raises(AssertionError, match="Ready: PackML Idle or Execute"):     # it reports nothing yet (D64)
+    with pytest.raises(AssertionError, match="Ready: in its PackML production cycle"):     # it reports nothing yet (D64)
         line.apply(occupy, [station.id, task])
     state[(station.id, f"{LAB}PackMLState")] = f"{LAB}PackMLIdle"
     with pytest.raises(AssertionError, match="In Production"):

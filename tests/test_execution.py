@@ -100,7 +100,7 @@ def test_module_control_states_what_it_needs_and_changes_in_its_relations():
     store = build_from_model(FACTORIES["stopperingStation"]())
     relations = _capability_description(store).get_referable([MODULE_CONTROL, "Occupying", "CapabilityRelations"])
     pre = {t.description["en"]: t for t in relations.get_referable(["ConditionSet", "Pre"]).value}
-    assert set(pre) == {"Unit on the shuttle", "Ready: PackML Idle or Execute", "In Production"}   # D64; where the shuttle
+    assert set(pre) == {"Unit on the shuttle", "Ready: in its PackML production cycle", "In Production"}   # D64; where the shuttle
     # stands is the planar controller's (it queues)
     held = pre["Unit on the shuttle"]                                                   # generated: each node its own name
     assert [held.display_name["en"], held.get_referable("Term_00").display_name["en"],

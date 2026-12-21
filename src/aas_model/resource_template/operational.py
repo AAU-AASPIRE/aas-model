@@ -155,15 +155,23 @@ class OperationalVariables(Variables):
 
 # ── Capabilities: what Occupy and Release need and change ───────────────────
 
+# The PackML states of a device in its production cycle (D64): ready (Idle), working (Starting, Execute), finishing a job
+# and getting ready for the next (Completing, Complete, Resetting: the AP2030 stations run this cycle for every unit), or
+# waiting for material (Suspending, Suspended, Unsuspending: it resumes by itself). Not: Stopped, Aborted and the ways
+# into and out of them, Held (something to be put right), Undefined; a restarted device waits there until the line has
+# cleared, reset and started it.
+IN_PRODUCTION_CYCLE = ("Idle", "Starting", "Execute", "Completing", "Complete", "Resetting", "Suspending", "Suspended",
+                       "Unsuspending")
+
+
 def ready_for_production(this) -> dict:
-    """What a production task's Occupying needs of the device ``this`` (a subject reference), D64: it is ready (PackML Idle
-    or Execute, observed; a restarted device waits in Stopped or Aborted until the line has reset and started it) and in
-    Production (a resource in Maintenance serves maintenance tasks only)."""
+    """What a production task's Occupying needs of the device ``this`` (a subject reference), D64: it is in its production
+    cycle (its PackML state, observed; ``IN_PRODUCTION_CYCLE``) and in Production (a resource in Maintenance serves
+    maintenance tasks only). A device that reports no state is not."""
     return {
-        "Ready": Or(description="Ready: PackML Idle or Execute", term={
-            "Term_00": condition(f"{LAB}PackMLState", this, "eq", individual(f"{LAB}PackMLIdle"), description="Idle"),
-            "Term_01": condition(f"{LAB}PackMLState", this, "eq", individual(f"{LAB}PackMLExecute"), description="Execute"),
-        }),
+        "Ready": Or(description="Ready: in its PackML production cycle", term={
+            f"Term_{i:02d}": condition(f"{LAB}PackMLState", this, "eq", individual(f"{LAB}PackML{state}"), description=state)
+            for i, state in enumerate(IN_PRODUCTION_CYCLE)}),
         "Production": condition(f"{LAB}UnitMode", this, "eq", individual(f"{LAB}ProductionMode"),
                                 description="In Production"),
     }
