@@ -1538,7 +1538,8 @@ evaluated again (an Invariant while the call runs) is recorded when its result c
   written is a gap in history (plan D25).
 
 **The schedule** (draft 19, plan 4.15 step 3). A planned span names its node as the executor's `exec_node` does (the
-leaf's idShort), so plan and run join on (task, node): a node's delay is its start against the planned start, its
+leaf's idShort), so plan and run join on (task, node) (an executor may put the node's position before its name, `07 Filling`, which the
+join ignores): a node's delay is its start against the planned start, its
 overrun its duration against `assumed_ms`, and the planned span's reason says what held it. Where a task was scheduled
 more than once, the solve that ended last before the node started (`solve_ns`) is the one it ran against.
 
