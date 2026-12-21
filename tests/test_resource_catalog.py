@@ -285,8 +285,8 @@ def test_module_control_and_location_are_declared_where_they_hold():
     station, shuttle = Station(id_short="Station"), Shuttle(id_short="Shuttle")
     assert "Location" in station.parameters.parameter and "Location" in shuttle.parameters.parameter
     assert station.skills.Skill == {} and shuttle.skills.Skill == {}
-    assert set(station.variables.Knowledge.variable) == {"OccupiedBy"}
-    assert set(shuttle.variables.Knowledge.variable) == {"OccupiedBy", "Location", "X", "Y"}
+    assert set(station.variables.Knowledge.variable) == {"OccupiedBy", "PackMLState", "UnitMode"}
+    assert set(shuttle.variables.Knowledge.variable) == {"OccupiedBy", "PackMLState", "UnitMode", "Occupancy", "Location", "X", "Y"}
     assert set(shuttle.capability_description.CapabilitySet) == {"ModuleControl"}
     lab = Station(id_short="Lab", **mqtt_contract())
     assert set(lab.skills.Skill) == {"Halt", "Occupy", "Release"}

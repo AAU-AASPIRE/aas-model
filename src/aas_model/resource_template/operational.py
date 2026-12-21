@@ -440,10 +440,34 @@ end
 """
 
 
+# A PackML state as the vocabulary's individual (D64): from its PackTags number (planar-controller, a generated module)
+# or its name (the AP2030 stations' MQTT "IDLE"); and the unit mode, Production where the device reports none (PackML's
+# default mode). Lua put before a mapping's aimc_main.
+PACKML_LUA = """local PACKML = { [0] = "Undefined", "Clearing", "Stopped", "Starting", "Idle", "Suspended", "Execute", "Stopping",
+    "Aborting", "Aborted", "Holding", "Held", "Unholding", "Suspending", "Unsuspending", "Resetting", "Completing",
+    "Complete" }
+local LAB = "@LAB@"
+local function capitalised(text)
+    return string.upper(string.sub(text, 1, 1)) .. string.lower(string.sub(text, 2))
+end
+local function packml_state(value)
+    local number = tonumber(value)
+    local name = number and PACKML[number] or nil
+    if name == nil and type(value) == "string" and value ~= "" then name = capitalised(value) end
+    if name == nil then return json.null end
+    return LAB .. "PackML" .. name
+end
+local function unit_mode(value)
+    if value == nil or value == "" or value == json.null then return LAB .. "ProductionMode" end
+    return LAB .. capitalised(tostring(value)) .. "Mode"
+end
+""".replace("@LAB@", LAB)
+
+
 # One row into Variables/State/Station and, into the state store, who the station serves: the task whose IRI is at
 # the head of the queue (the Session its calls carried, D50), none when it is empty. The occupation queue is written as
 # JSON array text: the field is a string, and an empty Lua table would not encode as an array.
-_STATE_TRANSFORMATION = """function aimc_main(sources)
+_STATE_TRANSFORMATION = PACKML_LUA.replace("{", "{{").replace("}", "}}") + """function aimc_main(sources)
     local queue = {queue} or {{}}
     return {{
         Live = {{
@@ -451,13 +475,16 @@ _STATE_TRANSFORMATION = """function aimc_main(sources)
             OccupationState = (#queue == 0) and "[]" or json.encode(queue),
         }},
         OccupiedBy = queue[1],
+        PackMLState = packml_state({state}),
+        UnitMode = unit_mode({mode}),
     }}
 end
 """
 
-# The sinks of the station-state mapping: the series, and the state store (Variables/Knowledge/OccupiedBy).
+# The sinks of the station-state mapping: the series, and the state store (Variables/Knowledge/OccupiedBy, PackMLState,
+# UnitMode: D64).
 _STATE_SINKS = [SinksItem(SinkId="Live", Sink=series_segment_ref("State", "Station")),
-                SinksItem(SinkId="OccupiedBy", Sink=state_variable_ref("OccupiedBy"))]
+                *[SinksItem(SinkId=name, Sink=state_variable_ref(name)) for name in ("OccupiedBy", "PackMLState", "UnitMode")]]
 
 
 class OperationalMqttMappings(Aimc):
@@ -468,7 +495,8 @@ class OperationalMqttMappings(Aimc):
                                  Source=affordance_ref(MQTT_INTERFACE, "properties", "StationState"))],
             Sinks=_STATE_SINKS,
             Transformation=_STATE_TRANSFORMATION.format(
-                queue="sources.StationState.ProcessQueue", state="sources.StationState.State"),
+                queue="sources.StationState.ProcessQueue", state="sources.StationState.State",
+                mode="sources.StationState.UnitMode"),
         ),
         # Each skill: the Operation's Uuid into its action's command; Occupy and Release also answer.
         *[AimcMappingConfiguration(
@@ -502,7 +530,7 @@ class OperationalOpcuaMappings(Aimc):
             Sources=[SourcesItem(SourceId=name, Source=affordance_ref(OPCUA_INTERFACE, "properties", name))
                      for name in ("State", "ProcessQueue")],
             Sinks=_STATE_SINKS,
-            Transformation=_STATE_TRANSFORMATION.format(queue="sources.ProcessQueue", state="sources.State"),
+            Transformation=_STATE_TRANSFORMATION.format(queue="sources.ProcessQueue", state="sources.State", mode="sources.UnitMode"),
         ),
         # Each skill: the Operation's Uuid into its action's command; Occupy and Release also answer.
         *[AimcMappingConfiguration(

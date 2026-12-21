@@ -362,7 +362,7 @@ def test_places_and_shuttles_project_their_positions_and_location_is_derived():
         return {s.get_referable("SinkId").value for s in mapping.get_referable("Sinks").value}
 
     assert sunk["X"] is sunk["Y"] and sink_ids(sunk["X"]) == {"Live", "X", "Y"}    # beside the series row
-    assert sink_ids(sunk["OccupiedBy"]) == {"Live", "OccupiedBy"}                  # the queue's head, beside the row
+    assert sink_ids(sunk["OccupiedBy"]) == {"Live", "OccupiedBy", "PackMLState", "UnitMode"}  # beside the row (D64)
     location = own[f"{LAB}Location"]
     assert location.id_short not in sunk and not any(e.id_short == "Initial" for e in location.value)  # derived
 

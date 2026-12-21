@@ -27,7 +27,7 @@ from aas_pydantic.submodel_templates.asset_interfaces_mapping_configuration impo
 
 from aas_model.json_schema_aid import datapoint_from_schema
 from aas_model.resource_template.operational import (
-    INVOKE_ONLY_SKILLS, LOGGED_SKILLS, OperationalOpcuaSkills, OperationalVariables,
+    INVOKE_ONLY_SKILLS, LOGGED_SKILLS, PACKML_LUA, OperationalOpcuaSkills, OperationalVariables,
 )
 from aas_model.resource_template.references import (
     OPCUA_INTERFACE, action_member_ref, affordance_ref, operation_variable_ref, series_segment_ref, state_variable_ref,
@@ -121,7 +121,7 @@ end
 
 # One row into Variables/State/Station (the state by its name, as the stations report it) and, into the state store, who
 # the module serves: its occupant's session, the task's IRI (D50); cleared (null) when it is free.
-STATE = """local NAMES = { [0] = "UNDEFINED", "CLEARING", "STOPPED", "STARTING", "IDLE", "SUSPENDED", "EXECUTE", "STOPPING",
+STATE = PACKML_LUA + """local NAMES = { [0] = "UNDEFINED", "CLEARING", "STOPPED", "STARTING", "IDLE", "SUSPENDED", "EXECUTE", "STOPPING",
     "ABORTING", "ABORTED", "HOLDING", "HELD", "UNHOLDING", "SUSPENDING", "UNSUSPENDING", "RESETTING", "COMPLETING",
     "COMPLETE" }
 
@@ -133,6 +133,8 @@ function aimc_main(sources)
         Live = { PackMLState = state and NAMES[state] or tostring(sources.State),
                  OccupationState = free and "[]" or json.encode({ by }) },
         OccupiedBy = free and json.null or by,
+        PackMLState = packml_state(sources.State),
+        UnitMode = unit_mode(sources.UnitMode),
     }
 end
 """
@@ -146,7 +148,8 @@ def mappings(extra: list[AimcMappingConfiguration] = ()) -> Aimc:
             Sources=[SourcesItem(SourceId=name, Source=affordance_ref(OPCUA_INTERFACE, "properties", name))
                      for name in ("State", "OccupiedBy")],
             Sinks=[SinksItem(SinkId="Live", Sink=series_segment_ref("State", "Station")),
-                   SinksItem(SinkId="OccupiedBy", Sink=state_variable_ref("OccupiedBy"))],
+                   *[SinksItem(SinkId=name, Sink=state_variable_ref(name))
+                     for name in ("OccupiedBy", "PackMLState", "UnitMode")]],
             Transformation=STATE,
         ),
         *[AimcMappingConfiguration(

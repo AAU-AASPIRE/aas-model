@@ -53,7 +53,7 @@ from aas_pydantic.submodel_templates.time_series import Name
 
 from aas_model.constants import BASE_URL, COMPONENT_TYPE, LAB, MODULE_TYPE, TYPE_AAS
 from aas_model.resource_template.references import coordinate_ref
-from aas_model.resource_template.resources import TABLE
+from aas_model.resource_template.resources import TABLE, readiness
 from aas_model.resource_template.modules import (
     Component, LocatedEntryNode, LocatedNode, LocatedStructures, Module, ModuleSkill, ModuleSkills, lab_nameplate,
 )
@@ -819,6 +819,9 @@ def filling_module() -> Module:
             # D36). The module reports no process queue, so who it serves is asserted by the tree that occupies it
             # until it does (plan, open question 24).
             "OccupiedBy": StateVariable.own(f"{LAB}OccupiedBy"),
+            # Its PackML state and mode (D64), with the nominal values a plan assumes; observed where the generated
+            # module's mapping sinks them (modreg), asserted here as OccupiedBy is.
+            **readiness(),
             **{f"Fill{axis}": StateVariable.about(f"{LAB}Absolute{axis}", ModelReference(key=FILL_POINT))
                for axis in ("X", "Y")},
         })),

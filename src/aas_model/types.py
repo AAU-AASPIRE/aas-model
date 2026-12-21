@@ -72,7 +72,7 @@ MODULE_CONTROL_PATHS = (
     "Nameplate", "AssetInterfacesDescription", "AssetInterfacesMappingConfiguration",
     "Skills/Occupy", "Skills/Release",
     f"CapabilityDescription/{MODULE_CONTROL}/Occupying", f"CapabilityDescription/{MODULE_CONTROL}/Releasing",
-    "Variables/Knowledge/OccupiedBy",
+    "Variables/Knowledge/OccupiedBy", "Variables/Knowledge/PackMLState", "Variables/Knowledge/UnitMode",
 )
 
 
@@ -104,7 +104,7 @@ def _module(cls=Module, **kwargs) -> Callable[..., AAS]:
                 id_short=MODULE_CONTROL)
         if content.variables is None or content.variables.Knowledge is None:
             content.variables = content.variables or Variables(id_short="Variables")
-            content.variables.Knowledge = Knowledge(variable={"OccupiedBy": r.occupied_by()})
+            content.variables.Knowledge = Knowledge(variable={"OccupiedBy": r.occupied_by(), **r.readiness()})
         return content
     return make
 

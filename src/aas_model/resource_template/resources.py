@@ -39,7 +39,7 @@ from aas_model.submodel_templates.execution import (
     InvariantTerms, OccupantSubject, PlaceSubject, PreTerms, type_reference,
     RequirementSubject, SelfSubject, Subjects, TermValue, UnitSubject, fluent, OneOfEffects, Outcome, OutcomeCondition,
 )
-from aas_model.submodel_templates.knowledge import Knowledge, StateVariable
+from aas_model.submodel_templates.knowledge import Knowledge, StateVariable, StateVariableInitial
 from aas_model.resource_template.calls import packml_call
 from aas_model.submodel_templates.aid import DmpAssetInterfacesDescription
 from aas_model.submodel_templates.skills import ModuleSkills
@@ -179,6 +179,29 @@ def occupied_by() -> StateVariable:
     return StateVariable.own(f"{LAB}OccupiedBy")
 
 
+# What a plan of types assumes of a resource it occupies (D64): ready (Idle) and in Production. Observed, so never
+# written by anyone but the DMP; the Initial is the nominal value a plan starts from, the executor checks the store.
+NOMINAL_STATE = f"{LAB}PackMLIdle"
+NOMINAL_MODE = f"{LAB}ProductionMode"
+
+
+def readiness() -> Dict[str, StateVariable]:
+    """A resource's PackML state and unit mode (D64), observed: the station-state mapping sinks them beside OccupiedBy.
+    Production occupies a resource only in Idle or Execute and in Production."""
+    return {
+        "PackMLState": StateVariable.own(f"{LAB}PackMLState",
+                                         Initial=StateVariableInitial(value=NOMINAL_STATE, value_type="xs:anyURI")),
+        "UnitMode": StateVariable.own(f"{LAB}UnitMode",
+                                      Initial=StateVariableInitial(value=NOMINAL_MODE, value_type="xs:anyURI")),
+    }
+
+
+def occupancy() -> StateVariable:
+    """How many units a carrier holds (D64): asserted, kept by the effects that put a unit on it and take it off; it
+    starts empty."""
+    return StateVariable.own(f"{LAB}Occupancy", Initial=StateVariableInitial(value="0", value_type="xs:double"))
+
+
 # ── Modules: the AP2030 stations ─────────────────────────────────────────────────────────────────────────────────────
 
 class Station(Resource):
@@ -192,7 +215,7 @@ class Station(Resource):
 
     @classmethod
     def knowledge(cls) -> Dict[str, StateVariable]:
-        return {"OccupiedBy": occupied_by()}
+        return {"OccupiedBy": occupied_by(), **readiness()}
 
 
 class AtAProcessingPoint(Station):
@@ -631,6 +654,8 @@ class Shuttle(Resource):
     def knowledge(cls) -> Dict[str, StateVariable]:
         return {
             "OccupiedBy": occupied_by(),
+            **readiness(),
+            "Occupancy": occupancy(),
             "Location": StateVariable.own(f"{LAB}Location"),
             # Observed: the Location mapping sinks the reported position here, beside its series row.
             **{axis: StateVariable.own(f"{LAB}Absolute{axis}") for axis in ("X", "Y")},
