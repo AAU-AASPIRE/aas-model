@@ -18,6 +18,7 @@ Structure::
     │       ├── <range>          RecordRange: two fields, <path>.min and <path>.max
     │       ├── <file>           RecordFile: one string field, the file's path or URL
     │       ├── <text>           RecordText: one string field per declared language, <path>.en
+    │       ├── <tag>            RecordTag: a column InfluxDB keeps as a tag, its value per row (task, node)
     │       ├── <group>          RecordGroup of further fields (Position.X)
     │       └── <reference>      RecordReference to an AAS element, resolved as if inline
     └── Segments
@@ -62,7 +63,7 @@ from aas_model.constants import (
     TS_COLLECTION, TS_INFLUX_TARGET, TS_INFLUX_TARGET_BUCKET,
     TS_INFLUX_TARGET_MEASUREMENT, TS_INFLUX_TARGET_TAG, TS_INFLUX_TARGET_TAGS, TS_INFLUX_TARGET_WRITE_MODE,
     TS_RECORD_FIELD, TS_RECORD_FILE, TS_RECORD_GROUP, TS_RECORD_RANGE, TS_RECORD_REFERENCE,
-    TS_RECORD_TEXT,
+    TS_RECORD_TAG, TS_RECORD_TEXT,
 )
 
 IDTA_TIME_SERIES = "https://admin-shell.io/idta/TimeSeries/1/1"
@@ -71,6 +72,8 @@ IDTA_UTC_TIME = "https://admin-shell.io/idta/TimeSeries/UtcTime/1/1"
 
 # Measurement names, tag keys and values are spliced into Flux string literals.
 _IDENTIFIER = re.compile(r"^[A-Za-z0-9_.\-{}]+$")
+# A tag value may be an IRI (an order's AAS id): inside a Flux string only quotes and backslashes matter.
+_TAG_VALUE = re.compile(r"^[A-Za-z0-9_.\-{}:/#]+$")
 
 
 # ── Record ───────────────────────────────────────────────────────────────────
@@ -128,7 +131,14 @@ class RecordReference(ReferenceElement):
     semantic_id: str = TS_RECORD_REFERENCE
 
 
-RecordEntry = Union[RecordField, RecordRange, RecordFile, RecordText, RecordGroup, RecordReference]
+class RecordTag(Property):
+    """A column of the row that InfluxDB keeps as a tag, not a field: its value differs from row to row (the task, the
+    node of an execution trace) and selects rows, where the target's Tags are fixed for the whole series. A string."""
+    semantic_id: str = TS_RECORD_TAG
+    value_type: str = "xs:string"
+
+
+RecordEntry = Union[RecordField, RecordRange, RecordFile, RecordText, RecordGroup, RecordReference, RecordTag]
 
 
 class TimeSeriesRecord(SubmodelElementCollection):
@@ -179,13 +189,15 @@ class Measurement(Property):
 
 
 class Tag(Property):
-    """One series tag: the idShort is the tag key, the value its value."""
+    """One series tag: the idShort is the tag key, the value its value (an identifier, or an IRI)."""
     semantic_id: str = TS_INFLUX_TARGET_TAG
 
     @field_validator("value")
     @classmethod
     def _is_an_identifier(cls, value):
-        return _check_identifier("tag value", value)
+        if not _TAG_VALUE.match(value):
+            raise ValueError(f"tag value {value!r} must match {_TAG_VALUE.pattern}")
+        return value
 
 
 class Tags(SubmodelElementCollection):
