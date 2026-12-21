@@ -945,9 +945,9 @@ The store is Oxigraph (execution plan 4.1, chosen 26 Nov), reached with SPARQL 1
 
 ## 14. The slice on paper
 
-The slice is one dispensing station and one planar shuttle. aas-model models dispensing twice: the AP2030
-`dispensingStation` (one capability, Filling, realized by its skill Filling; no components) and the filling module with its linear axis, pump and
-scale. The slice uses the filling module, the one with components, specializations and a OneOf. One-line view, generated from aas-model's examples (`examples/aas/`, and `PlanarShuttle1` built from
+The slice is one filling module and one planar shuttle: the filling module with its linear axis, pump and
+scale, with components, specializations and a OneOf (until 21 Dec aas-model also modelled the AP2030 dispensing
+station, one capability and no components; it is retired, the line has one filling module). One-line view, generated from aas-model's examples (`examples/aas/`, and `PlanarShuttle1` built from
 `RESOURCE_FACTORIES`) on 26 Nov:
 
 ```
