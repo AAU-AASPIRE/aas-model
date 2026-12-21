@@ -19,8 +19,8 @@ from aas_model.submodel_templates.coordinates import (
 from aas_model.submodel_templates.variables import MeasurementsGroup, Variables
 
 ROBOT_TYPE = f"{COMPONENT_TYPE}/Robot"
-KUKA1 = f"{BASE_URL}/aas/KUKA1AAS"
-KUKA4 = f"{BASE_URL}/aas/KUKA4AAS"
+KUKA1 = f"{BASE_URL}/aas/KUKA1"
+KUKA4 = f"{BASE_URL}/aas/KUKA4"
 
 
 def _kuka(identity: str, module: str, role: str) -> Component:
@@ -43,12 +43,12 @@ def _kuka(identity: str, module: str, role: str) -> Component:
 
 def kuka1() -> Component:
     """KUKA1, the loading module's robot, in the table's bottom left corner."""
-    return _kuka(KUKA1, f"{BASE_URL}/aas/LoadingStationAAS", "loading")
+    return _kuka(KUKA1, f"{BASE_URL}/aas/LoadingModule", "loading")
 
 
 def kuka4() -> Component:
     """KUKA4, the unloading module's robot, in the table's bottom right corner."""
-    return _kuka(KUKA4, f"{BASE_URL}/aas/UnloadingStationAAS", "unloading")
+    return _kuka(KUKA4, f"{BASE_URL}/aas/UnloadingModule", "unloading")
 
 
 ROBOT_FACTORIES = {"kuka1": kuka1, "kuka4": kuka4}

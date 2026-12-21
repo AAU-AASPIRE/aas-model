@@ -4,7 +4,7 @@
       "assetInformation": {
         "assetKind": "Instance",
         "assetType": "https://smartproductionlab.aau.dk/Resource/Component/LinearAxis",
-        "globalAssetId": "https://smartproductionlab.aau.dk/aas/FillingLinearAxisAAS"
+        "globalAssetId": "https://smartproductionlab.aau.dk/aas/FillingLinearAxis"
       },
       "derivedFrom": {
         "keys": [
@@ -15,15 +15,15 @@
         ],
         "type": "ModelReference"
       },
-      "id": "https://smartproductionlab.aau.dk/aas/FillingLinearAxisAAS",
-      "idShort": "FillingLinearAxisAAS",
+      "id": "https://smartproductionlab.aau.dk/aas/FillingLinearAxis",
+      "idShort": "FillingLinearAxis",
       "modelType": "AssetAdministrationShell",
       "submodels": [
         {
           "keys": [
             {
               "type": "Submodel",
-              "value": "https://smartproductionlab.aau.dk/aas/FillingLinearAxisAAS/submodels/CapabilityDescription"
+              "value": "https://smartproductionlab.aau.dk/aas/FillingLinearAxis/submodels/CapabilityDescription"
             }
           ],
           "type": "ModelReference"
@@ -32,7 +32,7 @@
           "keys": [
             {
               "type": "Submodel",
-              "value": "https://smartproductionlab.aau.dk/aas/FillingLinearAxisAAS/submodels/Skills"
+              "value": "https://smartproductionlab.aau.dk/aas/FillingLinearAxis/submodels/Skills"
             }
           ],
           "type": "ModelReference"
@@ -41,7 +41,7 @@
           "keys": [
             {
               "type": "Submodel",
-              "value": "https://smartproductionlab.aau.dk/aas/FillingLinearAxisAAS/submodels/Variables"
+              "value": "https://smartproductionlab.aau.dk/aas/FillingLinearAxis/submodels/Variables"
             }
           ],
           "type": "ModelReference"
@@ -57,7 +57,7 @@
           "text": "Definition of the Submodel CapabilityDescription identified by its semanticId. The Submodel idShort can be picked freely."
         }
       ],
-      "id": "https://smartproductionlab.aau.dk/aas/FillingLinearAxisAAS/submodels/CapabilityDescription",
+      "id": "https://smartproductionlab.aau.dk/aas/FillingLinearAxis/submodels/CapabilityDescription",
       "idShort": "CapabilityDescription",
       "modelType": "Submodel",
       "semanticId": {
@@ -281,7 +281,7 @@
                         "keys": [
                           {
                             "type": "Submodel",
-                            "value": "https://smartproductionlab.aau.dk/aas/FillingLinearAxisAAS/submodels/CapabilityDescription"
+                            "value": "https://smartproductionlab.aau.dk/aas/FillingLinearAxis/submodels/CapabilityDescription"
                           },
                           {
                             "type": "SubmodelElementCollection",
@@ -304,7 +304,7 @@
                         "keys": [
                           {
                             "type": "Submodel",
-                            "value": "https://smartproductionlab.aau.dk/aas/FillingLinearAxisAAS/submodels/Skills"
+                            "value": "https://smartproductionlab.aau.dk/aas/FillingLinearAxis/submodels/Skills"
                           },
                           {
                             "type": "SubmodelElementCollection",
@@ -380,7 +380,7 @@
                             "keys": [
                               {
                                 "type": "AssetAdministrationShell",
-                                "value": "https://smartproductionlab.aau.dk/aas/FillingLinearAxisAAS"
+                                "value": "https://smartproductionlab.aau.dk/aas/FillingLinearAxis"
                               }
                             ],
                             "type": "ModelReference"
@@ -520,7 +520,7 @@
                                         "keys": [
                                           {
                                             "type": "Submodel",
-                                            "value": "https://smartproductionlab.aau.dk/aas/FillingLinearAxisAAS/submodels/CapabilityDescription"
+                                            "value": "https://smartproductionlab.aau.dk/aas/FillingLinearAxis/submodels/CapabilityDescription"
                                           },
                                           {
                                             "type": "SubmodelElementCollection",
@@ -570,7 +570,7 @@
                                     "keys": [
                                       {
                                         "type": "Submodel",
-                                        "value": "https://smartproductionlab.aau.dk/aas/FillingLinearAxisAAS/submodels/Skills"
+                                        "value": "https://smartproductionlab.aau.dk/aas/FillingLinearAxis/submodels/Skills"
                                       },
                                       {
                                         "type": "SubmodelElementCollection",
@@ -614,7 +614,7 @@
                                     "keys": [
                                       {
                                         "type": "Submodel",
-                                        "value": "https://smartproductionlab.aau.dk/aas/FillingLinearAxisAAS/submodels/CapabilityDescription"
+                                        "value": "https://smartproductionlab.aau.dk/aas/FillingLinearAxis/submodels/CapabilityDescription"
                                       },
                                       {
                                         "type": "SubmodelElementCollection",
@@ -661,7 +661,7 @@
           "text": "The Skills submodel (ARSO): a resource's skills with their commands and steps, and the errors they report."
         }
       ],
-      "id": "https://smartproductionlab.aau.dk/aas/FillingLinearAxisAAS/submodels/Skills",
+      "id": "https://smartproductionlab.aau.dk/aas/FillingLinearAxis/submodels/Skills",
       "idShort": "Skills",
       "modelType": "Submodel",
       "semanticId": {
@@ -748,7 +748,7 @@
                     {
                       "kind": "ConceptQualifier",
                       "type": "invocationDelegation",
-                      "value": "http://dmp:8080/submodels/aHR0cHM6Ly9zbWFydHByb2R1Y3Rpb25sYWIuYWF1LmRrL2Fhcy9GaWxsaW5nTGluZWFyQXhpc0FBUy9zdWJtb2RlbHMvU2tpbGxz/submodel-elements/Home.Start.Start/invoke",
+                      "value": "http://dmp:8080/submodels/aHR0cHM6Ly9zbWFydHByb2R1Y3Rpb25sYWIuYWF1LmRrL2Fhcy9GaWxsaW5nTGluZWFyQXhpcy9zdWJtb2RlbHMvU2tpbGxz/submodel-elements/Home.Start.Start/invoke",
                       "valueType": "xs:string"
                     }
                   ],
@@ -840,7 +840,7 @@
                         "keys": [
                           {
                             "type": "AssetAdministrationShell",
-                            "value": "https://smartproductionlab.aau.dk/aas/FillingLinearAxisAAS"
+                            "value": "https://smartproductionlab.aau.dk/aas/FillingLinearAxis"
                           }
                         ],
                         "type": "ModelReference"
@@ -943,7 +943,7 @@
                                 "keys": [
                                   {
                                     "type": "Submodel",
-                                    "value": "https://smartproductionlab.aau.dk/aas/FillingLinearAxisAAS/submodels/Skills"
+                                    "value": "https://smartproductionlab.aau.dk/aas/FillingLinearAxis/submodels/Skills"
                                   },
                                   {
                                     "type": "SubmodelElementCollection",
@@ -1136,7 +1136,7 @@
                     {
                       "kind": "ConceptQualifier",
                       "type": "invocationDelegation",
-                      "value": "http://dmp:8080/submodels/aHR0cHM6Ly9zbWFydHByb2R1Y3Rpb25sYWIuYWF1LmRrL2Fhcy9GaWxsaW5nTGluZWFyQXhpc0FBUy9zdWJtb2RlbHMvU2tpbGxz/submodel-elements/MoveAxis.Start.Start/invoke",
+                      "value": "http://dmp:8080/submodels/aHR0cHM6Ly9zbWFydHByb2R1Y3Rpb25sYWIuYWF1LmRrL2Fhcy9GaWxsaW5nTGluZWFyQXhpcy9zdWJtb2RlbHMvU2tpbGxz/submodel-elements/MoveAxis.Start.Start/invoke",
                       "valueType": "xs:string"
                     }
                   ],
@@ -1228,7 +1228,7 @@
                         "keys": [
                           {
                             "type": "AssetAdministrationShell",
-                            "value": "https://smartproductionlab.aau.dk/aas/FillingLinearAxisAAS"
+                            "value": "https://smartproductionlab.aau.dk/aas/FillingLinearAxis"
                           }
                         ],
                         "type": "ModelReference"
@@ -1331,7 +1331,7 @@
                                 "keys": [
                                   {
                                     "type": "Submodel",
-                                    "value": "https://smartproductionlab.aau.dk/aas/FillingLinearAxisAAS/submodels/Skills"
+                                    "value": "https://smartproductionlab.aau.dk/aas/FillingLinearAxis/submodels/Skills"
                                   },
                                   {
                                     "type": "SubmodelElementCollection",
@@ -1469,7 +1469,7 @@
                                 "keys": [
                                   {
                                     "type": "Submodel",
-                                    "value": "https://smartproductionlab.aau.dk/aas/FillingLinearAxisAAS/submodels/Skills"
+                                    "value": "https://smartproductionlab.aau.dk/aas/FillingLinearAxis/submodels/Skills"
                                   },
                                   {
                                     "type": "SubmodelElementCollection",
@@ -1586,7 +1586,7 @@
                                 "keys": [
                                   {
                                     "type": "Submodel",
-                                    "value": "https://smartproductionlab.aau.dk/aas/FillingLinearAxisAAS/submodels/Skills"
+                                    "value": "https://smartproductionlab.aau.dk/aas/FillingLinearAxis/submodels/Skills"
                                   },
                                   {
                                     "type": "SubmodelElementCollection",
@@ -1687,7 +1687,7 @@
                                     "keys": [
                                       {
                                         "type": "AssetAdministrationShell",
-                                        "value": "https://smartproductionlab.aau.dk/aas/FillingLinearAxisAAS"
+                                        "value": "https://smartproductionlab.aau.dk/aas/FillingLinearAxis"
                                       }
                                     ],
                                     "type": "ModelReference"
@@ -1697,7 +1697,7 @@
                                     "keys": [
                                       {
                                         "type": "Submodel",
-                                        "value": "https://smartproductionlab.aau.dk/aas/FillingLinearAxisAAS/submodels/Skills"
+                                        "value": "https://smartproductionlab.aau.dk/aas/FillingLinearAxis/submodels/Skills"
                                       },
                                       {
                                         "type": "SubmodelElementCollection",
@@ -1810,7 +1810,7 @@
                                 "keys": [
                                   {
                                     "type": "Submodel",
-                                    "value": "https://smartproductionlab.aau.dk/aas/FillingLinearAxisAAS/submodels/Skills"
+                                    "value": "https://smartproductionlab.aau.dk/aas/FillingLinearAxis/submodels/Skills"
                                   },
                                   {
                                     "type": "SubmodelElementCollection",
@@ -1911,7 +1911,7 @@
                                     "keys": [
                                       {
                                         "type": "AssetAdministrationShell",
-                                        "value": "https://smartproductionlab.aau.dk/aas/FillingLinearAxisAAS"
+                                        "value": "https://smartproductionlab.aau.dk/aas/FillingLinearAxis"
                                       }
                                     ],
                                     "type": "ModelReference"
@@ -1921,7 +1921,7 @@
                                     "keys": [
                                       {
                                         "type": "Submodel",
-                                        "value": "https://smartproductionlab.aau.dk/aas/FillingLinearAxisAAS/submodels/Skills"
+                                        "value": "https://smartproductionlab.aau.dk/aas/FillingLinearAxis/submodels/Skills"
                                       },
                                       {
                                         "type": "SubmodelElementCollection",
@@ -2019,7 +2019,7 @@
           "text": "An asset's runtime data: time series of its state, measurements and logs, and its state as the knowledge graph keeps it."
         }
       ],
-      "id": "https://smartproductionlab.aau.dk/aas/FillingLinearAxisAAS/submodels/Variables",
+      "id": "https://smartproductionlab.aau.dk/aas/FillingLinearAxis/submodels/Variables",
       "idShort": "Variables",
       "modelType": "Submodel",
       "semanticId": {
@@ -2097,7 +2097,7 @@
                     "keys": [
                       {
                         "type": "AssetAdministrationShell",
-                        "value": "https://smartproductionlab.aau.dk/aas/FillingLinearAxisAAS"
+                        "value": "https://smartproductionlab.aau.dk/aas/FillingLinearAxis"
                       }
                     ],
                     "type": "ModelReference"
@@ -2181,7 +2181,7 @@
                     "keys": [
                       {
                         "type": "AssetAdministrationShell",
-                        "value": "https://smartproductionlab.aau.dk/aas/FillingLinearAxisAAS"
+                        "value": "https://smartproductionlab.aau.dk/aas/FillingLinearAxis"
                       }
                     ],
                     "type": "ModelReference"
@@ -2265,7 +2265,7 @@
                     "keys": [
                       {
                         "type": "AssetAdministrationShell",
-                        "value": "https://smartproductionlab.aau.dk/aas/FillingLinearAxisAAS"
+                        "value": "https://smartproductionlab.aau.dk/aas/FillingLinearAxis"
                       }
                     ],
                     "type": "ModelReference"
@@ -2349,7 +2349,7 @@
                     "keys": [
                       {
                         "type": "AssetAdministrationShell",
-                        "value": "https://smartproductionlab.aau.dk/aas/FillingLinearAxisAAS"
+                        "value": "https://smartproductionlab.aau.dk/aas/FillingLinearAxis"
                       }
                     ],
                     "type": "ModelReference"

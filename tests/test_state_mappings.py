@@ -17,6 +17,7 @@ from aas_model.constants import (  # noqa: E402
 )
 from aas_model.product_instances import PRODUCT_FACTORIES  # noqa: E402
 from aas_model.resource_instances import RESOURCE_FACTORIES  # noqa: E402
+
 from aas_model.resource_instances.modules import MODULE_FACTORIES  # noqa: E402
 
 UNIT = "urn:uuid:7f3a9c2e-5b1d-4e8a-9f60-2d4c8b1a0e57"
@@ -68,7 +69,7 @@ def _stores():
         for identifiable in build_from_model(factory()):
             module.add(identifiable)
     yield "fillingModule", module
-    for name in ("dispensingStation", "stopperingStation", "planarShuttle1"):
+    for name in ("stopperingStation", "PlanarShuttle1"):
         store = model.DictIdentifiableStore()
         for identifiable in build_from_model(RESOURCE_FACTORIES[name]()):
             store.add(identifiable)
@@ -92,25 +93,25 @@ def _transform(mapping, sources: dict) -> dict:
 
 def test_a_station_sinks_the_head_of_its_queue_as_who_it_serves():
     """The station-state mapping writes the series row and, into the state store, the unit at the queue's head."""
-    store = dict(_stores())["dispensingStation"]
+    store = dict(_stores())["stopperingStation"]
     mapping = _mapping(store, "OccupiedBy")
-    out = _transform(mapping, {"State": "EXECUTE", "ProcessQueue": ["7f3a9c2e", "0b1d"]})
-    assert out["OccupiedBy"] == "urn:uuid:7f3a9c2e"
+    out = _transform(mapping, {"StationState": {"State": "EXECUTE", "ProcessQueue": ["7f3a9c2e", "0b1d"]}})
+    assert out["OccupiedBy"] == "7f3a9c2e"                  # the head as the station publishes it
     assert out["Live"] == {"PackMLState": "EXECUTE", "OccupationState": '["7f3a9c2e", "0b1d"]'}
-    assert "OccupiedBy" not in _transform(mapping, {"State": "IDLE", "ProcessQueue": []})    # none: free
+    assert "OccupiedBy" not in _transform(mapping, {"StationState": {"State": "IDLE", "ProcessQueue": []}})    # none: free
 
 
 def test_a_shuttle_sinks_its_measured_pose_beside_the_series_row():
     """The planar controller's Equipment/Xbot X, Y and Rz, as it publishes them: the position into the store."""
-    mapping = _mapping(dict(_stores())["planarShuttle1"], "X")
+    mapping = _mapping(dict(_stores())["PlanarShuttle1"], "X")
     out = _transform(mapping, {"X": 240.0, "Y": 660.0, "Rz": 0.5})
     assert (out["X"], out["Y"]) == (240.0, 660.0) and out["Live"]["yaw"] == 0.5
 
 
 def test_a_shuttle_sinks_its_occupant_and_clears_it_when_free():
     """The controller's Occupation/OccupiedBy (the task's IRI, D50) is who the shuttle serves; empty clears it."""
-    mapping = _mapping(dict(_stores())["planarShuttle1"], "OccupiedBy")
-    task = "https://smartproductionlab.aau.dk/aas/Order0007ProcessAAS/tasks/1"
+    mapping = _mapping(dict(_stores())["PlanarShuttle1"], "OccupiedBy")
+    task = "https://smartproductionlab.aau.dk/aas/Order0007Process/tasks/1"
     out = _transform(mapping, {"State": 6, "OccupiedBy": task})
     assert out["OccupiedBy"] == task and out["Live"] == {"PackMLState": "EXECUTE", "OccupationState": json.dumps([task])}
     free = _transform(mapping, {"State": 6, "OccupiedBy": ""})

@@ -34,7 +34,7 @@ from aas_model.submodel_templates.knowledge import Knowledge, StateVariable, Sta
 from aas_model.submodel_templates.variables import Variables
 
 SMC = "SubmodelElementCollection"
-AAS_ID = f"{BASE_URL}/aas/Vial2mLAAS"
+AAS_ID = f"{BASE_URL}/aas/Vial2mL"
 ASSET_ID = f"{BASE_URL}/assets/Vial2mL"
 IDTA_CAPABILITY = "https://admin-shell.io/idta/CapabilityDescription/Capability/1/0"
 REQUIRED = "https://admin-shell.io/idta/CapabilityDescription/CapabilityRoleQualifier/Required/1/0"
@@ -61,7 +61,7 @@ def _liquid_product_knowledge(**geometry: str) -> dict:
 
 def vial_2ml() -> LiquidProduct:
     return LiquidProduct(
-        id_short="Vial2mLAAS", id=AAS_ID, asset_type=VIAL_PRODUCT_TYPE,
+        id_short="Vial2mL", id=AAS_ID, asset_type=VIAL_PRODUCT_TYPE,
         description="A 2 mL vial, filled, stoppered, capped and inspected",
         display_name={"en": "Vial 2 mL"},
 

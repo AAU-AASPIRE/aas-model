@@ -80,7 +80,7 @@ class LabNameplate(ResourceNameplate):
     its department and group in the address, and the project's logo. Its product hierarchy is what the asset is in the
     ontology, read from its asset type (``derive_from``): ManufacturerProductRoot the CSS class (Resource, Product),
     ManufacturerProductFamily the ARSO kind (Module, Component, System; Software), ManufacturerProductType the kind of
-    resource (LoadingStation, FillingModule). An asset states its designation (``lab_nameplate``); its URI is its AAS
+    resource (LoadingModule, FillingModule). An asset states its designation (``lab_nameplate``); its URI is its AAS
     id."""
     # The resource or product whose nameplate this is fills the product hierarchy from its asset type.
     DERIVES_PRODUCT_HIERARCHY: ClassVar[bool] = True
@@ -96,7 +96,7 @@ class LabNameplate(ResourceNameplate):
 
     def derive_from(self, asset_type: str) -> None:
         """Fill the product hierarchy the nameplate does not state from ``asset_type`` (``<BASE_URL>/Resource/Module/
-        LoadingStation``: Resource, Module, LoadingStation; ``<BASE_URL>/Product``: Product)."""
+        LoadingModule``: Resource, Module, LoadingModule; ``<BASE_URL>/Product``: Product)."""
         if not asset_type.startswith(BASE_URL + "/"):
             return
         path = asset_type[len(BASE_URL) + 1:].split("/")

@@ -4,23 +4,23 @@
       "assetInformation": {
         "assetKind": "Instance",
         "assetType": "https://smartproductionlab.aau.dk/Order",
-        "globalAssetId": "https://smartproductionlab.aau.dk/aas/Order0001AAS"
+        "globalAssetId": "https://smartproductionlab.aau.dk/aas/Vial2mLOrder"
       },
       "displayName": [
         {
           "language": "en",
-          "text": "Order 0001: ten 2 mL vials"
+          "text": "An example order: ten 2 mL vials"
         }
       ],
-      "id": "https://smartproductionlab.aau.dk/aas/Order0001AAS",
-      "idShort": "Order0001AAS",
+      "id": "https://smartproductionlab.aau.dk/aas/Vial2mLOrder",
+      "idShort": "Vial2mLOrder",
       "modelType": "AssetAdministrationShell",
       "submodels": [
         {
           "keys": [
             {
               "type": "Submodel",
-              "value": "https://smartproductionlab.aau.dk/aas/Order0001AAS/submodels/ControlRecipe"
+              "value": "https://smartproductionlab.aau.dk/aas/Vial2mLOrder/submodels/ControlRecipe"
             }
           ],
           "type": "ModelReference"
@@ -29,7 +29,7 @@
           "keys": [
             {
               "type": "Submodel",
-              "value": "https://smartproductionlab.aau.dk/aas/Order0001AAS/submodels/OrderInformation"
+              "value": "https://smartproductionlab.aau.dk/aas/Vial2mLOrder/submodels/OrderInformation"
             }
           ],
           "type": "ModelReference"
@@ -38,7 +38,7 @@
           "keys": [
             {
               "type": "Submodel",
-              "value": "https://smartproductionlab.aau.dk/aas/Order0001AAS/submodels/OrderStatus"
+              "value": "https://smartproductionlab.aau.dk/aas/Vial2mLOrder/submodels/OrderStatus"
             }
           ],
           "type": "ModelReference"
@@ -54,7 +54,7 @@
           "text": "The order's tasks, one per unit (ISA-88's control recipe): written when the order is scheduled, filled in as they run."
         }
       ],
-      "id": "https://smartproductionlab.aau.dk/aas/Order0001AAS/submodels/ControlRecipe",
+      "id": "https://smartproductionlab.aau.dk/aas/Vial2mLOrder/submodels/ControlRecipe",
       "idShort": "ControlRecipe",
       "modelType": "Submodel",
       "semanticId": {
@@ -89,7 +89,7 @@
             "keys": [
               {
                 "type": "AssetAdministrationShell",
-                "value": "https://smartproductionlab.aau.dk/aas/Order0001ProcessAAS"
+                "value": "https://smartproductionlab.aau.dk/aas/Vial2mLOrderProcess"
               }
             ],
             "type": "ModelReference"
@@ -1226,7 +1226,7 @@
           "text": "What the order asks: what to make and how many, on which line, by when; it names no nests (D57)."
         }
       ],
-      "id": "https://smartproductionlab.aau.dk/aas/Order0001AAS/submodels/OrderInformation",
+      "id": "https://smartproductionlab.aau.dk/aas/Vial2mLOrder/submodels/OrderInformation",
       "idShort": "OrderInformation",
       "modelType": "Submodel",
       "semanticId": {
@@ -1282,7 +1282,7 @@
             "keys": [
               {
                 "type": "AssetAdministrationShell",
-                "value": "https://smartproductionlab.aau.dk/aas/aauFillingLineAAS"
+                "value": "https://smartproductionlab.aau.dk/aas/AAUFillingLine"
               }
             ],
             "type": "ModelReference"
@@ -1472,7 +1472,7 @@
                     "keys": [
                       {
                         "type": "AssetAdministrationShell",
-                        "value": "https://smartproductionlab.aau.dk/aas/Vial2mLAAS"
+                        "value": "https://smartproductionlab.aau.dk/aas/Vial2mL"
                       }
                     ],
                     "type": "ModelReference"
@@ -1590,7 +1590,7 @@
           "text": "Where the order stands; only the order manager writes it (plan D56 (1))."
         }
       ],
-      "id": "https://smartproductionlab.aau.dk/aas/Order0001AAS/submodels/OrderStatus",
+      "id": "https://smartproductionlab.aau.dk/aas/Vial2mLOrder/submodels/OrderStatus",
       "idShort": "OrderStatus",
       "modelType": "Submodel",
       "semanticId": {

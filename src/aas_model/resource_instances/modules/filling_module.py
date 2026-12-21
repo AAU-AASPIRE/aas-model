@@ -88,10 +88,10 @@ SKILL_TYPE = f"{BASE_URL}/skills"           # what a skill does (skills.ttl)
 SMC = "SubmodelElementCollection"
 AUXILIARY = AUXILIARY_CAPABILITIES          # the CapabilitySet of the capabilities no product asks for directly
 
-MODULE = f"{BASE_URL}/aas/FillingModuleAAS"
-LINEAR_AXIS = f"{BASE_URL}/aas/FillingLinearAxisAAS"
-PUMP = f"{BASE_URL}/aas/FillingPumpAAS"
-SCALE = f"{BASE_URL}/aas/FillingScaleAAS"
+MODULE = f"{BASE_URL}/aas/FillingModule"
+LINEAR_AXIS = f"{BASE_URL}/aas/FillingLinearAxis"
+PUMP = f"{BASE_URL}/aas/FillingPump"
+SCALE = f"{BASE_URL}/aas/FillingScale"
 
 # ── What the references below name ───────────────────────────────────────────────────────────────────────────
 
@@ -215,7 +215,7 @@ def filling_linear_axis() -> Component:
     """The needle lift: a stepper motor with a limit switch at the top. Its position is observed: the module
     records it (``Variables/Measurements/LinearAxis``)."""
     return Component(
-        id_short="FillingLinearAxisAAS", id=LINEAR_AXIS, asset_type=f"{COMPONENT_TYPE}/LinearAxis",
+        id_short="FillingLinearAxis", id=LINEAR_AXIS, asset_type=f"{COMPONENT_TYPE}/LinearAxis",
         skills=ModuleSkills(Skill={
             "Home": ModuleSkill(
                 supplemental_semantic_ids=[f"{SKILL}/Primitive"],
@@ -293,7 +293,7 @@ def filling_linear_axis() -> Component:
 def filling_pump() -> Component:
     """The filling pump. None is wired yet: dispensing is a time at the flow rate (After)."""
     return Component(
-        id_short="FillingPumpAAS", id=PUMP, asset_type=f"{COMPONENT_TYPE}/FillingPump",
+        id_short="FillingPump", id=PUMP, asset_type=f"{COMPONENT_TYPE}/FillingPump",
         skills=ModuleSkills(Skill={
             "Dispense": ModuleSkill(
                 supplemental_semantic_ids=[f"{SKILL}/Primitive"],
@@ -351,7 +351,7 @@ def filling_pump() -> Component:
 def filling_scale() -> Component:
     """The scale under the nest (simulated: the hardware has none)."""
     return Component(
-        id_short="FillingScaleAAS", id=SCALE, asset_type=f"{COMPONENT_TYPE}/Scale",
+        id_short="FillingScale", id=SCALE, asset_type=f"{COMPONENT_TYPE}/Scale",
         skills=ModuleSkills(Skill={
             "Tare": ModuleSkill(
                 supplemental_semantic_ids=[f"{SKILL}/Primitive"],
@@ -683,8 +683,8 @@ def filling_module() -> Module:
     )
 
     return Module(
-        id_short="FillingModuleAAS", id=MODULE, asset_type=f"{MODULE_TYPE}/FillingStation",
-        derived_from=f"{TYPE_AAS}FillingStation",   # a filling station (its type names its capability Filling, as here)
+        id_short="FillingModule", id=MODULE, asset_type=f"{MODULE_TYPE}/FillingModule",
+        derived_from=f"{TYPE_AAS}FillingModule",   # a filling station (its type names its capability Filling, as here)
         nameplate=lab_nameplate("Filling module of the AP2030 filling line"),
         # The fill point's position in the line's frame, into the state store: the coordinate and the base it is
         # relative to are the mapping's sources (static elements, read again when one changes), composed in its Lua.

@@ -243,7 +243,7 @@ them.
 
 | Kind | Value | Bound by | Example |
 |---|---|---|---|
-| **Fixed** | ModelReference to an AAS (Self, a component) or to an element of the capability's own AAS (a module's own transfer point) | the model | `This module → FillingModuleAAS` |
+| **Fixed** | ModelReference to an AAS (Self, a component) or to an element of the capability's own AAS (a module's own transfer point) | the model | `This module → FillingModule` |
 | **Run-time** | ExternalReference to what it stands for: the id of the **Type AAS** of its kind (draft 10: `…/aas/types/LiquidProduct` for a unit whose container's geometry a term reads, `…/aas/types/Product` for any unit, `…/aas/types/Shuttle` for a carrier), a point kind for a place (`lab:TransferPoint`), or `lab:Task` for the **occupant** (draft 16, `OccupantSubject`: the task the resource serves) | the planner (which one), the behaviour tree (binds it; a unit is the IRI its instance minted, D35; the occupant its task, `<process AAS id>/tasks/<uuid>`, D50) | `Unit being filled → …/aas/types/LiquidProduct`, `Task served → lab:Task` |
 | **Requirement** | ExternalReference to a meaning (`lab:FillVolume`); the item carries the supplemental semanticId `exec:Subject/Requirement` | the tree builder: the element of the batch's product type with that meaning (D19) | `Required fill volume → lab:FillVolume` |
 
@@ -562,7 +562,7 @@ these words.
 
 ```
 Dosing  (FillingModule, AuxiliaryCapabilities)        RealizedBy Pump/Skills/Dispense · GeneralizedBy Pump's Dosing
-  S0 Needle axis                → FillingLinearAxisAAS                     (fixed)
+  S0 Needle axis                → FillingLinearAxis                     (fixed)
   S1 Container under the needle → …/aas/types/LiquidProduct                (run-time: a unit)
   S2 Shuttle holding it         → …/aas/types/Shuttle                      (run-time: a carrier)
   Pre        S0.Position ≥ PropertySet/FillPosition                                      "Needle at fill depth"
@@ -947,7 +947,7 @@ The store is Oxigraph (execution plan 4.1, chosen 26 Nov), reached with SPARQL 1
 
 The slice is one dispensing station and one planar shuttle. aas-model models dispensing twice: the AP2030
 `dispensingStation` (one capability, Filling, realized by its skill Filling; no components) and the filling module with its linear axis, pump and
-scale. The slice uses the filling module, the one with components, specializations and a OneOf. One-line view, generated from aas-model's examples (`examples/aas/`, and `planarShuttle1` built from
+scale. The slice uses the filling module, the one with components, specializations and a OneOf. One-line view, generated from aas-model's examples (`examples/aas/`, and `PlanarShuttle1` built from
 `RESOURCE_FACTORIES`) on 26 Nov:
 
 ```
@@ -1394,16 +1394,16 @@ D35). `Rejecting` stands for any reaction to a vial out of tolerance; the exampl
 
 ```
 Roles      Shuttle (any planar shuttle) · FillingModule (a module offering Filling)
-           UnloadingStation · RejectionStation
+           UnloadingModule · RejectionStation
 Processes  a  OccupyShuttle      Occupying                        role Shuttle
            b  MoveToModule       MoveToPosition (to the module)   role Shuttle
            c  OccupyModule       Occupying                        role FillingModule
            d  Filling            Filling                          role FillingModule (Refines Vial2mL's Filling step)
            e  ReleaseModule      Releasing                        role FillingModule
            f  MoveToUnloading    MoveToPosition (to unloading)    role Shuttle
-           g  OccupyUnloading    Occupying                        role UnloadingStation
-           h  Unloading          Unloading                        role UnloadingStation (the unit leaves the line)
-           i  ReleaseUnloading   Releasing                        role UnloadingStation
+           g  OccupyUnloading    Occupying                        role UnloadingModule
+           h  Unloading          Unloading                        role UnloadingModule (the unit leaves the line)
+           i  ReleaseUnloading   Releasing                        role UnloadingModule
            j  MoveToRejection    MoveToPosition (to rejection)    role Shuttle
            k  OccupyRejection    Occupying                        role RejectionStation
            l  Rejecting          Rejecting                        role RejectionStation

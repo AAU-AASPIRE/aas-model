@@ -21,18 +21,18 @@ from aas_model.submodel_templates.process_structure import (
 )
 
 LAB = "https://smartproductionlab.aau.dk/semantics/"
-AAS_ID = f"{BASE_URL}/aas/Vial2mLFillingSliceAAS"
-PRODUCT_ID = f"{BASE_URL}/aas/Vial2mLAAS"
-LINE_ID = f"{BASE_URL}/aas/aauFillingLineAAS"
-SHUTTLES = [f"{BASE_URL}/aas/planarTableShuttle{i}AAS" for i in (1, 2, 3)]
-FILLING_MODULE = f"{BASE_URL}/aas/FillingModuleAAS"
-UNLOADING_STATION = f"{BASE_URL}/aas/UnloadingStationAAS"
-REJECTION_STATION = f"{BASE_URL}/aas/RejectionStationAAS"
+AAS_ID = f"{BASE_URL}/aas/Vial2mLFillingSlice"
+PRODUCT_ID = f"{BASE_URL}/aas/Vial2mL"
+LINE_ID = f"{BASE_URL}/aas/AAUFillingLine"
+SHUTTLES = [f"{BASE_URL}/aas/PlanarShuttle{i}" for i in (1, 2, 3)]
+FILLING_MODULE = f"{BASE_URL}/aas/FillingModule"
+UNLOADING_STATION = f"{BASE_URL}/aas/UnloadingModule"
+REJECTION_STATION = f"{BASE_URL}/aas/RejectionStation"
 
 TYPES = "https://smartproductionlab.aau.dk/aas/types/"
 # The roles (D53): the resources the process needs, by type; the rejection station has no type yet, so it is the one AAS.
 ROLES = {"Shuttle": (f"{TYPES}PlanarShuttle", ()), "FillingModule": (f"{TYPES}Module", ()),
-         "UnloadingStation": (f"{TYPES}UnloadingStation", ()), "RejectionStation": (None, (REJECTION_STATION,))}
+         "UnloadingModule": (f"{TYPES}UnloadingModule", ()), "RejectionStation": (None, (REJECTION_STATION,))}
 
 # Each leaf: its capability, display name and role.
 LEAVES = {
@@ -42,9 +42,9 @@ LEAVES = {
     "Filling": (f"{LAB}Filling", "Filling", "FillingModule"),
     "ReleaseModule": (f"{LAB}Releasing", "Release the filling module", "FillingModule"),
     "MoveToUnloading": (f"{LAB}Transporting", "MoveToPosition (to unloading)", "Shuttle"),
-    "OccupyUnloading": (f"{LAB}Occupying", "Occupy the unloading station", "UnloadingStation"),
-    "Unloading": (f"{LAB}Unloading", "Unloading", "UnloadingStation"),
-    "ReleaseUnloading": (f"{LAB}Releasing", "Release the unloading station", "UnloadingStation"),
+    "OccupyUnloading": (f"{LAB}Occupying", "Occupy the unloading station", "UnloadingModule"),
+    "Unloading": (f"{LAB}Unloading", "Unloading", "UnloadingModule"),
+    "ReleaseUnloading": (f"{LAB}Releasing", "Release the unloading station", "UnloadingModule"),
     "MoveToRejection": (f"{LAB}Transporting", "MoveToPosition (to rejection)", "Shuttle"),
     "OccupyRejection": (f"{LAB}Occupying", "Occupy the rejection station", "RejectionStation"),
     "Rejecting": (f"{LAB}Rejecting", "Rejecting", "RejectionStation"),
@@ -84,8 +84,8 @@ def structure(aas_id: str = AAS_ID) -> ProcessStructure:
 
 def filling_slice() -> Process:
     return Process(
-        id_short="Vial2mLFillingSliceAAS", id=AAS_ID, display_name={"en": "Fill a 2 mL vial (the filling slice)"},
-        specific_asset_ids={"product": f"{BASE_URL}/assets/Vial2mL", "line": f"{BASE_URL}/assets/aauFillingLine"},
+        id_short="Vial2mLFillingSlice", id=AAS_ID, display_name={"en": "Fill a 2 mL vial (the filling slice)"},
+        specific_asset_ids={"product": f"{BASE_URL}/assets/Vial2mL", "line": f"{BASE_URL}/assets/AAUFillingLine"},
         process_information=pi.ProcessInformation(
             id_short="ProcessInformation", Product=pi.Product(value=shell(PRODUCT_ID)), Line=pi.Line(value=shell(LINE_ID)),
             Recipe=pi.Recipe(), RecipeRevision=pi.RecipeRevision(value="0"), Status=pi.Status(value="Draft")),

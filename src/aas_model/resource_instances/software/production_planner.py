@@ -29,7 +29,7 @@ from aas_pydantic.submodel_templates.asset_interfaces_description import Title
 
 
 def production_planner() -> SoftwareResource:
-    identity = "productionPlannerAAS"
+    identity = "ProductionPlanner"
     resource = SoftwareResource(
         id_short=identity, id=f"{BASE_URL}/aas/{identity}",
         asset_interfaces_description=MqttInterfaces(id_short="AssetInterfacesDescription"),

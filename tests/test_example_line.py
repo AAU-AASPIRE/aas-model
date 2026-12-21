@@ -22,7 +22,7 @@ from aas_model.resource_instances.systems.planar_table import planar_table
 
 # The planar table too: the filling module's base is relative to its TableBase (the line's frame).
 
-FACTORIES = {**MODULE_FACTORIES, **PRODUCT_FACTORIES, **BATCH_FACTORIES, "planarTable": planar_table}
+FACTORIES = {**MODULE_FACTORIES, **PRODUCT_FACTORIES, **BATCH_FACTORIES, "PlanarTable": planar_table}
 
 
 def _store() -> model.DictIdentifiableStore:
@@ -310,7 +310,7 @@ def test_every_state_variable_is_typed_and_a_resources_names_its_subject():
     from aas_model.resource_instances import RESOURCE_FACTORIES
 
     store = _store()
-    for identifiable in build_from_model(RESOURCE_FACTORIES["planarShuttle1"]()):
+    for identifiable in build_from_model(RESOURCE_FACTORIES["PlanarShuttle1"]()):
         store.add(identifiable)
     checked = 0
     for submodel in store:
@@ -342,7 +342,7 @@ def test_places_and_shuttles_project_their_positions_and_location_is_derived():
     from aas_model.resource_instances.modules.filling_module import MODULE
 
     store = _store()
-    shuttle = RESOURCE_FACTORIES["planarShuttle1"]()
+    shuttle = RESOURCE_FACTORIES["PlanarShuttle1"]()
     for identifiable in build_from_model(shuttle):
         store.add(identifiable)
 
@@ -742,11 +742,11 @@ def test_a_shuttle_brings_a_vial_the_module_takes_it_and_fills_it():
     from aas_pydantic import Key, ModelReference
 
     store = _store()
-    shuttle = RESOURCE_FACTORIES["planarShuttle1"]()
+    shuttle = RESOURCE_FACTORIES["PlanarShuttle1"]()
     for identifiable in build_from_model(shuttle):
         store.add(identifiable)
     vial, place = "urn:uuid:7f3a9c2e-5b1d-4e8a-9f60-2d4c8b1a0e57", _reference_key(ModelReference(key=FILL_POINT))
-    task = "https://smartproductionlab.aau.dk/aas/Vial2mLProcessAAS/tasks/1"    # the occupant: the vial's task (D50)
+    task = "https://smartproductionlab.aau.dk/aas/Vial2mLProcess/tasks/1"    # the occupant: the vial's task (D50)
     state_initial = {(vial, f"{LAB}Weighed"): False}
     module = _submodel(store, MODULE, "CapabilityDescription")
     move = _submodel(store, shuttle.id, "CapabilityDescription").get_referable(["AuxiliaryCapabilities", "MoveToPosition"])
@@ -854,9 +854,9 @@ def test_every_capability_of_the_line_says_how_long_it_takes():
     from aas_model.resource_instances import RESOURCE_FACTORIES
 
     store = _store()
-    for identifiable in build_from_model(RESOURCE_FACTORIES["planarShuttle1"]()):
+    for identifiable in build_from_model(RESOURCE_FACTORIES["PlanarShuttle1"]()):
         store.add(identifiable)
-    shuttle_move = _submodel(store, RESOURCE_FACTORIES["planarShuttle1"]().id, "CapabilityDescription").get_referable(
+    shuttle_move = _submodel(store, RESOURCE_FACTORIES["PlanarShuttle1"]().id, "CapabilityDescription").get_referable(
         ["AuxiliaryCapabilities", "MoveToPosition"])
     timed = {}
     for container in (*_module_containers(store, every=True), shuttle_move):

@@ -9,7 +9,7 @@ from aas_model.product_instances.vial_2ml import AAS_ID, vial_2ml
 
 def test_the_vials_process_has_a_process_per_step_in_order_each_refining_it():
     process = vial_2ml_process()
-    assert process.id == process_id(AAS_ID) == AAS_ID.removesuffix("AAS") + "ProcessAAS"
+    assert process.id == process_id(AAS_ID) == AAS_ID.removesuffix("AAS") + "Process"
     structure = process.process_structure
     assert list(structure.Processes.Process) == ["Filling", "Stoppering", "Capping", "Inspection"]
     sequence = vial_2ml().production_sequence.id

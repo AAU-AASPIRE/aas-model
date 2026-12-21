@@ -11,11 +11,12 @@ from aas_model import build_from_model
 from aas_model.constants import EXECUTION_ONE_OF, EXECUTION_SUBJECT_REQUIREMENT, LAB, TYPE_AAS
 from aas_model.product_instances import PRODUCT_FACTORIES
 from aas_model.resource_instances import RESOURCE_FACTORIES
+
 from aas_model.resource_instances.modules import MODULE_FACTORIES
 from call_reference import Evaluation, Unknown
 
 UNIT = "urn:uuid:7f3a9c2e-5b1d-4e8a-9f60-2d4c8b1a0e57"
-TASK = "https://smartproductionlab.aau.dk/aas/Vial2mLProcessAAS/tasks/0b6f2e1c-9d4a-4c3e-8f1b-5a7d2c9e4b10"
+TASK = "https://smartproductionlab.aau.dk/aas/Vial2mLProcess/tasks/0b6f2e1c-9d4a-4c3e-8f1b-5a7d2c9e4b10"
 PLACE_X, PLACE_Y = 240.0, 660.0
 RIM_HEIGHT = 35.0                     # the 2 mL vial's
 # What the planner resolves and writes into the plan: where the needle goes, 40 mm down its axis (the axis's zero less the
@@ -31,7 +32,7 @@ def _stores():
         for identifiable in build_from_model(factory()):
             module.add(identifiable)
     yield "fillingModule", module
-    for name in ("dispensingStation", "stopperingStation", "planarShuttle1"):
+    for name in ("stopperingStation", "PlanarShuttle1"):
         store = model.DictIdentifiableStore()
         for identifiable in build_from_model(RESOURCE_FACTORIES[name]()):
             store.add(identifiable)
@@ -142,9 +143,8 @@ IDS = [f"{n}-{c.id_short}" for n, c, *_ in CALLED]
 def test_the_capabilities_the_behaviour_tree_runs_have_calls():
     named = {(name, container.id_short) for name, container, *_ in CALLED}
     assert {("fillingModule", "Filling"), ("fillingModule", "Occupying"), ("fillingModule", "Releasing"),
-            ("dispensingStation", "Filling"), ("dispensingStation", "Occupying"), ("dispensingStation", "Releasing"),
-            ("stopperingStation", "Occupying"), ("planarShuttle1", "MoveToPosition"),
-            ("planarShuttle1", "Occupying")} <= named
+            ("stopperingStation", "Occupying"), ("PlanarShuttle1", "MoveToPosition"),
+            ("PlanarShuttle1", "Occupying")} <= named
 
 
 @pytest.mark.parametrize("name, container, relations, operation, store", CALLED, ids=IDS)
@@ -183,13 +183,13 @@ def test_filling_classifies_the_weight_against_what_the_product_requires():
 
 def test_a_station_command_carries_the_task_its_queue_holds():
     named = {(n, c.id_short): (r, s) for n, c, r, o, s in CALLED}
-    assert _call(*named["dispensingStation", "Occupying"]) == {"Uuid": TASK}
-    assert _call(*named["dispensingStation", "Filling"]) == {"Uuid": TASK, "Volume": 2.0}
-    assert _reply(*named["dispensingStation", "Filling"], {"Uuid": "x", "State": "ABORTED"}) == {"ok": False}
+    assert _call(*named["stopperingStation", "Occupying"]) == {"Uuid": TASK}
+    assert _call(*named["stopperingStation", "Stoppering"]) == {"Uuid": TASK}
+    assert _reply(*named["stopperingStation", "Stoppering"], {"Uuid": "x", "State": "ABORTED"}) == {"ok": False}
 
 
 def test_a_move_goes_to_the_places_pose_for_the_unit_the_shuttle_serves():
-    (move, store) = [(r, s) for n, c, r, o, s in CALLED if (n, c.id_short) == ("planarShuttle1", "MoveToPosition")][0]
+    (move, store) = [(r, s) for n, c, r, o, s in CALLED if (n, c.id_short) == ("PlanarShuttle1", "MoveToPosition")][0]
     assert _call(move, store) == {"Uuid": TASK, "ProductID": TASK, "X": PLACE_X, "Y": PLACE_Y,
                                   "Theta": 0.0}
     idle = _subjects(move)

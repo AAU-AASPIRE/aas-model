@@ -8,7 +8,7 @@ from aas_pydantic.submodel_templates.hierarchical_structures import EntryNode, N
 from aas_model.resource_template.operational import (
     OperationalMqttSkills, OperationalMqttInterfaces, OperationalMqttMappings, OperationalVariables,
 )
-from aas_model.resource_template.resources import InspectionStation, locate, on_edge, reach
+from aas_model.resource_template.resources import InspectionModule, locate, on_edge, reach
 from aas_pydantic.submodel_templates.asset_interfaces_mapping_configuration import SourcesItem, SinksItem
 from aas_model.submodel_templates import AimcMappingConfiguration, DmpResponseSink, DmpResponseSource
 from aas_model.resource_template.calls import packml_call
@@ -34,11 +34,11 @@ from aas_pydantic.submodel_templates.asset_interfaces_description import Title
 from aas_model.submodel_templates.hierarchical_structures import ResourceHierarchicalStructures
 
 
-def inspection_station() -> InspectionStation:
-    identity = "InspectionStationAAS"
-    parent = "aauFillingLineAAS"
+def inspection_station() -> InspectionModule:
+    identity = "InspectionModule"
+    parent = "AAUFillingLine"
     resource_id = f"{BASE_URL}/aas/{identity}"
-    resource = InspectionStation(
+    resource = InspectionModule(
         id_short=identity,
         id=resource_id,
         nameplate=lab_nameplate("Inspection station of the AP2030 filling line"),

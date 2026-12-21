@@ -3,27 +3,27 @@
     {
       "assetInformation": {
         "assetKind": "Instance",
-        "assetType": "https://smartproductionlab.aau.dk/Resource/Module/FillingStation",
-        "globalAssetId": "https://smartproductionlab.aau.dk/aas/FillingModuleAAS"
+        "assetType": "https://smartproductionlab.aau.dk/Resource/Module/FillingModule",
+        "globalAssetId": "https://smartproductionlab.aau.dk/aas/FillingModule"
       },
       "derivedFrom": {
         "keys": [
           {
             "type": "AssetAdministrationShell",
-            "value": "https://smartproductionlab.aau.dk/aas/types/FillingStation"
+            "value": "https://smartproductionlab.aau.dk/aas/types/FillingModule"
           }
         ],
         "type": "ModelReference"
       },
-      "id": "https://smartproductionlab.aau.dk/aas/FillingModuleAAS",
-      "idShort": "FillingModuleAAS",
+      "id": "https://smartproductionlab.aau.dk/aas/FillingModule",
+      "idShort": "FillingModule",
       "modelType": "AssetAdministrationShell",
       "submodels": [
         {
           "keys": [
             {
               "type": "Submodel",
-              "value": "https://smartproductionlab.aau.dk/aas/FillingModuleAAS/submodels/AssetInterfacesDescription"
+              "value": "https://smartproductionlab.aau.dk/aas/FillingModule/submodels/AssetInterfacesDescription"
             }
           ],
           "type": "ModelReference"
@@ -32,7 +32,7 @@
           "keys": [
             {
               "type": "Submodel",
-              "value": "https://smartproductionlab.aau.dk/aas/FillingModuleAAS/submodels/AssetInterfacesMappingConfiguration"
+              "value": "https://smartproductionlab.aau.dk/aas/FillingModule/submodels/AssetInterfacesMappingConfiguration"
             }
           ],
           "type": "ModelReference"
@@ -41,7 +41,7 @@
           "keys": [
             {
               "type": "Submodel",
-              "value": "https://smartproductionlab.aau.dk/aas/FillingModuleAAS/submodels/CapabilityDescription"
+              "value": "https://smartproductionlab.aau.dk/aas/FillingModule/submodels/CapabilityDescription"
             }
           ],
           "type": "ModelReference"
@@ -50,7 +50,7 @@
           "keys": [
             {
               "type": "Submodel",
-              "value": "https://smartproductionlab.aau.dk/aas/FillingModuleAAS/submodels/HierarchicalStructures"
+              "value": "https://smartproductionlab.aau.dk/aas/FillingModule/submodels/HierarchicalStructures"
             }
           ],
           "type": "ModelReference"
@@ -59,7 +59,7 @@
           "keys": [
             {
               "type": "Submodel",
-              "value": "https://smartproductionlab.aau.dk/aas/FillingModuleAAS/submodels/Nameplate"
+              "value": "https://smartproductionlab.aau.dk/aas/FillingModule/submodels/Nameplate"
             }
           ],
           "type": "ModelReference"
@@ -68,7 +68,7 @@
           "keys": [
             {
               "type": "Submodel",
-              "value": "https://smartproductionlab.aau.dk/aas/FillingModuleAAS/submodels/Skills"
+              "value": "https://smartproductionlab.aau.dk/aas/FillingModule/submodels/Skills"
             }
           ],
           "type": "ModelReference"
@@ -77,7 +77,7 @@
           "keys": [
             {
               "type": "Submodel",
-              "value": "https://smartproductionlab.aau.dk/aas/FillingModuleAAS/submodels/Variables"
+              "value": "https://smartproductionlab.aau.dk/aas/FillingModule/submodels/Variables"
             }
           ],
           "type": "ModelReference"
@@ -93,7 +93,7 @@
           "text": "Definition of the Submodel Asset Interfaces Description identified by its semanticId."
         }
       ],
-      "id": "https://smartproductionlab.aau.dk/aas/FillingModuleAAS/submodels/AssetInterfacesDescription",
+      "id": "https://smartproductionlab.aau.dk/aas/FillingModule/submodels/AssetInterfacesDescription",
       "idShort": "AssetInterfacesDescription",
       "modelType": "Submodel",
       "semanticId": {
@@ -275,7 +275,7 @@
                         "keys": [
                           {
                             "type": "Submodel",
-                            "value": "https://smartproductionlab.aau.dk/aas/FillingModuleAAS/submodels/AssetInterfacesDescription"
+                            "value": "https://smartproductionlab.aau.dk/aas/FillingModule/submodels/AssetInterfacesDescription"
                           },
                           {
                             "type": "SubmodelElementCollection",
@@ -405,7 +405,7 @@
           "text": "The AIMC 2.0 is used to describe how data is mapped from asset to AAS or from AAS to AAS."
         }
       ],
-      "id": "https://smartproductionlab.aau.dk/aas/FillingModuleAAS/submodels/AssetInterfacesMappingConfiguration",
+      "id": "https://smartproductionlab.aau.dk/aas/FillingModule/submodels/AssetInterfacesMappingConfiguration",
       "idShort": "AssetInterfacesMappingConfiguration",
       "modelType": "Submodel",
       "semanticId": {
@@ -590,7 +590,7 @@
                             "keys": [
                               {
                                 "type": "Submodel",
-                                "value": "https://smartproductionlab.aau.dk/aas/FillingModuleAAS/submodels/Variables"
+                                "value": "https://smartproductionlab.aau.dk/aas/FillingModule/submodels/Variables"
                               },
                               {
                                 "type": "SubmodelElementCollection",
@@ -677,7 +677,7 @@
                             "keys": [
                               {
                                 "type": "Submodel",
-                                "value": "https://smartproductionlab.aau.dk/aas/FillingModuleAAS/submodels/Variables"
+                                "value": "https://smartproductionlab.aau.dk/aas/FillingModule/submodels/Variables"
                               },
                               {
                                 "type": "SubmodelElementCollection",
@@ -796,7 +796,7 @@
                             "keys": [
                               {
                                 "type": "Submodel",
-                                "value": "https://smartproductionlab.aau.dk/aas/FillingModuleAAS/submodels/Variables"
+                                "value": "https://smartproductionlab.aau.dk/aas/FillingModule/submodels/Variables"
                               },
                               {
                                 "type": "SubmodelElementCollection",
@@ -879,7 +879,7 @@
                             "keys": [
                               {
                                 "type": "Submodel",
-                                "value": "https://smartproductionlab.aau.dk/aas/FillingModuleAAS/submodels/Variables"
+                                "value": "https://smartproductionlab.aau.dk/aas/FillingModule/submodels/Variables"
                               },
                               {
                                 "type": "SubmodelElementCollection",
@@ -931,7 +931,7 @@
           "text": "Definition of the Submodel CapabilityDescription identified by its semanticId. The Submodel idShort can be picked freely."
         }
       ],
-      "id": "https://smartproductionlab.aau.dk/aas/FillingModuleAAS/submodels/CapabilityDescription",
+      "id": "https://smartproductionlab.aau.dk/aas/FillingModule/submodels/CapabilityDescription",
       "idShort": "CapabilityDescription",
       "modelType": "Submodel",
       "semanticId": {
@@ -1280,7 +1280,7 @@
                         "keys": [
                           {
                             "type": "Submodel",
-                            "value": "https://smartproductionlab.aau.dk/aas/FillingModuleAAS/submodels/CapabilityDescription"
+                            "value": "https://smartproductionlab.aau.dk/aas/FillingModule/submodels/CapabilityDescription"
                           },
                           {
                             "type": "SubmodelElementCollection",
@@ -1303,7 +1303,7 @@
                         "keys": [
                           {
                             "type": "Submodel",
-                            "value": "https://smartproductionlab.aau.dk/aas/FillingModuleAAS/submodels/Skills"
+                            "value": "https://smartproductionlab.aau.dk/aas/FillingModule/submodels/Skills"
                           },
                           {
                             "type": "SubmodelElementCollection",
@@ -1371,7 +1371,7 @@
                                 "keys": [
                                   {
                                     "type": "Submodel",
-                                    "value": "https://smartproductionlab.aau.dk/aas/FillingModuleAAS/submodels/CapabilityDescription"
+                                    "value": "https://smartproductionlab.aau.dk/aas/FillingModule/submodels/CapabilityDescription"
                                   },
                                   {
                                     "type": "SubmodelElementCollection",
@@ -1394,7 +1394,7 @@
                                 "keys": [
                                   {
                                     "type": "Submodel",
-                                    "value": "https://smartproductionlab.aau.dk/aas/FillingModuleAAS/submodels/CapabilityDescription"
+                                    "value": "https://smartproductionlab.aau.dk/aas/FillingModule/submodels/CapabilityDescription"
                                   },
                                   {
                                     "type": "SubmodelElementCollection",
@@ -1432,7 +1432,7 @@
                                 "keys": [
                                   {
                                     "type": "Submodel",
-                                    "value": "https://smartproductionlab.aau.dk/aas/FillingModuleAAS/submodels/CapabilityDescription"
+                                    "value": "https://smartproductionlab.aau.dk/aas/FillingModule/submodels/CapabilityDescription"
                                   },
                                   {
                                     "type": "SubmodelElementCollection",
@@ -1455,7 +1455,7 @@
                                 "keys": [
                                   {
                                     "type": "Submodel",
-                                    "value": "https://smartproductionlab.aau.dk/aas/FillingModuleAAS/submodels/CapabilityDescription"
+                                    "value": "https://smartproductionlab.aau.dk/aas/FillingModule/submodels/CapabilityDescription"
                                   },
                                   {
                                     "type": "SubmodelElementCollection",
@@ -1493,7 +1493,7 @@
                                 "keys": [
                                   {
                                     "type": "Submodel",
-                                    "value": "https://smartproductionlab.aau.dk/aas/FillingModuleAAS/submodels/CapabilityDescription"
+                                    "value": "https://smartproductionlab.aau.dk/aas/FillingModule/submodels/CapabilityDescription"
                                   },
                                   {
                                     "type": "SubmodelElementCollection",
@@ -1516,7 +1516,7 @@
                                 "keys": [
                                   {
                                     "type": "Submodel",
-                                    "value": "https://smartproductionlab.aau.dk/aas/FillingModuleAAS/submodels/CapabilityDescription"
+                                    "value": "https://smartproductionlab.aau.dk/aas/FillingModule/submodels/CapabilityDescription"
                                   },
                                   {
                                     "type": "SubmodelElementCollection",
@@ -1604,7 +1604,7 @@
                             "keys": [
                               {
                                 "type": "AssetAdministrationShell",
-                                "value": "https://smartproductionlab.aau.dk/aas/FillingModuleAAS"
+                                "value": "https://smartproductionlab.aau.dk/aas/FillingModule"
                               }
                             ],
                             "type": "ModelReference"
@@ -1931,7 +1931,7 @@
                                         "keys": [
                                           {
                                             "type": "Submodel",
-                                            "value": "https://smartproductionlab.aau.dk/aas/FillingModuleAAS/submodels/CapabilityDescription"
+                                            "value": "https://smartproductionlab.aau.dk/aas/FillingModule/submodels/CapabilityDescription"
                                           },
                                           {
                                             "type": "SubmodelElementCollection",
@@ -2097,7 +2097,7 @@
                                         "keys": [
                                           {
                                             "type": "Submodel",
-                                            "value": "https://smartproductionlab.aau.dk/aas/FillingModuleAAS/submodels/CapabilityDescription"
+                                            "value": "https://smartproductionlab.aau.dk/aas/FillingModule/submodels/CapabilityDescription"
                                           },
                                           {
                                             "type": "SubmodelElementCollection",
@@ -2147,7 +2147,7 @@
                                     "keys": [
                                       {
                                         "type": "Submodel",
-                                        "value": "https://smartproductionlab.aau.dk/aas/FillingModuleAAS/submodels/CapabilityDescription"
+                                        "value": "https://smartproductionlab.aau.dk/aas/FillingModule/submodels/CapabilityDescription"
                                       },
                                       {
                                         "type": "SubmodelElementCollection",
@@ -2269,7 +2269,7 @@
                                         "keys": [
                                           {
                                             "type": "Submodel",
-                                            "value": "https://smartproductionlab.aau.dk/aas/FillingModuleAAS/submodels/CapabilityDescription"
+                                            "value": "https://smartproductionlab.aau.dk/aas/FillingModule/submodels/CapabilityDescription"
                                           },
                                           {
                                             "type": "SubmodelElementCollection",
@@ -2319,7 +2319,7 @@
                                     "keys": [
                                       {
                                         "type": "Submodel",
-                                        "value": "https://smartproductionlab.aau.dk/aas/FillingModuleAAS/submodels/Variables"
+                                        "value": "https://smartproductionlab.aau.dk/aas/FillingModule/submodels/Variables"
                                       },
                                       {
                                         "type": "SubmodelElementCollection",
@@ -2433,7 +2433,7 @@
                                         "keys": [
                                           {
                                             "type": "Submodel",
-                                            "value": "https://smartproductionlab.aau.dk/aas/FillingModuleAAS/submodels/CapabilityDescription"
+                                            "value": "https://smartproductionlab.aau.dk/aas/FillingModule/submodels/CapabilityDescription"
                                           },
                                           {
                                             "type": "SubmodelElementCollection",
@@ -2483,7 +2483,7 @@
                                     "keys": [
                                       {
                                         "type": "Submodel",
-                                        "value": "https://smartproductionlab.aau.dk/aas/FillingModuleAAS/submodels/CapabilityDescription"
+                                        "value": "https://smartproductionlab.aau.dk/aas/FillingModule/submodels/CapabilityDescription"
                                       },
                                       {
                                         "type": "SubmodelElementCollection",
@@ -2647,7 +2647,7 @@
                                         "keys": [
                                           {
                                             "type": "Submodel",
-                                            "value": "https://smartproductionlab.aau.dk/aas/FillingModuleAAS/submodels/CapabilityDescription"
+                                            "value": "https://smartproductionlab.aau.dk/aas/FillingModule/submodels/CapabilityDescription"
                                           },
                                           {
                                             "type": "SubmodelElementCollection",
@@ -2697,7 +2697,7 @@
                                     "keys": [
                                       {
                                         "type": "Submodel",
-                                        "value": "https://smartproductionlab.aau.dk/aas/FillingModuleAAS/submodels/Skills"
+                                        "value": "https://smartproductionlab.aau.dk/aas/FillingModule/submodels/Skills"
                                       },
                                       {
                                         "type": "SubmodelElementCollection",
@@ -2741,7 +2741,7 @@
                                     "keys": [
                                       {
                                         "type": "Submodel",
-                                        "value": "https://smartproductionlab.aau.dk/aas/FillingModuleAAS/submodels/Skills"
+                                        "value": "https://smartproductionlab.aau.dk/aas/FillingModule/submodels/Skills"
                                       },
                                       {
                                         "type": "SubmodelElementCollection",
@@ -2871,7 +2871,7 @@
                                         "keys": [
                                           {
                                             "type": "Submodel",
-                                            "value": "https://smartproductionlab.aau.dk/aas/FillingModuleAAS/submodels/CapabilityDescription"
+                                            "value": "https://smartproductionlab.aau.dk/aas/FillingModule/submodels/CapabilityDescription"
                                           },
                                           {
                                             "type": "SubmodelElementCollection",
@@ -3016,7 +3016,7 @@
                                         "keys": [
                                           {
                                             "type": "Submodel",
-                                            "value": "https://smartproductionlab.aau.dk/aas/FillingModuleAAS/submodels/CapabilityDescription"
+                                            "value": "https://smartproductionlab.aau.dk/aas/FillingModule/submodels/CapabilityDescription"
                                           },
                                           {
                                             "type": "SubmodelElementCollection",
@@ -3066,7 +3066,7 @@
                                     "keys": [
                                       {
                                         "type": "Submodel",
-                                        "value": "https://smartproductionlab.aau.dk/aas/FillingModuleAAS/submodels/Skills"
+                                        "value": "https://smartproductionlab.aau.dk/aas/FillingModule/submodels/Skills"
                                       },
                                       {
                                         "type": "SubmodelElementCollection",
@@ -3251,7 +3251,7 @@
                                                     "keys": [
                                                       {
                                                         "type": "Submodel",
-                                                        "value": "https://smartproductionlab.aau.dk/aas/FillingModuleAAS/submodels/CapabilityDescription"
+                                                        "value": "https://smartproductionlab.aau.dk/aas/FillingModule/submodels/CapabilityDescription"
                                                       },
                                                       {
                                                         "type": "SubmodelElementCollection",
@@ -3295,7 +3295,7 @@
                                                 "keys": [
                                                   {
                                                     "type": "Submodel",
-                                                    "value": "https://smartproductionlab.aau.dk/aas/FillingModuleAAS/submodels/CapabilityDescription"
+                                                    "value": "https://smartproductionlab.aau.dk/aas/FillingModule/submodels/CapabilityDescription"
                                                   },
                                                   {
                                                     "type": "SubmodelElementCollection",
@@ -3419,7 +3419,7 @@
                                                 "keys": [
                                                   {
                                                     "type": "Submodel",
-                                                    "value": "https://smartproductionlab.aau.dk/aas/FillingModuleAAS/submodels/CapabilityDescription"
+                                                    "value": "https://smartproductionlab.aau.dk/aas/FillingModule/submodels/CapabilityDescription"
                                                   },
                                                   {
                                                     "type": "SubmodelElementCollection",
@@ -3604,7 +3604,7 @@
                                                     "keys": [
                                                       {
                                                         "type": "Submodel",
-                                                        "value": "https://smartproductionlab.aau.dk/aas/FillingModuleAAS/submodels/CapabilityDescription"
+                                                        "value": "https://smartproductionlab.aau.dk/aas/FillingModule/submodels/CapabilityDescription"
                                                       },
                                                       {
                                                         "type": "SubmodelElementCollection",
@@ -3648,7 +3648,7 @@
                                                 "keys": [
                                                   {
                                                     "type": "Submodel",
-                                                    "value": "https://smartproductionlab.aau.dk/aas/FillingModuleAAS/submodels/CapabilityDescription"
+                                                    "value": "https://smartproductionlab.aau.dk/aas/FillingModule/submodels/CapabilityDescription"
                                                   },
                                                   {
                                                     "type": "SubmodelElementCollection",
@@ -3772,7 +3772,7 @@
                                                 "keys": [
                                                   {
                                                     "type": "Submodel",
-                                                    "value": "https://smartproductionlab.aau.dk/aas/FillingModuleAAS/submodels/CapabilityDescription"
+                                                    "value": "https://smartproductionlab.aau.dk/aas/FillingModule/submodels/CapabilityDescription"
                                                   },
                                                   {
                                                     "type": "SubmodelElementCollection",
@@ -3944,7 +3944,7 @@
                                     "keys": [
                                       {
                                         "type": "AssetAdministrationShell",
-                                        "value": "https://smartproductionlab.aau.dk/aas/FillingModuleAAS"
+                                        "value": "https://smartproductionlab.aau.dk/aas/FillingModule"
                                       }
                                     ],
                                     "type": "ModelReference"
@@ -3954,7 +3954,7 @@
                                     "keys": [
                                       {
                                         "type": "Submodel",
-                                        "value": "https://smartproductionlab.aau.dk/aas/FillingModuleAAS/submodels/Variables"
+                                        "value": "https://smartproductionlab.aau.dk/aas/FillingModule/submodels/Variables"
                                       },
                                       {
                                         "type": "SubmodelElementCollection",
@@ -4003,7 +4003,7 @@
                                     "keys": [
                                       {
                                         "type": "Submodel",
-                                        "value": "https://smartproductionlab.aau.dk/aas/FillingModuleAAS/submodels/CapabilityDescription"
+                                        "value": "https://smartproductionlab.aau.dk/aas/FillingModule/submodels/CapabilityDescription"
                                       },
                                       {
                                         "type": "SubmodelElementCollection",
@@ -4082,7 +4082,7 @@
                                     "keys": [
                                       {
                                         "type": "Submodel",
-                                        "value": "https://smartproductionlab.aau.dk/aas/FillingModuleAAS/submodels/CapabilityDescription"
+                                        "value": "https://smartproductionlab.aau.dk/aas/FillingModule/submodels/CapabilityDescription"
                                       },
                                       {
                                         "type": "SubmodelElementCollection",
@@ -4157,7 +4157,7 @@
                                     "keys": [
                                       {
                                         "type": "AssetAdministrationShell",
-                                        "value": "https://smartproductionlab.aau.dk/aas/FillingModuleAAS"
+                                        "value": "https://smartproductionlab.aau.dk/aas/FillingModule"
                                       }
                                     ],
                                     "type": "ModelReference"
@@ -4167,7 +4167,7 @@
                                     "keys": [
                                       {
                                         "type": "Submodel",
-                                        "value": "https://smartproductionlab.aau.dk/aas/FillingModuleAAS/submodels/CapabilityDescription"
+                                        "value": "https://smartproductionlab.aau.dk/aas/FillingModule/submodels/CapabilityDescription"
                                       },
                                       {
                                         "type": "SubmodelElementCollection",
@@ -4213,7 +4213,7 @@
                                     "keys": [
                                       {
                                         "type": "AssetAdministrationShell",
-                                        "value": "https://smartproductionlab.aau.dk/aas/FillingModuleAAS"
+                                        "value": "https://smartproductionlab.aau.dk/aas/FillingModule"
                                       }
                                     ],
                                     "type": "ModelReference"
@@ -4223,7 +4223,7 @@
                                     "keys": [
                                       {
                                         "type": "Submodel",
-                                        "value": "https://smartproductionlab.aau.dk/aas/FillingLinearAxisAAS/submodels/CapabilityDescription"
+                                        "value": "https://smartproductionlab.aau.dk/aas/FillingLinearAxis/submodels/CapabilityDescription"
                                       },
                                       {
                                         "type": "SubmodelElementCollection",
@@ -4269,7 +4269,7 @@
                                     "keys": [
                                       {
                                         "type": "AssetAdministrationShell",
-                                        "value": "https://smartproductionlab.aau.dk/aas/FillingModuleAAS"
+                                        "value": "https://smartproductionlab.aau.dk/aas/FillingModule"
                                       }
                                     ],
                                     "type": "ModelReference"
@@ -4279,7 +4279,7 @@
                                     "keys": [
                                       {
                                         "type": "Submodel",
-                                        "value": "https://smartproductionlab.aau.dk/aas/FillingModuleAAS/submodels/Skills"
+                                        "value": "https://smartproductionlab.aau.dk/aas/FillingModule/submodels/Skills"
                                       },
                                       {
                                         "type": "SubmodelElementCollection",
@@ -4321,7 +4321,7 @@
                                     "keys": [
                                       {
                                         "type": "AssetAdministrationShell",
-                                        "value": "https://smartproductionlab.aau.dk/aas/FillingModuleAAS"
+                                        "value": "https://smartproductionlab.aau.dk/aas/FillingModule"
                                       }
                                     ],
                                     "type": "ModelReference"
@@ -4331,7 +4331,7 @@
                                     "keys": [
                                       {
                                         "type": "Submodel",
-                                        "value": "https://smartproductionlab.aau.dk/aas/FillingModuleAAS/submodels/Skills"
+                                        "value": "https://smartproductionlab.aau.dk/aas/FillingModule/submodels/Skills"
                                       },
                                       {
                                         "type": "SubmodelElementCollection",
@@ -4385,7 +4385,7 @@
                                     "keys": [
                                       {
                                         "type": "AssetAdministrationShell",
-                                        "value": "https://smartproductionlab.aau.dk/aas/FillingModuleAAS"
+                                        "value": "https://smartproductionlab.aau.dk/aas/FillingModule"
                                       }
                                     ],
                                     "type": "ModelReference"
@@ -4395,7 +4395,7 @@
                                     "keys": [
                                       {
                                         "type": "Submodel",
-                                        "value": "https://smartproductionlab.aau.dk/aas/FillingScaleAAS/submodels/CapabilityDescription"
+                                        "value": "https://smartproductionlab.aau.dk/aas/FillingScale/submodels/CapabilityDescription"
                                       },
                                       {
                                         "type": "SubmodelElementCollection",
@@ -4507,7 +4507,7 @@
                                     "keys": [
                                       {
                                         "type": "Submodel",
-                                        "value": "https://smartproductionlab.aau.dk/aas/FillingModuleAAS/submodels/Skills"
+                                        "value": "https://smartproductionlab.aau.dk/aas/FillingModule/submodels/Skills"
                                       },
                                       {
                                         "type": "SubmodelElementCollection",
@@ -4545,7 +4545,7 @@
                                     "keys": [
                                       {
                                         "type": "Submodel",
-                                        "value": "https://smartproductionlab.aau.dk/aas/FillingModuleAAS/submodels/CapabilityDescription"
+                                        "value": "https://smartproductionlab.aau.dk/aas/FillingModule/submodels/CapabilityDescription"
                                       },
                                       {
                                         "type": "SubmodelElementCollection",
@@ -4601,7 +4601,7 @@
                                     "keys": [
                                       {
                                         "type": "Submodel",
-                                        "value": "https://smartproductionlab.aau.dk/aas/FillingModuleAAS/submodels/Skills"
+                                        "value": "https://smartproductionlab.aau.dk/aas/FillingModule/submodels/Skills"
                                       },
                                       {
                                         "type": "SubmodelElementCollection",
@@ -4692,7 +4692,7 @@
                                             "keys": [
                                               {
                                                 "type": "AssetAdministrationShell",
-                                                "value": "https://smartproductionlab.aau.dk/aas/FillingModuleAAS"
+                                                "value": "https://smartproductionlab.aau.dk/aas/FillingModule"
                                               }
                                             ],
                                             "type": "ModelReference"
@@ -4702,7 +4702,7 @@
                                             "keys": [
                                               {
                                                 "type": "Submodel",
-                                                "value": "https://smartproductionlab.aau.dk/aas/FillingModuleAAS/submodels/Variables"
+                                                "value": "https://smartproductionlab.aau.dk/aas/FillingModule/submodels/Variables"
                                               },
                                               {
                                                 "type": "SubmodelElementCollection",
@@ -4751,7 +4751,7 @@
                                             "keys": [
                                               {
                                                 "type": "Submodel",
-                                                "value": "https://smartproductionlab.aau.dk/aas/FillingModuleAAS/submodels/CapabilityDescription"
+                                                "value": "https://smartproductionlab.aau.dk/aas/FillingModule/submodels/CapabilityDescription"
                                               },
                                               {
                                                 "type": "SubmodelElementCollection",
@@ -4830,7 +4830,7 @@
                                             "keys": [
                                               {
                                                 "type": "Submodel",
-                                                "value": "https://smartproductionlab.aau.dk/aas/FillingModuleAAS/submodels/CapabilityDescription"
+                                                "value": "https://smartproductionlab.aau.dk/aas/FillingModule/submodels/CapabilityDescription"
                                               },
                                               {
                                                 "type": "SubmodelElementCollection",
@@ -4905,7 +4905,7 @@
                                             "keys": [
                                               {
                                                 "type": "AssetAdministrationShell",
-                                                "value": "https://smartproductionlab.aau.dk/aas/FillingModuleAAS"
+                                                "value": "https://smartproductionlab.aau.dk/aas/FillingModule"
                                               }
                                             ],
                                             "type": "ModelReference"
@@ -4915,7 +4915,7 @@
                                             "keys": [
                                               {
                                                 "type": "Submodel",
-                                                "value": "https://smartproductionlab.aau.dk/aas/FillingModuleAAS/submodels/CapabilityDescription"
+                                                "value": "https://smartproductionlab.aau.dk/aas/FillingModule/submodels/CapabilityDescription"
                                               },
                                               {
                                                 "type": "SubmodelElementCollection",
@@ -4974,7 +4974,7 @@
                             "keys": [
                               {
                                 "type": "Submodel",
-                                "value": "https://smartproductionlab.aau.dk/aas/FillingModuleAAS/submodels/Skills"
+                                "value": "https://smartproductionlab.aau.dk/aas/FillingModule/submodels/Skills"
                               },
                               {
                                 "type": "SubmodelElementCollection",
@@ -5161,7 +5161,7 @@
                         "keys": [
                           {
                             "type": "Submodel",
-                            "value": "https://smartproductionlab.aau.dk/aas/FillingModuleAAS/submodels/CapabilityDescription"
+                            "value": "https://smartproductionlab.aau.dk/aas/FillingModule/submodels/CapabilityDescription"
                           },
                           {
                             "type": "SubmodelElementCollection",
@@ -5184,7 +5184,7 @@
                         "keys": [
                           {
                             "type": "Submodel",
-                            "value": "https://smartproductionlab.aau.dk/aas/FillingLinearAxisAAS/submodels/Skills"
+                            "value": "https://smartproductionlab.aau.dk/aas/FillingLinearAxis/submodels/Skills"
                           },
                           {
                             "type": "SubmodelElementCollection",
@@ -5233,7 +5233,7 @@
                             "keys": [
                               {
                                 "type": "Submodel",
-                                "value": "https://smartproductionlab.aau.dk/aas/FillingModuleAAS/submodels/CapabilityDescription"
+                                "value": "https://smartproductionlab.aau.dk/aas/FillingModule/submodels/CapabilityDescription"
                               },
                               {
                                 "type": "SubmodelElementCollection",
@@ -5256,7 +5256,7 @@
                             "keys": [
                               {
                                 "type": "Submodel",
-                                "value": "https://smartproductionlab.aau.dk/aas/FillingLinearAxisAAS/submodels/CapabilityDescription"
+                                "value": "https://smartproductionlab.aau.dk/aas/FillingLinearAxis/submodels/CapabilityDescription"
                               },
                               {
                                 "type": "SubmodelElementCollection",
@@ -5342,7 +5342,7 @@
                             "keys": [
                               {
                                 "type": "AssetAdministrationShell",
-                                "value": "https://smartproductionlab.aau.dk/aas/FillingLinearAxisAAS"
+                                "value": "https://smartproductionlab.aau.dk/aas/FillingLinearAxis"
                               }
                             ],
                             "type": "ModelReference"
@@ -5548,7 +5548,7 @@
                                         "keys": [
                                           {
                                             "type": "Submodel",
-                                            "value": "https://smartproductionlab.aau.dk/aas/FillingModuleAAS/submodels/CapabilityDescription"
+                                            "value": "https://smartproductionlab.aau.dk/aas/FillingModule/submodels/CapabilityDescription"
                                           },
                                           {
                                             "type": "SubmodelElementCollection",
@@ -5682,7 +5682,7 @@
                                             "keys": [
                                               {
                                                 "type": "AssetAdministrationShell",
-                                                "value": "https://smartproductionlab.aau.dk/aas/FillingModuleAAS"
+                                                "value": "https://smartproductionlab.aau.dk/aas/FillingModule"
                                               }
                                             ],
                                             "type": "ModelReference"
@@ -5692,7 +5692,7 @@
                                             "keys": [
                                               {
                                                 "type": "Submodel",
-                                                "value": "https://smartproductionlab.aau.dk/aas/FillingModuleAAS/submodels/Variables"
+                                                "value": "https://smartproductionlab.aau.dk/aas/FillingModule/submodels/Variables"
                                               },
                                               {
                                                 "type": "SubmodelElementCollection",
@@ -5741,7 +5741,7 @@
                                             "keys": [
                                               {
                                                 "type": "Submodel",
-                                                "value": "https://smartproductionlab.aau.dk/aas/FillingModuleAAS/submodels/CapabilityDescription"
+                                                "value": "https://smartproductionlab.aau.dk/aas/FillingModule/submodels/CapabilityDescription"
                                               },
                                               {
                                                 "type": "SubmodelElementCollection",
@@ -5820,7 +5820,7 @@
                                             "keys": [
                                               {
                                                 "type": "Submodel",
-                                                "value": "https://smartproductionlab.aau.dk/aas/FillingModuleAAS/submodels/CapabilityDescription"
+                                                "value": "https://smartproductionlab.aau.dk/aas/FillingModule/submodels/CapabilityDescription"
                                               },
                                               {
                                                 "type": "SubmodelElementCollection",
@@ -5895,7 +5895,7 @@
                                             "keys": [
                                               {
                                                 "type": "AssetAdministrationShell",
-                                                "value": "https://smartproductionlab.aau.dk/aas/FillingModuleAAS"
+                                                "value": "https://smartproductionlab.aau.dk/aas/FillingModule"
                                               }
                                             ],
                                             "type": "ModelReference"
@@ -5905,7 +5905,7 @@
                                             "keys": [
                                               {
                                                 "type": "Submodel",
-                                                "value": "https://smartproductionlab.aau.dk/aas/FillingModuleAAS/submodels/CapabilityDescription"
+                                                "value": "https://smartproductionlab.aau.dk/aas/FillingModule/submodels/CapabilityDescription"
                                               },
                                               {
                                                 "type": "SubmodelElementCollection",
@@ -6040,7 +6040,7 @@
                                         "keys": [
                                           {
                                             "type": "Submodel",
-                                            "value": "https://smartproductionlab.aau.dk/aas/FillingModuleAAS/submodels/CapabilityDescription"
+                                            "value": "https://smartproductionlab.aau.dk/aas/FillingModule/submodels/CapabilityDescription"
                                           },
                                           {
                                             "type": "SubmodelElementCollection",
@@ -6090,7 +6090,7 @@
                                     "keys": [
                                       {
                                         "type": "Submodel",
-                                        "value": "https://smartproductionlab.aau.dk/aas/FillingModuleAAS/submodels/CapabilityDescription"
+                                        "value": "https://smartproductionlab.aau.dk/aas/FillingModule/submodels/CapabilityDescription"
                                       },
                                       {
                                         "type": "SubmodelElementCollection",
@@ -6212,7 +6212,7 @@
                                         "keys": [
                                           {
                                             "type": "Submodel",
-                                            "value": "https://smartproductionlab.aau.dk/aas/FillingModuleAAS/submodels/CapabilityDescription"
+                                            "value": "https://smartproductionlab.aau.dk/aas/FillingModule/submodels/CapabilityDescription"
                                           },
                                           {
                                             "type": "SubmodelElementCollection",
@@ -6262,7 +6262,7 @@
                                     "keys": [
                                       {
                                         "type": "Submodel",
-                                        "value": "https://smartproductionlab.aau.dk/aas/FillingModuleAAS/submodels/Variables"
+                                        "value": "https://smartproductionlab.aau.dk/aas/FillingModule/submodels/Variables"
                                       },
                                       {
                                         "type": "SubmodelElementCollection",
@@ -6481,7 +6481,7 @@
                         "keys": [
                           {
                             "type": "Submodel",
-                            "value": "https://smartproductionlab.aau.dk/aas/FillingModuleAAS/submodels/CapabilityDescription"
+                            "value": "https://smartproductionlab.aau.dk/aas/FillingModule/submodels/CapabilityDescription"
                           },
                           {
                             "type": "SubmodelElementCollection",
@@ -6504,7 +6504,7 @@
                         "keys": [
                           {
                             "type": "Submodel",
-                            "value": "https://smartproductionlab.aau.dk/aas/FillingPumpAAS/submodels/Skills"
+                            "value": "https://smartproductionlab.aau.dk/aas/FillingPump/submodels/Skills"
                           },
                           {
                             "type": "SubmodelElementCollection",
@@ -6553,7 +6553,7 @@
                             "keys": [
                               {
                                 "type": "Submodel",
-                                "value": "https://smartproductionlab.aau.dk/aas/FillingModuleAAS/submodels/CapabilityDescription"
+                                "value": "https://smartproductionlab.aau.dk/aas/FillingModule/submodels/CapabilityDescription"
                               },
                               {
                                 "type": "SubmodelElementCollection",
@@ -6576,7 +6576,7 @@
                             "keys": [
                               {
                                 "type": "Submodel",
-                                "value": "https://smartproductionlab.aau.dk/aas/FillingPumpAAS/submodels/CapabilityDescription"
+                                "value": "https://smartproductionlab.aau.dk/aas/FillingPump/submodels/CapabilityDescription"
                               },
                               {
                                 "type": "SubmodelElementCollection",
@@ -6662,7 +6662,7 @@
                             "keys": [
                               {
                                 "type": "AssetAdministrationShell",
-                                "value": "https://smartproductionlab.aau.dk/aas/FillingLinearAxisAAS"
+                                "value": "https://smartproductionlab.aau.dk/aas/FillingLinearAxis"
                               }
                             ],
                             "type": "ModelReference"
@@ -6868,7 +6868,7 @@
                                         "keys": [
                                           {
                                             "type": "Submodel",
-                                            "value": "https://smartproductionlab.aau.dk/aas/FillingModuleAAS/submodels/CapabilityDescription"
+                                            "value": "https://smartproductionlab.aau.dk/aas/FillingModule/submodels/CapabilityDescription"
                                           },
                                           {
                                             "type": "SubmodelElementCollection",
@@ -6918,7 +6918,7 @@
                                     "keys": [
                                       {
                                         "type": "Submodel",
-                                        "value": "https://smartproductionlab.aau.dk/aas/FillingModuleAAS/submodels/CapabilityDescription"
+                                        "value": "https://smartproductionlab.aau.dk/aas/FillingModule/submodels/CapabilityDescription"
                                       },
                                       {
                                         "type": "SubmodelElementCollection",
@@ -7061,7 +7061,7 @@
                                         "keys": [
                                           {
                                             "type": "Submodel",
-                                            "value": "https://smartproductionlab.aau.dk/aas/FillingModuleAAS/submodels/CapabilityDescription"
+                                            "value": "https://smartproductionlab.aau.dk/aas/FillingModule/submodels/CapabilityDescription"
                                           },
                                           {
                                             "type": "SubmodelElementCollection",
@@ -7195,7 +7195,7 @@
                                             "keys": [
                                               {
                                                 "type": "AssetAdministrationShell",
-                                                "value": "https://smartproductionlab.aau.dk/aas/FillingModuleAAS"
+                                                "value": "https://smartproductionlab.aau.dk/aas/FillingModule"
                                               }
                                             ],
                                             "type": "ModelReference"
@@ -7205,7 +7205,7 @@
                                             "keys": [
                                               {
                                                 "type": "Submodel",
-                                                "value": "https://smartproductionlab.aau.dk/aas/FillingModuleAAS/submodels/Variables"
+                                                "value": "https://smartproductionlab.aau.dk/aas/FillingModule/submodels/Variables"
                                               },
                                               {
                                                 "type": "SubmodelElementCollection",
@@ -7254,7 +7254,7 @@
                                             "keys": [
                                               {
                                                 "type": "Submodel",
-                                                "value": "https://smartproductionlab.aau.dk/aas/FillingModuleAAS/submodels/CapabilityDescription"
+                                                "value": "https://smartproductionlab.aau.dk/aas/FillingModule/submodels/CapabilityDescription"
                                               },
                                               {
                                                 "type": "SubmodelElementCollection",
@@ -7333,7 +7333,7 @@
                                             "keys": [
                                               {
                                                 "type": "Submodel",
-                                                "value": "https://smartproductionlab.aau.dk/aas/FillingModuleAAS/submodels/CapabilityDescription"
+                                                "value": "https://smartproductionlab.aau.dk/aas/FillingModule/submodels/CapabilityDescription"
                                               },
                                               {
                                                 "type": "SubmodelElementCollection",
@@ -7408,7 +7408,7 @@
                                             "keys": [
                                               {
                                                 "type": "AssetAdministrationShell",
-                                                "value": "https://smartproductionlab.aau.dk/aas/FillingModuleAAS"
+                                                "value": "https://smartproductionlab.aau.dk/aas/FillingModule"
                                               }
                                             ],
                                             "type": "ModelReference"
@@ -7418,7 +7418,7 @@
                                             "keys": [
                                               {
                                                 "type": "Submodel",
-                                                "value": "https://smartproductionlab.aau.dk/aas/FillingModuleAAS/submodels/CapabilityDescription"
+                                                "value": "https://smartproductionlab.aau.dk/aas/FillingModule/submodels/CapabilityDescription"
                                               },
                                               {
                                                 "type": "SubmodelElementCollection",
@@ -7553,7 +7553,7 @@
                                         "keys": [
                                           {
                                             "type": "Submodel",
-                                            "value": "https://smartproductionlab.aau.dk/aas/FillingModuleAAS/submodels/CapabilityDescription"
+                                            "value": "https://smartproductionlab.aau.dk/aas/FillingModule/submodels/CapabilityDescription"
                                           },
                                           {
                                             "type": "SubmodelElementCollection",
@@ -7603,7 +7603,7 @@
                                     "keys": [
                                       {
                                         "type": "Submodel",
-                                        "value": "https://smartproductionlab.aau.dk/aas/FillingModuleAAS/submodels/CapabilityDescription"
+                                        "value": "https://smartproductionlab.aau.dk/aas/FillingModule/submodels/CapabilityDescription"
                                       },
                                       {
                                         "type": "SubmodelElementCollection",
@@ -7725,7 +7725,7 @@
                                         "keys": [
                                           {
                                             "type": "Submodel",
-                                            "value": "https://smartproductionlab.aau.dk/aas/FillingModuleAAS/submodels/CapabilityDescription"
+                                            "value": "https://smartproductionlab.aau.dk/aas/FillingModule/submodels/CapabilityDescription"
                                           },
                                           {
                                             "type": "SubmodelElementCollection",
@@ -7775,7 +7775,7 @@
                                     "keys": [
                                       {
                                         "type": "Submodel",
-                                        "value": "https://smartproductionlab.aau.dk/aas/FillingModuleAAS/submodels/Variables"
+                                        "value": "https://smartproductionlab.aau.dk/aas/FillingModule/submodels/Variables"
                                       },
                                       {
                                         "type": "SubmodelElementCollection",
@@ -7931,7 +7931,7 @@
                                         "keys": [
                                           {
                                             "type": "Submodel",
-                                            "value": "https://smartproductionlab.aau.dk/aas/FillingModuleAAS/submodels/CapabilityDescription"
+                                            "value": "https://smartproductionlab.aau.dk/aas/FillingModule/submodels/CapabilityDescription"
                                           },
                                           {
                                             "type": "SubmodelElementCollection",
@@ -8065,7 +8065,7 @@
                                             "keys": [
                                               {
                                                 "type": "Submodel",
-                                                "value": "https://smartproductionlab.aau.dk/aas/FillingModuleAAS/submodels/CapabilityDescription"
+                                                "value": "https://smartproductionlab.aau.dk/aas/FillingModule/submodels/CapabilityDescription"
                                               },
                                               {
                                                 "type": "SubmodelElementCollection",
@@ -8095,7 +8095,7 @@
                                             "keys": [
                                               {
                                                 "type": "Submodel",
-                                                "value": "https://smartproductionlab.aau.dk/aas/FillingLinearAxisAAS/submodels/Variables"
+                                                "value": "https://smartproductionlab.aau.dk/aas/FillingLinearAxis/submodels/Variables"
                                               },
                                               {
                                                 "type": "SubmodelElementCollection",
@@ -8140,7 +8140,7 @@
                                             "keys": [
                                               {
                                                 "type": "AssetAdministrationShell",
-                                                "value": "https://smartproductionlab.aau.dk/aas/FillingModuleAAS"
+                                                "value": "https://smartproductionlab.aau.dk/aas/FillingModule"
                                               }
                                             ],
                                             "type": "ModelReference"
@@ -8150,7 +8150,7 @@
                                             "keys": [
                                               {
                                                 "type": "Submodel",
-                                                "value": "https://smartproductionlab.aau.dk/aas/FillingModuleAAS/submodels/Variables"
+                                                "value": "https://smartproductionlab.aau.dk/aas/FillingModule/submodels/Variables"
                                               },
                                               {
                                                 "type": "SubmodelElementCollection",
@@ -8199,7 +8199,7 @@
                                             "keys": [
                                               {
                                                 "type": "Submodel",
-                                                "value": "https://smartproductionlab.aau.dk/aas/FillingModuleAAS/submodels/CapabilityDescription"
+                                                "value": "https://smartproductionlab.aau.dk/aas/FillingModule/submodels/CapabilityDescription"
                                               },
                                               {
                                                 "type": "SubmodelElementCollection",
@@ -8278,7 +8278,7 @@
                                             "keys": [
                                               {
                                                 "type": "Submodel",
-                                                "value": "https://smartproductionlab.aau.dk/aas/FillingModuleAAS/submodels/CapabilityDescription"
+                                                "value": "https://smartproductionlab.aau.dk/aas/FillingModule/submodels/CapabilityDescription"
                                               },
                                               {
                                                 "type": "SubmodelElementCollection",
@@ -8353,7 +8353,7 @@
                                             "keys": [
                                               {
                                                 "type": "Submodel",
-                                                "value": "https://smartproductionlab.aau.dk/aas/FillingModuleAAS/submodels/CapabilityDescription"
+                                                "value": "https://smartproductionlab.aau.dk/aas/FillingModule/submodels/CapabilityDescription"
                                               },
                                               {
                                                 "type": "SubmodelElementCollection",
@@ -8428,7 +8428,7 @@
                                             "keys": [
                                               {
                                                 "type": "Submodel",
-                                                "value": "https://smartproductionlab.aau.dk/aas/FillingModuleAAS/submodels/CapabilityDescription"
+                                                "value": "https://smartproductionlab.aau.dk/aas/FillingModule/submodels/CapabilityDescription"
                                               },
                                               {
                                                 "type": "SubmodelElementCollection",
@@ -8570,7 +8570,7 @@
                         "keys": [
                           {
                             "type": "Submodel",
-                            "value": "https://smartproductionlab.aau.dk/aas/FillingModuleAAS/submodels/CapabilityDescription"
+                            "value": "https://smartproductionlab.aau.dk/aas/FillingModule/submodels/CapabilityDescription"
                           },
                           {
                             "type": "SubmodelElementCollection",
@@ -8593,7 +8593,7 @@
                         "keys": [
                           {
                             "type": "Submodel",
-                            "value": "https://smartproductionlab.aau.dk/aas/FillingScaleAAS/submodels/Skills"
+                            "value": "https://smartproductionlab.aau.dk/aas/FillingScale/submodels/Skills"
                           },
                           {
                             "type": "SubmodelElementCollection",
@@ -8642,7 +8642,7 @@
                             "keys": [
                               {
                                 "type": "Submodel",
-                                "value": "https://smartproductionlab.aau.dk/aas/FillingModuleAAS/submodels/CapabilityDescription"
+                                "value": "https://smartproductionlab.aau.dk/aas/FillingModule/submodels/CapabilityDescription"
                               },
                               {
                                 "type": "SubmodelElementCollection",
@@ -8665,7 +8665,7 @@
                             "keys": [
                               {
                                 "type": "Submodel",
-                                "value": "https://smartproductionlab.aau.dk/aas/FillingScaleAAS/submodels/CapabilityDescription"
+                                "value": "https://smartproductionlab.aau.dk/aas/FillingScale/submodels/CapabilityDescription"
                               },
                               {
                                 "type": "SubmodelElementCollection",
@@ -8751,7 +8751,7 @@
                             "keys": [
                               {
                                 "type": "AssetAdministrationShell",
-                                "value": "https://smartproductionlab.aau.dk/aas/FillingLinearAxisAAS"
+                                "value": "https://smartproductionlab.aau.dk/aas/FillingLinearAxis"
                               }
                             ],
                             "type": "ModelReference"
@@ -8891,7 +8891,7 @@
                                         "keys": [
                                           {
                                             "type": "Submodel",
-                                            "value": "https://smartproductionlab.aau.dk/aas/FillingModuleAAS/submodels/CapabilityDescription"
+                                            "value": "https://smartproductionlab.aau.dk/aas/FillingModule/submodels/CapabilityDescription"
                                           },
                                           {
                                             "type": "SubmodelElementCollection",
@@ -9057,7 +9057,7 @@
                                         "keys": [
                                           {
                                             "type": "Submodel",
-                                            "value": "https://smartproductionlab.aau.dk/aas/FillingModuleAAS/submodels/CapabilityDescription"
+                                            "value": "https://smartproductionlab.aau.dk/aas/FillingModule/submodels/CapabilityDescription"
                                           },
                                           {
                                             "type": "SubmodelElementCollection",
@@ -9180,7 +9180,7 @@
                         "keys": [
                           {
                             "type": "Submodel",
-                            "value": "https://smartproductionlab.aau.dk/aas/FillingModuleAAS/submodels/CapabilityDescription"
+                            "value": "https://smartproductionlab.aau.dk/aas/FillingModule/submodels/CapabilityDescription"
                           },
                           {
                             "type": "SubmodelElementCollection",
@@ -9203,7 +9203,7 @@
                         "keys": [
                           {
                             "type": "Submodel",
-                            "value": "https://smartproductionlab.aau.dk/aas/FillingModuleAAS/submodels/Skills"
+                            "value": "https://smartproductionlab.aau.dk/aas/FillingModule/submodels/Skills"
                           },
                           {
                             "type": "SubmodelElementCollection",
@@ -9279,7 +9279,7 @@
                             "keys": [
                               {
                                 "type": "AssetAdministrationShell",
-                                "value": "https://smartproductionlab.aau.dk/aas/FillingModuleAAS"
+                                "value": "https://smartproductionlab.aau.dk/aas/FillingModule"
                               }
                             ],
                             "type": "ModelReference"
@@ -9518,7 +9518,7 @@
                                         "keys": [
                                           {
                                             "type": "Submodel",
-                                            "value": "https://smartproductionlab.aau.dk/aas/FillingModuleAAS/submodels/CapabilityDescription"
+                                            "value": "https://smartproductionlab.aau.dk/aas/FillingModule/submodels/CapabilityDescription"
                                           },
                                           {
                                             "type": "SubmodelElementCollection",
@@ -9568,7 +9568,7 @@
                                     "keys": [
                                       {
                                         "type": "Submodel",
-                                        "value": "https://smartproductionlab.aau.dk/aas/FillingModuleAAS/submodels/CapabilityDescription"
+                                        "value": "https://smartproductionlab.aau.dk/aas/FillingModule/submodels/CapabilityDescription"
                                       },
                                       {
                                         "type": "SubmodelElementCollection",
@@ -9732,7 +9732,7 @@
                                         "keys": [
                                           {
                                             "type": "Submodel",
-                                            "value": "https://smartproductionlab.aau.dk/aas/FillingModuleAAS/submodels/CapabilityDescription"
+                                            "value": "https://smartproductionlab.aau.dk/aas/FillingModule/submodels/CapabilityDescription"
                                           },
                                           {
                                             "type": "SubmodelElementCollection",
@@ -9782,7 +9782,7 @@
                                     "keys": [
                                       {
                                         "type": "Submodel",
-                                        "value": "https://smartproductionlab.aau.dk/aas/FillingModuleAAS/submodels/CapabilityDescription"
+                                        "value": "https://smartproductionlab.aau.dk/aas/FillingModule/submodels/CapabilityDescription"
                                       },
                                       {
                                         "type": "SubmodelElementCollection",
@@ -9943,7 +9943,7 @@
                         "keys": [
                           {
                             "type": "Submodel",
-                            "value": "https://smartproductionlab.aau.dk/aas/FillingModuleAAS/submodels/CapabilityDescription"
+                            "value": "https://smartproductionlab.aau.dk/aas/FillingModule/submodels/CapabilityDescription"
                           },
                           {
                             "type": "SubmodelElementCollection",
@@ -9966,7 +9966,7 @@
                         "keys": [
                           {
                             "type": "Submodel",
-                            "value": "https://smartproductionlab.aau.dk/aas/FillingModuleAAS/submodels/Skills"
+                            "value": "https://smartproductionlab.aau.dk/aas/FillingModule/submodels/Skills"
                           },
                           {
                             "type": "SubmodelElementCollection",
@@ -10042,7 +10042,7 @@
                             "keys": [
                               {
                                 "type": "AssetAdministrationShell",
-                                "value": "https://smartproductionlab.aau.dk/aas/FillingModuleAAS"
+                                "value": "https://smartproductionlab.aau.dk/aas/FillingModule"
                               }
                             ],
                             "type": "ModelReference"
@@ -10281,7 +10281,7 @@
                                         "keys": [
                                           {
                                             "type": "Submodel",
-                                            "value": "https://smartproductionlab.aau.dk/aas/FillingModuleAAS/submodels/CapabilityDescription"
+                                            "value": "https://smartproductionlab.aau.dk/aas/FillingModule/submodels/CapabilityDescription"
                                           },
                                           {
                                             "type": "SubmodelElementCollection",
@@ -10331,7 +10331,7 @@
                                     "keys": [
                                       {
                                         "type": "Submodel",
-                                        "value": "https://smartproductionlab.aau.dk/aas/FillingModuleAAS/submodels/CapabilityDescription"
+                                        "value": "https://smartproductionlab.aau.dk/aas/FillingModule/submodels/CapabilityDescription"
                                       },
                                       {
                                         "type": "SubmodelElementCollection",
@@ -10453,7 +10453,7 @@
                                         "keys": [
                                           {
                                             "type": "Submodel",
-                                            "value": "https://smartproductionlab.aau.dk/aas/FillingModuleAAS/submodels/CapabilityDescription"
+                                            "value": "https://smartproductionlab.aau.dk/aas/FillingModule/submodels/CapabilityDescription"
                                           },
                                           {
                                             "type": "SubmodelElementCollection",
@@ -10503,7 +10503,7 @@
                                     "keys": [
                                       {
                                         "type": "Submodel",
-                                        "value": "https://smartproductionlab.aau.dk/aas/FillingModuleAAS/submodels/CapabilityDescription"
+                                        "value": "https://smartproductionlab.aau.dk/aas/FillingModule/submodels/CapabilityDescription"
                                       },
                                       {
                                         "type": "SubmodelElementCollection",
@@ -10667,7 +10667,7 @@
                                         "keys": [
                                           {
                                             "type": "Submodel",
-                                            "value": "https://smartproductionlab.aau.dk/aas/FillingModuleAAS/submodels/CapabilityDescription"
+                                            "value": "https://smartproductionlab.aau.dk/aas/FillingModule/submodels/CapabilityDescription"
                                           },
                                           {
                                             "type": "SubmodelElementCollection",
@@ -10777,7 +10777,7 @@
           "text": "The Submodel HierarchicalStructures identified by its semanticId. The Submodel idShort can be picked freely."
         }
       ],
-      "id": "https://smartproductionlab.aau.dk/aas/FillingModuleAAS/submodels/HierarchicalStructures",
+      "id": "https://smartproductionlab.aau.dk/aas/FillingModule/submodels/HierarchicalStructures",
       "idShort": "HierarchicalStructures",
       "modelType": "Submodel",
       "semanticId": {
@@ -10798,7 +10798,7 @@
             }
           ],
           "entityType": "SelfManagedEntity",
-          "globalAssetId": "https://smartproductionlab.aau.dk/aas/FillingModuleAAS",
+          "globalAssetId": "https://smartproductionlab.aau.dk/aas/FillingModule",
           "idShort": "EntryNode",
           "modelType": "Entity",
           "semanticId": {
@@ -10820,7 +10820,7 @@
                 }
               ],
               "entityType": "SelfManagedEntity",
-              "globalAssetId": "https://smartproductionlab.aau.dk/aas/FillingLinearAxisAAS",
+              "globalAssetId": "https://smartproductionlab.aau.dk/aas/FillingLinearAxis",
               "idShort": "LinearAxis",
               "modelType": "Entity",
               "semanticId": {
@@ -10842,7 +10842,7 @@
                 }
               ],
               "entityType": "SelfManagedEntity",
-              "globalAssetId": "https://smartproductionlab.aau.dk/aas/FillingPumpAAS",
+              "globalAssetId": "https://smartproductionlab.aau.dk/aas/FillingPump",
               "idShort": "Pump",
               "modelType": "Entity",
               "semanticId": {
@@ -10864,7 +10864,7 @@
                 }
               ],
               "entityType": "SelfManagedEntity",
-              "globalAssetId": "https://smartproductionlab.aau.dk/aas/FillingScaleAAS",
+              "globalAssetId": "https://smartproductionlab.aau.dk/aas/FillingScale",
               "idShort": "Scale",
               "modelType": "Entity",
               "semanticId": {
@@ -10910,7 +10910,7 @@
           "text": "Contains the nameplate information attached to the product"
         }
       ],
-      "id": "https://smartproductionlab.aau.dk/aas/FillingModuleAAS/submodels/Nameplate",
+      "id": "https://smartproductionlab.aau.dk/aas/FillingModule/submodels/Nameplate",
       "idShort": "Nameplate",
       "modelType": "Submodel",
       "semanticId": {
@@ -10946,7 +10946,7 @@
               "type": "ExternalReference"
             }
           ],
-          "value": "https://smartproductionlab.aau.dk/aas/FillingModuleAAS",
+          "value": "https://smartproductionlab.aau.dk/aas/FillingModule",
           "valueType": "xs:anyURI"
         },
         {
@@ -11256,7 +11256,7 @@
               "type": "ExternalReference"
             }
           ],
-          "value": "FillingStation",
+          "value": "FillingModule",
           "valueType": "xs:string"
         },
         {
@@ -11377,7 +11377,7 @@
           "text": "The Skills submodel (ARSO): a resource's skills with their commands and steps, and the errors they report."
         }
       ],
-      "id": "https://smartproductionlab.aau.dk/aas/FillingModuleAAS/submodels/Skills",
+      "id": "https://smartproductionlab.aau.dk/aas/FillingModule/submodels/Skills",
       "idShort": "Skills",
       "modelType": "Submodel",
       "semanticId": {
@@ -11464,7 +11464,7 @@
                     {
                       "kind": "ConceptQualifier",
                       "type": "invocationDelegation",
-                      "value": "http://dmp:8080/submodels/aHR0cHM6Ly9zbWFydHByb2R1Y3Rpb25sYWIuYWF1LmRrL2Fhcy9GaWxsaW5nTW9kdWxlQUFTL3N1Ym1vZGVscy9Ta2lsbHM/submodel-elements/Occupy.Start.Start/invoke",
+                      "value": "http://dmp:8080/submodels/aHR0cHM6Ly9zbWFydHByb2R1Y3Rpb25sYWIuYWF1LmRrL2Fhcy9GaWxsaW5nTW9kdWxlL3N1Ym1vZGVscy9Ta2lsbHM/submodel-elements/Occupy.Start.Start/invoke",
                       "valueType": "xs:string"
                     }
                   ],
@@ -11556,7 +11556,7 @@
                     {
                       "kind": "ConceptQualifier",
                       "type": "invocationDelegation",
-                      "value": "http://dmp:8080/submodels/aHR0cHM6Ly9zbWFydHByb2R1Y3Rpb25sYWIuYWF1LmRrL2Fhcy9GaWxsaW5nTW9kdWxlQUFTL3N1Ym1vZGVscy9Ta2lsbHM/submodel-elements/Release.Start.Start/invoke",
+                      "value": "http://dmp:8080/submodels/aHR0cHM6Ly9zbWFydHByb2R1Y3Rpb25sYWIuYWF1LmRrL2Fhcy9GaWxsaW5nTW9kdWxlL3N1Ym1vZGVscy9Ta2lsbHM/submodel-elements/Release.Start.Start/invoke",
                       "valueType": "xs:string"
                     }
                   ],
@@ -11774,7 +11774,7 @@
                     {
                       "kind": "ConceptQualifier",
                       "type": "invocationDelegation",
-                      "value": "http://dmp:8080/submodels/aHR0cHM6Ly9zbWFydHByb2R1Y3Rpb25sYWIuYWF1LmRrL2Fhcy9GaWxsaW5nTW9kdWxlQUFTL3N1Ym1vZGVscy9Ta2lsbHM/submodel-elements/Filling.Start.Start/invoke",
+                      "value": "http://dmp:8080/submodels/aHR0cHM6Ly9zbWFydHByb2R1Y3Rpb25sYWIuYWF1LmRrL2Fhcy9GaWxsaW5nTW9kdWxlL3N1Ym1vZGVscy9Ta2lsbHM/submodel-elements/Filling.Start.Start/invoke",
                       "valueType": "xs:string"
                     }
                   ],
@@ -11932,7 +11932,7 @@
                             "keys": [
                               {
                                 "type": "Submodel",
-                                "value": "https://smartproductionlab.aau.dk/aas/FillingLinearAxisAAS/submodels/Skills"
+                                "value": "https://smartproductionlab.aau.dk/aas/FillingLinearAxis/submodels/Skills"
                               },
                               {
                                 "type": "SubmodelElementCollection",
@@ -12070,7 +12070,7 @@
                                             "keys": [
                                               {
                                                 "type": "AssetAdministrationShell",
-                                                "value": "https://smartproductionlab.aau.dk/aas/FillingModuleAAS"
+                                                "value": "https://smartproductionlab.aau.dk/aas/FillingModule"
                                               }
                                             ],
                                             "type": "ModelReference"
@@ -12080,7 +12080,7 @@
                                             "keys": [
                                               {
                                                 "type": "Submodel",
-                                                "value": "https://smartproductionlab.aau.dk/aas/FillingModuleAAS/submodels/Skills"
+                                                "value": "https://smartproductionlab.aau.dk/aas/FillingModule/submodels/Skills"
                                               },
                                               {
                                                 "type": "SubmodelElementCollection",
@@ -12246,7 +12246,7 @@
                             "keys": [
                               {
                                 "type": "Submodel",
-                                "value": "https://smartproductionlab.aau.dk/aas/FillingPumpAAS/submodels/Skills"
+                                "value": "https://smartproductionlab.aau.dk/aas/FillingPump/submodels/Skills"
                               },
                               {
                                 "type": "SubmodelElementCollection",
@@ -12337,7 +12337,7 @@
                                     "keys": [
                                       {
                                         "type": "Submodel",
-                                        "value": "https://smartproductionlab.aau.dk/aas/FillingModuleAAS/submodels/Skills"
+                                        "value": "https://smartproductionlab.aau.dk/aas/FillingModule/submodels/Skills"
                                       },
                                       {
                                         "type": "SubmodelElementCollection",
@@ -12553,7 +12553,7 @@
                             "keys": [
                               {
                                 "type": "Submodel",
-                                "value": "https://smartproductionlab.aau.dk/aas/FillingLinearAxisAAS/submodels/Skills"
+                                "value": "https://smartproductionlab.aau.dk/aas/FillingLinearAxis/submodels/Skills"
                               },
                               {
                                 "type": "SubmodelElementCollection",
@@ -12690,7 +12690,7 @@
                             "keys": [
                               {
                                 "type": "Submodel",
-                                "value": "https://smartproductionlab.aau.dk/aas/FillingScaleAAS/submodels/Skills"
+                                "value": "https://smartproductionlab.aau.dk/aas/FillingScale/submodels/Skills"
                               },
                               {
                                 "type": "SubmodelElementCollection",
@@ -12777,7 +12777,7 @@
           "text": "An asset's runtime data: time series of its state, measurements and logs, and its state as the knowledge graph keeps it."
         }
       ],
-      "id": "https://smartproductionlab.aau.dk/aas/FillingModuleAAS/submodels/Variables",
+      "id": "https://smartproductionlab.aau.dk/aas/FillingModule/submodels/Variables",
       "idShort": "Variables",
       "modelType": "Submodel",
       "semanticId": {
@@ -12874,7 +12874,7 @@
                         "keys": [
                           {
                             "type": "Submodel",
-                            "value": "https://smartproductionlab.aau.dk/aas/planarTableAAS/submodels/Variables"
+                            "value": "https://smartproductionlab.aau.dk/aas/PlanarTable/submodels/Variables"
                           },
                           {
                             "type": "SubmodelElementCollection",
@@ -13126,7 +13126,7 @@
                         "keys": [
                           {
                             "type": "Submodel",
-                            "value": "https://smartproductionlab.aau.dk/aas/FillingModuleAAS/submodels/Variables"
+                            "value": "https://smartproductionlab.aau.dk/aas/FillingModule/submodels/Variables"
                           },
                           {
                             "type": "SubmodelElementCollection",
@@ -13378,7 +13378,7 @@
                         "keys": [
                           {
                             "type": "Submodel",
-                            "value": "https://smartproductionlab.aau.dk/aas/FillingModuleAAS/submodels/Variables"
+                            "value": "https://smartproductionlab.aau.dk/aas/FillingModule/submodels/Variables"
                           },
                           {
                             "type": "SubmodelElementCollection",
@@ -13760,7 +13760,7 @@
                             ],
                             "type": "ExternalReference"
                           },
-                          "value": "from(bucket: \"ap2030\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r[\"_measurement\"] == \"filling_axis\")\n  |> filter(fn: (r) => r[\"asset\"] == \"FillingModuleAAS\")\n  |> filter(fn: (r) => r[\"_field\"] == \"{{y-value}}\")",
+                          "value": "from(bucket: \"ap2030\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r[\"_measurement\"] == \"filling_axis\")\n  |> filter(fn: (r) => r[\"asset\"] == \"FillingModule\")\n  |> filter(fn: (r) => r[\"_field\"] == \"{{y-value}}\")",
                           "valueType": "xs:string"
                         },
                         {
@@ -13831,7 +13831,7 @@
                                     ],
                                     "type": "ExternalReference"
                                   },
-                                  "value": "FillingModuleAAS",
+                                  "value": "FillingModule",
                                   "valueType": "xs:string"
                                 }
                               ]
@@ -14030,7 +14030,7 @@
                             ],
                             "type": "ExternalReference"
                           },
-                          "value": "from(bucket: \"ap2030\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r[\"_measurement\"] == \"filling_weight\")\n  |> filter(fn: (r) => r[\"asset\"] == \"FillingModuleAAS\")\n  |> filter(fn: (r) => r[\"_field\"] == \"{{y-value}}\")",
+                          "value": "from(bucket: \"ap2030\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r[\"_measurement\"] == \"filling_weight\")\n  |> filter(fn: (r) => r[\"asset\"] == \"FillingModule\")\n  |> filter(fn: (r) => r[\"_field\"] == \"{{y-value}}\")",
                           "valueType": "xs:string"
                         },
                         {
@@ -14101,7 +14101,7 @@
                                     ],
                                     "type": "ExternalReference"
                                   },
-                                  "value": "FillingModuleAAS",
+                                  "value": "FillingModule",
                                   "valueType": "xs:string"
                                 }
                               ]
@@ -14181,7 +14181,7 @@
                     "keys": [
                       {
                         "type": "AssetAdministrationShell",
-                        "value": "https://smartproductionlab.aau.dk/aas/FillingModuleAAS"
+                        "value": "https://smartproductionlab.aau.dk/aas/FillingModule"
                       }
                     ],
                     "type": "ModelReference"
@@ -14265,7 +14265,7 @@
                     "keys": [
                       {
                         "type": "Submodel",
-                        "value": "https://smartproductionlab.aau.dk/aas/FillingModuleAAS/submodels/Variables"
+                        "value": "https://smartproductionlab.aau.dk/aas/FillingModule/submodels/Variables"
                       },
                       {
                         "type": "SubmodelElementCollection",
@@ -14361,7 +14361,7 @@
                     "keys": [
                       {
                         "type": "Submodel",
-                        "value": "https://smartproductionlab.aau.dk/aas/FillingModuleAAS/submodels/Variables"
+                        "value": "https://smartproductionlab.aau.dk/aas/FillingModule/submodels/Variables"
                       },
                       {
                         "type": "SubmodelElementCollection",

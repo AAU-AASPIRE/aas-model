@@ -4,7 +4,7 @@
       "assetInformation": {
         "assetKind": "Instance",
         "assetType": "https://smartproductionlab.aau.dk/Resource/StopperingPress",
-        "globalAssetId": "https://smartproductionlab.aau.dk/aas/StopperingPressAAS"
+        "globalAssetId": "https://smartproductionlab.aau.dk/aas/StopperingPress"
       },
       "derivedFrom": {
         "keys": [
@@ -21,15 +21,15 @@
           "text": "Stoppering press"
         }
       ],
-      "id": "https://smartproductionlab.aau.dk/aas/StopperingPressAAS",
-      "idShort": "StopperingPressAAS",
+      "id": "https://smartproductionlab.aau.dk/aas/StopperingPress",
+      "idShort": "StopperingPress",
       "modelType": "AssetAdministrationShell",
       "submodels": [
         {
           "keys": [
             {
               "type": "Submodel",
-              "value": "https://smartproductionlab.aau.dk/aas/StopperingPressAAS/submodels/CapabilityDescription"
+              "value": "https://smartproductionlab.aau.dk/aas/StopperingPress/submodels/CapabilityDescription"
             }
           ],
           "type": "ModelReference"
@@ -38,7 +38,7 @@
           "keys": [
             {
               "type": "Submodel",
-              "value": "https://smartproductionlab.aau.dk/aas/StopperingPressAAS/submodels/Variables"
+              "value": "https://smartproductionlab.aau.dk/aas/StopperingPress/submodels/Variables"
             }
           ],
           "type": "ModelReference"
@@ -54,7 +54,7 @@
           "text": "Definition of the Submodel CapabilityDescription identified by its semanticId. The Submodel idShort can be picked freely."
         }
       ],
-      "id": "https://smartproductionlab.aau.dk/aas/StopperingPressAAS/submodels/CapabilityDescription",
+      "id": "https://smartproductionlab.aau.dk/aas/StopperingPress/submodels/CapabilityDescription",
       "idShort": "CapabilityDescription",
       "modelType": "Submodel",
       "semanticId": {
@@ -348,7 +348,7 @@
                             "keys": [
                               {
                                 "type": "AssetAdministrationShell",
-                                "value": "https://smartproductionlab.aau.dk/aas/StopperingPressAAS"
+                                "value": "https://smartproductionlab.aau.dk/aas/StopperingPress"
                               }
                             ],
                             "type": "ModelReference"
@@ -521,7 +521,7 @@
                                         "keys": [
                                           {
                                             "type": "Submodel",
-                                            "value": "https://smartproductionlab.aau.dk/aas/StopperingPressAAS/submodels/CapabilityDescription"
+                                            "value": "https://smartproductionlab.aau.dk/aas/StopperingPress/submodels/CapabilityDescription"
                                           },
                                           {
                                             "type": "SubmodelElementCollection",
@@ -571,7 +571,7 @@
                                     "keys": [
                                       {
                                         "type": "Submodel",
-                                        "value": "https://smartproductionlab.aau.dk/aas/StopperingPressAAS/submodels/CapabilityDescription"
+                                        "value": "https://smartproductionlab.aau.dk/aas/StopperingPress/submodels/CapabilityDescription"
                                       },
                                       {
                                         "type": "SubmodelElementCollection",
@@ -693,7 +693,7 @@
                                         "keys": [
                                           {
                                             "type": "Submodel",
-                                            "value": "https://smartproductionlab.aau.dk/aas/StopperingPressAAS/submodels/CapabilityDescription"
+                                            "value": "https://smartproductionlab.aau.dk/aas/StopperingPress/submodels/CapabilityDescription"
                                           },
                                           {
                                             "type": "SubmodelElementCollection",
@@ -880,7 +880,7 @@
                                         "keys": [
                                           {
                                             "type": "Submodel",
-                                            "value": "https://smartproductionlab.aau.dk/aas/StopperingPressAAS/submodels/CapabilityDescription"
+                                            "value": "https://smartproductionlab.aau.dk/aas/StopperingPress/submodels/CapabilityDescription"
                                           },
                                           {
                                             "type": "SubmodelElementCollection",
@@ -1041,7 +1041,7 @@
                                     "keys": [
                                       {
                                         "type": "AssetAdministrationShell",
-                                        "value": "https://smartproductionlab.aau.dk/aas/StopperingPressAAS"
+                                        "value": "https://smartproductionlab.aau.dk/aas/StopperingPress"
                                       }
                                     ],
                                     "type": "ModelReference"
@@ -1051,7 +1051,7 @@
                                     "keys": [
                                       {
                                         "type": "Submodel",
-                                        "value": "https://smartproductionlab.aau.dk/aas/StopperingPressAAS/submodels/CapabilityDescription"
+                                        "value": "https://smartproductionlab.aau.dk/aas/StopperingPress/submodels/CapabilityDescription"
                                       },
                                       {
                                         "type": "SubmodelElementCollection",
@@ -1097,7 +1097,7 @@
                                     "keys": [
                                       {
                                         "type": "AssetAdministrationShell",
-                                        "value": "https://smartproductionlab.aau.dk/aas/StopperingPressAAS"
+                                        "value": "https://smartproductionlab.aau.dk/aas/StopperingPress"
                                       }
                                     ],
                                     "type": "ModelReference"
@@ -1107,7 +1107,7 @@
                                     "keys": [
                                       {
                                         "type": "Submodel",
-                                        "value": "https://smartproductionlab.aau.dk/aas/StopperingPressAAS/submodels/CapabilityDescription"
+                                        "value": "https://smartproductionlab.aau.dk/aas/StopperingPress/submodels/CapabilityDescription"
                                       },
                                       {
                                         "type": "SubmodelElementCollection",
@@ -1254,7 +1254,7 @@
                                     "keys": [
                                       {
                                         "type": "AssetAdministrationShell",
-                                        "value": "https://smartproductionlab.aau.dk/aas/StopperingPressAAS"
+                                        "value": "https://smartproductionlab.aau.dk/aas/StopperingPress"
                                       }
                                     ],
                                     "type": "ModelReference"
@@ -1264,7 +1264,7 @@
                                     "keys": [
                                       {
                                         "type": "Submodel",
-                                        "value": "https://smartproductionlab.aau.dk/aas/StopperingPressAAS/submodels/CapabilityDescription"
+                                        "value": "https://smartproductionlab.aau.dk/aas/StopperingPress/submodels/CapabilityDescription"
                                       },
                                       {
                                         "type": "SubmodelElementCollection",
@@ -1310,7 +1310,7 @@
                                     "keys": [
                                       {
                                         "type": "AssetAdministrationShell",
-                                        "value": "https://smartproductionlab.aau.dk/aas/StopperingPressAAS"
+                                        "value": "https://smartproductionlab.aau.dk/aas/StopperingPress"
                                       }
                                     ],
                                     "type": "ModelReference"
@@ -1320,7 +1320,7 @@
                                     "keys": [
                                       {
                                         "type": "Submodel",
-                                        "value": "https://smartproductionlab.aau.dk/aas/StopperingPressAAS/submodels/CapabilityDescription"
+                                        "value": "https://smartproductionlab.aau.dk/aas/StopperingPress/submodels/CapabilityDescription"
                                       },
                                       {
                                         "type": "SubmodelElementCollection",
@@ -1376,7 +1376,7 @@
           "text": "An asset's runtime data: time series of its state, measurements and logs, and its state as the knowledge graph keeps it."
         }
       ],
-      "id": "https://smartproductionlab.aau.dk/aas/StopperingPressAAS/submodels/Variables",
+      "id": "https://smartproductionlab.aau.dk/aas/StopperingPress/submodels/Variables",
       "idShort": "Variables",
       "modelType": "Submodel",
       "semanticId": {
@@ -1454,7 +1454,7 @@
                     "keys": [
                       {
                         "type": "AssetAdministrationShell",
-                        "value": "https://smartproductionlab.aau.dk/aas/StopperingPressAAS"
+                        "value": "https://smartproductionlab.aau.dk/aas/StopperingPress"
                       }
                     ],
                     "type": "ModelReference"
@@ -1566,7 +1566,7 @@
                             "keys": [
                               {
                                 "type": "AssetAdministrationShell",
-                                "value": "https://smartproductionlab.aau.dk/aas/StopperingPressAAS"
+                                "value": "https://smartproductionlab.aau.dk/aas/StopperingPress"
                               }
                             ],
                             "type": "ModelReference"
@@ -1812,7 +1812,7 @@
                                                 "keys": [
                                                   {
                                                     "type": "Submodel",
-                                                    "value": "https://smartproductionlab.aau.dk/aas/StopperingPressAAS/submodels/Variables"
+                                                    "value": "https://smartproductionlab.aau.dk/aas/StopperingPress/submodels/Variables"
                                                   },
                                                   {
                                                     "type": "SubmodelElementCollection",
@@ -1870,7 +1870,7 @@
                                             "keys": [
                                               {
                                                 "type": "Submodel",
-                                                "value": "https://smartproductionlab.aau.dk/aas/StopperingPressAAS/submodels/Variables"
+                                                "value": "https://smartproductionlab.aau.dk/aas/StopperingPress/submodels/Variables"
                                               },
                                               {
                                                 "type": "SubmodelElementCollection",

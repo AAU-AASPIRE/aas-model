@@ -16,7 +16,7 @@ from aas_model.product_instances.vial_2ml import AAS_ID as VIAL, REQUIRED_SET
 from aas_model.submodel_templates.batch import BatchInformation, BatchProductType, BatchQuantity, Goal, GoalCondition
 from aas_model.submodel_templates.execution import And, Or, Subjects, TermValue, UnitSubject, condition, individual
 
-AAS_ID = f"{BASE_URL}/aas/Vial2mLBatch0001AAS"
+AAS_ID = f"{BASE_URL}/aas/Vial2mLBatch0001"
 QUANTITY = 3
 
 GOAL = Key(type_="Submodel", value=f"{AAS_ID}/submodels/Goal")
@@ -30,7 +30,7 @@ REQUIRED_FILL_VOLUME = ModelReference(key=(
 
 def vial_2ml_batch() -> Batch:
     return Batch(
-        id_short="Vial2mLBatch0001AAS", id=AAS_ID, display_name={"en": "Batch 0001 of 2 mL vials"},
+        id_short="Vial2mLBatch0001", id=AAS_ID, display_name={"en": "Batch 0001 of 2 mL vials"},
         batch_information=BatchInformation(
             ProductType=BatchProductType(value=ModelReference(key=(
                 Key(type_="AssetAdministrationShell", value=VIAL),))),

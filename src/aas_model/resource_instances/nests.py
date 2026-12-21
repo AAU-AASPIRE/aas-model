@@ -9,8 +9,8 @@ from aas_model.resource_template.resources import Nest
 from aas_model.submodel_templates.knowledge import StateVariableInitial
 
 LAB = "https://smartproductionlab.aau.dk/semantics/"
-LOADING_STATION = f"{BASE_URL}/aas/LoadingStationAAS"
-UNLOADING_STATION = f"{BASE_URL}/aas/UnloadingStationAAS"
+LOADING_STATION = f"{BASE_URL}/aas/LoadingModule"
+UNLOADING_STATION = f"{BASE_URL}/aas/UnloadingModule"
 VIAL_2R = f"{BASE_URL}/assets/Vial2R"          # the empty 2R glass vial, as the vial's bill of material names it
 
 
@@ -25,15 +25,15 @@ def nest(identity: str, text: str, station: str, purpose: str, material: str | N
 
 
 def input_nest() -> Nest:
-    return nest("InputNestAAS", "Nest of empty vials at the loading station", LOADING_STATION, "Supply", VIAL_2R)
+    return nest("InputNest", "Nest of empty vials at the loading station", LOADING_STATION, "Supply", VIAL_2R)
 
 
 def good_nest() -> Nest:
-    return nest("GoodNestAAS", "Nest of finished vials at the unloading station", UNLOADING_STATION, "Delivery")
+    return nest("GoodNest", "Nest of finished vials at the unloading station", UNLOADING_STATION, "Delivery")
 
 
 def reject_nest() -> Nest:
-    return nest("RejectNestAAS", "Nest of rejected vials at the unloading station", UNLOADING_STATION, "Rejection")
+    return nest("RejectNest", "Nest of rejected vials at the unloading station", UNLOADING_STATION, "Rejection")
 
 
 NESTS = (input_nest, good_nest, reject_nest)

@@ -17,6 +17,9 @@ from aas_model.constants import (
     OPERATION_VARIABLE_PARAMETER, PRODUCT_ASSET_TYPE,
 )
 from aas_model.resource_instances import RESOURCE_FACTORIES
+from aas_model.resource_instances.modules import MODULE_FACTORIES, filling_module  # noqa: E402
+
+FACTORIES = {**RESOURCE_FACTORIES, "fillingModule": filling_module}
 from aas_model.resource_template.operational import MODULE_CONTROL, OperationalCapabilityDescription
 from aas_model.submodel_templates.capability_description import ModuleCapabilityDescription
 from aas_model.constants import TYPE_AAS
@@ -28,8 +31,8 @@ from aas_model.submodel_templates.execution import (
     generate_display_names, individual, operator_name,
 )
 
-OPERATIONAL = ("stopperingStation", "cappingStation", "dispensingStation", "loadingStation", "unloadingStation",
-               "inspectionStation", "planarShuttle1", "planarShuttle2", "planarShuttle3")
+OPERATIONAL = ("stopperingStation", "cappingStation", "fillingModule", "loadingStation", "unloadingStation",
+               "inspectionStation", "PlanarShuttle1", "PlanarShuttle2", "PlanarShuttle3")
 
 
 def _capability_description(store):
@@ -57,7 +60,7 @@ def _references(element):
 
 @pytest.mark.parametrize("name", OPERATIONAL)
 def test_every_operational_device_has_module_control_realized_by_its_packml_skills(name):
-    resource = RESOURCE_FACTORIES[name]()
+    resource = FACTORIES[name]()
     containers = resource.capability_description.CapabilitySet[MODULE_CONTROL].CapabilityContainer
     assert set(containers) == {"Occupying", "Releasing"}
     assert containers["Occupying"].Capability.supplemental_semantic_ids == [f"{LAB}Occupying"]
@@ -78,7 +81,12 @@ def test_module_control_is_added_unless_authored_and_survives_json():
 @pytest.mark.parametrize("name", OPERATIONAL)
 def test_every_reference_of_a_capability_resolves_in_the_built_resource(name):
     """Subjects, the properties of subjects, conditions and effects, and what relates them, all resolve."""
-    store = build_from_model(RESOURCE_FACTORIES[name]())
+    store = build_from_model(FACTORIES[name]())
+    if name == "fillingModule":                  # its capabilities name its components' (their AASs)
+        for factory in MODULE_FACTORIES.values():
+            for identifiable in build_from_model(factory()):
+                if store.get(identifiable.id) is None:
+                    store.add(identifiable)
     found = 0
     for capability_set in _capability_description(store).submodel_element:
         for container in capability_set.value:
@@ -89,7 +97,7 @@ def test_every_reference_of_a_capability_resolves_in_the_built_resource(name):
 
 
 def test_module_control_states_what_it_needs_and_changes_in_its_relations():
-    store = build_from_model(RESOURCE_FACTORIES["dispensingStation"]())
+    store = build_from_model(FACTORIES["stopperingStation"]())
     relations = _capability_description(store).get_referable([MODULE_CONTROL, "Occupying", "CapabilityRelations"])
     pre = {t.description["en"]: t for t in relations.get_referable(["ConditionSet", "Pre"]).value}
     assert set(pre) == {"Unit on the shuttle"}         # where the shuttle stands is the planar controller's (it queues)
@@ -109,7 +117,7 @@ def test_module_control_states_what_it_needs_and_changes_in_its_relations():
     end = {t.description["en"]: t for t in releasing.get_referable(["EffectSet", "End"]).value}
     assert _operator(end["Free again"]) == "clear" and len(end["Free again"].value) == 1      # unary: the Fluent only
     # The skill's Operation is the device's command and nothing more; the Call builds it from the subjects (D40).
-    occupy = RESOURCE_FACTORIES["dispensingStation"]().skills.Skill["Occupy"].Start.SkillOperation["Start"]
+    occupy = FACTORIES["stopperingStation"]().skills.Skill["Occupy"].Start.SkillOperation["Start"]
     assert not occupy.input_variable and [v.id_short for v in occupy.in_output_variable] == ["Uuid"]
     assert [v.id_short for v in occupy.output_variable] == ["State"]
     call = relations.get_referable("Call")
@@ -121,7 +129,7 @@ def test_module_control_states_what_it_needs_and_changes_in_its_relations():
 
 
 def test_dispensing_binds_the_unit_and_the_volume_of_its_operation():
-    resource = RESOURCE_FACTORIES["dispensingStation"]()
+    resource = FACTORIES["fillingModule"]()
     relations = resource.capability_description.CapabilitySet["OfferedCapabilities"].CapabilityContainer[
         "Filling"].CapabilityRelations
     unit = relations.Subjects.value[1]
@@ -132,7 +140,7 @@ def test_dispensing_binds_the_unit_and_the_volume_of_its_operation():
     assert (operator_name(pre), pre.Term_01.value) == ("eq", "0.0")
     assert pre.display_name == {"en": "Equals"} and pre.Term_00.display_name == {"en": "ContentVolume"}
     assert pre.Term_00.Subject.display_name == {"en": "Unit being filled"} and pre.Term_01.display_name == {"en": "0.0"}
-    (end,) = relations.EffectSet.End.term.values()
+    end = relations.EffectSet.End.term["Term_00"]                  # the module's others assign what the weighing leaves
     assert isinstance(end, StateEffect) and operator_name(end) == "increase"
     assert [key.value for key in end.Term_01.value.key[-2:]] == ["Start", "Volume"]
     assert relations.CapabilityRealizedBy                              # the instance added its skill
@@ -140,14 +148,13 @@ def test_dispensing_binds_the_unit_and_the_volume_of_its_operation():
     required = relations.Subjects.value[2]                                # the volume the product requires
     assert EXECUTION_SUBJECT_REQUIREMENT in required.supplemental_semantic_ids
     assert required.value.type_ == "ExternalReference" and required.value.key[0].value == f"{LAB}FillVolume"
-    sent = {i.Variable.value.key[-1].value: i.ValueReference.value.key[-1].value for i in relations.Call.Inputs.value}
-    assert sent == {"Uuid": "3", "Volume": "2"}                           # the call: the task's IRI, that volume (D50)
+    # The module's Call is the behaviour tree's to evaluate (tests/test_call.py checks what it sends): no Inputs listed.
 
     operation = resource.skills.Skill["Filling"].Start.SkillOperation["Start"]
     variables = {v.id_short: v for v in operation.input_variable}
-    assert set(variables) == {"Volume"}                                   # the device's, nothing else
+    assert set(variables) == {"Volume", "InsertPosition"}                 # the device's, nothing else (the plan gives the needle's)
     assert variables["Volume"].semantic_id == OPERATION_VARIABLE_PARAMETER
-    assert variables["Volume"].supplemental_semantic_ids == [f"{LAB}Volume"]
+    assert variables["Volume"].supplemental_semantic_ids == [f"{LAB}FillVolume"]        # the module's name for it
     assert any(q.semantic_id == OPERATION_VARIABLE_ACCEPTS_REFERENCE for q in variables["Volume"].qualifiers)
 
 
@@ -156,7 +163,7 @@ def test_a_shuttle_move_takes_the_shuttle_to_a_place_the_call_names():
     by that unit, and it ends at that place. The place is the call's: the Call sends the device the place's pose."""
     from aas_model.submodel_templates.coordinates import VAR_COORDINATE
 
-    resource = RESOURCE_FACTORIES["planarShuttle1"]()
+    resource = FACTORIES["PlanarShuttle1"]()
     container = resource.capability_description.CapabilitySet["AuxiliaryCapabilities"].CapabilityContainer["MoveToPosition"]
     assert container.Capability.supplemental_semantic_ids == [f"{LAB}Transporting"]
     relations = container.CapabilityRelations
@@ -191,7 +198,7 @@ def test_the_filling_modules_fill_point_is_a_place_a_shuttle_can_be_sent_to():
     from aas_pydantic.convert_pydantic_model import _make_basyx_reference
 
     store = model.DictIdentifiableStore()
-    for factory in (MODULE_FACTORIES["fillingModule"], RESOURCE_FACTORIES["planarShuttle1"]):
+    for factory in (MODULE_FACTORIES["fillingModule"], FACTORIES["PlanarShuttle1"]):
         for identifiable in build_from_model(factory()):
             store.add(identifiable)
     point = _make_basyx_reference(ModelReference(key=FILL_POINT)).resolve(store)
@@ -230,7 +237,7 @@ def test_term_kinds_nest_survive_json_and_are_told_apart_by_semantic_id_in_aas()
     end = EffectSet.model_validate_json(effects.model_dump_json()).End.term
     assert (type(end["Term_00"]), type(end["Term_01"])) == (When, OneOfEffects)
 
-    resource = RESOURCE_FACTORIES["dispensingStation"]()
+    resource = FACTORIES["fillingModule"]()
     relations = resource.capability_description.CapabilitySet["OfferedCapabilities"].CapabilityContainer[
         "Filling"].CapabilityRelations
     relations.ConditionSet, relations.EffectSet = conditions, effects

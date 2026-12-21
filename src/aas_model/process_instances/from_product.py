@@ -30,8 +30,8 @@ class NotPlannable(ValueError):
 
 
 def process_id(product_id: str) -> str:
-    """The Process AAS's id: the product's, its ``AAS`` suffix replaced by ``ProcessAAS``."""
-    return f"{product_id.removesuffix('AAS')}ProcessAAS"
+    """The Process AAS's id: the product's with ``Process`` after it."""
+    return f"{product_id.removesuffix('AAS')}Process"
 
 
 def _shell(aas_id: str) -> ModelReference:
@@ -97,7 +97,7 @@ def process_from_product(product, line_id: str) -> Process:
             RequiredCapability=NodeRequiredCapability(Capability=capability), Refines=_refines(sequence.id, key))
     order = list(nodes)
     return Process(
-        id_short=f"{name}ProcessAAS", id=aas_id, display_name={"en": f"Make {name} on the line"},
+        id_short=f"{name}Process", id=aas_id, display_name={"en": f"Make {name} on the line"},
         specific_asset_ids={"product": _asset(product, name), "line": line_id},
         process_information=pi.ProcessInformation(
             id_short="ProcessInformation", Product=pi.Product(value=_shell(product.id)), Line=pi.Line(value=_shell(line_id)),

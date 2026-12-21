@@ -45,7 +45,7 @@ except ImportError:
 
 
 def orchestrator() -> SoftwareResource:
-    identity = "orchestratorAAS"
+    identity = "Orchestrator"
     resource = SoftwareResource(
         id_short=identity, id=f"{BASE_URL}/aas/{identity}",
         asset_interfaces_description=MqttInterfaces(id_short="AssetInterfacesDescription"),

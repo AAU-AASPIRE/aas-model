@@ -219,7 +219,7 @@ class AtAProcessingPoint(Station):
         }
 
 
-TABLE = f"{BASE_URL}/aas/planarTableAAS"
+TABLE = f"{BASE_URL}/aas/PlanarTable"
 """The planar table the line's modules stand around: their bases are relative to its TableBase (the line's frame)."""
 
 
@@ -351,11 +351,11 @@ def _boolean(value: bool) -> TermValue:
     return TermValue(value=str(value).lower(), value_type="xs:boolean")
 
 
-class StopperingStation(AtAProcessingPoint):
+class StopperingModule(AtAProcessingPoint):
     """Presses a stopper into the filled unit it holds (the lab's Stoppering, whose vocabulary pre is a container with
     content): the unit is stoppered. The Call is the instance's, whose Operation it is."""
-    asset_type: str = f"{MODULE_TYPE}/StopperingStation"
-    derived_from: str = f"{TYPE_AAS}StopperingStation"
+    asset_type: str = f"{MODULE_TYPE}/StopperingModule"
+    derived_from: str = f"{TYPE_AAS}StopperingModule"
     capability_description: ModuleCapabilityDescription = OperationalCapabilityDescription(
         id_short="CapabilityDescription",
         CapabilitySet={
@@ -370,11 +370,11 @@ class StopperingStation(AtAProcessingPoint):
     )
 
 
-class CappingStation(AtAProcessingPoint):
+class CappingModule(AtAProcessingPoint):
     """Crimps a cap onto the stoppered unit it holds (the lab's Capping, whose vocabulary pre is a stoppered container): the
     unit is capped. The Call is the instance's, whose Operation it is."""
-    asset_type: str = f"{MODULE_TYPE}/CappingStation"
-    derived_from: str = f"{TYPE_AAS}CappingStation"
+    asset_type: str = f"{MODULE_TYPE}/CappingModule"
+    derived_from: str = f"{TYPE_AAS}CappingModule"
     capability_description: ModuleCapabilityDescription = OperationalCapabilityDescription(
         id_short="CapabilityDescription",
         CapabilitySet={
@@ -389,13 +389,13 @@ class CappingStation(AtAProcessingPoint):
     )
 
 
-class FillingStation(Station):
+class FillingModule(Station):
     """Fills a unit (the lab's Filling): it needs the unit empty. What the unit ends holding, and how a call is built
     (the Call), is the instance's, whose Operation it is; the volume is what the unit's product requires. Its offered
     capability is named Filling, as the lab's filling module (modreg) names the one it derives: the module is a
     dispensing station and conforms to this type."""
-    asset_type: str = f"{MODULE_TYPE}/FillingStation"
-    derived_from: str = f"{TYPE_AAS}FillingStation"
+    asset_type: str = f"{MODULE_TYPE}/FillingModule"
+    derived_from: str = f"{TYPE_AAS}FillingModule"
     capability_description: ModuleCapabilityDescription = OperationalCapabilityDescription(
         id_short="CapabilityDescription",
         CapabilitySet={
@@ -438,15 +438,15 @@ def _nest_for(capability: str, nest: int, purpose: str, text: str, capability_se
                      description=text)
 
 
-class LoadingStation(AtAProcessingPoint):
+class LoadingModule(AtAProcessingPoint):
     """Where a unit enters the line (the lab's robot cell, its skills PickFromTray and PlaceOnShuttle). Its Occupying and
     Releasing only let a task use it, as every station's (nothing happens physically; its Occupy queues the shuttle to the
     station, as every station's does). Loading takes the unit from a nest mounted here and puts it on the shuttle the task
     occupies, standing at its processing point (custody from the nest to the shuttle, until the unloading station's
     Unloading or Rejecting takes it off; plan D51 (2)). Loading is auxiliary (vocabulary 0.22): the planner inserts it where a
     step needs the unit on a shuttle. The Call is the instance's, whose Operation it is."""
-    asset_type: str = f"{MODULE_TYPE}/LoadingStation"
-    derived_from: str = f"{TYPE_AAS}LoadingStation"
+    asset_type: str = f"{MODULE_TYPE}/LoadingModule"
+    derived_from: str = f"{TYPE_AAS}LoadingModule"
     capability_description: ModuleCapabilityDescription = OperationalCapabilityDescription(
         id_short="CapabilityDescription",
         CapabilitySet={
@@ -485,7 +485,7 @@ class LoadingStation(AtAProcessingPoint):
     )
 
 
-class UnloadingStation(AtAProcessingPoint):
+class UnloadingModule(AtAProcessingPoint):
     """Where a unit leaves the line (the lab's robot cell, its skills PickFromShuttle and PlaceInTray). Its Occupying and
     Releasing only let a task use it, as every station's (nothing happens physically). Unloading takes a finished unit
     off the shuttle standing at its processing point and puts it into a delivery nest mounted here, marking it delivered
@@ -493,8 +493,8 @@ class UnloadingStation(AtAProcessingPoint):
     D51 (2)). The nests are the station's own, by their purpose (plan D57), so no order names them. So a unit's plan ends
     here, and the shuttle is released once Unloading or Rejecting has taken the unit off it. The Call is the instance's,
     whose Operation it is."""
-    asset_type: str = f"{MODULE_TYPE}/UnloadingStation"
-    derived_from: str = f"{TYPE_AAS}UnloadingStation"
+    asset_type: str = f"{MODULE_TYPE}/UnloadingModule"
+    derived_from: str = f"{TYPE_AAS}UnloadingModule"
     capability_description: ModuleCapabilityDescription = OperationalCapabilityDescription(
         id_short="CapabilityDescription",
         CapabilitySet={
@@ -572,12 +572,12 @@ def _verdict(name: str) -> OneOfEffects:
         for result, text in (("Passed", "Inspection passed"), ("Failed", "Inspection failed"))})
 
 
-class InspectionStation(AtAProcessingPoint):
+class InspectionModule(AtAProcessingPoint):
     """Inspects the unit it holds as it is programmed to (the lab's Inspection): the unit is inspected, and passed or failed
     by the station's own verdict; the product's requirements are not the station's (a resource never reads them). The
     Call and the End effect that writes the verdict are the instance's, whose Operation it is."""
-    asset_type: str = f"{MODULE_TYPE}/InspectionStation"
-    derived_from: str = f"{TYPE_AAS}InspectionStation"
+    asset_type: str = f"{MODULE_TYPE}/InspectionModule"
+    derived_from: str = f"{TYPE_AAS}InspectionModule"
     capability_description: ModuleCapabilityDescription = OperationalCapabilityDescription(
         id_short="CapabilityDescription",
         CapabilitySet={

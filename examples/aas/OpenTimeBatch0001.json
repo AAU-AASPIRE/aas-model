@@ -4,7 +4,7 @@
       "assetInformation": {
         "assetKind": "Instance",
         "assetType": "https://smartproductionlab.aau.dk/Batch",
-        "globalAssetId": "https://smartproductionlab.aau.dk/aas/OpenTimeBatch0001AAS"
+        "globalAssetId": "https://smartproductionlab.aau.dk/aas/OpenTimeBatch0001"
       },
       "displayName": [
         {
@@ -12,15 +12,15 @@
           "text": "Batch 0001 of open-time limited vials"
         }
       ],
-      "id": "https://smartproductionlab.aau.dk/aas/OpenTimeBatch0001AAS",
-      "idShort": "OpenTimeBatch0001AAS",
+      "id": "https://smartproductionlab.aau.dk/aas/OpenTimeBatch0001",
+      "idShort": "OpenTimeBatch0001",
       "modelType": "AssetAdministrationShell",
       "submodels": [
         {
           "keys": [
             {
               "type": "Submodel",
-              "value": "https://smartproductionlab.aau.dk/aas/OpenTimeBatch0001AAS/submodels/BatchInformation"
+              "value": "https://smartproductionlab.aau.dk/aas/OpenTimeBatch0001/submodels/BatchInformation"
             }
           ],
           "type": "ModelReference"
@@ -29,7 +29,7 @@
           "keys": [
             {
               "type": "Submodel",
-              "value": "https://smartproductionlab.aau.dk/aas/OpenTimeBatch0001AAS/submodels/Goal"
+              "value": "https://smartproductionlab.aau.dk/aas/OpenTimeBatch0001/submodels/Goal"
             }
           ],
           "type": "ModelReference"
@@ -45,7 +45,7 @@
           "text": "What the batch makes, and how many."
         }
       ],
-      "id": "https://smartproductionlab.aau.dk/aas/OpenTimeBatch0001AAS/submodels/BatchInformation",
+      "id": "https://smartproductionlab.aau.dk/aas/OpenTimeBatch0001/submodels/BatchInformation",
       "idShort": "BatchInformation",
       "modelType": "Submodel",
       "semanticId": {
@@ -80,7 +80,7 @@
             "keys": [
               {
                 "type": "AssetAdministrationShell",
-                "value": "https://smartproductionlab.aau.dk/aas/Vial2mLOpenTimeAAS"
+                "value": "https://smartproductionlab.aau.dk/aas/Vial2mLOpenTime"
               }
             ],
             "type": "ModelReference"
@@ -116,7 +116,7 @@
           "text": "What every unit of the batch is to reach."
         }
       ],
-      "id": "https://smartproductionlab.aau.dk/aas/OpenTimeBatch0001AAS/submodels/Goal",
+      "id": "https://smartproductionlab.aau.dk/aas/OpenTimeBatch0001/submodels/Goal",
       "idShort": "Goal",
       "modelType": "Submodel",
       "semanticId": {
@@ -307,7 +307,7 @@
                         "keys": [
                           {
                             "type": "Submodel",
-                            "value": "https://smartproductionlab.aau.dk/aas/OpenTimeBatch0001AAS/submodels/Goal"
+                            "value": "https://smartproductionlab.aau.dk/aas/OpenTimeBatch0001/submodels/Goal"
                           },
                           {
                             "type": "SubmodelElementList",
@@ -345,7 +345,7 @@
                     "keys": [
                       {
                         "type": "Submodel",
-                        "value": "https://smartproductionlab.aau.dk/aas/Vial2mLOpenTimeAAS/submodels/CapabilityDescription"
+                        "value": "https://smartproductionlab.aau.dk/aas/Vial2mLOpenTime/submodels/CapabilityDescription"
                       },
                       {
                         "type": "SubmodelElementCollection",
@@ -467,7 +467,7 @@
                         "keys": [
                           {
                             "type": "Submodel",
-                            "value": "https://smartproductionlab.aau.dk/aas/OpenTimeBatch0001AAS/submodels/Goal"
+                            "value": "https://smartproductionlab.aau.dk/aas/OpenTimeBatch0001/submodels/Goal"
                           },
                           {
                             "type": "SubmodelElementList",
@@ -657,7 +657,7 @@
                             "keys": [
                               {
                                 "type": "Submodel",
-                                "value": "https://smartproductionlab.aau.dk/aas/OpenTimeBatch0001AAS/submodels/Goal"
+                                "value": "https://smartproductionlab.aau.dk/aas/OpenTimeBatch0001/submodels/Goal"
                               },
                               {
                                 "type": "SubmodelElementList",
@@ -832,7 +832,7 @@
                             "keys": [
                               {
                                 "type": "Submodel",
-                                "value": "https://smartproductionlab.aau.dk/aas/OpenTimeBatch0001AAS/submodels/Goal"
+                                "value": "https://smartproductionlab.aau.dk/aas/OpenTimeBatch0001/submodels/Goal"
                               },
                               {
                                 "type": "SubmodelElementList",
@@ -1018,7 +1018,7 @@
                             "keys": [
                               {
                                 "type": "AssetAdministrationShell",
-                                "value": "https://smartproductionlab.aau.dk/aas/OpenTimeBatch0001AAS"
+                                "value": "https://smartproductionlab.aau.dk/aas/OpenTimeBatch0001"
                               }
                             ],
                             "type": "ModelReference"
@@ -1054,7 +1054,7 @@
                             "keys": [
                               {
                                 "type": "AssetAdministrationShell",
-                                "value": "https://smartproductionlab.aau.dk/aas/OpenTimeBatch0001AAS"
+                                "value": "https://smartproductionlab.aau.dk/aas/OpenTimeBatch0001"
                               }
                             ],
                             "type": "ModelReference"
@@ -1090,7 +1090,7 @@
                             "keys": [
                               {
                                 "type": "AssetAdministrationShell",
-                                "value": "https://smartproductionlab.aau.dk/aas/OpenTimeBatch0001AAS"
+                                "value": "https://smartproductionlab.aau.dk/aas/OpenTimeBatch0001"
                               }
                             ],
                             "type": "ModelReference"
@@ -1100,7 +1100,7 @@
                             "keys": [
                               {
                                 "type": "Submodel",
-                                "value": "https://smartproductionlab.aau.dk/aas/OpenTimeBatch0001AAS/submodels/Goal"
+                                "value": "https://smartproductionlab.aau.dk/aas/OpenTimeBatch0001/submodels/Goal"
                               },
                               {
                                 "type": "SubmodelElementCollection",

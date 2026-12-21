@@ -179,7 +179,7 @@ Write an instance with the classes, element by element, and build the AAS:
 from aas_model import Product, build_from_model
 from aas_model.submodel_templates.product import production_sequence as ps
 
-vial = Product(id_short="Vial2mLAAS", id="https://smartproductionlab.aau.dk/aas/Vial2mLAAS",
+vial = Product(id_short="Vial2mL", id="https://smartproductionlab.aau.dk/aas/Vial2mL",
                production_sequence=ps.ProductionSequence(...))
 store = build_from_model(vial)          # a BaSyx object store: the shell and its submodels
 ```

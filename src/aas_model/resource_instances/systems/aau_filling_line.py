@@ -8,13 +8,11 @@ from aas_model.submodel_templates.hierarchical_structures import ResourceHierarc
 
 
 def aau_filling_line() -> ProductionLine:
-    identity = "aauFillingLineAAS"
+    identity = "AAUFillingLine"
     resource_id = f"{BASE_URL}/aas/{identity}"
     children = (
-        "StopperingStationAAS", "CappingStationAAS",
-        "DispensingStationAAS", "LoadingStationAAS",
-        "UnloadingStationAAS", "InspectionStationAAS", "planarTableAAS",
-        "FillingModuleAAS",              # the example's filling module (examples/aas), a module of this line
+        "StopperingModule", "CappingModule", "FillingModule", "LoadingModule",
+        "UnloadingModule", "InspectionModule", "PlanarTable",
     )
     return ProductionLine(
         id_short=identity,

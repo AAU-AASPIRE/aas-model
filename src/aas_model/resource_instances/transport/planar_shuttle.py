@@ -43,8 +43,8 @@ def planar_shuttle_3() -> PlanarShuttle:
 
 def _planar_shuttle(number: int, x: float) -> PlanarShuttle:
     """Shuttle *number*, the table's Xbot<number>, starting at *x*."""
-    identity = f"planarTableShuttle{number}AAS"
-    parent = "planarTableAAS"
+    identity = f"PlanarShuttle{number}"
+    parent = "PlanarTable"
     resource_id = f"{BASE_URL}/aas/{identity}"
     # The legacy shuttles shared one serial; their individual serials are unknown.
     resource = PlanarShuttle(

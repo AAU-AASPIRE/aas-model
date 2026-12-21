@@ -9,7 +9,7 @@ from aas_model.resource_template.operational import (
     COMMAND_RESPONSE_SCHEMA, COMMAND_RESPONSE_SCHEMA_URL, COMMAND_SCHEMA, COMMAND_SCHEMA_URL,
     OperationalMqttSkills, OperationalMqttInterfaces, OperationalMqttMappings, OperationalVariables,
 )
-from aas_model.resource_template.resources import StopperingStation, locate, on_edge, reach
+from aas_model.resource_template.resources import StopperingModule, locate, on_edge, reach
 from aas_model.resource_template.calls import packml_call
 from aas_model.resource_template.references import (
     MQTT_INTERFACE, subject_ref, action_member_ref, affordance_ref, capability_ref, operation_variable_ref, skill_ref,
@@ -26,11 +26,11 @@ from aas_model.json_schema_aid import datapoint_from_schema
 from aas_model.submodel_templates.hierarchical_structures import ResourceHierarchicalStructures
 
 
-def stoppering_station() -> StopperingStation:
-    identity = "StopperingStationAAS"
-    parent = "aauFillingLineAAS"
+def stoppering_station() -> StopperingModule:
+    identity = "StopperingModule"
+    parent = "AAUFillingLine"
     resource_id = f"{BASE_URL}/aas/{identity}"
-    resource = StopperingStation(
+    resource = StopperingModule(
         id_short=identity,
         id=resource_id,
         nameplate=lab_nameplate("Stoppering station of the AP2030 filling line"),

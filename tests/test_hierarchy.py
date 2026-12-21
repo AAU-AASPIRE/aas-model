@@ -20,7 +20,7 @@ def _submodels() -> dict:
     for factory in (*RESOURCE_FACTORIES.values(), *ROBOT_FACTORIES.values()):
         document = json.loads(json_serialization.object_store_to_json(build_from_model(factory())))
         found.update({submodel["id"]: submodel for submodel in document["submodels"]})
-    example = Path(__file__).resolve().parents[1] / "examples" / "aas" / "FillingModuleAAS.json"
+    example = Path(__file__).resolve().parents[1] / "examples" / "aas" / "FillingModule.json"
     found.update({sm["id"]: sm for sm in json.loads(example.read_text(encoding="utf-8"))["submodels"]})
     return found
 
@@ -61,8 +61,8 @@ def test_every_relationship_references_an_entity_that_exists():
 
 def test_a_node_is_the_entry_node_of_the_related_resource():
     submodels = _submodels()
-    capping = next(s for s in submodels.values() if s["id"].endswith("CappingStationAAS/submodels/"
+    capping = next(s for s in submodels.values() if s["id"].endswith("CappingModule/submodels/"
                                                                        "HierarchicalStructures"))
     [same_as] = [r for r in _relationships(capping) if r["idShort"] == "SameAs"]
     line = _resolve(submodels, same_as["second"])
-    assert line["globalAssetId"].endswith("/aauFillingLineAAS")
+    assert line["globalAssetId"].endswith("/AAUFillingLine")

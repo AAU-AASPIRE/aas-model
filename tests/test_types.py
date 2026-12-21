@@ -82,7 +82,7 @@ def test_every_aas_conforms_to_the_type_it_is_derived_from(name, types):
 
 
 def test_a_missing_or_different_mandatory_element_is_found(types):
-    made = document(build_from_model(RESOURCE_FACTORIES["planarShuttle1"]()))
+    made = document(build_from_model(RESOURCE_FACTORIES["PlanarShuttle1"]()))
     variables = next(s for s in made["submodels"] if s["idShort"] == "Variables")
     measurements = next(e for e in variables["submodelElements"] if e["idShort"] == "Measurements")
     coordinates = next(e for e in measurements["value"] if e["idShort"] == "Coordinates")

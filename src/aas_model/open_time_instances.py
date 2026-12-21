@@ -4,12 +4,12 @@ and a batch that asks for it, to show what draft 2 of the execution model adds i
 
 Three small AASs, apart from the example line's (whose tests and files stay as they are):
 
-- **Vial2mLOpenTimeAAS**, a product type: the unit's state `OpenTime` and `Spoiled`, a **Process** (while the unit is
+- **Vial2mLOpenTime**, a product type: the unit's state `OpenTime` and `Spoiled`, a **Process** (while the unit is
   not stoppered, its open time grows by 1 s/s) and an **Event** (once it is open longer than the product's
   `MaxOpenTime`, it is spoiled); its required Filling and Stoppering, which carry the constants.
-- **StopperingPressAAS**, a resource: a stoppering capability whose **Duration** is `max(2, Stroke / Speed)` and whose
+- **StopperingPress**, a resource: a stoppering capability whose **Duration** is `max(2, Stroke / Speed)` and whose
   **Cost** is `Stroke / Speed + 1`, and the station's state `Free`, **derived**: no unit is held by it.
-- **OpenTimeBatch0001AAS**, a batch of the vial: a **Goal** with a trajectory **constraint** (always: not spoiled), a
+- **OpenTimeBatch0001**, a batch of the vial: a **Goal** with a trajectory **constraint** (always: not spoiled), a
   **preference** (the fill is in tolerance) and a **metric** (minimize time + 10 x cost + 100 x the preference's
   violations).
 
@@ -44,9 +44,9 @@ from aas_model.submodel_templates.knowledge import (
 from aas_model.submodel_templates.variables import Variables
 
 SMC, SML = "SubmodelElementCollection", "SubmodelElementList"
-PRODUCT_ID = f"{BASE_URL}/aas/Vial2mLOpenTimeAAS"
-STATION_ID = f"{BASE_URL}/aas/StopperingPressAAS"
-BATCH_ID = f"{BASE_URL}/aas/OpenTimeBatch0001AAS"
+PRODUCT_ID = f"{BASE_URL}/aas/Vial2mLOpenTime"
+STATION_ID = f"{BASE_URL}/aas/StopperingPress"
+BATCH_ID = f"{BASE_URL}/aas/OpenTimeBatch0001"
 IDTA_CAPABILITY = "https://admin-shell.io/idta/CapabilityDescription/Capability/1/0"
 REQUIRED = "https://admin-shell.io/idta/CapabilityDescription/CapabilityRoleQualifier/Required/1/0"
 PRODUCT_ASSET = f"{BASE_URL}/aas/types/Product"           # what "any unit" ranges over: the Product type (draft 10)
@@ -113,7 +113,7 @@ def vial_2ml_open_time() -> LiquidProduct:
     for name, value in (("InnerDiameter", "14.0"), ("InnerBottomHeight", "0.7"), ("RimHeight", "35.0")):
         known[name].Initial = StateVariableInitial(value=value, value_type="xs:double")
     return LiquidProduct(
-        id_short="Vial2mLOpenTimeAAS", id=PRODUCT_ID, asset_type=VIAL_PRODUCT_TYPE,
+        id_short="Vial2mLOpenTime", id=PRODUCT_ID, asset_type=VIAL_PRODUCT_TYPE,
         display_name={"en": "Vial 2 mL that must not stay open"},
         description="A 2 mL vial that is filled and stoppered, and spoiled if it stays open too long",
         nameplate=ProductNameplate(ManufacturerProductDesignation=ManufacturerProductDesignation(
@@ -202,7 +202,7 @@ def stoppering_press() -> ArsoResource:
     any_unit = _ref(STATION_ID, "Variables", "Knowledge", "Free", "Derivation", "Holds", "Term_00", "Term_00", "Variable",
                     leaf="ReferenceElement")
     return ArsoResource(
-        id_short="StopperingPressAAS", id=STATION_ID, display_name={"en": "Stoppering press"},
+        id_short="StopperingPress", id=STATION_ID, display_name={"en": "Stoppering press"},
         asset_type=STOPPERING_PRESS_TYPE,
         capability_description=ModuleCapabilityDescription(id_short="CapabilityDescription", CapabilitySet={
             OFFERED_CAPABILITIES: ModuleCapabilitySet(CapabilityContainer={"Stoppering": stoppering})}),
@@ -229,7 +229,7 @@ def open_time_batch() -> Batch:
         return ExternalReference(key=(Key(type_="GlobalReference", value=iri),))
 
     return Batch(
-        id_short="OpenTimeBatch0001AAS", id=BATCH_ID, display_name={"en": "Batch 0001 of open-time limited vials"},
+        id_short="OpenTimeBatch0001", id=BATCH_ID, display_name={"en": "Batch 0001 of open-time limited vials"},
         batch_information=BatchInformation(
             ProductType=BatchProductType(value=ModelReference(key=(
                 Key(type_="AssetAdministrationShell", value=PRODUCT_ID),))), Quantity=BatchQuantity(value="3")),

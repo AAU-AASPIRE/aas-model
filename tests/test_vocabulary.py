@@ -32,7 +32,7 @@ def _state_properties() -> set:
     from aas_model.resource_instances.modules import MODULE_FACTORIES
 
     factories = [*MODULE_FACTORIES.values(), *PRODUCT_FACTORIES.values(), *BATCH_FACTORIES.values(),
-                 RESOURCE_FACTORIES["planarShuttle1"], RESOURCE_FACTORIES["dispensingStation"]]
+                 RESOURCE_FACTORIES["PlanarShuttle1"]]
     kinds = {EXECUTION_FLUENT, EXECUTION_FORMULA_ARGUMENT, STATE_VARIABLE}
     found = set()
 

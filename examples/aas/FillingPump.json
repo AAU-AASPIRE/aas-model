@@ -3,8 +3,8 @@
     {
       "assetInformation": {
         "assetKind": "Instance",
-        "assetType": "https://smartproductionlab.aau.dk/Resource/Component/Scale",
-        "globalAssetId": "https://smartproductionlab.aau.dk/aas/FillingScaleAAS"
+        "assetType": "https://smartproductionlab.aau.dk/Resource/Component/FillingPump",
+        "globalAssetId": "https://smartproductionlab.aau.dk/aas/FillingPump"
       },
       "derivedFrom": {
         "keys": [
@@ -15,15 +15,15 @@
         ],
         "type": "ModelReference"
       },
-      "id": "https://smartproductionlab.aau.dk/aas/FillingScaleAAS",
-      "idShort": "FillingScaleAAS",
+      "id": "https://smartproductionlab.aau.dk/aas/FillingPump",
+      "idShort": "FillingPump",
       "modelType": "AssetAdministrationShell",
       "submodels": [
         {
           "keys": [
             {
               "type": "Submodel",
-              "value": "https://smartproductionlab.aau.dk/aas/FillingScaleAAS/submodels/CapabilityDescription"
+              "value": "https://smartproductionlab.aau.dk/aas/FillingPump/submodels/CapabilityDescription"
             }
           ],
           "type": "ModelReference"
@@ -32,7 +32,7 @@
           "keys": [
             {
               "type": "Submodel",
-              "value": "https://smartproductionlab.aau.dk/aas/FillingScaleAAS/submodels/Skills"
+              "value": "https://smartproductionlab.aau.dk/aas/FillingPump/submodels/Skills"
             }
           ],
           "type": "ModelReference"
@@ -48,7 +48,7 @@
           "text": "Definition of the Submodel CapabilityDescription identified by its semanticId. The Submodel idShort can be picked freely."
         }
       ],
-      "id": "https://smartproductionlab.aau.dk/aas/FillingScaleAAS/submodels/CapabilityDescription",
+      "id": "https://smartproductionlab.aau.dk/aas/FillingPump/submodels/CapabilityDescription",
       "idShort": "CapabilityDescription",
       "modelType": "Submodel",
       "semanticId": {
@@ -87,7 +87,7 @@
                   "text": "A Container for one capability and all its additional descriptive elements."
                 }
               ],
-              "idShort": "Weighing",
+              "idShort": "Dosing",
               "modelType": "SubmodelElementCollection",
               "semanticId": {
                 "keys": [
@@ -107,10 +107,139 @@
                       "keys": [
                         {
                           "type": "GlobalReference",
-                          "value": "https://smartproductionlab.aau.dk/semantics/Weighing"
+                          "value": "https://smartproductionlab.aau.dk/semantics/Dosing"
                         }
                       ],
                       "type": "ExternalReference"
+                    }
+                  ]
+                },
+                {
+                  "description": [
+                    {
+                      "language": "en",
+                      "text": "Set of properties describing the capability in more detail, if existing."
+                    }
+                  ],
+                  "idShort": "PropertySet",
+                  "modelType": "SubmodelElementCollection",
+                  "semanticId": {
+                    "keys": [
+                      {
+                        "type": "GlobalReference",
+                        "value": "https://admin-shell.io/idta/CapabilityDescription/PropertySet/1/0"
+                      }
+                    ],
+                    "type": "ExternalReference"
+                  },
+                  "value": [
+                    {
+                      "description": [
+                        {
+                          "language": "en",
+                          "text": "Information for a certain property as defined by CapabilityPropertyType and its descriptive elements."
+                        }
+                      ],
+                      "idShort": "Volume",
+                      "modelType": "SubmodelElementCollection",
+                      "semanticId": {
+                        "keys": [
+                          {
+                            "type": "GlobalReference",
+                            "value": "https://admin-shell.io/idta/CapabilityDescription/PropertyContainer/1/0"
+                          }
+                        ],
+                        "type": "ExternalReference"
+                      },
+                      "value": [
+                        {
+                          "description": [
+                            {
+                              "language": "en",
+                              "text": "Range made of min and max values forming an interval. A valueId shall be set to define the semantic for the values."
+                            }
+                          ],
+                          "idShort": "Value",
+                          "max": "10.0",
+                          "min": "0.5",
+                          "modelType": "Range",
+                          "semanticId": {
+                            "keys": [
+                              {
+                                "type": "GlobalReference",
+                                "value": "https://admin-shell.io/idta/CapabilityPropertyEnumType/Range/1/0"
+                              }
+                            ],
+                            "type": "ExternalReference"
+                          },
+                          "supplementalSemanticIds": [
+                            {
+                              "keys": [
+                                {
+                                  "type": "GlobalReference",
+                                  "value": "https://smartproductionlab.aau.dk/semantics/FillVolume"
+                                }
+                              ],
+                              "type": "ExternalReference"
+                            }
+                          ],
+                          "valueType": "xs:double"
+                        }
+                      ]
+                    },
+                    {
+                      "description": [
+                        {
+                          "language": "en",
+                          "text": "Information for a certain property as defined by CapabilityPropertyType and its descriptive elements."
+                        }
+                      ],
+                      "idShort": "FlowRate",
+                      "modelType": "SubmodelElementCollection",
+                      "semanticId": {
+                        "keys": [
+                          {
+                            "type": "GlobalReference",
+                            "value": "https://admin-shell.io/idta/CapabilityDescription/PropertyContainer/1/0"
+                          }
+                        ],
+                        "type": "ExternalReference"
+                      },
+                      "value": [
+                        {
+                          "description": [
+                            {
+                              "language": "en",
+                              "text": "Range made of min and max values forming an interval. A valueId shall be set to define the semantic for the values."
+                            }
+                          ],
+                          "idShort": "Value",
+                          "max": "5.0",
+                          "min": "0.1",
+                          "modelType": "Range",
+                          "semanticId": {
+                            "keys": [
+                              {
+                                "type": "GlobalReference",
+                                "value": "https://admin-shell.io/idta/CapabilityPropertyEnumType/Range/1/0"
+                              }
+                            ],
+                            "type": "ExternalReference"
+                          },
+                          "supplementalSemanticIds": [
+                            {
+                              "keys": [
+                                {
+                                  "type": "GlobalReference",
+                                  "value": "https://smartproductionlab.aau.dk/semantics/FlowRate"
+                                }
+                              ],
+                              "type": "ExternalReference"
+                            }
+                          ],
+                          "valueType": "xs:double"
+                        }
+                      ]
                     }
                   ]
                 },
@@ -144,7 +273,7 @@
                         "keys": [
                           {
                             "type": "Submodel",
-                            "value": "https://smartproductionlab.aau.dk/aas/FillingScaleAAS/submodels/CapabilityDescription"
+                            "value": "https://smartproductionlab.aau.dk/aas/FillingPump/submodels/CapabilityDescription"
                           },
                           {
                             "type": "SubmodelElementCollection",
@@ -152,7 +281,7 @@
                           },
                           {
                             "type": "SubmodelElementCollection",
-                            "value": "Weighing"
+                            "value": "Dosing"
                           },
                           {
                             "type": "Capability",
@@ -167,11 +296,11 @@
                         "keys": [
                           {
                             "type": "Submodel",
-                            "value": "https://smartproductionlab.aau.dk/aas/FillingScaleAAS/submodels/Skills"
+                            "value": "https://smartproductionlab.aau.dk/aas/FillingPump/submodels/Skills"
                           },
                           {
                             "type": "SubmodelElementCollection",
-                            "value": "Weigh"
+                            "value": "Dispense"
                           }
                         ],
                         "type": "ModelReference"
@@ -226,7 +355,7 @@
                           "displayName": [
                             {
                               "language": "en",
-                              "text": "This scale"
+                              "text": "This pump"
                             }
                           ],
                           "modelType": "ReferenceElement",
@@ -243,7 +372,7 @@
                             "keys": [
                               {
                                 "type": "AssetAdministrationShell",
-                                "value": "https://smartproductionlab.aau.dk/aas/FillingScaleAAS"
+                                "value": "https://smartproductionlab.aau.dk/aas/FillingPump"
                               }
                             ],
                             "type": "ModelReference"
@@ -259,7 +388,7 @@
                           "displayName": [
                             {
                               "language": "en",
-                              "text": "Unit on the scale"
+                              "text": "Unit dosed into"
                             }
                           ],
                           "modelType": "ReferenceElement",
@@ -326,7 +455,219 @@
                               "description": [
                                 {
                                   "language": "en",
-                                  "text": "Unit weighed"
+                                  "text": "Unit holds the dosed volume"
+                                }
+                              ],
+                              "displayName": [
+                                {
+                                  "language": "en",
+                                  "text": "Increase"
+                                }
+                              ],
+                              "idShort": "Term_00",
+                              "modelType": "SubmodelElementCollection",
+                              "semanticId": {
+                                "keys": [
+                                  {
+                                    "type": "GlobalReference",
+                                    "value": "https://smartproductionlab.aau.dk/execution/Effect/1/0"
+                                  }
+                                ],
+                                "type": "ExternalReference"
+                              },
+                              "supplementalSemanticIds": [
+                                {
+                                  "keys": [
+                                    {
+                                      "type": "GlobalReference",
+                                      "value": "https://smartproductionlab.aau.dk/cd/exec-effects#increase"
+                                    }
+                                  ],
+                                  "type": "ExternalReference"
+                                }
+                              ],
+                              "value": [
+                                {
+                                  "displayName": [
+                                    {
+                                      "language": "en",
+                                      "text": "ContentVolume"
+                                    }
+                                  ],
+                                  "idShort": "Term_00",
+                                  "modelType": "SubmodelElementCollection",
+                                  "semanticId": {
+                                    "keys": [
+                                      {
+                                        "type": "GlobalReference",
+                                        "value": "https://smartproductionlab.aau.dk/execution/Fluent/1/0"
+                                      }
+                                    ],
+                                    "type": "ExternalReference"
+                                  },
+                                  "supplementalSemanticIds": [
+                                    {
+                                      "keys": [
+                                        {
+                                          "type": "GlobalReference",
+                                          "value": "https://smartproductionlab.aau.dk/semantics/ContentVolume"
+                                        }
+                                      ],
+                                      "type": "ExternalReference"
+                                    }
+                                  ],
+                                  "value": [
+                                    {
+                                      "description": [
+                                        {
+                                          "language": "en",
+                                          "text": "The subject whose property the Fluent is about: an item of Subjects."
+                                        }
+                                      ],
+                                      "displayName": [
+                                        {
+                                          "language": "en",
+                                          "text": "Unit dosed into"
+                                        }
+                                      ],
+                                      "idShort": "Subject",
+                                      "modelType": "ReferenceElement",
+                                      "semanticId": {
+                                        "keys": [
+                                          {
+                                            "type": "GlobalReference",
+                                            "value": "https://smartproductionlab.aau.dk/execution/Term/Subject/1/0"
+                                          }
+                                        ],
+                                        "type": "ExternalReference"
+                                      },
+                                      "value": {
+                                        "keys": [
+                                          {
+                                            "type": "Submodel",
+                                            "value": "https://smartproductionlab.aau.dk/aas/FillingPump/submodels/CapabilityDescription"
+                                          },
+                                          {
+                                            "type": "SubmodelElementCollection",
+                                            "value": "AuxiliaryCapabilities"
+                                          },
+                                          {
+                                            "type": "SubmodelElementCollection",
+                                            "value": "Dosing"
+                                          },
+                                          {
+                                            "type": "SubmodelElementCollection",
+                                            "value": "CapabilityRelations"
+                                          },
+                                          {
+                                            "type": "SubmodelElementList",
+                                            "value": "Subjects"
+                                          },
+                                          {
+                                            "type": "ReferenceElement",
+                                            "value": "1"
+                                          }
+                                        ],
+                                        "type": "ModelReference"
+                                      }
+                                    }
+                                  ]
+                                },
+                                {
+                                  "displayName": [
+                                    {
+                                      "language": "en",
+                                      "text": "Volume"
+                                    }
+                                  ],
+                                  "idShort": "Term_01",
+                                  "modelType": "ReferenceElement",
+                                  "semanticId": {
+                                    "keys": [
+                                      {
+                                        "type": "GlobalReference",
+                                        "value": "https://smartproductionlab.aau.dk/execution/Term/ValueReference/1/0"
+                                      }
+                                    ],
+                                    "type": "ExternalReference"
+                                  },
+                                  "value": {
+                                    "keys": [
+                                      {
+                                        "type": "Submodel",
+                                        "value": "https://smartproductionlab.aau.dk/aas/FillingPump/submodels/Skills"
+                                      },
+                                      {
+                                        "type": "SubmodelElementCollection",
+                                        "value": "Dispense"
+                                      },
+                                      {
+                                        "type": "SubmodelElementCollection",
+                                        "value": "Start"
+                                      },
+                                      {
+                                        "type": "Operation",
+                                        "value": "Start"
+                                      },
+                                      {
+                                        "type": "Property",
+                                        "value": "Volume"
+                                      }
+                                    ],
+                                    "type": "ModelReference"
+                                  }
+                                },
+                                {
+                                  "displayName": [
+                                    {
+                                      "language": "en",
+                                      "text": "FlowRate"
+                                    }
+                                  ],
+                                  "idShort": "Rate",
+                                  "modelType": "ReferenceElement",
+                                  "semanticId": {
+                                    "keys": [
+                                      {
+                                        "type": "GlobalReference",
+                                        "value": "https://smartproductionlab.aau.dk/execution/Effect/Rate/1/0"
+                                      }
+                                    ],
+                                    "type": "ExternalReference"
+                                  },
+                                  "value": {
+                                    "keys": [
+                                      {
+                                        "type": "Submodel",
+                                        "value": "https://smartproductionlab.aau.dk/aas/FillingPump/submodels/Skills"
+                                      },
+                                      {
+                                        "type": "SubmodelElementCollection",
+                                        "value": "Dispense"
+                                      },
+                                      {
+                                        "type": "SubmodelElementCollection",
+                                        "value": "Start"
+                                      },
+                                      {
+                                        "type": "Operation",
+                                        "value": "Start"
+                                      },
+                                      {
+                                        "type": "Property",
+                                        "value": "FlowRate"
+                                      }
+                                    ],
+                                    "type": "ModelReference"
+                                  }
+                                }
+                              ]
+                            },
+                            {
+                              "description": [
+                                {
+                                  "language": "en",
+                                  "text": "Unit no longer weighed"
                                 }
                               ],
                               "displayName": [
@@ -335,7 +676,7 @@
                                   "text": "Assign"
                                 }
                               ],
-                              "idShort": "Term_00",
+                              "idShort": "Term_01",
                               "modelType": "SubmodelElementCollection",
                               "semanticId": {
                                 "keys": [
@@ -398,7 +739,7 @@
                                       "displayName": [
                                         {
                                           "language": "en",
-                                          "text": "Unit on the scale"
+                                          "text": "Unit dosed into"
                                         }
                                       ],
                                       "idShort": "Subject",
@@ -416,7 +757,7 @@
                                         "keys": [
                                           {
                                             "type": "Submodel",
-                                            "value": "https://smartproductionlab.aau.dk/aas/FillingScaleAAS/submodels/CapabilityDescription"
+                                            "value": "https://smartproductionlab.aau.dk/aas/FillingPump/submodels/CapabilityDescription"
                                           },
                                           {
                                             "type": "SubmodelElementCollection",
@@ -424,7 +765,7 @@
                                           },
                                           {
                                             "type": "SubmodelElementCollection",
-                                            "value": "Weighing"
+                                            "value": "Dosing"
                                           },
                                           {
                                             "type": "SubmodelElementCollection",
@@ -448,7 +789,7 @@
                                   "displayName": [
                                     {
                                       "language": "en",
-                                      "text": "True"
+                                      "text": "False"
                                     }
                                   ],
                                   "idShort": "Term_01",
@@ -462,178 +803,12 @@
                                     ],
                                     "type": "ExternalReference"
                                   },
-                                  "value": "true",
+                                  "value": "false",
                                   "valueType": "xs:boolean"
-                                }
-                              ]
-                            },
-                            {
-                              "description": [
-                                {
-                                  "language": "en",
-                                  "text": "Unit's weight known"
-                                }
-                              ],
-                              "displayName": [
-                                {
-                                  "language": "en",
-                                  "text": "Measured"
-                                }
-                              ],
-                              "idShort": "Term_01",
-                              "modelType": "SubmodelElementCollection",
-                              "semanticId": {
-                                "keys": [
-                                  {
-                                    "type": "GlobalReference",
-                                    "value": "https://smartproductionlab.aau.dk/execution/Effect/1/0"
-                                  }
-                                ],
-                                "type": "ExternalReference"
-                              },
-                              "supplementalSemanticIds": [
-                                {
-                                  "keys": [
-                                    {
-                                      "type": "GlobalReference",
-                                      "value": "https://smartproductionlab.aau.dk/cd/exec-effects#measured"
-                                    }
-                                  ],
-                                  "type": "ExternalReference"
-                                }
-                              ],
-                              "value": [
-                                {
-                                  "displayName": [
-                                    {
-                                      "language": "en",
-                                      "text": "FillWeight"
-                                    }
-                                  ],
-                                  "idShort": "Term_00",
-                                  "modelType": "SubmodelElementCollection",
-                                  "semanticId": {
-                                    "keys": [
-                                      {
-                                        "type": "GlobalReference",
-                                        "value": "https://smartproductionlab.aau.dk/execution/Fluent/1/0"
-                                      }
-                                    ],
-                                    "type": "ExternalReference"
-                                  },
-                                  "supplementalSemanticIds": [
-                                    {
-                                      "keys": [
-                                        {
-                                          "type": "GlobalReference",
-                                          "value": "https://smartproductionlab.aau.dk/semantics/FillWeight"
-                                        }
-                                      ],
-                                      "type": "ExternalReference"
-                                    }
-                                  ],
-                                  "value": [
-                                    {
-                                      "description": [
-                                        {
-                                          "language": "en",
-                                          "text": "The subject whose property the Fluent is about: an item of Subjects."
-                                        }
-                                      ],
-                                      "displayName": [
-                                        {
-                                          "language": "en",
-                                          "text": "Unit on the scale"
-                                        }
-                                      ],
-                                      "idShort": "Subject",
-                                      "modelType": "ReferenceElement",
-                                      "semanticId": {
-                                        "keys": [
-                                          {
-                                            "type": "GlobalReference",
-                                            "value": "https://smartproductionlab.aau.dk/execution/Term/Subject/1/0"
-                                          }
-                                        ],
-                                        "type": "ExternalReference"
-                                      },
-                                      "value": {
-                                        "keys": [
-                                          {
-                                            "type": "Submodel",
-                                            "value": "https://smartproductionlab.aau.dk/aas/FillingScaleAAS/submodels/CapabilityDescription"
-                                          },
-                                          {
-                                            "type": "SubmodelElementCollection",
-                                            "value": "AuxiliaryCapabilities"
-                                          },
-                                          {
-                                            "type": "SubmodelElementCollection",
-                                            "value": "Weighing"
-                                          },
-                                          {
-                                            "type": "SubmodelElementCollection",
-                                            "value": "CapabilityRelations"
-                                          },
-                                          {
-                                            "type": "SubmodelElementList",
-                                            "value": "Subjects"
-                                          },
-                                          {
-                                            "type": "ReferenceElement",
-                                            "value": "1"
-                                          }
-                                        ],
-                                        "type": "ModelReference"
-                                      }
-                                    }
-                                  ]
                                 }
                               ]
                             }
                           ]
-                        }
-                      ]
-                    },
-                    {
-                      "description": [
-                        {
-                          "language": "en",
-                          "text": "How long the action takes, in seconds."
-                        }
-                      ],
-                      "idShort": "Duration",
-                      "modelType": "SubmodelElementCollection",
-                      "semanticId": {
-                        "keys": [
-                          {
-                            "type": "GlobalReference",
-                            "value": "https://smartproductionlab.aau.dk/execution/Duration/1/0"
-                          }
-                        ],
-                        "type": "ExternalReference"
-                      },
-                      "value": [
-                        {
-                          "displayName": [
-                            {
-                              "language": "en",
-                              "text": "0.2"
-                            }
-                          ],
-                          "idShort": "Value",
-                          "modelType": "Property",
-                          "semanticId": {
-                            "keys": [
-                              {
-                                "type": "GlobalReference",
-                                "value": "https://smartproductionlab.aau.dk/execution/Term/Value/1/0"
-                              }
-                            ],
-                            "type": "ExternalReference"
-                          },
-                          "value": "0.2",
-                          "valueType": "xs:double"
                         }
                       ]
                     }
@@ -652,7 +827,7 @@
           "text": "The Skills submodel (ARSO): a resource's skills with their commands and steps, and the errors they report."
         }
       ],
-      "id": "https://smartproductionlab.aau.dk/aas/FillingScaleAAS/submodels/Skills",
+      "id": "https://smartproductionlab.aau.dk/aas/FillingPump/submodels/Skills",
       "idShort": "Skills",
       "modelType": "Submodel",
       "semanticId": {
@@ -672,7 +847,7 @@
               "text": "A named skill, an element of the Skills submodel itself, recognised by its semanticId (no idShort — the skill name is user-defined)."
             }
           ],
-          "idShort": "Tare",
+          "idShort": "Dispense",
           "modelType": "SubmodelElementCollection",
           "semanticId": {
             "keys": [
@@ -704,7 +879,7 @@
               ],
               "idShort": "SemanticId",
               "modelType": "Property",
-              "value": "https://smartproductionlab.aau.dk/skills/Tare",
+              "value": "https://smartproductionlab.aau.dk/skills/Dispense",
               "valueType": "xs:string"
             },
             {
@@ -734,166 +909,82 @@
                     }
                   ],
                   "idShort": "Start",
-                  "modelType": "Operation",
-                  "qualifiers": [
-                    {
-                      "kind": "ConceptQualifier",
-                      "type": "invocationDelegation",
-                      "value": "http://dmp:8080/submodels/aHR0cHM6Ly9zbWFydHByb2R1Y3Rpb25sYWIuYWF1LmRrL2Fhcy9GaWxsaW5nU2NhbGVBQVMvc3VibW9kZWxzL1NraWxscw/submodel-elements/Tare.Start.Start/invoke",
-                      "valueType": "xs:string"
-                    }
-                  ],
-                  "semanticId": {
-                    "keys": [
-                      {
-                        "type": "GlobalReference",
-                        "value": "https://smartproductionlab.aau.dk/skill/Start"
-                      }
-                    ],
-                    "type": "ExternalReference"
-                  }
-                }
-              ]
-            },
-            {
-              "description": [
-                {
-                  "language": "en",
-                  "text": "How long the action takes, in seconds."
-                }
-              ],
-              "idShort": "Duration",
-              "modelType": "SubmodelElementCollection",
-              "semanticId": {
-                "keys": [
-                  {
-                    "type": "GlobalReference",
-                    "value": "https://smartproductionlab.aau.dk/execution/Duration/1/0"
-                  }
-                ],
-                "type": "ExternalReference"
-              },
-              "value": [
-                {
-                  "idShort": "Value",
-                  "modelType": "Property",
-                  "semanticId": {
-                    "keys": [
-                      {
-                        "type": "GlobalReference",
-                        "value": "https://smartproductionlab.aau.dk/execution/Term/Value/1/0"
-                      }
-                    ],
-                    "type": "ExternalReference"
-                  },
-                  "value": "2.0",
-                  "valueType": "xs:double"
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "description": [
-            {
-              "language": "en",
-              "text": "A named skill, an element of the Skills submodel itself, recognised by its semanticId (no idShort — the skill name is user-defined)."
-            }
-          ],
-          "idShort": "Weigh",
-          "modelType": "SubmodelElementCollection",
-          "semanticId": {
-            "keys": [
-              {
-                "type": "GlobalReference",
-                "value": "https://smartproductionlab.aau.dk/skill"
-              }
-            ],
-            "type": "ExternalReference"
-          },
-          "supplementalSemanticIds": [
-            {
-              "keys": [
-                {
-                  "type": "GlobalReference",
-                  "value": "https://smartproductionlab.aau.dk/skill/Primitive"
-                }
-              ],
-              "type": "ExternalReference"
-            }
-          ],
-          "value": [
-            {
-              "description": [
-                {
-                  "language": "en",
-                  "text": "What the skill does, as the short form of older AASs states it."
-                }
-              ],
-              "idShort": "SemanticId",
-              "modelType": "Property",
-              "value": "https://smartproductionlab.aau.dk/skills/Weigh",
-              "valueType": "xs:string"
-            },
-            {
-              "description": [
-                {
-                  "language": "en",
-                  "text": "One command of a skill: the action that calls it, its Operation, and what it runs."
-                }
-              ],
-              "idShort": "Start",
-              "modelType": "SubmodelElementCollection",
-              "semanticId": {
-                "keys": [
-                  {
-                    "type": "GlobalReference",
-                    "value": "https://smartproductionlab.aau.dk/skill/Start"
-                  }
-                ],
-                "type": "ExternalReference"
-              },
-              "value": [
-                {
-                  "description": [
-                    {
-                      "language": "en",
-                      "text": "Operation — the invocable Operation of a command (named like it), or in the short form of a skill (named like the skill)."
-                    }
-                  ],
-                  "idShort": "Start",
-                  "modelType": "Operation",
-                  "outputVariables": [
+                  "inputVariables": [
                     {
                       "value": {
                         "description": [
                           {
                             "language": "en",
-                            "text": "What it weighed, g"
+                            "text": "Volume to dispense, mL"
                           }
                         ],
-                        "idShort": "Weight",
+                        "idShort": "Volume",
                         "modelType": "Property",
+                        "semanticId": {
+                          "keys": [
+                            {
+                              "type": "GlobalReference",
+                              "value": "https://smartproductionlab.aau.dk/aas/OperationVariable/Parameter/1/0"
+                            }
+                          ],
+                          "type": "ExternalReference"
+                        },
                         "supplementalSemanticIds": [
                           {
                             "keys": [
                               {
                                 "type": "GlobalReference",
-                                "value": "https://smartproductionlab.aau.dk/semantics/Weight"
+                                "value": "https://smartproductionlab.aau.dk/semantics/FillVolume"
                               }
                             ],
                             "type": "ExternalReference"
                           }
                         ],
+                        "value": "1.0",
+                        "valueType": "xs:double"
+                      }
+                    },
+                    {
+                      "value": {
+                        "description": [
+                          {
+                            "language": "en",
+                            "text": "How fast the pump doses, mL/s"
+                          }
+                        ],
+                        "idShort": "FlowRate",
+                        "modelType": "Property",
+                        "semanticId": {
+                          "keys": [
+                            {
+                              "type": "GlobalReference",
+                              "value": "https://smartproductionlab.aau.dk/aas/OperationVariable/Parameter/1/0"
+                            }
+                          ],
+                          "type": "ExternalReference"
+                        },
+                        "supplementalSemanticIds": [
+                          {
+                            "keys": [
+                              {
+                                "type": "GlobalReference",
+                                "value": "https://smartproductionlab.aau.dk/semantics/FlowRate"
+                              }
+                            ],
+                            "type": "ExternalReference"
+                          }
+                        ],
+                        "value": "1.0",
                         "valueType": "xs:double"
                       }
                     }
                   ],
+                  "modelType": "Operation",
                   "qualifiers": [
                     {
                       "kind": "ConceptQualifier",
                       "type": "invocationDelegation",
-                      "value": "http://dmp:8080/submodels/aHR0cHM6Ly9zbWFydHByb2R1Y3Rpb25sYWIuYWF1LmRrL2Fhcy9GaWxsaW5nU2NhbGVBQVMvc3VibW9kZWxzL1NraWxscw/submodel-elements/Weigh.Start.Start/invoke",
+                      "value": "http://dmp:8080/submodels/aHR0cHM6Ly9zbWFydHByb2R1Y3Rpb25sYWIuYWF1LmRrL2Fhcy9GaWxsaW5nUHVtcC9zdWJtb2RlbHMvU2tpbGxz/submodel-elements/Dispense.Start.Start/invoke",
                       "valueType": "xs:string"
                     }
                   ],
@@ -929,19 +1020,184 @@
               },
               "value": [
                 {
-                  "idShort": "Value",
-                  "modelType": "Property",
+                  "displayName": [
+                    {
+                      "language": "en",
+                      "text": "Dosing time"
+                    }
+                  ],
+                  "idShort": "Formula",
+                  "modelType": "SubmodelElementCollection",
+                  "qualifiers": [
+                    {
+                      "kind": "ConceptQualifier",
+                      "type": "Unit",
+                      "value": "s",
+                      "valueType": "xs:string"
+                    }
+                  ],
                   "semanticId": {
                     "keys": [
                       {
                         "type": "GlobalReference",
-                        "value": "https://smartproductionlab.aau.dk/execution/Term/Value/1/0"
+                        "value": "https://smartproductionlab.aau.dk/execution/Term/Formula/1/0"
                       }
                     ],
                     "type": "ExternalReference"
                   },
-                  "value": "0.2",
-                  "valueType": "xs:double"
+                  "value": [
+                    {
+                      "idShort": "Text",
+                      "modelType": "Property",
+                      "semanticId": {
+                        "keys": [
+                          {
+                            "type": "GlobalReference",
+                            "value": "https://smartproductionlab.aau.dk/execution/Term/Formula/Text/1/0"
+                          }
+                        ],
+                        "type": "ExternalReference"
+                      },
+                      "value": "$0 / $1",
+                      "valueType": "xs:string"
+                    },
+                    {
+                      "description": [
+                        {
+                          "language": "en",
+                          "text": "What the formula's $0, $1, ... stand for, in order."
+                        }
+                      ],
+                      "idShort": "Arguments",
+                      "modelType": "SubmodelElementList",
+                      "orderRelevant": true,
+                      "semanticId": {
+                        "keys": [
+                          {
+                            "type": "GlobalReference",
+                            "value": "https://smartproductionlab.aau.dk/execution/Term/Arguments/1/0"
+                          }
+                        ],
+                        "type": "ExternalReference"
+                      },
+                      "semanticIdListElement": {
+                        "keys": [
+                          {
+                            "type": "GlobalReference",
+                            "value": "https://smartproductionlab.aau.dk/execution/Term/Argument/1/0"
+                          }
+                        ],
+                        "type": "ExternalReference"
+                      },
+                      "typeValueListElement": "RelationshipElement",
+                      "value": [
+                        {
+                          "displayName": [
+                            {
+                              "language": "en",
+                              "text": "Volume"
+                            }
+                          ],
+                          "first": {
+                            "keys": [
+                              {
+                                "type": "AssetAdministrationShell",
+                                "value": "https://smartproductionlab.aau.dk/aas/FillingPump"
+                              }
+                            ],
+                            "type": "ModelReference"
+                          },
+                          "modelType": "RelationshipElement",
+                          "second": {
+                            "keys": [
+                              {
+                                "type": "Submodel",
+                                "value": "https://smartproductionlab.aau.dk/aas/FillingPump/submodels/Skills"
+                              },
+                              {
+                                "type": "SubmodelElementCollection",
+                                "value": "Dispense"
+                              },
+                              {
+                                "type": "SubmodelElementCollection",
+                                "value": "Start"
+                              },
+                              {
+                                "type": "Operation",
+                                "value": "Start"
+                              },
+                              {
+                                "type": "Property",
+                                "value": "Volume"
+                              }
+                            ],
+                            "type": "ModelReference"
+                          },
+                          "semanticId": {
+                            "keys": [
+                              {
+                                "type": "GlobalReference",
+                                "value": "https://smartproductionlab.aau.dk/execution/Term/Argument/1/0"
+                              }
+                            ],
+                            "type": "ExternalReference"
+                          }
+                        },
+                        {
+                          "displayName": [
+                            {
+                              "language": "en",
+                              "text": "FlowRate"
+                            }
+                          ],
+                          "first": {
+                            "keys": [
+                              {
+                                "type": "AssetAdministrationShell",
+                                "value": "https://smartproductionlab.aau.dk/aas/FillingPump"
+                              }
+                            ],
+                            "type": "ModelReference"
+                          },
+                          "modelType": "RelationshipElement",
+                          "second": {
+                            "keys": [
+                              {
+                                "type": "Submodel",
+                                "value": "https://smartproductionlab.aau.dk/aas/FillingPump/submodels/Skills"
+                              },
+                              {
+                                "type": "SubmodelElementCollection",
+                                "value": "Dispense"
+                              },
+                              {
+                                "type": "SubmodelElementCollection",
+                                "value": "Start"
+                              },
+                              {
+                                "type": "Operation",
+                                "value": "Start"
+                              },
+                              {
+                                "type": "Property",
+                                "value": "FlowRate"
+                              }
+                            ],
+                            "type": "ModelReference"
+                          },
+                          "semanticId": {
+                            "keys": [
+                              {
+                                "type": "GlobalReference",
+                                "value": "https://smartproductionlab.aau.dk/execution/Term/Argument/1/0"
+                              }
+                            ],
+                            "type": "ExternalReference"
+                          }
+                        }
+                      ]
+                    }
+                  ]
                 }
               ]
             }

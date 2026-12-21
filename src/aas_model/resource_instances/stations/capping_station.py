@@ -7,7 +7,7 @@ from aas_pydantic.submodel_templates.hierarchical_structures import EntryNode, N
 from aas_model.resource_template.operational import (
     OperationalMqttSkills, OperationalMqttInterfaces, OperationalMqttMappings, OperationalVariables,
 )
-from aas_model.resource_template.resources import CappingStation, locate, on_edge, reach
+from aas_model.resource_template.resources import CappingModule, locate, on_edge, reach
 from aas_model.constants import SCHEMA_BASE
 from aas_model.json_schema_aid import datapoint_from_schema, load_schema
 from aas_model.resource_template.calls import packml_call
@@ -25,11 +25,11 @@ from aas_model.submodel_templates.aid import DmpActionInput, DmpActionOutput, Mq
 from aas_model.submodel_templates.hierarchical_structures import ResourceHierarchicalStructures
 
 
-def capping_station() -> CappingStation:
-    identity = "CappingStationAAS"
-    parent = "aauFillingLineAAS"
+def capping_station() -> CappingModule:
+    identity = "CappingModule"
+    parent = "AAUFillingLine"
     resource_id = f"{BASE_URL}/aas/{identity}"
-    resource = CappingStation(
+    resource = CappingModule(
         id_short=identity,
         id=resource_id,
         nameplate=lab_nameplate("Capping station of the AP2030 filling line"),

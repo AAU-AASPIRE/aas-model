@@ -15,10 +15,10 @@ from aas_model.submodel_templates.order import (
     Sampling, SamplingEvery, SamplingKind, SamplingOffset, TaskIndex, TaskSampled,
 )
 
-AAS_ID = f"{BASE_URL}/aas/Order0001AAS"
-PROCESS = f"{BASE_URL}/aas/Order0001ProcessAAS"        # the Process AAS the order manager planned for it
+AAS_ID = f"{BASE_URL}/aas/Vial2mLOrder"            # an example: apart from the order manager's Order0001, ...
+PROCESS = f"{BASE_URL}/aas/Vial2mLOrderProcess"        # the Process AAS the order manager planned for it
 QUANTITY, EVERY = 10, 3
-LINE = f"{BASE_URL}/aas/aauFillingLineAAS"
+LINE = f"{BASE_URL}/aas/AAUFillingLine"
 
 
 def _shell(aas: str) -> ModelReference:
@@ -27,7 +27,7 @@ def _shell(aas: str) -> ModelReference:
 
 def vial_2ml_order() -> Order:
     return Order(
-        id_short="Order0001AAS", id=AAS_ID, display_name={"en": "Order 0001: ten 2 mL vials"},
+        id_short="Vial2mLOrder", id=AAS_ID, display_name={"en": "An example order: ten 2 mL vials"},
         order_information=OrderInformation(
             OrderNumber=OrderNumber(value="0001"),
             Line=OrderProductionLine(value=_shell(LINE)),

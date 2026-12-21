@@ -22,11 +22,11 @@ from aas_model.submodel_templates.hierarchical_structures import ResourceHierarc
 
 
 def planar_table() -> PlanarTable:
-    identity = "planarTableAAS"
+    identity = "PlanarTable"
     serial = "PM-S1-2024-001"
     resource_id = f"{BASE_URL}/aas/{identity}"
     children = (
-        "planarTableShuttle1AAS", "planarTableShuttle2AAS", "planarTableShuttle3AAS",
+        "PlanarShuttle1", "PlanarShuttle2", "PlanarShuttle3",
     )
     table = PlanarTable(
         id_short=identity,

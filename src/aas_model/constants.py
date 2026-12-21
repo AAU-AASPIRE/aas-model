@@ -59,7 +59,7 @@ EXECUTION_SUBJECT_REQUIREMENT = f"{BASE_URL}/execution/Subject/Requirement/1/0"
 
 # What a resource is, as its asset type says (the ARSO ontology recognises an AAS by the beginning of it): css:Resource,
 # then its ARSO kind (a Module, a Component of one, a System of modules; software has no ARSO kind), then the kind of
-# resource it is (…/Resource/Module/LoadingStation). The lab's nameplates derive their product hierarchy from it.
+# resource it is (…/Resource/Module/LoadingModule). The lab's nameplates derive their product hierarchy from it.
 RESOURCE_TYPE = f"{BASE_URL}/Resource"
 MODULE_TYPE = f"{RESOURCE_TYPE}/Module"
 COMPONENT_TYPE = f"{RESOURCE_TYPE}/Component"
