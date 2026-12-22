@@ -12,7 +12,7 @@ through ``Resource.model_validate_json()``.
 
 from __future__ import annotations
 
-from typing import Dict, Optional
+from typing import Dict, Optional, Tuple
 
 from aas_pydantic import AAS, Capability, Key, ModelReference
 from aas_pydantic.submodel_templates.capability_description import PropertyProperty
@@ -45,7 +45,9 @@ from aas_model.resource_template.calls import packml_call
 from aas_model.submodel_templates.aid import DmpAssetInterfacesDescription
 from aas_model.submodel_templates.skills import ModuleSkills
 from aas_model.submodel_templates.hierarchical_structures import ResourceHierarchicalStructures
-from aas_model.submodel_templates.parameters import Position, ResourceParameters
+from aas_model.submodel_templates.parameters import (
+    PlanarRouting, Position, ResourceParameters, RoutingIdleArea, RoutingPoint,
+)
 from aas_model.submodel_templates.coordinates import (
     Coordinates, CoordinateRelativeTo, CoordinateSource, CoordinateX, CoordinateY, CoordinateYaw, RelativeCoordinate,
 )
@@ -859,6 +861,14 @@ def service_point(line: ProductionLine, x: float, y: float, table: str = TABLE) 
         Sources=[SourcesItem(SourceId="Service", Source=coordinate_ref("Service"))],
         Sinks=[SinksItem(SinkId=f"Service{axis}", Sink=state_variable_ref(f"Service{axis}")) for axis in ("X", "Y")],
         Transformation=SERVICE_POINT_TRANSFORMATION))
+    return line
+
+
+def waiting_area(line: ProductionLine, *slots: Tuple[float, float]) -> ProductionLine:
+    """Where the line's free shuttles wait on its table (D71): slot centres (mm) in queue order, the first the next to
+    load, every stretch along a row or a column. The planar controller reads it; the web UI's Configurator redraws it."""
+    line.parameters.parameter["PlanarRouting"] = PlanarRouting(
+        IdleArea=RoutingIdleArea(value=[RoutingPoint.at(x, y) for x, y in slots]))
     return line
 
 

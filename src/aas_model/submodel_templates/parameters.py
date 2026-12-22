@@ -32,15 +32,15 @@ Both forms live in the same ``parameter`` map, so a submodel can mix them::
 
 from __future__ import annotations
 
-from typing import ClassVar, Dict, Optional, Union
+from typing import ClassVar, Dict, List, Optional, Union
 
 from pydantic import model_validator
 from aas_pydantic import (
-    Submodel, SubmodelElementCollection,
+    Submodel, SubmodelElementCollection, SubmodelElementList,
     Property, ReferenceElement, ModelReference, Key
 )
 
-from aas_model.constants import AID_SUBMODEL_ID, BASE_URL
+from aas_model.constants import AID_SUBMODEL_ID, BASE_URL, LAB
 
 SM_PARAMETERS = f"{BASE_URL}/submodels/Parameters/1/0"
 
@@ -216,3 +216,101 @@ class ResourceParameters(Parameters):
     parameter: Dict[str, ParameterEntry] = {
         "Location": Position()
     }
+
+
+# ── A line's routing on its planar table ──────────────────────────────────────
+
+PLANAR_ROUTING = f"{LAB}PlanarRouting"
+_IN_MM = " Each point is an X and a Y in mm in the planar table's coordinates."
+
+
+class RoutingX(Property):
+    id_short: str = "X"
+    semantic_id: str = ""
+    value_type: str = "xs:double"
+
+
+class RoutingY(Property):
+    id_short: str = "Y"
+    semantic_id: str = ""
+    value_type: str = "xs:double"
+
+
+class RoutingPoint(SubmodelElementCollection):
+    """A point on the planar table (mm), an item of a list."""
+    semantic_id: str = f"{PLANAR_ROUTING}/Point"
+    X: RoutingX
+    Y: RoutingY
+
+    @classmethod
+    def at(cls, x: float, y: float) -> "RoutingPoint":
+        return cls(X=RoutingX(value=f"{x:g}"), Y=RoutingY(value=f"{y:g}"))
+
+
+class _RoutingPoints(SubmodelElementList):
+    type_value_list_element: str = "SubmodelElementCollection"
+    semantic_id_list_element: str = f"{PLANAR_ROUTING}/Point"
+    order_relevant: bool = True
+    semantic_id: str = ""
+    item_type: ClassVar = RoutingPoint
+    value: List[RoutingPoint] = []
+
+
+class LanePoints(_RoutingPoints):
+    id_short: str = "Points"
+    description: str = ("Slot centres the lane goes through, each stretch along a row or a column; a one-way lane is "
+                        "driven from the first to the last." + _IN_MM)
+
+
+class RoutingTurnSpots(_RoutingPoints):
+    id_short: str = "TurnSpots"
+    description: str = "Where the shuttles turn: a flyway's centre, or where four flyways meet." + _IN_MM
+
+
+class RoutingIdleArea(_RoutingPoints):
+    id_short: str = "IdleArea"
+    description: str = "The loading queue in order, its first point the loading position." + _IN_MM
+
+
+class LaneName(Property):
+    id_short: str = "Name"
+    semantic_id: str = ""
+    value_type: str = "xs:string"
+
+
+class LaneOneWay(Property):
+    id_short: str = "OneWay"
+    semantic_id: str = ""
+    value_type: str = "xs:boolean"
+
+
+class Lane(SubmodelElementCollection):
+    semantic_id: str = f"{PLANAR_ROUTING}/Lane"
+    Name: LaneName
+    OneWay: LaneOneWay
+    Points: LanePoints
+
+
+class RoutingLanes(SubmodelElementList):
+    id_short: str = "Lanes"
+    semantic_id: str = ""
+    description: str = "The lanes the shuttles travel on; none: anywhere on the table."
+    type_value_list_element: str = "SubmodelElementCollection"
+    semantic_id_list_element: str = f"{PLANAR_ROUTING}/Lane"
+    order_relevant: bool = True
+    item_type: ClassVar = Lane
+    value: List[Lane] = []
+
+
+class PlanarRouting(ParameterItem):
+    """How a line's shuttles travel on its planar table (D71): the form the web UI's Configurator draws and the planar
+    controller reads (its LINE_LAYOUT). With lanes they keep to them; without, they travel anywhere. The shuttles nobody
+    holds wait in the idle area."""
+    id_short: str = "PlanarRouting"
+    semantic_id: str = PLANAR_ROUTING
+    description: str = ("The planar table's routing: lanes and turn spots (line mode), and the idle area where free "
+                        "shuttles wait. Without lanes the shuttles travel anywhere. The planar controller reads its "
+                        "value (LINE_LAYOUT).")
+    Lanes: RoutingLanes = RoutingLanes()
+    TurnSpots: RoutingTurnSpots = RoutingTurnSpots()
+    IdleArea: RoutingIdleArea = RoutingIdleArea()

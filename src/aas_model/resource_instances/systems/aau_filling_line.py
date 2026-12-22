@@ -3,7 +3,7 @@
 from aas_model.constants import BASE_URL, SYSTEM_TYPE
 from aas_pydantic.submodel_templates.hierarchical_structures import EntryNode, Node
 from aas_model.resource_template.modules import lab_nameplate
-from aas_model.resource_template.resources import ProductionLine, service_point
+from aas_model.resource_template.resources import ProductionLine, service_point, waiting_area
 from aas_model.submodel_templates.hierarchical_structures import ResourceHierarchicalStructures
 
 
@@ -27,5 +27,7 @@ def aau_filling_line() -> ProductionLine:
             ),
         ),
     )
+    # Between Loading and Unloading, clear of every station's way; the order is the fastest simulated of three (D71).
+    waiting_area(line, (300, 60), (420, 60), (420, 180), (300, 180), (300, 300), (420, 300))
     # The right edge between unloading and inspection, a slot's centre: no station's point, and no module in a person's way.
     return service_point(line, 660.0, 420.0)
