@@ -1577,11 +1577,16 @@ the trace stays its source, and a Variables published again without it is filled
 
 **What may be learned.** A Value is learned whole. Of a Formula only the elements its Arguments read that carry the
 qualifier `Learnable` (semanticId `…/execution/Learnable/1/0`, xs:boolean `true`), and of those only the ones the runs
-determine (a move's runs give `t = b1·d + b0`: Speed from the slope, then with Acceleration as authored the
-CallOverhead from the intercept), each within 25 % (its standard error), else the authored value stands. Resources of one
-type (`derivedFrom`) whose Duration is authored alike (the Value, or the Text, the Arguments and the constants' values)
-are learned together until one has 20 runs of its own: on fewer, the difference between them is noise. The Parameters
-of a Formula stay shared; what sets one apart is then its own residual. `Count` is the residual's runs, `Query` says what the Parameters were fitted to. The Formula's structure is never learned: a change of it is the author's.
+determine, each within 25 % (its standard error), else the authored value stands. A setpoint the call commands (a move's
+Speed) is not marked: a run also holds waiting, which would pass for a slower device; a move's CallOverhead is. The
+Formula's structure is never learned: a change of it is the author's.
+
+**Whose runs.** Resources of one type (`derivedFrom`) whose Duration is authored alike (the Value, or the Text, the
+Arguments and the constants' values) have one learned duration, from all their runs, written to each: they are one design
+in the same surroundings, and a scheduler would prefer whichever a chance difference favours (D69). A resource whose
+own runs lie clearly apart is reported to a person, not planned with. `Count` is all these runs, `Query` says so. Runs
+from before a change of the resource or its controller do not count: the learner is told from when on they do, per
+resource or type, and removes what earlier ones taught.
 
 **A Formula's signature.** Its Text, then per Argument in order `<first's key values joined by /> -> <second's key values
 joined by />`, one per line. Learned Parameters hold while the authored Formula has the signature `FittedTo` names.

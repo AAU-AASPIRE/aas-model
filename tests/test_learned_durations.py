@@ -58,7 +58,7 @@ def test_the_move_lets_its_speed_and_overhead_be_learned_not_its_acceleration():
     properties = _children(move["PropertySet"])
     learnable = {name for name, element in properties.items()
                  if any(q.get("type") == "Learnable" for q in _children(element)["Value"].get("qualifiers") or [])}
-    assert learnable == {"Speed", "CallOverhead"}
+    assert learnable == {"CallOverhead"}      # what is commanded is not learned (D69)
 
 
 def test_a_formula_s_signature_changes_with_its_text_and_with_its_arguments_order():

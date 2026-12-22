@@ -712,9 +712,9 @@ def _move_to_place_call(capability: str):
 # besides the motion: the PropertySet of its MoveToPosition, which its Duration reads; in the units the vocabulary
 # gives (mm/s, mm/s², s).
 SHUTTLE_MOTION = {"Speed": "500.0", "Acceleration": "2000.0", "CallOverhead": "0.5"}
-# What the learner may fit (D65): the slope of a move's time over its distance gives Speed, its intercept
-# Speed / Acceleration + CallOverhead, so with Acceleration as authored the CallOverhead.
-LEARNABLE_MOTION = ("Speed", "CallOverhead")
+# What the learner may fit (D65, D69): the call's own time. Speed and Acceleration are commanded, not found out: fitted to
+# runs that also hold waiting for other shuttles, the speed came out at 377 mm/s where the drives themselves took 500.
+LEARNABLE_MOTION = ("CallOverhead",)
 
 
 def _move_property(name: str) -> ModelReference:
