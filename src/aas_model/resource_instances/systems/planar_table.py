@@ -14,7 +14,7 @@ def planar_table() -> PlanarTable:
     serial = "PM-S1-2024-001"
     resource_id = f"{BASE_URL}/aas/{identity}"
     children = (
-        "PlanarShuttle1", "PlanarShuttle2", "PlanarShuttle3",
+        "PlanarShuttle1", "PlanarShuttle2", "PlanarShuttle3", "PlanarShuttle4", "PlanarShuttle5", "PlanarShuttle6",
     )
     table = PlanarTable(
         id_short=identity,

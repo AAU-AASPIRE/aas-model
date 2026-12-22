@@ -1,4 +1,4 @@
-"""Three planar movers sharing the PlanarShuttle type: each the planar controller's PlanarShuttle<N> over OPC UA
+"""Six planar movers sharing the PlanarShuttle type: each the planar controller's PlanarShuttle<N> over OPC UA
 (``resource_template.planar_controller``): MoveToPosition, and the pose it measures as the shuttle's position."""
 
 from aas_pydantic import Property
@@ -39,6 +39,18 @@ def planar_shuttle_2() -> PlanarShuttle:
 
 def planar_shuttle_3() -> PlanarShuttle:
     return _planar_shuttle(3, x=480.0)
+
+
+def planar_shuttle_4() -> PlanarShuttle:
+    return _planar_shuttle(4, x=240.0)
+
+
+def planar_shuttle_5() -> PlanarShuttle:
+    return _planar_shuttle(5, x=480.0)
+
+
+def planar_shuttle_6() -> PlanarShuttle:
+    return _planar_shuttle(6, x=240.0)
 
 
 def _planar_shuttle(number: int, x: float) -> PlanarShuttle:

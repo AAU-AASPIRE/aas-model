@@ -32,7 +32,8 @@ from test_resource import _document
 CATALOG_NAMES = {
     "AAUFillingLine", "cappingStation", "loadingStation",
     "inspectionStation", "unloadingStation", "orchestrator", "PlanarShuttle1",
-    "PlanarShuttle2", "PlanarShuttle3", "PlanarTable", "productionPlanner",
+    "PlanarShuttle2", "PlanarShuttle3", "PlanarShuttle4", "PlanarShuttle5", "PlanarShuttle6", "PlanarTable",
+    "productionPlanner",
     "stopperingStation", "inputNest", "goodNest", "rejectNest", "Operator1",
 }
 
@@ -353,7 +354,7 @@ def test_graph_validation_rejects_invalid_direct_dict_insertions_before_aas_expo
 
 
 def test_shuttle_instances_use_the_shared_shuttle_type():
-    for name in ("PlanarShuttle1", "PlanarShuttle2", "PlanarShuttle3"):
+    for name in (f"PlanarShuttle{number}" for number in range(1, 7)):
         assert type(FACTORIES[name]()) is PlanarShuttle
 
 
