@@ -13833,6 +13833,21 @@
                               "type": "SMT/Cardinality",
                               "value": "ZeroToOne",
                               "valueType": "xs:string"
+                            },
+                            {
+                              "kind": "TemplateQualifier",
+                              "semanticId": {
+                                "keys": [
+                                  {
+                                    "type": "GlobalReference",
+                                    "value": "https://smartproductionlab.aau.dk/execution/Learnable/1/0"
+                                  }
+                                ],
+                                "type": "ExternalReference"
+                              },
+                              "type": "Learnable",
+                              "value": "true",
+                              "valueType": "xs:boolean"
                             }
                           ],
                           "semanticId": {
@@ -14007,6 +14022,21 @@
                               "type": "SMT/Cardinality",
                               "value": "ZeroToOne",
                               "valueType": "xs:string"
+                            },
+                            {
+                              "kind": "TemplateQualifier",
+                              "semanticId": {
+                                "keys": [
+                                  {
+                                    "type": "GlobalReference",
+                                    "value": "https://smartproductionlab.aau.dk/execution/Learnable/1/0"
+                                  }
+                                ],
+                                "type": "ExternalReference"
+                              },
+                              "type": "Learnable",
+                              "value": "true",
+                              "valueType": "xs:boolean"
                             }
                           ],
                           "semanticId": {

@@ -1552,6 +1552,41 @@ from the Order AAS when it starts the order and writes accordingly; the InfluxDB
 configuration. A run without an Order AAS, or an order that declares no Log, is recorded where the executor's
 configuration says. The columns are this section's, the same for every order: an executor reads only where to write.
 
+### 17.11 Learned durations (draft 20; plan D65)
+
+What a resource's actions took, learned from the trace (17.10), is kept beside what was authored, never in its place:
+a submodel `LearnedDurations` (semanticId `…/submodels/LearnedDurations/1/0`, id `<aas>/submodels/LearnedDurations`)
+on each resource AAS, written only by the learner (aaspire-tools `modlearn`), so that publishing the authored model again
+leaves it alone and a designed value stays told apart from a measured one. One `LearnedDuration` per capability, its
+idShort the capability's:
+
+| Element | |
+|---|---|
+| `Duration` | ModelReference to the authored Duration it learns (`…/<capability>/CapabilityRelations/Duration`) |
+| `Residual` | what the quantiles are of: `Duration` (a Value: the duration itself), `Difference` (measured − formula) or `Ratio` (measured / formula) |
+| `FittedTo` | for a Formula: its signature when fitted (below) |
+| `Parameters` | SML of `Parameter`: `Replaces` (ModelReference to the authored element an Argument reads) and `Value` (xs:double) |
+| `Quantiles` | `P50` always; `P05`, `P25`, `P75`, `P95` from 20 runs on |
+| `Mean`, `StdDev` | of the Residual's kind |
+| `Count`, `WindowStart`, `WindowEnd`, `FittedAt`, `Query` | how many runs, of when, fitted when, read from where |
+
+**What is measured.** A run's duration is its node's service time: from the end of its last wait (a Pre awaited,
+`cond-wait`; a turn, `ready-wait`) or else its start, to the node's end; its features the call's `inputs` and
+`subjects` (17.10).
+
+**What may be learned.** A Value is learned whole. Of a Formula only the elements its Arguments read that carry the
+qualifier `Learnable` (semanticId `…/execution/Learnable/1/0`, xs:boolean `true`), and of those only the ones the runs
+determine (a move's runs give `t = b1·d + b0`: Speed from the slope, then with Acceleration as authored the
+CallOverhead from the intercept). The Formula's structure is never learned: a change of it is the author's.
+
+**A Formula's signature.** Its Text, then per Argument in order `<first's key values joined by /> -> <second's key values
+joined by />`, one per line. Learned Parameters hold while the authored Formula has the signature `FittedTo` names.
+
+**Reading it.** Where `Count` reaches the reader's threshold: a Value is the `P50`; a Formula is evaluated with every
+Argument whose element a Parameter `Replaces` (equal ModelReferences) given that Value, the Residual's `P50` added
+(Difference) or multiplied (Ratio), while the signature holds. Else, and where nothing was learned, the authored
+Duration. A scheduler says which it took (`exec_solve.inputs`).
+
 ## 18. Left open (for later phases)
 
 | Question | What remains | Needed by |

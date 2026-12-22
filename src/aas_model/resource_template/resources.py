@@ -28,6 +28,7 @@ from aas_model.constants import (
     SYSTEM_TYPE, NEST_TYPE, TYPE_AAS,
 )
 from aas_model.submodel_templates import Aimc, AimcMappingConfigurations
+from aas_model.submodel_templates.learned_durations import learnable
 from aas_model.submodel_templates.capability_description import (
     AUXILIARY_CAPABILITIES, OFFERED_CAPABILITIES,
     ModuleCapabilityContainer, ModuleCapabilityDescription, ModuleCapabilityRelations, ModuleCapabilitySet, RealizedBySkill,
@@ -705,6 +706,9 @@ def _move_to_place_call():
 # besides the motion: the PropertySet of its MoveToPosition, which its Duration reads; in the units the vocabulary
 # gives (mm/s, mm/s², s).
 SHUTTLE_MOTION = {"Speed": "500.0", "Acceleration": "2000.0", "CallOverhead": "0.5"}
+# What the learner may fit (D65): the slope of a move's time over its distance gives Speed, its intercept
+# Speed / Acceleration + CallOverhead, so with Acceleration as authored the CallOverhead.
+LEARNABLE_MOTION = ("Speed", "CallOverhead")
 
 
 def _move_property(name: str) -> ModelReference:
@@ -754,7 +758,8 @@ class PlanarShuttle(Shuttle):
                     ),
                     PropertySet={"PropertySet": StatedPropertySet(PropertyContainer={
                         name: StatedProperty(PropertyProperty={"Value": PropertyProperty(
-                            value=value, value_type="xs:double", supplemental_semantic_ids=[f"{LAB}{name}"])})
+                            value=value, value_type="xs:double", supplemental_semantic_ids=[f"{LAB}{name}"],
+                            qualifiers=[learnable()] if name in LEARNABLE_MOTION else [])})
                         for name, value in SHUTTLE_MOTION.items()})},
                     CapabilityRelations=ModuleCapabilityRelations(
                         Subjects=Subjects(value=[SelfSubject(display_name={"en": "This shuttle"}),
