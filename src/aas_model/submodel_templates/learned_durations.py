@@ -1,11 +1,13 @@
-"""What the line has learned of how long its actions take (plan D65; execution-model.md 17.11): a submodel of each
-resource AAS beside its authored CapabilityDescription, written only by the learner (aaspire-tools `modlearn`) from the
-execution trace (17.10), never authored.
+"""What the line has learned of how long its actions take (plan D65; execution-model.md 17.11): the LearnedVariables
+of each resource AAS's Variables, beside its State, Measurements and Log, written only by the learner (aaspire-tools
+`modlearn`) from the execution trace (17.10), never authored. Like the Log, they are derived at run time, from the
+trace, which stays their source: published again, a Variables without them is filled again by the next learning.
 
 Structure::
 
-    LearnedDurations                  (on a resource AAS; id <aas>/submodels/LearnedDurations)
-    └── <capability>                  LearnedDuration, one per capability whose Duration was learned
+    Variables                         (on a resource AAS)
+    └── LearnedVariables              (variables.LearnedVariablesGroup)
+        └── <capability>              LearnedDuration, one per capability whose Duration was learned
         ├── Duration                  the authored Duration it learns (ModelReference to …/CapabilityRelations/Duration)
         ├── Residual                  what the quantiles are of: Duration (a Value: the duration itself), or, for a
         │                             Formula, its Difference (measured - formula) or Ratio (measured / formula)
@@ -26,13 +28,12 @@ qualifier on the element its Argument reads.
 
 from __future__ import annotations
 
-from typing import ClassVar, Dict, List, Optional, TypeAlias
+from typing import ClassVar, List, Optional, TypeAlias
 
-from aas_pydantic import Property, Qualifier, ReferenceElement, Submodel, SubmodelElementCollection, SubmodelElementList
+from aas_pydantic import Property, Qualifier, ReferenceElement, SubmodelElementCollection, SubmodelElementList
 
 from aas_model.constants import BASE_URL
 
-SM_LEARNED_DURATIONS = f"{BASE_URL}/submodels/LearnedDurations/1/0"
 LEARNED = f"{BASE_URL}/learned"          # the elements' semantic ids: f"{LEARNED}/<Name>/1/0"
 LEARNABLE = f"{BASE_URL}/execution/Learnable/1/0"
 RESIDUALS = ("Duration", "Difference", "Ratio")
@@ -236,10 +237,3 @@ class LearnedDuration(SubmodelElementCollection):
     Query: Optional[LearnedQuery] = None
 
 LearnedDuration_t: TypeAlias = LearnedDuration  # a field may share the class's id_short
-
-
-class LearnedDurations(Submodel):
-    """What the line has learned of its actions' durations on this resource: one LearnedDuration per capability."""
-    id_short: str = "LearnedDurations"
-    semantic_id: str = SM_LEARNED_DURATIONS
-    LearnedDuration: Dict[str, LearnedDuration_t] = {}

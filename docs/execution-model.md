@@ -1555,10 +1555,11 @@ configuration says. The columns are this section's, the same for every order: an
 ### 17.11 Learned durations (draft 20; plan D65)
 
 What a resource's actions took, learned from the trace (17.10), is kept beside what was authored, never in its place:
-a submodel `LearnedDurations` (semanticId `…/submodels/LearnedDurations/1/0`, id `<aas>/submodels/LearnedDurations`)
-on each resource AAS, written only by the learner (aaspire-tools `modlearn`), so that publishing the authored model again
-leaves it alone and a designed value stays told apart from a measured one. One `LearnedDuration` per capability, its
-idShort the capability's:
+the SMC `LearnedVariables` (semanticId `…/variables/LearnedVariables/1/0`) of each resource AAS's `Variables`, beside
+its State, Measurements and Log, written only by the learner (aaspire-tools `modlearn`, element by element, never the
+whole submodel), so that a designed value stays told apart from a measured one. Like the Log it is derived at run time;
+the trace stays its source, and a Variables published again without it is filled again at the next learning. One
+`LearnedDuration` (semanticId `…/learned/LearnedDuration/1/0`) per capability, its idShort the capability's:
 
 | Element | |
 |---|---|

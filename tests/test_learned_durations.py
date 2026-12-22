@@ -1,4 +1,4 @@
-"""What the line learns of its durations (plan D65; execution-model.md 17.11): the LearnedDurations submodel, the
+"""What the line learns of its durations (plan D65; execution-model.md 17.11): the LearnedVariables of Variables, the
 Learnable qualifier, a Formula's signature."""
 
 import json
@@ -9,6 +9,7 @@ from basyx.aas.adapter.json import AASToJsonEncoder, json_serialization
 from aas_model import build_from_model
 from aas_model.resource_instances import planar_shuttle_1
 from aas_model.submodel_templates import learned_durations as l
+from aas_model.submodel_templates.variables import VAR_LEARNED, LearnedVariablesGroup, Variables
 
 
 def _json(obj):
@@ -32,16 +33,18 @@ def _move(document):
 def test_a_learned_duration_names_what_it_learns_and_holds_its_quantiles_and_parameters():
     ref = ModelReference(key=(Key(type_="Submodel", value="urn:x/submodels/CapabilityDescription"),
                               Key(type_="SubmodelElementCollection", value="MoveToPosition")))
-    sm = _json(convert_model_to_submodel(l.LearnedDurations(id="urn:x/submodels/LearnedDurations", LearnedDuration={
+    sm = _json(convert_model_to_submodel(Variables(id="urn:x/submodels/Variables", id_short="Variables", LearnedVariables=LearnedVariablesGroup(value={
         "MoveToPosition": l.LearnedDuration(
             Duration=l.LearnedFor(value=ref), Residual=l.LearnedResidual(value="Difference"),
             FittedTo=l.LearnedFittedTo(value="sig"),
             Parameters=l.LearnedParameters(value=[l.LearnedParameter(Replaces=l.ParameterReplaces(value=ref),
                                                                      Value=l.ParameterValue(value="480.0"))]),
             Quantiles=l.LearnedQuantiles(P50=l.LearnedP50(value="0.1"), P95=l.LearnedP95(value="0.9")),
-            Count=l.LearnedCount(value="40"), Mean=l.LearnedMean(value="0.2"))})))
-    assert sm["semanticId"]["keys"][0]["value"] == l.SM_LEARNED_DURATIONS
-    learned = _children(_children(sm)["MoveToPosition"])
+            Count=l.LearnedCount(value="40"), Mean=l.LearnedMean(value="0.2"))}))))
+    group = _children(sm)["LearnedVariables"]
+    assert group["semanticId"]["keys"][0]["value"] == VAR_LEARNED
+    learned = _children(_children(group)["MoveToPosition"])
+    assert _children(group)["MoveToPosition"]["semanticId"]["keys"][0]["value"] == l._sid("LearnedDuration")
     assert set(learned) >= {"Duration", "Residual", "FittedTo", "Parameters", "Quantiles", "Count", "Mean"}
     assert learned["Duration"]["value"]["keys"][-1]["value"] == "MoveToPosition"
     parameter = _children(learned["Parameters"]["value"][0])
