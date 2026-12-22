@@ -306,6 +306,256 @@
                   "valueTypeListElement": "xs:string"
                 },
                 {
+                  "idShort": "Recovery",
+                  "modelType": "SubmodelElementCollection",
+                  "semanticId": {
+                    "type": "ExternalReference",
+                    "keys": [
+                      {
+                        "type": "GlobalReference",
+                        "value": "https://smartproductionlab.aau.dk/deviation/Recovery/1/0"
+                      }
+                    ]
+                  },
+                  "qualifiers": [
+                    {
+                      "value": "ZeroToOne",
+                      "kind": "TemplateQualifier",
+                      "valueType": "xs:string",
+                      "type": "SMT/Cardinality"
+                    }
+                  ],
+                  "value": [
+                    {
+                      "idShort": "Process",
+                      "description": [
+                        {
+                          "language": "en",
+                          "text": "The Process AAS planned for it; none where nothing was left to put right."
+                        }
+                      ],
+                      "modelType": "ReferenceElement",
+                      "semanticId": {
+                        "type": "ExternalReference",
+                        "keys": [
+                          {
+                            "type": "GlobalReference",
+                            "value": "https://smartproductionlab.aau.dk/deviation/RecoveryProcess/1/0"
+                          }
+                        ]
+                      },
+                      "qualifiers": [
+                        {
+                          "value": "ZeroToOne",
+                          "kind": "TemplateQualifier",
+                          "valueType": "xs:string",
+                          "type": "SMT/Cardinality"
+                        }
+                      ]
+                    },
+                    {
+                      "idShort": "InPlace",
+                      "description": [
+                        {
+                          "language": "en",
+                          "text": "Whether the unit is removed where the carrier stands, not at the service point."
+                        }
+                      ],
+                      "modelType": "Property",
+                      "semanticId": {
+                        "type": "ExternalReference",
+                        "keys": [
+                          {
+                            "type": "GlobalReference",
+                            "value": "https://smartproductionlab.aau.dk/deviation/RecoveryInPlace/1/0"
+                          }
+                        ]
+                      },
+                      "qualifiers": [
+                        {
+                          "value": "ZeroToOne",
+                          "kind": "TemplateQualifier",
+                          "valueType": "xs:string",
+                          "type": "SMT/Cardinality"
+                        }
+                      ],
+                      "value": "false",
+                      "valueType": "xs:boolean"
+                    },
+                    {
+                      "idShort": "Steps",
+                      "description": [
+                        {
+                          "language": "en",
+                          "text": "What the plan does, in order, as the person who approved it saw it: <resource>: <capability>."
+                        }
+                      ],
+                      "modelType": "SubmodelElementList",
+                      "semanticId": {
+                        "type": "ExternalReference",
+                        "keys": [
+                          {
+                            "type": "GlobalReference",
+                            "value": "https://smartproductionlab.aau.dk/deviation/RecoverySteps/1/0"
+                          }
+                        ]
+                      },
+                      "qualifiers": [
+                        {
+                          "value": "ZeroToOne",
+                          "kind": "TemplateQualifier",
+                          "valueType": "xs:string",
+                          "type": "SMT/Cardinality"
+                        }
+                      ],
+                      "orderRelevant": true,
+                      "typeValueListElement": "Property",
+                      "valueTypeListElement": "xs:string"
+                    },
+                    {
+                      "idShort": "PlannedAt",
+                      "description": [
+                        {
+                          "language": "en",
+                          "text": "When it was planned."
+                        }
+                      ],
+                      "modelType": "Property",
+                      "semanticId": {
+                        "type": "ExternalReference",
+                        "keys": [
+                          {
+                            "type": "GlobalReference",
+                            "value": "https://smartproductionlab.aau.dk/deviation/RecoveryPlannedAt/1/0"
+                          }
+                        ]
+                      },
+                      "qualifiers": [
+                        {
+                          "value": "ZeroToOne",
+                          "kind": "TemplateQualifier",
+                          "valueType": "xs:string",
+                          "type": "SMT/Cardinality"
+                        }
+                      ],
+                      "valueType": "xs:dateTime"
+                    },
+                    {
+                      "idShort": "ApprovedAt",
+                      "description": [
+                        {
+                          "language": "en",
+                          "text": "When a person approved it."
+                        }
+                      ],
+                      "modelType": "Property",
+                      "semanticId": {
+                        "type": "ExternalReference",
+                        "keys": [
+                          {
+                            "type": "GlobalReference",
+                            "value": "https://smartproductionlab.aau.dk/deviation/RecoveryApprovedAt/1/0"
+                          }
+                        ]
+                      },
+                      "qualifiers": [
+                        {
+                          "value": "ZeroToOne",
+                          "kind": "TemplateQualifier",
+                          "valueType": "xs:string",
+                          "type": "SMT/Cardinality"
+                        }
+                      ],
+                      "valueType": "xs:dateTime"
+                    },
+                    {
+                      "idShort": "StartedAt",
+                      "description": [
+                        {
+                          "language": "en",
+                          "text": "When the executor was given it."
+                        }
+                      ],
+                      "modelType": "Property",
+                      "semanticId": {
+                        "type": "ExternalReference",
+                        "keys": [
+                          {
+                            "type": "GlobalReference",
+                            "value": "https://smartproductionlab.aau.dk/deviation/RecoveryStartedAt/1/0"
+                          }
+                        ]
+                      },
+                      "qualifiers": [
+                        {
+                          "value": "ZeroToOne",
+                          "kind": "TemplateQualifier",
+                          "valueType": "xs:string",
+                          "type": "SMT/Cardinality"
+                        }
+                      ],
+                      "valueType": "xs:dateTime"
+                    },
+                    {
+                      "idShort": "EndedAt",
+                      "description": [
+                        {
+                          "language": "en",
+                          "text": "When it ended."
+                        }
+                      ],
+                      "modelType": "Property",
+                      "semanticId": {
+                        "type": "ExternalReference",
+                        "keys": [
+                          {
+                            "type": "GlobalReference",
+                            "value": "https://smartproductionlab.aau.dk/deviation/RecoveryEndedAt/1/0"
+                          }
+                        ]
+                      },
+                      "qualifiers": [
+                        {
+                          "value": "ZeroToOne",
+                          "kind": "TemplateQualifier",
+                          "valueType": "xs:string",
+                          "type": "SMT/Cardinality"
+                        }
+                      ],
+                      "valueType": "xs:dateTime"
+                    },
+                    {
+                      "idShort": "Result",
+                      "description": [
+                        {
+                          "language": "en",
+                          "text": "How it stands: Planned, Declined, Running, Succeeded or Failed."
+                        }
+                      ],
+                      "modelType": "Property",
+                      "semanticId": {
+                        "type": "ExternalReference",
+                        "keys": [
+                          {
+                            "type": "GlobalReference",
+                            "value": "https://smartproductionlab.aau.dk/deviation/RecoveryResult/1/0"
+                          }
+                        ]
+                      },
+                      "qualifiers": [
+                        {
+                          "value": "ZeroToOne",
+                          "kind": "TemplateQualifier",
+                          "valueType": "xs:string",
+                          "type": "SMT/Cardinality"
+                        }
+                      ],
+                      "value": "Planned",
+                      "valueType": "xs:string"
+                    }
+                  ]
+                },
+                {
                   "idShort": "Cause",
                   "modelType": "SubmodelElementCollection",
                   "semanticId": {

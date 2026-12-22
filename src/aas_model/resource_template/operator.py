@@ -35,7 +35,7 @@ from aas_model.resource_template.references import (
     HTTP_INTERFACE, action_member_ref, affordance_ref, capability_ref, operation_variable_ref, series_segment_ref,
     skill_ref, state_variable_ref, subject_ref,
 )
-from aas_model.resource_template.operational import call_log
+from aas_model.resource_template.operational import call_log, in_maintenance
 from aas_model.resource_template.resources import Resource, occupied_by
 from aas_model.submodel_templates import (
     Aimc, AimcMappingConfiguration, AimcMappingConfigurations, DmpActionInput, DmpActionOutput, DmpProperties,
@@ -52,8 +52,8 @@ from aas_model.submodel_templates.capability_description import (
 from aas_model.submodel_templates.control_component_instance import OptionalVariable, ParameterVariable, SkillOperation
 from aas_model.submodel_templates.execution import (
     CarrierSubject, ConditionSet, EffectSet, EndTerms, ExecutionDuration, ExecutionSubject, OccupantSubject, OneOfEffects,
-    Outcome, OutcomeCondition, PreTerms, SelfSubject, Subjects, TermValue, UnitSubject, condition, effect, individual,
-    type_reference,
+    Or, Outcome, OutcomeCondition, PreTerms, SelfSubject, ServicePointSubject, Subjects, TermValue, UnitSubject, condition,
+    effect, individual, type_reference,
 )
 from aas_model.submodel_templates.knowledge import StateVariable, StateVariableInitial
 from aas_model.submodel_templates.skills import (
@@ -120,21 +120,32 @@ def releasing() -> ModuleCapabilityContainer:
         2.0, {"Uuid": at(1)}, MODULE_CONTROL)
 
 
-def _in_maintenance(resource, text: str):
-    """A person reaches in only where production does not: the resource is in Maintenance (D66)."""
-    return condition(f"{LAB}UnitMode", resource, "eq", individual(f"{LAB}MaintenanceMode"), description=text)
+def at_rest(resource, what: str) -> Or:
+    """``resource`` does not move and will not on its own: Stopped or Aborted."""
+    return Or(description=f"{what} at rest", term={
+        f"Term_{i:02d}": condition(f"{LAB}PackMLState", resource, "eq", individual(f"{LAB}PackML{s}"), description=f"{what} {s}")
+        for i, s in enumerate(("Stopped", "Aborted"))})
 
 
-def remove_unit() -> ModuleCapabilityContainer:
-    """RemoveUnit: a unit a carrier kept after a failure is taken off it by hand and out of the line, rejected. Pre: it is
-    on the carrier, and the carrier in Maintenance. End: nobody on the line holds it, the carrier one fewer."""
-    at = lambda i: _at("RemoveUnit", i)                                                              # noqa: E731
+def remove_unit(in_place: bool = False) -> ModuleCapabilityContainer:
+    """RemoveUnit: a unit a carrier kept after a failure is taken off it by hand and out of the line, rejected. A person
+    reaches in only where production does not and nothing moves: the carrier is in Maintenance (D66), at rest (Stopped or
+    Aborted) and at the line's service point. Where it cannot get there, ``in_place`` (RemoveUnitInPlace, the same skill): where it stands, the table then at rest, Stopped
+    or Aborted. End: nobody on the line holds the unit, the carrier one fewer."""
+    name = "RemoveUnitInPlace" if in_place else "RemoveUnit"
+    at = lambda i: _at(name, i)                                                                      # noqa: E731
+    if in_place:
+        where = ExecutionSubject(display_name={"en": "The table it is on"}, value=type_reference("PlanarTable"))
+        reach = at_rest(at(4), "Table")
+    else:
+        where = ServicePointSubject(display_name={"en": "Service point"})
+        reach = condition(f"{LAB}Location", at(3), "eq", at(4), description="Carrier at the service point")
     return _capability(
-        "RemoveUnit", "RemoveUnit", "RemoveUnit",
+        name, "RemoveUnit", "RemoveUnit",
         [SelfSubject(display_name={"en": "This operator"}), UnitSubject(display_name={"en": "Unit removed"}),
-         OccupantSubject(display_name={"en": "Task served"}), CarrierSubject(display_name={"en": "Carrier it is on"})],
+         OccupantSubject(display_name={"en": "Task served"}), CarrierSubject(display_name={"en": "Carrier it is on"}), where],
         [condition(f"{LAB}HeldBy", at(1), "eq", at(3), description="Unit on the carrier"),
-         _in_maintenance(at(3), "Carrier in Maintenance")],
+         in_maintenance(at(3), "Carrier in Maintenance"), at_rest(at(3), "Carrier"), reach],
         [effect(f"{LAB}HeldBy", at(1), "clear", description="Unit off the line"),
          effect(f"{LAB}Occupancy", at(3), "decrease", TermValue(value="1", value_type="xs:double"),
                 description="One fewer on the carrier"),
@@ -151,7 +162,7 @@ def clear_fault() -> ModuleCapabilityContainer:
         [SelfSubject(display_name={"en": "This operator"}), OccupantSubject(display_name={"en": "Task served"}),
          ExecutionSubject(display_name={"en": "Resource cleared"}, value=type_reference("Resource"))],
         [condition(f"{LAB}PackMLState", at(2), "eq", individual(f"{LAB}PackMLAborted"), description="Aborted"),
-         _in_maintenance(at(2), "Resource in Maintenance")],
+         in_maintenance(at(2), "Resource in Maintenance")],
         [effect(f"{LAB}PackMLState", at(2), "assign", individual(f"{LAB}PackMLStopped"), description="Stopped")],
         300.0, {"Uuid": at(1), "Resource": at(2)})
 
@@ -180,11 +191,14 @@ OFFERED = {"RemoveUnit": remove_unit, "ClearFault": clear_fault, "InspectUnit": 
 
 
 def capabilities(qualified_for: tuple = tuple(OFFERED)) -> ModuleCapabilityDescription:
-    """What an operator offers: accepting and leaving a task, and what they are qualified for (names of ``OFFERED``)."""
+    """What an operator offers: accepting and leaving a task, and what they are qualified for (names of ``OFFERED``; who
+    removes a unit at the service point does so in place too)."""
     sets = {MODULE_CONTROL: ModuleCapabilitySet(id_short=MODULE_CONTROL, CapabilityContainer={
         "Occupying": occupying(), "Releasing": releasing()})}
     if qualified_for:
-        sets[OFFERED_CAPABILITIES] = ModuleCapabilitySet(CapabilityContainer={n: OFFERED[n]() for n in qualified_for})
+        sets[OFFERED_CAPABILITIES] = ModuleCapabilitySet(CapabilityContainer={
+            **{n: OFFERED[n]() for n in qualified_for},
+            **({"RemoveUnitInPlace": remove_unit(in_place=True)} if "RemoveUnit" in qualified_for else {})})
     return ModuleCapabilityDescription(id_short="CapabilityDescription", CapabilitySet=sets)
 
 

@@ -62,8 +62,9 @@ def _references(element):
 def test_every_operational_device_has_module_control_realized_by_its_packml_skills(name):
     resource = FACTORIES[name]()
     containers = resource.capability_description.CapabilitySet[MODULE_CONTROL].CapabilityContainer
-    commands = {"Clearing", "Resetting", "Starting", "ToMaintenance", "ToProduction"} if "Shuttle" in name else set()
-    assert set(containers) == {"Occupying", "Releasing"} | commands       # a planar shuttle's commands too (D64)
+    commands = {"Clearing", "Resetting", "Starting", "Stopping", "ToMaintenance", "ToProduction"} if "Shuttle" in name else set()
+    maintained = {"OccupyingInMaintenance"} if commands else set()        # what a recovery claims it with (D66 (5))
+    assert set(containers) == {"Occupying", "Releasing"} | commands | maintained      # a planar shuttle's commands too (D64)
     for command in commands:
         (realized,) = containers[command].CapabilityRelations.CapabilityRealizedBy.values()
         assert realized.second.key[-1].value in resource.skills.Skill
@@ -174,7 +175,8 @@ def test_a_shuttle_move_takes_the_shuttle_to_a_place_the_call_names():
     relations = container.CapabilityRelations
     shuttle, place, task = relations.Subjects.value
     assert [s.display_name["en"] for s in (shuttle, place, task)] == ["This shuttle", "Target place", "Task served"]
-    (pre,) = relations.ConditionSet.Pre.term.values()
+    pre, mode = relations.ConditionSet.Pre.term.values()
+    assert mode.Term_00.supplemental_semantic_ids == [f"{LAB}UnitMode"]    # to a station in Production only (D66 (5))
     assert (operator_name(pre), pre.Term_00.supplemental_semantic_ids) == ("eq", [f"{LAB}OccupiedBy"])
     assert [k.value for k in pre.Term_00.Subject.value.key[-2:]] == ["Subjects", "0"]
     assert [k.value for k in pre.Term_01.value.key[-2:]] == ["Subjects", "2"]

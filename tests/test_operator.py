@@ -16,7 +16,7 @@ def _offered(resource) -> dict:
 
 
 def test_an_operator_offers_what_they_are_qualified_for():
-    assert set(_offered(operator_1())) == set(OFFERED)
+    assert set(_offered(operator_1())) == {*OFFERED, "RemoveUnitInPlace"}
     one = operator("Operator9", ("InspectUnit",))
     assert set(_offered(one)) == {"InspectUnit"}
     assert set(one.skills.Skill) == {"Occupy", "Release", "InspectUnit"}

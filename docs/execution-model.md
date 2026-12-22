@@ -1608,6 +1608,23 @@ released. It is kept in two places, for two readers:
 The executor that ran the task writes the facts and, in its journal, what the record is made of; the order manager alone
 writes the submodel, from both. A task halted by a Stop or an Abort did not fail and raises none.
 
+**Recovery** (plan D66 (5)). A deviation is put right by a task of its own (a task AAS, as the readiness task), whose goal
+is what the deviation left in question back in order: the unit off the line and rejected, if a carrier still holds it; each
+resource it concerns in Execute, in Production. It is planned from the state, with what the resources offer:
+
+- a failed task takes the carrier out by Stopping, then ToMaintenance, which frees its claim; the recovery claims it
+  again (`OccupyingInMaintenance`, the same meaning and skill as Occupying), and a carrier with a unit on it may be Reset in
+  Maintenance, but its ToProduction needs it empty;
+- in Maintenance it goes to the service point only (`MoveToServicePoint`), in Production to stations only;
+- a person removes the unit (`RemoveUnit`) with the carrier in Maintenance, at rest and at the service point; where it
+  cannot get there, in place (`RemoveUnitInPlace`, the same skill), the table then at rest. The planner uses the second
+  only where a person asks for it.
+
+A person approves the plan before anything moves. The executor is told which unit the task is about (its IRI); it neither
+admits nor ends it, and a recovery that fails raises a deviation of its own. The deviation closes once the state shows its
+goal met, not when the task ends; with nothing left to put right, the approval alone closes it. The record has the latest
+recovery: its Process AAS, its steps as approved, when it was planned, approved, started and ended, and its result.
+
 ## 18. Left open (for later phases)
 
 | Question | What remains | Needed by |

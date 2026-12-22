@@ -767,8 +767,8 @@ class PlanarShuttle(Shuttle):
     # A move takes the shuttle to a place: the shuttle is at that place when it ends. Where a unit it carries is
     # follows from custody (the unit is held by the shuttle). The move is made on behalf of the task the shuttle serves
     # (its Call sends that task's IRI, the head of the shuttle's queue), so the shuttle has to serve it: Occupying
-    # comes first. The place is a coordinate of the line (a module's ProcessingPoint); the pose the device is sent to
-    # is that place's, in the table's frame.
+    # comes first. The place is a coordinate of the line (a module's ProcessingPoint); the pose the device is sent to is
+    # that place's, in the table's frame. In Production only: a shuttle in Maintenance goes to no station (D66 (5)).
     capability_description: ModuleCapabilityDescription = OperationalCapabilityDescription(
         id_short="CapabilityDescription",
         CapabilitySet={
@@ -783,15 +783,19 @@ class PlanarShuttle(Shuttle):
                             value=value, value_type="xs:double", supplemental_semantic_ids=[f"{LAB}{name}"],
                             qualifiers=[learnable()] if name in LEARNABLE_MOTION else [])})
                         for name, value in SHUTTLE_MOTION.items()})},
-                    CapabilityRelations=_move("MoveToPosition", PlaceSubject(display_name={"en": "Target place"})),
+                    CapabilityRelations=_move("MoveToPosition", PlaceSubject(display_name={"en": "Target place"}), (
+                        condition(f"{LAB}UnitMode", subject_ref(AUXILIARY_CAPABILITIES, "MoveToPosition", 0), "eq",
+                                  individual(f"{LAB}ProductionMode"), description="In Production"),)),
                 ),
                 # The same skill, to the line's service point (D66 (4)): in Maintenance only, so no production plan sends
-                # a shuttle there; how fast it moves is MoveToPosition's.
+                # a shuttle there, and running: it was stopped or aborted when it failed. How fast it moves is MoveToPosition's.
                 "MoveToServicePoint": ModuleCapabilityContainer(
                     Capability=Capability(supplemental_semantic_ids=[f"{LAB}Transporting"]),
                     CapabilityRelations=_move("MoveToServicePoint", ServicePointSubject(display_name={"en": "Service point"}), (
                         condition(f"{LAB}UnitMode", subject_ref(AUXILIARY_CAPABILITIES, "MoveToServicePoint", 0), "eq",
-                                  individual(f"{LAB}MaintenanceMode"), description="In Maintenance"),)),
+                                  individual(f"{LAB}MaintenanceMode"), description="In Maintenance"),
+                        condition(f"{LAB}PackMLState", subject_ref(AUXILIARY_CAPABILITIES, "MoveToServicePoint", 0), "eq",
+                                  individual(f"{LAB}PackMLExecute"), description="Running"))),
                 ),
             }),
         },

@@ -13,7 +13,9 @@ from aas_pydantic import AAS, Key, ModelReference
 
 from aas_model.constants import LAB, TASK_ASSET_TYPE
 from aas_model.submodel_templates.batch import Goal, GoalCondition
-from aas_model.submodel_templates.execution import ExecutionSubject, Subjects, condition, individual
+from aas_model.submodel_templates.execution import (
+    ExecutionSubject, Subjects, TermValue, UnitSubject, condition, individual,
+)
 
 
 class Task(AAS):
@@ -54,4 +56,40 @@ def readiness_task(task_id: str, id_short: str, resources: Iterable[str]) -> Tas
     )
 
 
-__all__ = ["READY_STATE", "Task", "readiness_task"]
+def recovery_task(task_id: str, id_short: str, resources: Iterable[str], unit_on: Optional[str] = None) -> Task:
+    """The task that puts right what a deviation leaves in question (D66 (5)). The goal, for each of ``resources`` (AAS
+    ids): running, in Production. ``unit_on``: the carrier the failed unit is still on: the unit, the goal's subject 0 (the
+    executor is told which one), rejected and off the line, the carrier empty."""
+    resources = list(dict.fromkeys([*([unit_on] if unit_on else []), *resources]))
+    goal = Key(type_="Submodel", value=f"{task_id}/submodels/Goal")
+    first = 1 if unit_on else 0
+
+    def subject(i: int) -> ModelReference:
+        return ModelReference(key=(goal, Key(type_="SubmodelElementList", value="Subjects"),
+                                   Key(type_="ReferenceElement", value=str(i))))
+    name = lambda r: r.rsplit("/", 1)[-1]                                                            # noqa: E731
+    terms = []
+    if unit_on:
+        terms += [condition(f"{LAB}Rejected", subject(0), "eq", TermValue(value="true", value_type="xs:boolean"),
+                            description="Unit rejected"),
+                  condition(f"{LAB}Occupancy", subject(1), "eq", TermValue(value="0", value_type="xs:double"),
+                            description=f"{name(unit_on)} empty")]
+    for i, r in enumerate(resources, first):
+        terms += [condition(f"{LAB}PackMLState", subject(i), "eq", individual(READY_STATE), description=f"{name(r)} running"),
+                  condition(f"{LAB}UnitMode", subject(i), "eq", individual(f"{LAB}ProductionMode"),
+                            description=f"{name(r)} in Production")]
+    return Task(
+        id_short=id_short, id=task_id, display_name={"en": "Recover from a deviation"},
+        goal=Goal(
+            description="What the deviation concerns back in order: the unit off the line, the resources in production.",
+            Subjects=Subjects(value=[
+                *([UnitSubject(display_name={"en": "The failed unit"})] if unit_on else []),
+                *(ExecutionSubject(display_name={"en": name(r)},
+                                   value=ModelReference(key=(Key(type_="AssetAdministrationShell", value=r),)))
+                  for r in resources)]),
+            Condition=GoalCondition(term={f"Term_{i:02d}": t for i, t in enumerate(terms)}),
+        ),
+    )
+
+
+__all__ = ["READY_STATE", "Task", "readiness_task", "recovery_task"]

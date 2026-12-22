@@ -53,6 +53,8 @@ def test_a_shuttle_goes_there_in_maintenance_only_by_the_skill_it_moves_with():
     assert move.Subjects.value[1].value.key[0].value == f"{LAB}ProcessingPoint"
     assert "MaintenanceMode" in service.ConditionSet.Pre.model_dump_json()
     assert "MaintenanceMode" not in move.ConditionSet.Pre.model_dump_json()
+    assert "ProductionMode" in move.ConditionSet.Pre.model_dump_json()
+    assert "PackMLExecute" in service.ConditionSet.Pre.model_dump_json()        # the device moves in Execute only
     assert set(service.CapabilityRealizedBy) == set(move.CapabilityRealizedBy) == {"RealizedBy_MoveToPosition"}
 
 
