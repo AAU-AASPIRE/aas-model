@@ -12,8 +12,8 @@ from aas_pydantic.submodel_templates.time_series import Name
 from aas_model.constants import BASE_URL, LAB
 from aas_model.resource_template.planar_controller import method, planar_contract, variable
 from aas_model.resource_template.references import (
-    OPCUA_INTERFACE, action_member_ref, affordance_ref, capability_ref, coordinate_ref, operation_variable_ref,
-    series_segment_ref, skill_ref, state_variable_ref,
+    OPCUA_INTERFACE, OPCUA_STATE_INTERVAL_S, action_member_ref, affordance_ref, capability_ref, coordinate_ref,
+    operation_variable_ref, series_segment_ref, skill_ref, state_variable_ref,
 )
 from aas_model.submodel_templates.hierarchical_structures import ResourceHierarchicalStructures
 from aas_model.resource_template.resources import PlanarShuttle
@@ -154,7 +154,8 @@ end
             # frame is the line's), where the shuttle's Location is derived from it.
             AimcMappingConfiguration(
                 id_short="Location", DefaultPollingInterval="0.0",
-                Sources=[SourcesItem(SourceId=axis, Source=affordance_ref(OPCUA_INTERFACE, "properties", f"Xbot_{axis}"))
+                Sources=[SourcesItem(SourceId=axis, Source=affordance_ref(OPCUA_INTERFACE, "properties", f"Xbot_{axis}"),
+                                     PollingInterval=OPCUA_STATE_INTERVAL_S)
                          for axis in ("X", "Y", "Rz")],
                 Sinks=[SinksItem(SinkId="Live", Sink=series_segment_ref("Measurements", "Location")),
                        SinksItem(SinkId="X", Sink=state_variable_ref("X")),

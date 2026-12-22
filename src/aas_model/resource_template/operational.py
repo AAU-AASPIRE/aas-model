@@ -76,7 +76,7 @@ from aas_model.submodel_templates.time_series import (
     TimeSeriesRecord, TimeSeriesSegments,
 )
 from aas_model.resource_template.references import (
-    MQTT_INTERFACE, OPCUA_INTERFACE, action_member_ref, affordance_ref, capability_ref,
+    MQTT_INTERFACE, OPCUA_INTERFACE, OPCUA_STATE_INTERVAL_S, action_member_ref, affordance_ref, capability_ref,
     operation_ref, operation_variable_ref, series_segment_ref, skill_ref, state_variable_ref, subject_ref,
 )
 from aas_model.json_schema_aid import datapoint_from_schema, load_schema
@@ -689,7 +689,8 @@ class OperationalOpcuaMappings(Aimc):
     MappingConfigurations: AimcMappingConfigurations = AimcMappingConfigurations(value=[
         AimcMappingConfiguration(
             id_short="StationState", DefaultPollingInterval="0.0",
-            Sources=[SourcesItem(SourceId=name, Source=affordance_ref(OPCUA_INTERFACE, "properties", name))
+            Sources=[SourcesItem(SourceId=name, Source=affordance_ref(OPCUA_INTERFACE, "properties", name),
+                                 PollingInterval=OPCUA_STATE_INTERVAL_S)
                      for name in ("State", "ProcessQueue")],
             Sinks=_STATE_SINKS,
             Transformation=_STATE_TRANSFORMATION.format(queue="sources.ProcessQueue", state="sources.State", mode="sources.UnitMode"),

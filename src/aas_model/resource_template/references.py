@@ -18,6 +18,11 @@ MQTT_INTERFACE = "interface_mqtt"
 OPCUA_INTERFACE = "interface_opcua"
 HTTP_INTERFACE = "interface_http"
 
+# How often a state variable observed over OPC UA is sampled and published, in seconds: a Source's PollingInterval.
+# Without one the DMP subscribes with a publishing interval of 1 s, and the behaviour tree, which waits for an observed
+# effect (a claim, a move), waits for that. The mapping's DefaultPollingInterval does not reach an observed source.
+OPCUA_STATE_INTERVAL_S = "0.1"
+
 
 def _collections(*names: str) -> tuple[Key, ...]:
     return tuple(Key(type_="SubmodelElementCollection", value=name) for name in names)

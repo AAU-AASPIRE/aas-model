@@ -31,7 +31,8 @@ from aas_model.resource_template.operational import (
     INVOKE_ONLY_SKILLS, LOGGED_SKILLS, MODULE_COMMANDS, PACKML_LUA, CommandedOpcuaSkills, CommandedVariables,
 )
 from aas_model.resource_template.references import (
-    OPCUA_INTERFACE, action_member_ref, affordance_ref, operation_variable_ref, series_segment_ref, state_variable_ref,
+    OPCUA_INTERFACE, OPCUA_STATE_INTERVAL_S, action_member_ref, affordance_ref, operation_variable_ref,
+    series_segment_ref, state_variable_ref,
 )
 from aas_model.submodel_templates import (
     Aimc, AimcMappingConfiguration, AimcMappingConfigurations, DmpActionInput, DmpActionOutput, DmpProperties,
@@ -151,7 +152,8 @@ def mappings(extra: list[AimcMappingConfiguration] = ()) -> Aimc:
     return Aimc(id_short="AssetInterfacesMappingConfiguration", MappingConfigurations=AimcMappingConfigurations(value=[
         AimcMappingConfiguration(
             id_short="StationState", DefaultPollingInterval="0.0",
-            Sources=[SourcesItem(SourceId=name, Source=affordance_ref(OPCUA_INTERFACE, "properties", name))
+            Sources=[SourcesItem(SourceId=name, Source=affordance_ref(OPCUA_INTERFACE, "properties", name),
+                                 PollingInterval=OPCUA_STATE_INTERVAL_S)
                      for name in ("State", "OccupiedBy", "UnitMode")],
             Sinks=[SinksItem(SinkId="Live", Sink=series_segment_ref("State", "Station")),
                    *[SinksItem(SinkId=name, Sink=state_variable_ref(name))
