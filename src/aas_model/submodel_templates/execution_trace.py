@@ -70,7 +70,7 @@ SERIES: Dict[str, tuple] = {
                 "query": ("xs:string", "The query as evaluated"),
                 "evidence": ("xs:string", "On false: what the store held of its subjects (JSON)"),
                 "error": ("xs:string", "The store could not answer")}),
-    "Solves": ("exec_solve", "Scheduler solves", {"trigger": "start; later failure, outcome, drift"},
+    "Solves": ("exec_solve", "Scheduler solves", {"trigger": "start; later ended, failure, outcome, drift, overtaken"},
                {"objective": ("xs:long", "The objective's value"), "makespan_ms": ("xs:long", "The makespan"),
                 "n": ("xs:long", "Units in progress at once"), "units": ("xs:long", "Units scheduled"),
                 "instances": ("xs:long", "Instances of the line"),
