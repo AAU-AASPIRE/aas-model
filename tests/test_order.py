@@ -150,3 +150,35 @@ def test_a_tag_value_may_be_an_iri_but_not_break_a_flux_string():
     assert Tag(id_short="batch", value="https://smartproductionlab.aau.dk/aas/Order0032").value.endswith("Order0032")
     with pytest.raises(ValueError):
         Tag(id_short="batch", value='a" or "b')
+
+
+def test_an_orders_deviations_say_what_failed_and_where_its_evidence_is():
+    """D66: one record per task that failed; an order with none has no Deviations."""
+    from aas_pydantic import Key, ModelReference, Property
+    from aas_model.constants import DEVIATION, LAB, SM_DEVIATIONS
+    from aas_model.submodel_templates import deviations as d
+    order = vial_2ml_order()
+    assert order.deviations is None
+    task, shuttle = "https://example/p/tasks/1", "https://example/aas/Shuttle1"
+    order.deviations = d.Deviations(Records=d.DeviationRecords(value=[d.Deviation(
+        DeviationId=d.DeviationId(value=f"{task}/deviation"), State=d.DeviationState(value="Open"),
+        RaisedAt=d.DeviationRaisedAt(value="2026-12-22T12:00:00+00:00"), Task=d.DeviationTask(value=task),
+        Unit=d.DeviationUnit(value="urn:uuid:1"),
+        Concerns=d.DeviationConcerns(value=[Property(value="urn:uuid:1"), Property(value=shuttle)]),
+        Cause=d.DeviationCause(
+            Node=d.CauseNode(value="07 Filling"), Capability=d.CauseCapability(value="CapabilityDescription/Filling"),
+            Resource=d.CauseResource(value=ModelReference(key=(Key(type_="AssetAdministrationShell", value=shuttle),))),
+            Check=d.CauseCheck(value="Pre"), CallStatus=d.CauseCallStatus(value="PreconditionFailed"),
+            Error=d.CauseError(value="E"), Message=d.CauseMessage(value="m"), Invocation=d.CauseInvocation(value="urn:uuid:2")))]))
+    doc = json.loads(json_serialization.object_store_to_json(build_from_model(order)))
+    sm = next(s for s in doc["submodels"] if s["idShort"] == "Deviations")
+    assert sm["semanticId"]["keys"][0]["value"] == SM_DEVIATIONS
+    (record,) = _by_name(sm["submodelElements"])["Records"]["value"]
+    r = _by_name(record["value"])
+    assert set(r) == {"DeviationId", "State", "RaisedAt", "Task", "Unit", "Concerns", "Cause"}
+    assert r["State"]["supplementalSemanticIds"][0]["keys"][0]["value"] == f"{LAB}DeviationState"
+    assert [e["value"] for e in r["Concerns"]["value"]] == ["urn:uuid:1", shuttle]
+    assert set(_by_name(r["Cause"]["value"])) == {"Node", "Capability", "Resource", "Check", "CallStatus", "Error", "Message",
+                                                  "Invocation"}
+    assert all(e["semanticId"]["keys"][0]["value"].startswith(DEVIATION) for e in _walk(sm["submodelElements"])
+               if "semanticId" in e)

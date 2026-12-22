@@ -1588,6 +1588,23 @@ Argument whose element a Parameter `Replaces` (equal ModelReferences) given that
 (Difference) or multiplied (Ratio), while the signature holds. Else, and where nothing was learned, the authored
 Duration. A scheduler says which it took (`exec_solve.inputs`).
 
+### 17.12 Deviations (plan D66)
+
+A task that fails (17.6) raises a **deviation**, `<task IRI>/deviation`, once, when it fails and before anything is
+released. It is kept in two places, for two readers:
+
+- **As facts in the state** (section 13; vocabulary 0.31), for conditions and goals: it is a `lab:Deviation`, its
+  `lab:DeviationState` is `lab:DeviationOpen`, later `lab:DeviationApproved` (a person approved its recovery) and
+  `lab:DeviationClosed`, and it `lab:Concerns` what is left in question: the unit the task serves, the resource that holds
+  the unit, the resource the failed step ran on, and what the task's release left held.
+- **As a record in the Order AAS**, for people and the batch record: the submodel `Deviations` (semanticId
+  `…/submodels/Deviations/1/0`), one record per deviation with its state, time, task, unit, what it concerns and its
+  **Cause**: the step that failed (node, capability, resource), the condition that did not hold, the call's status, error,
+  message and invocation. The evidence stays in the trace (17.10): the task selects its spans, the node the step.
+
+The executor that ran the task writes the facts and, in its journal, what the record is made of; the order manager alone
+writes the submodel, from both. A task halted by a Stop or an Abort did not fail and raises none.
+
 ## 18. Left open (for later phases)
 
 | Question | What remains | Needed by |

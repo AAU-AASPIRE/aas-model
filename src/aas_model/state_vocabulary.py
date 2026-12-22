@@ -52,5 +52,7 @@ STATE_PROPERTIES: dict[str, tuple[str, str]] = {
         ("OpenTime", "number", "single"),
         ("Spoiled", "boolean", "single"),
         ("Free", "boolean", "single"),
+        ("DeviationState", "reference", "single"),
+        ("Concerns", "reference", "set"),
     )
 }
