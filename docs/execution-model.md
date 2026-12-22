@@ -1578,7 +1578,10 @@ the trace stays its source, and a Variables published again without it is filled
 **What may be learned.** A Value is learned whole. Of a Formula only the elements its Arguments read that carry the
 qualifier `Learnable` (semanticId `…/execution/Learnable/1/0`, xs:boolean `true`), and of those only the ones the runs
 determine (a move's runs give `t = b1·d + b0`: Speed from the slope, then with Acceleration as authored the
-CallOverhead from the intercept). The Formula's structure is never learned: a change of it is the author's.
+CallOverhead from the intercept), each within 25 % (its standard error), else the authored value stands. Resources whose
+Formulas are authored alike (the Text, the Arguments, the constants' values: shuttles of one type) share the Parameters,
+fitted to all their runs; what sets one apart is its own residual, from 20 runs of its own on (before that, the
+residual of all). `Count` is the residual's runs, `Query` says what the Parameters were fitted to. The Formula's structure is never learned: a change of it is the author's.
 
 **A Formula's signature.** Its Text, then per Argument in order `<first's key values joined by /> -> <second's key values
 joined by />`, one per line. Learned Parameters hold while the authored Formula has the signature `FittedTo` names.
