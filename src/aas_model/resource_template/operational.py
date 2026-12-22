@@ -347,7 +347,8 @@ def module_command(skill: str, this: str = "This device", carrier: bool = False,
     (PackML's own condition, which the device enforces; the model mirrors it so a plan never sends one it refuses), and,
     for a ``carrier``'s Reset, empty (the readiness condition of D64 (4): a shuttle comes back into production only
     without a unit on it). ``parent``: the type of the system the device is part of (``PlanarTable``), a run-time subject
-    whose state a Reset or Start needs (``PARENT_STATES``). End: the state or mode it leads to."""
+    whose state a Reset or Start needs (``PARENT_STATES``). End: the state or mode it leads to; ToMaintenance also frees
+    the claim (OccupiedBy), as the device does (D66), and leaves the units on it (Occupancy)."""
     name, meaning, states, (prop, value) = MODULE_COMMANDS[skill]
     at = lambda i: subject_ref(MODULE_CONTROL, name, i)                                             # noqa: E731
     taken = [condition(f"{LAB}PackMLState", at(0), "eq", individual(f"{LAB}PackML{s}"), description=s) for s in states]
@@ -362,6 +363,10 @@ def module_command(skill: str, this: str = "This device", carrier: bool = False,
               for s in PARENT_STATES[skill]]
         pre.append(up[0] if len(up) == 1 else Or(description=f"System in {' or '.join(PARENT_STATES[skill])}",
                                                  term={f"Term_{i:02d}": t for i, t in enumerate(up)}))
+    end = {"Term_00": effect(f"{LAB}{prop}", at(0), "assign", individual(f"{LAB}{value}"),
+                             description=value.removeprefix("PackML"))}
+    if skill == "ToMaintenance":   # the device frees its occupation: the task that held it failed (D66)
+        end["Term_01"] = effect(f"{LAB}OccupiedBy", at(0), "clear", description="Free again")
     return ModuleCapabilityContainer(
         Capability=Capability(supplemental_semantic_ids=[f"{LAB}{meaning}"]),
         CapabilityRelations=ModuleCapabilityRelations(
@@ -369,10 +374,7 @@ def module_command(skill: str, this: str = "This device", carrier: bool = False,
                 first=capability_ref(MODULE_CONTROL, name), second=skill_ref(skill))},
             Subjects=Subjects(value=subjects),
             ConditionSet=ConditionSet(Pre=PreTerms(term={f"Term_{i:02d}": t for i, t in enumerate(pre)})),
-            EffectSet=EffectSet(End=EndTerms(term={
-                "Term_00": effect(f"{LAB}{prop}", at(0), "assign", individual(f"{LAB}{value}"),
-                                  description=value.removeprefix("PackML")),
-            })),
+            EffectSet=EffectSet(End=EndTerms(term=end)),
             Duration=ExecutionDuration(Value=TermValue(value="2.0", value_type="xs:double")),   # nominal, s
             Call=packml_call(skill, {"Uuid": at(1)}, uuid=()),
         ),

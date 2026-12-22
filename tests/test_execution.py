@@ -414,3 +414,12 @@ def test_the_planar_table_offers_its_packml_commands_and_reports_its_state_and_m
     (state,) = [m for m in table.asset_interfaces_mapping_configuration.MappingConfigurations.value
                 if m.id_short == "StationState"]
     assert {sink.SinkId.value for sink in state.Sinks.value} >= {"PackMLState", "UnitMode"}
+
+
+def test_a_shuttle_going_into_maintenance_frees_its_claim_and_keeps_its_units():
+    """D66: ToMaintenance means the claiming task failed: the device frees the occupation, the units stay on it."""
+    containers = FACTORIES["PlanarShuttle1"]().capability_description.CapabilitySet[MODULE_CONTROL].CapabilityContainer
+    ends = lambda name: [(operator_name(t), t.Term_00.supplemental_semantic_ids[0].removeprefix(LAB))   # noqa: E731
+                         for t in containers[name].CapabilityRelations.EffectSet.End.term.values()]
+    assert ends("ToMaintenance") == [("assign", "UnitMode"), ("clear", "OccupiedBy")]
+    assert ends("ToProduction") == [("assign", "UnitMode")]
