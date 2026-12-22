@@ -5,7 +5,7 @@ import math
 import pytest
 
 from aas_model.constants import LAB
-from aas_model.resource_instances import RESOURCE_FACTORIES, aau_filling_line, planar_shuttle_1
+from aas_model.resource_instances import RESOURCE_FACTORIES, aau_filling_line, planar_shuttle_1, planar_table
 from aas_model.resource_instances.modules import filling_module
 from aas_model.resource_template.resources import SERVICE_POINT_TRANSFORMATION
 
@@ -33,6 +33,17 @@ def test_a_shuttle_at_the_service_point_blocks_no_station():
     points = list(_points())
     assert len(points) >= 6
     assert all(max(abs(x - px), abs(y - py)) >= 120.0 for px, py in points)          # a shuttle is 120 mm square
+
+
+def test_the_table_has_the_layout_a_line_is_drawn_on():
+    """The lab's table, 720 by 960 mm; the service point is the centre of one of its slots."""
+    found = planar_table().variables.Measurements.value["Coordinates"].coordinate
+    centres = [(float(c.X.value), float(c.Y.value)) for name, c in found.items() if name.startswith("Flyway_")]
+    assert len(centres) == 12 and "TableBase" in found
+    assert (max(x for x, _ in centres) + 120, max(y for _, y in centres) + 120) == (720, 960)
+    slots = {(x + dx, y + dy) for x, y in centres for dx in (-60, 60) for dy in (-60, 60)}
+    assert (660.0, 420.0) in slots
+    assert "Flyway_0_0" not in type(planar_table()).coordinates()              # an instance's, not the type's
 
 
 def test_a_shuttle_goes_there_in_maintenance_only_by_the_skill_it_moves_with():

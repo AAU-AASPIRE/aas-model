@@ -470,7 +470,8 @@ def test_a_shuttle_holds_its_unit_on_its_mount_above_its_mover_on_its_table():
     """D39: a condition reaches a unit's floor through the shuttle that holds it, so the shuttle's type has a mount; its
     mover follows the reported position, relative to the base of the table that owns it."""
     table = FACTORIES["PlanarTable"]()
-    assert set(table.variables.Measurements.value["Coordinates"].coordinate) == {"TableBase"}
+    points = set(table.variables.Measurements.value["Coordinates"].coordinate)
+    assert {name for name in points if not name.startswith("Flyway_")} == {"TableBase"}
     shuttle = FACTORIES["PlanarShuttle1"]()
     points = shuttle.variables.Measurements.value["Coordinates"].coordinate
     assert set(points) == {"Mover", "Mount"}

@@ -27,5 +27,5 @@ def aau_filling_line() -> ProductionLine:
             ),
         ),
     )
-    # The right edge between unloading and inspection: no station's point, and no module in a person's way.
-    return service_point(line, 660.0, 360.0)
+    # The right edge between unloading and inspection, a slot's centre: no station's point, and no module in a person's way.
+    return service_point(line, 660.0, 420.0)

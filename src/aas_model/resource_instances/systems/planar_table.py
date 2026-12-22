@@ -5,7 +5,7 @@ from aas_pydantic.submodel_templates.hierarchical_structures import EntryNode, N
 from aas_pydantic.submodel_templates.nameplate import ManufacturerName, ManufacturerProductDesignation
 from aas_model.resource_template import ResourceNameplate
 from aas_model.resource_template.planar_controller import planar_contract
-from aas_model.resource_template.resources import PlanarTable
+from aas_model.resource_template.resources import PlanarTable, flyways
 from aas_model.submodel_templates.hierarchical_structures import ResourceHierarchicalStructures
 
 
@@ -41,4 +41,6 @@ def planar_table() -> PlanarTable:
         # reaches the shuttles. Its commands and state as every module's of the controller (D64).
         **planar_contract("PlanarTable", "Planar Motors Table"),
     )
+    # As its PMC reports it (planar-controller's log, 12-22): 3 by 4 flyways, no holes.
+    table.variables.Measurements.value["Coordinates"].coordinate.update(flyways(columns=3, rows=4))
     return table

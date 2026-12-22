@@ -849,6 +849,17 @@ def service_point(line: ProductionLine, x: float, y: float, table: str = TABLE) 
     return line
 
 
+def flyways(columns: int, rows: int, side: float = 240.0) -> Dict[str, RelativeCoordinate]:
+    """The centre of each flyway of a table without holes, relative to its base: the layout the web UI's Configurator draws
+    a line on. As modreg describes a table it reads from its controller (``modreg.planar.table_coordinates``)."""
+    return {f"Flyway_{c}_{r}": RelativeCoordinate(
+        id_short=f"Flyway_{c}_{r}", supplemental_semantic_ids=[f"{LAB}Flyway"],
+        description=f"The centre of the flyway in column {c}, row {r}",
+        RelativeTo=CoordinateRelativeTo(value=coordinate_ref("TableBase")),
+        X=CoordinateX(value=str((c + 0.5) * side)), Y=CoordinateY(value=str((r + 0.5) * side)))
+        for r in range(rows) for c in range(columns)}
+
+
 class PlanarTable(System):
     """A planar table (magnetic levitation): its shuttles, which it owns; a line owns it."""
     asset_type: str = PLANAR_TABLE_TYPE
