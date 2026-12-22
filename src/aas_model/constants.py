@@ -88,6 +88,7 @@ TYPE_AAS = f"{BASE_URL}/aas/types/"
 # What a shuttle is (the asset type of the shuttles begins with it): what a subject that is a carrier stands for.
 SHUTTLE_ASSET_TYPE = f"{COMPONENT_TYPE}/Shuttle"
 NEST_TYPE = f"{RESOURCE_TYPE}/Nest"
+OPERATOR_TYPE = f"{RESOURCE_TYPE}/Operator"
 
 # How long an action takes, in seconds, where no Rate of an End effect says it.
 EXECUTION_DURATION = f"{BASE_URL}/execution/Duration/1/0"

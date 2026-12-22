@@ -10,6 +10,7 @@ from .transport import planar_shuttle_1, planar_shuttle_2, planar_shuttle_3
 
 
 from aas_model.resource_instances.nests import good_nest, input_nest, reject_nest
+from aas_model.resource_instances.operators import operator_1
 
 RESOURCE_FACTORIES = {
     "stopperingStation": stoppering_station,
@@ -27,11 +28,12 @@ RESOURCE_FACTORIES = {
     "inputNest": input_nest,
     "goodNest": good_nest,
     "rejectNest": reject_nest,
+    "Operator1": operator_1,
 }
 
 __all__ = [
     "stoppering_station", "capping_station", "loading_station",
     "unloading_station", "inspection_station", "planar_shuttle_1", "planar_shuttle_2",
     "planar_shuttle_3", "planar_table", "orchestrator", "production_planner",
-    "aau_filling_line", "input_nest", "good_nest", "reject_nest", "RESOURCE_FACTORIES",
+    "aau_filling_line", "input_nest", "good_nest", "reject_nest", "operator_1", "RESOURCE_FACTORIES",
 ]

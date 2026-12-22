@@ -23,6 +23,8 @@ STATE_PROPERTIES: dict[str, tuple[str, str]] = {
         ("OccupiedBy", "reference", "single"),
         ("PackMLState", "reference", "single"),
         ("UnitMode", "reference", "single"),
+        ("Available", "boolean", "single"),
+        ("UnitCondition", "reference", "single"),
         ("MountedAt", "reference", "single"),
         ("NestPurpose", "reference", "single"),
         ("Material", "reference", "single"),

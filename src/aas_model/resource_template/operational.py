@@ -125,6 +125,22 @@ def station_state(occupation: bool = True) -> StateGroup:
     )})
 
 
+def call_log(skills: tuple) -> LogGroup:
+    """``Variables/Log``: a series per skill that answers (measurement ``operation_<skill>``), a call's outcome and
+    duration next to the Operation itself, referenced: its input, InOut and output variables are fields
+    (Operation.Uuid) with their valueTypes and follow its definition."""
+    return LogGroup(value={name: TimeSeriesCollection(
+        Metadata=TimeSeriesMetadata(Name=Name(value={"en": f"{name} calls"}), Record=TimeSeriesRecord(field={
+            "Outcome": RecordField(value_type="xs:string", description="How the invocation ended"),
+            "DurationMs": RecordField(value_type="xs:long", description="Time from accepting the call to its answer"),
+            "Operation": RecordReference(value=operation_ref(name), description="The invoked Operation's variables"),
+        })),
+        Segments=TimeSeriesSegments(LinkedSegment={
+            "Live": DmpLinkedSegment(InfluxDb2Target=InfluxDb2Target(Measurement=f"operation_{name.lower()}")),
+        }),
+    ) for name in skills})
+
+
 class OperationalVariables(Variables):
     """A station's Variables: the history of its PackML state and the logs of the skills that answer.
 
@@ -137,21 +153,8 @@ class OperationalVariables(Variables):
     def _series_follow_from_the_station(self):
         if self.State is None:
             self.State = station_state()
-        # A call's outcome and duration next to the Operation itself, referenced: its input, InOut and output
-        # variables are fields (Operation.Uuid) with their valueTypes and follow its definition.
         if self.Log is None:
-            self.Log = LogGroup(value={name: TimeSeriesCollection(
-                Metadata=TimeSeriesMetadata(Name=Name(value={"en": f"{name} calls"}), Record=TimeSeriesRecord(field={
-                    "Outcome": RecordField(value_type="xs:string", description="How the invocation ended"),
-                    "DurationMs": RecordField(value_type="xs:long",
-                                              description="Time from accepting the call to its answer"),
-                    "Operation": RecordReference(value=operation_ref(name),
-                                                 description="The invoked Operation's variables"),
-                })),
-                Segments=TimeSeriesSegments(LinkedSegment={
-                    "Live": DmpLinkedSegment(InfluxDb2Target=InfluxDb2Target(Measurement=f"operation_{name.lower()}")),
-                }),
-            ) for name in self.logged})
+            self.Log = call_log(self.logged)
         return self
 
 

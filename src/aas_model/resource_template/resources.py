@@ -94,8 +94,8 @@ class Resource(AAS):
     # The Type AAS of the kind: each class below names its own, or the nearest above it (aas_model.types).
     derived_from: str = f"{TYPE_AAS}Resource"
 
-    # ── Nameplate ─────────────────────────────────────────────────────────
-    nameplate: Nameplate = ResourceNameplate(
+    # ── Nameplate (included unless explicitly omitted: a person has none) ──
+    nameplate: Optional[Nameplate] = ResourceNameplate(
         id_short="Nameplate",
         URIOfTheProduct=URIOfTheProduct(value="https://smartproductionlab.aau.dk/product/1"),
         ManufacturerName=ManufacturerName(value={"en": "Not specified"}),

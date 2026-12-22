@@ -16,6 +16,7 @@ from aas_model.constants import (
 # names its interface.
 MQTT_INTERFACE = "interface_mqtt"
 OPCUA_INTERFACE = "interface_opcua"
+HTTP_INTERFACE = "interface_http"
 
 
 def _collections(*names: str) -> tuple[Key, ...]:

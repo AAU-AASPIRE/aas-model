@@ -28,12 +28,13 @@ from aas_model.builder import build_from_model
 from aas_model.constants import (
     COMPONENT_TYPE, LIQUID_PRODUCT_TYPE, MODULE_TYPE, PART_ASSET_TYPE, PLANAR_TABLE_TYPE, PROCESS_ASSET_TYPE,
     PRODUCT_ASSET_TYPE, PRODUCTION_LINE_TYPE, PRODUCTION_SYSTEM_TYPE, RESOURCE_TYPE, SHUTTLE_ASSET_TYPE, SOFTWARE_TYPE,
-    SYSTEM_TYPE, NEST_TYPE, TYPE_AAS,
+    SYSTEM_TYPE, NEST_TYPE, OPERATOR_TYPE, TYPE_AAS,
 )
 from aas_model.process_template import Process
 from aas_model.product_template import LiquidProduct, Part, Product
 from aas_model.resource_template import resources as r
 from aas_model.resource_template.modules import Component, Module
+from aas_model.resource_template.operator import Operator
 from aas_model.resource_template.operational import MODULE_CONTROL, ModuleControlCapabilities
 from aas_model.submodel_templates.aid import DmpAssetInterfacesDescription
 from aas_model.submodel_templates.capability_description import ModuleCapabilityDescription
@@ -141,6 +142,12 @@ STATIONS = {
     "InspectionModule": (r.InspectionModule, ("Inspection",)),
 }
 
+# A person takes and leaves a task as a module does (D63), but has no PackML state or mode: whether they take tasks.
+OPERATOR_PATHS = (
+    *(p for p in MODULE_CONTROL_PATHS if not p.endswith(("Nameplate", "PackMLState", "UnitMode"))),
+    "Variables/Knowledge/Available",
+)
+
 SHUTTLE_PATHS = (
     *MODULE_CONTROL_PATHS,
     "Variables/Knowledge/Location", "Variables/Knowledge/X", "Variables/Knowledge/Y",
@@ -166,6 +173,8 @@ TYPES: Dict[str, TypeSpec] = {spec.name: spec for spec in (
              ("CapabilityDescription/AuxiliaryCapabilities/MoveToPosition",)),
     TypeSpec("Nest", NEST_TYPE, "Resource", lambda **ids: r.Nest(**ids, **_no_protocol()),
              ("Variables/Knowledge/MountedAt", "Variables/Knowledge/NestPurpose", "Variables/Knowledge/Material")),
+    TypeSpec("Operator", OPERATOR_TYPE, "Resource",
+             lambda **ids: Operator(**ids, **_no_protocol(), skills=_module_control_skills()), OPERATOR_PATHS),
     TypeSpec("System", SYSTEM_TYPE, "Resource", _system(), ("HierarchicalStructures",)),
     TypeSpec("ProductionSystem", PRODUCTION_SYSTEM_TYPE, "System", _system()),
     TypeSpec("ProductionLine", PRODUCTION_LINE_TYPE, "System", _system(r.ProductionLine)),
