@@ -6,7 +6,7 @@ from aas_model.resource_template.modules import lab_nameplate
 from aas_model.resource_template.operational import (
     OperationalMqttSkills, OperationalMqttInterfaces, OperationalMqttMappings, OperationalVariables,
 )
-from aas_model.resource_template.resources import UnloadingModule, locate, place, reach
+from aas_model.resource_template.resources import UnloadingModule, in_corner, locate, reach
 from aas_model.constants import SCHEMA_BASE
 from aas_model.json_schema_aid import datapoint_from_schema, load_schema
 from aas_model.submodel_templates import AimcMappingConfiguration, DmpResponseSink, DmpResponseSource
@@ -46,9 +46,9 @@ def unloading_station() -> UnloadingModule:
     mqtt = resource.asset_interfaces_description.InterfaceTemplateForMQTT["interface_mqtt"]
     mqtt.title.value = "Unloading station"
     mqtt.EndpointMetadata.base.value = f"{BROKER}/{SITE}/Unloading/"
-    # A robot in the table's corner (KUKA4, as the web UI's live view has it): its base is the robot's, and it reaches
-    # the corner flyway beside it (centre 600, 120), where the shuttle stands for it.
-    place(resource, 845.0, -125.0, 90.0)
+    # In the table's corner, where its robot (KUKA4) reaches the corner flyway beside it (centre 600, 120), on which the
+    # shuttle stands for it. The robot's own base is KUKA4's (stations/robots.py).
+    in_corner(resource, "right")
     mqtt_actions = resource.asset_interfaces_description.InterfaceTemplateForMQTT[
         "interface_mqtt"
     ].InteractionMetadata.actions.property_name

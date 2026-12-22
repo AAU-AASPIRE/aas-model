@@ -516,10 +516,11 @@ def test_the_modules_stand_around_the_table_and_their_points_are_where_a_shuttle
                 stoppering_station: ("Process", (120, 900)), capping_station: ("Process", (600, 900)),
                 inspection_station: ("Process", (660, 600)), unloading_station: ("Process", (600, 120))}
     # The web UI's Configurator's convention (its moduleBase): a module one flyway wide and deep outside the edge, its
-    # base its back right corner, X towards the table; the robots' bases are the robots' (its live view's KUKA1, KUKA4).
-    bases = {loading_station: (-125.0, -125.0, 90.0), filling_module: (-240.0, 480.0, 0.0),
+    # base its back right corner, X towards the table; Loading and Unloading in the
+    # corners' squares, facing up along the table.
+    bases = {loading_station: (0.0, -240.0, 90.0), filling_module: (-240.0, 480.0, 0.0),
              stoppering_station: (0.0, 1200.0, -90.0), capping_station: (480.0, 1200.0, -90.0),
-             inspection_station: (960.0, 720.0, 180.0), unloading_station: (845.0, -125.0, 90.0)}
+             inspection_station: (960.0, 720.0, 180.0), unloading_station: (960.0, -240.0, 90.0)}
     for factory, (name, (x, y)) in expected.items():
         coordinates = factory().variables.Measurements.value["Coordinates"].coordinate
         base, point = coordinates["ModuleBase"], coordinates[name]
@@ -535,7 +536,8 @@ def test_the_modules_stand_around_the_table_and_their_points_are_where_a_shuttle
 
 def test_the_loading_and_unloading_modules_are_built_around_their_robots():
     """KUKA1 and KUKA4 are Robot components of the loading and unloading modules (their HierarchicalStructures have
-    them as parts, beside the line they are part of), each based where its module is (17 Dec 2026)."""
+    them as parts, beside the line they are part of), each standing where it did before the modules' bases became their
+    squares' corners, as every module's (22 Dec 2026)."""
     from aas_model.resource_instances.stations.loading_station import loading_station
     from aas_model.resource_instances.stations.robots import KUKA1, KUKA4, ROBOT_TYPE, kuka1, kuka4
     from aas_model.resource_instances.stations.unloading_station import unloading_station
@@ -551,3 +553,7 @@ def test_the_loading_and_unloading_modules_are_built_around_their_robots():
         base = robot.variables.Measurements.value["Coordinates"].coordinate["RobotBase"]
         assert base.RelativeTo.value.key[0].value == f"{station.id}/submodels/Variables"
         assert [k.value for k in base.RelativeTo.value.key[1:]] == ["Measurements", "Coordinates", "ModuleBase"]
+        module = station.variables.Measurements.value["Coordinates"].coordinate["ModuleBase"]
+        assert float(module.Yaw.value) == 90.0          # so the module's X is the table's Y, its Y the table's -X
+        at = (float(module.X.value) - float(base.Y.value), float(module.Y.value) + float(base.X.value))
+        assert at == {KUKA1: (-125.0, -125.0), KUKA4: (845.0, -125.0)}[robot_id]

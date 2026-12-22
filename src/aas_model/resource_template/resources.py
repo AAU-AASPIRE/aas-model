@@ -282,8 +282,14 @@ def on_edge(station, side: str, along: float) -> tuple[float, float]:
     return _in_frame(*front, 0.0, 60.0)
 
 
+def in_corner(station, side: str):
+    """A module standing in one of the table's bottom corners (left, right), facing up along the table: the square one
+    flyway wide outside both edges, its base that square's back right corner as every module's (``on_edge``)."""
+    return place(station, {"left": 0.0, "right": TABLE_WIDTH + FLYWAY}[side], -FLYWAY, 90.0)
+
+
 def reach(station, x: float, y: float):
-    """A station whose point is not 60 mm in front of its base (a robot, which reaches a flyway from its corner): its
+    """A station whose point is not 60 mm in front of its base (one in a corner, whose robot reaches a flyway): its
     Process point set, relative to its base, so that it is at (x, y) mm in the table's frame."""
     import math
     where = station.parameters.parameter["Location"]

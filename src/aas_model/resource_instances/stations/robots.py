@@ -1,8 +1,9 @@
 """The lab's robots: the KUKAs the loading and unloading modules are built around (aseptic-line's
 ``cell/modules/python/loading.yaml``: "a KUKA robot (KR C4) takes a container from the tray and places it on a
 shuttle"). Each is a component of its module (its HierarchicalStructures' part), as the filling module's axis, pump and
-scale are of it; its base is a ``lab:RobotBase`` relative to the module's base, which is where the robot stands in its
-corner of the table (the web UI's live view's KUKA1 and KUKA4)."""
+scale are of it; its base is a ``lab:RobotBase`` relative to the module's base (the back right corner of the
+module's square, as every module's): (-125, -125) and (845, -125) mm in the table's frame, not measured yet (the web
+UI's live view's KUKA1 and KUKA4)."""
 
 from __future__ import annotations
 
@@ -23,8 +24,9 @@ KUKA1 = f"{BASE_URL}/aas/KUKA1"
 KUKA4 = f"{BASE_URL}/aas/KUKA4"
 
 
-def _kuka(identity: str, module: str, role: str) -> Component:
-    """A KUKA KR3 R540 on a KR C4 built into ``module`` (its AAS id): its base where the module's is."""
+def _kuka(identity: str, module: str, role: str, x: float, y: float) -> Component:
+    """A KUKA KR3 R540 on a KR C4 built into ``module`` (its AAS id), its base at (x, y) mm in the module's frame (X
+    towards the table, Y to the module's left), turned as the module."""
     return Component(
         id_short=identity.rsplit("/", 1)[-1], id=identity, asset_type=ROBOT_TYPE,
         nameplate=lab_nameplate(f"KUKA KR3 R540 (KR C4), the {role} module's robot"),
@@ -36,19 +38,19 @@ def _kuka(identity: str, module: str, role: str) -> Component:
                 id_short="RobotBase", display_name={"en": "The robot's base frame"},
                 supplemental_semantic_ids=[f"{LAB}RobotBase"],
                 RelativeTo=CoordinateRelativeTo(value=coordinate_ref("ModuleBase", module)),
-                X=CoordinateX(value="0.0"), Y=CoordinateY(value="0.0"), Yaw=CoordinateYaw(value="0.0"))}),
+                X=CoordinateX(value=str(x)), Y=CoordinateY(value=str(y)), Yaw=CoordinateYaw(value="0.0"))}),
         })),
     )
 
 
 def kuka1() -> Component:
     """KUKA1, the loading module's robot, in the table's bottom left corner."""
-    return _kuka(KUKA1, f"{BASE_URL}/aas/LoadingModule", "loading")
+    return _kuka(KUKA1, f"{BASE_URL}/aas/LoadingModule", "loading", 115.0, 125.0)
 
 
 def kuka4() -> Component:
     """KUKA4, the unloading module's robot, in the table's bottom right corner."""
-    return _kuka(KUKA4, f"{BASE_URL}/aas/UnloadingModule", "unloading")
+    return _kuka(KUKA4, f"{BASE_URL}/aas/UnloadingModule", "unloading", 115.0, 115.0)
 
 
 ROBOT_FACTORIES = {"kuka1": kuka1, "kuka4": kuka4}
