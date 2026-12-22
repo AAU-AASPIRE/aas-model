@@ -152,6 +152,21 @@ def test_a_tag_value_may_be_an_iri_but_not_break_a_flux_string():
         Tag(id_short="batch", value='a" or "b')
 
 
+def test_a_deviation_closed_without_a_recovery_of_its_own_says_how():
+    from aas_pydantic import Property
+    from aas_model.submodel_templates import deviations as d
+    order = vial_2ml_order()
+    order.deviations = d.Deviations(Records=d.DeviationRecords(value=[
+        d.Deviation(Closure=d.DeviationClosure(At=d.ClosureAt(value="2026-12-22T12:00:00+00:00"), Reason=d.ClosureReason(value="gone"),
+                                               StillOpen=d.ClosureStillOpen(value=[Property(value="S is Aborted")]))),
+        d.Deviation(Closure=d.DeviationClosure(ClosedWith=d.ClosedWith(value="https://example/p/tasks/1/deviation")))]))
+    doc = json.loads(json_serialization.object_store_to_json(build_from_model(order)))
+    records = _by_name(next(s for s in doc["submodels"] if s["idShort"] == "Deviations")["submodelElements"])["Records"]["value"]
+    person, other = (_by_name(_by_name(r["value"])["Closure"]["value"]) for r in records)
+    assert set(person) == {"At", "Reason", "StillOpen"} and person["StillOpen"]["value"][0]["value"] == "S is Aborted"
+    assert set(other) == {"At", "ClosedWith"} and other["ClosedWith"]["value"].endswith("/deviation")
+
+
 def test_an_orders_deviations_say_what_failed_and_where_its_evidence_is():
     """D66: one record per task that failed; an order with none has no Deviations."""
     from aas_pydantic import Key, ModelReference, Property

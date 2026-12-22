@@ -556,6 +556,143 @@
                   ]
                 },
                 {
+                  "idShort": "Closure",
+                  "modelType": "SubmodelElementCollection",
+                  "semanticId": {
+                    "type": "ExternalReference",
+                    "keys": [
+                      {
+                        "type": "GlobalReference",
+                        "value": "https://smartproductionlab.aau.dk/deviation/Closure/1/0"
+                      }
+                    ]
+                  },
+                  "qualifiers": [
+                    {
+                      "value": "ZeroToOne",
+                      "kind": "TemplateQualifier",
+                      "valueType": "xs:string",
+                      "type": "SMT/Cardinality"
+                    }
+                  ],
+                  "value": [
+                    {
+                      "idShort": "At",
+                      "description": [
+                        {
+                          "language": "en",
+                          "text": "When it was closed."
+                        }
+                      ],
+                      "modelType": "Property",
+                      "semanticId": {
+                        "type": "ExternalReference",
+                        "keys": [
+                          {
+                            "type": "GlobalReference",
+                            "value": "https://smartproductionlab.aau.dk/deviation/ClosureAt/1/0"
+                          }
+                        ]
+                      },
+                      "qualifiers": [
+                        {
+                          "value": "ZeroToOne",
+                          "kind": "TemplateQualifier",
+                          "valueType": "xs:string",
+                          "type": "SMT/Cardinality"
+                        }
+                      ],
+                      "valueType": "xs:dateTime"
+                    },
+                    {
+                      "idShort": "Reason",
+                      "description": [
+                        {
+                          "language": "en",
+                          "text": "Why a person closed it without a recovery, in their words."
+                        }
+                      ],
+                      "modelType": "Property",
+                      "semanticId": {
+                        "type": "ExternalReference",
+                        "keys": [
+                          {
+                            "type": "GlobalReference",
+                            "value": "https://smartproductionlab.aau.dk/deviation/ClosureReason/1/0"
+                          }
+                        ]
+                      },
+                      "qualifiers": [
+                        {
+                          "value": "ZeroToOne",
+                          "kind": "TemplateQualifier",
+                          "valueType": "xs:string",
+                          "type": "SMT/Cardinality"
+                        }
+                      ],
+                      "valueType": "xs:string"
+                    },
+                    {
+                      "idShort": "StillOpen",
+                      "description": [
+                        {
+                          "language": "en",
+                          "text": "What the state still showed not in order when a person closed it, as they were told; none if nothing."
+                        }
+                      ],
+                      "modelType": "SubmodelElementList",
+                      "semanticId": {
+                        "type": "ExternalReference",
+                        "keys": [
+                          {
+                            "type": "GlobalReference",
+                            "value": "https://smartproductionlab.aau.dk/deviation/ClosureStillOpen/1/0"
+                          }
+                        ]
+                      },
+                      "qualifiers": [
+                        {
+                          "value": "ZeroToOne",
+                          "kind": "TemplateQualifier",
+                          "valueType": "xs:string",
+                          "type": "SMT/Cardinality"
+                        }
+                      ],
+                      "orderRelevant": true,
+                      "typeValueListElement": "Property",
+                      "valueTypeListElement": "xs:string"
+                    },
+                    {
+                      "idShort": "ClosedWith",
+                      "description": [
+                        {
+                          "language": "en",
+                          "text": "The IRI of the deviation whose recovery put this one right too."
+                        }
+                      ],
+                      "modelType": "Property",
+                      "semanticId": {
+                        "type": "ExternalReference",
+                        "keys": [
+                          {
+                            "type": "GlobalReference",
+                            "value": "https://smartproductionlab.aau.dk/deviation/ClosedWith/1/0"
+                          }
+                        ]
+                      },
+                      "qualifiers": [
+                        {
+                          "value": "ZeroToOne",
+                          "kind": "TemplateQualifier",
+                          "valueType": "xs:string",
+                          "type": "SMT/Cardinality"
+                        }
+                      ],
+                      "valueType": "xs:anyURI"
+                    }
+                  ]
+                },
+                {
                   "idShort": "Cause",
                   "modelType": "SubmodelElementCollection",
                   "semanticId": {

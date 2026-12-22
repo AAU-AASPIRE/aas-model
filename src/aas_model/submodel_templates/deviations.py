@@ -13,6 +13,9 @@ The deviations of an order (plan D66, 4.18): what went wrong while it was made, 
             ├── Recovery          how it is put right, once planned: Process (the plan; none where nothing is left to put
             │                     right), InPlace (the unit removed where the carrier stands), Steps, PlannedAt,
             │                     ApprovedAt, StartedAt, EndedAt, Result
+            ├── Closure           where it was not closed by its own recovery: At, and either Reason (a person closed it
+            │                     without one, with StillOpen: what they were told was not in order) or ClosedWith (the
+            │                     deviation of the same unit whose recovery put it right too)
             └── Cause             the step that failed: Node, Capability, Resource, and as they are known Check (the
                                   condition that did not hold), CallStatus, Error, Message, Invocation
 
@@ -220,6 +223,47 @@ class DeviationRecovery(SubmodelElementCollection):
     Result: RecoveryResult = RecoveryResult()
 
 
+class ClosureAt(Property):
+    id_short: str = "At"
+    semantic_id: str = _sid("ClosureAt")
+    description: str = "When it was closed."
+    value_type: str = "xs:dateTime"
+
+
+class ClosureReason(Property):
+    id_short: str = "Reason"
+    semantic_id: str = _sid("ClosureReason")
+    description: str = "Why a person closed it without a recovery, in their words."
+
+
+class ClosureStillOpen(StringList):
+    id_short: str = "StillOpen"
+    semantic_id: str = _sid("ClosureStillOpen")
+    description: str = "What the state still showed not in order when a person closed it, as they were told; none if nothing."
+    type_value_list_element: str = "Property"
+    value_type_list_element: str = "xs:string"
+
+
+class ClosedWith(Property):
+    id_short: str = "ClosedWith"
+    semantic_id: str = _sid("ClosedWith")
+    description: str = "The IRI of the deviation whose recovery put this one right too."
+    value_type: str = "xs:anyURI"
+
+
+ClosedWith_t: TypeAlias = ClosedWith
+
+
+class DeviationClosure(SubmodelElementCollection):
+    """How it was closed, where not by a recovery of its own."""
+    id_short: str = "Closure"
+    semantic_id: str = _sid("Closure")
+    At: ClosureAt = ClosureAt()
+    Reason: Optional[ClosureReason] = None
+    StillOpen: Optional[ClosureStillOpen] = None
+    ClosedWith: Optional[ClosedWith_t] = None
+
+
 class Deviation(SubmodelElementCollection):
     """One deviation: a task of the order that failed."""
     semantic_id: str = _sid("Deviation")
@@ -231,6 +275,7 @@ class Deviation(SubmodelElementCollection):
     Unit: Optional[DeviationUnit] = None
     Concerns: DeviationConcerns_t = DeviationConcerns()
     Recovery: Optional[DeviationRecovery] = None
+    Closure: Optional[DeviationClosure] = None
     Cause: Optional[DeviationCause] = None
 
 

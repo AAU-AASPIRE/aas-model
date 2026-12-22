@@ -1632,6 +1632,15 @@ admits nor ends it, and a recovery that fails raises a deviation of its own. The
 goal met, not when the task ends; with nothing left to put right, the approval alone closes it. The record has the latest
 recovery: its Process AAS, its steps as approved, when it was planned, approved, started and ended, and its result.
 
+A deviation is also closed without a recovery of its own; its `Closure` then says when and how:
+
+- **with another's**: a recovery that succeeds closes the order's other open deviations about the same unit (or, where
+  they are about none, about nothing the recovered one does not concern) that were raised before it was started and leave
+  nothing unresolved, such as those of the attempts that failed before it; `ClosedWith` names the recovered deviation;
+- **by a person**, with a `Reason`, when it no longer applies. Nothing moves and nothing in the state but
+  `lab:DeviationState` changes; what the state still shows not in order is told to the person first and kept as
+  `StillOpen`.
+
 ## 18. Left open (for later phases)
 
 | Question | What remains | Needed by |
