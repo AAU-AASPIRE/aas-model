@@ -51,9 +51,9 @@ from aas_model.submodel_templates.coordinates import (
 )
 from aas_model.submodel_templates.variables import MeasurementsGroup, Variables
 from aas_model.resource_template.operational import (
-    CarrierControlCapabilities, ModuleControlCapabilities, OperationalCapabilityDescription, occupying_without_handover,
+    CarrierControlCapabilities, ModuleControlCapabilities, OperationalCapabilityDescription, module_command,
     PlanarCarrierControlCapabilities, TableControlCapabilities,
-    releasing_without_handover,
+    occupying_without_handover, releasing_without_handover,
 )
 from aas_model.submodel_templates.capability_description import MODULE_CONTROL_CAPABILITIES as MODULE_CONTROL
 from aas_model.resource_template.references import (
@@ -787,6 +787,9 @@ class PlanarShuttle(Shuttle):
                         condition(f"{LAB}UnitMode", subject_ref(AUXILIARY_CAPABILITIES, "MoveToPosition", 0), "eq",
                                   individual(f"{LAB}ProductionMode"), description="In Production"),)),
                 ),
+                # What a task that failed stops it by before it takes it to Maintenance (D66 (5)); no plan stops it in
+                # Production (``module_command_capabilities``).
+                "Stopping": module_command("Stop", "This shuttle", carrier=True, capability_set=AUXILIARY_CAPABILITIES),
                 # The same skill, to the line's service point (D66 (4)): in Maintenance only, so no production plan sends
                 # a shuttle there, and running: it was stopped or aborted when it failed. How fast it moves is MoveToPosition's.
                 "MoveToServicePoint": ModuleCapabilityContainer(

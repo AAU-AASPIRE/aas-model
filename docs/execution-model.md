@@ -1612,7 +1612,9 @@ writes the submodel, from both. A task halted by a Stop or an Abort did not fail
 is what the deviation left in question back in order: the unit off the line and rejected, if a carrier still holds it; each
 resource it concerns in Execute, in Production. It is planned from the state, with what the resources offer:
 
-- a failed task takes the carrier out by Stopping, then ToMaintenance, which frees its claim; the recovery claims it
+- a failed task takes the carrier out by Stopping (an auxiliary capability, the executor's: no plan stops a carrier in
+  Production, only one in Maintenance, by `StoppingInMaintenance`), then ToMaintenance; the device then frees its claim, which the state
+  shows but no effect states (a plan could end by it, the unit left on the carrier); the recovery claims the carrier
   again (`OccupyingInMaintenance`, the same meaning and skill as Occupying), and a carrier with a unit on it may be Reset in
   Maintenance, but its ToProduction needs it empty;
 - in Maintenance it goes to the service point only (`MoveToServicePoint`), in Production to stations only;

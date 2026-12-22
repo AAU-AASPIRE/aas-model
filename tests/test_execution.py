@@ -62,7 +62,7 @@ def _references(element):
 def test_every_operational_device_has_module_control_realized_by_its_packml_skills(name):
     resource = FACTORIES[name]()
     containers = resource.capability_description.CapabilitySet[MODULE_CONTROL].CapabilityContainer
-    commands = {"Clearing", "Resetting", "Starting", "Stopping", "ToMaintenance", "ToProduction"} if "Shuttle" in name else set()
+    commands = {"Clearing", "Resetting", "Starting", "StoppingInMaintenance", "ToMaintenance", "ToProduction"} if "Shuttle" in name else set()
     maintained = {"OccupyingInMaintenance"} if commands else set()        # what a recovery claims it with (D66 (5))
     assert set(containers) == {"Occupying", "Releasing"} | commands | maintained      # a planar shuttle's commands too (D64)
     for command in commands:
@@ -418,10 +418,11 @@ def test_the_planar_table_offers_its_packml_commands_and_reports_its_state_and_m
     assert {sink.SinkId.value for sink in state.Sinks.value} >= {"PackMLState", "UnitMode"}
 
 
-def test_a_shuttle_going_into_maintenance_frees_its_claim_and_keeps_its_units():
-    """D66: ToMaintenance means the claiming task failed: the device frees the occupation, the units stay on it."""
+def test_going_into_maintenance_is_no_way_for_a_plan_to_give_up_a_claim():
+    """D66: the device frees the claim of the task that failed, which the store observes; a plan may not count on it: with
+    Stopping it was the cheapest end of a production plan, the vial left on the shuttle (22 Dec)."""
     containers = FACTORIES["PlanarShuttle1"]().capability_description.CapabilitySet[MODULE_CONTROL].CapabilityContainer
     ends = lambda name: [(operator_name(t), t.Term_00.supplemental_semantic_ids[0].removeprefix(LAB))   # noqa: E731
                          for t in containers[name].CapabilityRelations.EffectSet.End.term.values()]
-    assert ends("ToMaintenance") == [("assign", "UnitMode"), ("clear", "OccupiedBy")]
+    assert ends("ToMaintenance") == [("assign", "UnitMode")]
     assert ends("ToProduction") == [("assign", "UnitMode")]

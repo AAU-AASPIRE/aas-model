@@ -17,11 +17,15 @@ def _pre(container) -> str:
     return container.CapabilityRelations.ConditionSet.Pre.model_dump_json()
 
 
-def test_a_running_shuttle_can_be_stopped_a_table_is_stopped_by_no_plan():
+def test_a_plan_stops_a_shuttle_in_maintenance_only_a_failed_task_also_in_production():
     shuttle = _control(planar_shuttle_1())
-    assert f"{LAB}PackMLExecute" in _pre(shuttle["Stopping"])
-    assert f"{LAB}PackMLStopped" in shuttle["Stopping"].CapabilityRelations.EffectSet.End.model_dump_json()
-    assert "Stopping" not in _control(planar_table())              # it stops every shuttle, which its model does not say
+    auxiliary = planar_shuttle_1().capability_description.CapabilitySet["AuxiliaryCapabilities"].CapabilityContainer
+    planned, failed = shuttle["StoppingInMaintenance"], auxiliary["Stopping"]
+    for stop in (planned, failed):
+        assert stop.Capability.supplemental_semantic_ids == [f"{LAB}Stopping"] and f"{LAB}PackMLExecute" in _pre(stop)
+        assert f"{LAB}PackMLStopped" in stop.CapabilityRelations.EffectSet.End.model_dump_json()
+    assert f"{LAB}MaintenanceMode" in _pre(planned) and f"{LAB}UnitMode" not in _pre(failed)
+    assert "Stopping" not in shuttle and not any("Stopping" in n for n in _control(planar_table()))
 
 
 def test_a_shuttle_with_a_unit_on_it_runs_in_maintenance_but_never_returns_to_production():

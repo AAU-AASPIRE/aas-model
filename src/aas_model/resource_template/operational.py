@@ -354,18 +354,25 @@ PARENT_STATES = {"Reset": ("Idle", "Execute"), "Start": ("Execute",)}
 
 
 def module_command(skill: str, this: str = "This device", carrier: bool = False,
-                   parent: str | None = None) -> ModuleCapabilityContainer:
+                   parent: str | None = None, maintenance: bool = False,
+                   capability_set: str = MODULE_CONTROL) -> ModuleCapabilityContainer:
     """The capability of the PackML command ``skill`` (``MODULE_COMMANDS``). Pre: the device in a state that takes it
     (PackML's own condition, which the device enforces; the model mirrors it so a plan never sends one it refuses). A
     ``carrier`` comes back into production only without a unit on it (D64 (4)): its ToProduction needs it empty, its Reset
     empty or in Maintenance (there it runs with the unit still on it, to the service point: D66 (5)). ``parent``: the type of the system the device is part of (``PlanarTable``), a run-time subject
-    whose state a Reset or Start needs (``PARENT_STATES``). End: the state or mode it leads to; ToMaintenance also frees
-    the claim (OccupiedBy), as the device does (D66), and leaves the units on it (Occupancy)."""
+    whose state a Reset or Start needs (``PARENT_STATES``). End: the state or mode it leads to. ToMaintenance says
+    nothing of the claim, which the device frees (D66; observed, so the store shows it): that is how a failed task loses
+    its resource, not a way for a plan to end, which would leave the unit on it. The units stay on it (Occupancy).
+    ``maintenance``: the command as <name>InMaintenance, for a device in Maintenance only; ``capability_set``: the set it is
+    in, where not ModuleControl."""
     name, meaning, states, (prop, value) = MODULE_COMMANDS[skill]
-    at = lambda i: subject_ref(MODULE_CONTROL, name, i)                                             # noqa: E731
+    name = f"{name}InMaintenance" if maintenance else name
+    at = lambda i: subject_ref(capability_set, name, i)                                             # noqa: E731
     taken = [condition(f"{LAB}PackMLState", at(0), "eq", individual(f"{LAB}PackML{s}"), description=s) for s in states]
     pre = [taken[0] if len(taken) == 1 else Or(description=f"In {', '.join(states)}",
                                                term={f"Term_{i:02d}": t for i, t in enumerate(taken)})]
+    if maintenance:
+        pre.append(in_maintenance(at(0)))
     if carrier and skill == "Reset":
         pre.append(Or(description="Holds no unit, or in Maintenance", term={
             "Term_00": empty(at(0)), "Term_01": in_maintenance(at(0))}))
@@ -380,13 +387,11 @@ def module_command(skill: str, this: str = "This device", carrier: bool = False,
                                                  term={f"Term_{i:02d}": t for i, t in enumerate(up)}))
     end = {"Term_00": effect(f"{LAB}{prop}", at(0), "assign", individual(f"{LAB}{value}"),
                              description=value.removeprefix("PackML"))}
-    if skill == "ToMaintenance":   # the device frees its occupation: the task that held it failed (D66)
-        end["Term_01"] = effect(f"{LAB}OccupiedBy", at(0), "clear", description="Free again")
     return ModuleCapabilityContainer(
         Capability=Capability(supplemental_semantic_ids=[f"{LAB}{meaning}"]),
         CapabilityRelations=ModuleCapabilityRelations(
             CapabilityRealizedBy={f"RealizedBy_{skill}": RealizedBySkill(
-                first=capability_ref(MODULE_CONTROL, name), second=skill_ref(skill))},
+                first=capability_ref(capability_set, name), second=skill_ref(skill))},
             Subjects=Subjects(value=subjects),
             ConditionSet=ConditionSet(Pre=PreTerms(term={f"Term_{i:02d}": t for i, t in enumerate(pre)})),
             EffectSet=EffectSet(End=EndTerms(term=end)),
@@ -398,8 +403,10 @@ def module_command(skill: str, this: str = "This device", carrier: bool = False,
 
 def module_command_capabilities(this: str = "This device", carrier: bool = False,
                                 parent: str | None = None) -> Dict[str, ModuleCapabilityContainer]:
-    """Every PackML command's capability, by capability name."""
-    return {MODULE_COMMANDS[s][0]: module_command(s, this, carrier, parent) for s in MODULE_COMMANDS}
+    """The PackML commands a line plans with, by capability name: all but Stopping, which would let a production plan stop
+    what it runs on. A device in Maintenance is stopped by a plan (StoppingInMaintenance), one in Production only by the task
+    that failed on it (Stopping, an auxiliary capability: the executor's, no planner's)."""
+    return {MODULE_COMMANDS[s][0]: module_command(s, this, carrier, parent) for s in MODULE_COMMANDS if s != "Stop"}
 
 
 def module_command_skills(interface: str) -> Dict[str, ModuleSkill]:
@@ -418,6 +425,7 @@ class PlanarCarrierControlCapabilities(ModuleCapabilitySet):
         "OccupyingInMaintenance": occupying_without_handover("This shuttle", carrier=True, maintenance=True),
         "Releasing": releasing_without_handover("This shuttle", "Unit released"),
         **module_command_capabilities("This shuttle", carrier=True, parent="PlanarTable"),
+        "StoppingInMaintenance": module_command("Stop", "This shuttle", carrier=True, maintenance=True),
     }
 
 
@@ -425,8 +433,7 @@ class TableControlCapabilities(ModuleCapabilitySet):
     """A planar table's module control: its PackML commands (D64). Its Reset and Start reach the shuttles in the matching
     state, its Stop and Abort every one (planar-controller); it carries no unit, so no claim of it is planned. No Stopping:
     what it does to every shuttle on it is not said, so no plan may use it."""
-    CapabilityContainer: Dict[str, ModuleCapabilityContainer] = {
-        n: c for n, c in module_command_capabilities("This table").items() if n != "Stopping"}
+    CapabilityContainer: Dict[str, ModuleCapabilityContainer] = module_command_capabilities("This table")
 
 
 class OperationalCapabilityDescription(ModuleCapabilityDescription):
