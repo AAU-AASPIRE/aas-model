@@ -95,9 +95,10 @@ def _planar_shuttle(number: int, x: float) -> PlanarShuttle:
             ],
         ),
     )
-    container = resource.capability_description.CapabilitySet[AUXILIARY_CAPABILITIES].CapabilityContainer[name]
-    container.CapabilityRelations.CapabilityRealizedBy[f"RealizedBy_{name}"] = RealizedBySkill(
-        id_short=f"RealizedBy_{name}", first=capability_ref(AUXILIARY_CAPABILITIES, name), second=skill_ref(name))
+    for capability in (name, "MoveToServicePoint"):         # one skill, to a station's point or to the line's service point
+        container = resource.capability_description.CapabilitySet[AUXILIARY_CAPABILITIES].CapabilityContainer[capability]
+        container.CapabilityRelations.CapabilityRealizedBy[f"RealizedBy_{name}"] = RealizedBySkill(
+            id_short=f"RealizedBy_{name}", first=capability_ref(AUXILIARY_CAPABILITIES, capability), second=skill_ref(name))
 
     # The mover is on the table: relative to its base; its pose, one row per change, into Variables/Measurements/Location.
     resource.variables.Measurements.value["Coordinates"].coordinate["Mover"].RelativeTo = CoordinateRelativeTo(

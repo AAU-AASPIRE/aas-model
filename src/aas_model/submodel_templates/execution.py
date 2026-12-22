@@ -165,6 +165,13 @@ class PlaceSubject(ExecutionSubject):
     value: ExternalReference = ExternalReference(key=(Key(type_="GlobalReference", value=f"{LAB}ProcessingPoint"),))
 
 
+class ServicePointSubject(ExecutionSubject):
+    """The line's service point (``lab:ServicePoint``), where a person reaches a carrier; a kind of its own, so no move of
+    production is planned to it."""
+    description: str = "A service point."
+    value: ExternalReference = ExternalReference(key=(Key(type_="GlobalReference", value=f"{LAB}ServicePoint"),))
+
+
 class RequirementSubject(ExecutionSubject):
     """What the unit's product requires: a property of one of its required capabilities, whose meaning is the
     reference's (the vial's required ``lab:FillWeight``). Known once the batch is: the behaviour tree binds it, when it
@@ -186,7 +193,8 @@ class Subjects(SubmodelElementList):
     type_value_list_element: str = "ReferenceElement"
     semantic_id_list_element: str = EXECUTION_SUBJECT
     item_type: ClassVar = ExecutionSubject
-    value: List[Union[SelfSubject, UnitSubject, OccupantSubject, CarrierSubject, PlaceSubject, RequirementSubject,
+    value: List[Union[SelfSubject, UnitSubject, OccupantSubject, CarrierSubject, PlaceSubject, ServicePointSubject,
+                      RequirementSubject,
                       ExecutionSubject]] = []
 
 Subjects_t: TypeAlias = Subjects  # a field may share the class's id_short

@@ -1,0 +1,53 @@
+"""The line's service point (D66 (4)): where a person reaches a shuttle, clear of the stations, for maintenance only."""
+
+import math
+
+import pytest
+
+from aas_model.constants import LAB
+from aas_model.resource_instances import RESOURCE_FACTORIES, aau_filling_line, planar_shuttle_1
+from aas_model.resource_instances.modules import filling_module
+from aas_model.resource_template.resources import SERVICE_POINT_TRANSFORMATION
+
+
+def _points():
+    """Every station's point in the table's frame."""
+    for make in [*RESOURCE_FACTORIES.values(), filling_module]:
+        measured = make().variables.Measurements
+        coordinates = measured.value["Coordinates"].coordinate if measured and "Coordinates" in measured.value else {}
+        if "ModuleBase" not in coordinates:
+            continue
+        number = lambda c, axis: float(getattr(getattr(c, axis), "value", None) or 0.0)              # noqa: E731
+        base = coordinates["ModuleBase"]
+        yaw = math.radians(number(base, "Yaw"))
+        for point in coordinates.values():
+            if f"{LAB}ProcessingPoint" in (point.supplemental_semantic_ids or []):
+                x, y = number(point, "X"), number(point, "Y")
+                yield (number(base, "X") + x * math.cos(yaw) - y * math.sin(yaw),
+                       number(base, "Y") + x * math.sin(yaw) + y * math.cos(yaw))
+
+
+def test_a_shuttle_at_the_service_point_blocks_no_station():
+    service = aau_filling_line().variables.Measurements.value["Coordinates"].coordinate["Service"]
+    x, y = float(service.X.value), float(service.Y.value)
+    points = list(_points())
+    assert len(points) >= 6
+    assert all(max(abs(x - px), abs(y - py)) >= 120.0 for px, py in points)          # a shuttle is 120 mm square
+
+
+def test_a_shuttle_goes_there_in_maintenance_only_by_the_skill_it_moves_with():
+    capabilities = planar_shuttle_1().capability_description.CapabilitySet["AuxiliaryCapabilities"].CapabilityContainer
+    move, service = (capabilities[n].CapabilityRelations for n in ("MoveToPosition", "MoveToServicePoint"))
+    assert service.Subjects.value[1].value.key[0].value == f"{LAB}ServicePoint"
+    assert move.Subjects.value[1].value.key[0].value == f"{LAB}ProcessingPoint"
+    assert "MaintenanceMode" in service.ConditionSet.Pre.model_dump_json()
+    assert "MaintenanceMode" not in move.ConditionSet.Pre.model_dump_json()
+    assert set(service.CapabilityRealizedBy) == set(move.CapabilityRealizedBy) == {"RealizedBy_MoveToPosition"}
+
+
+def test_where_it_is_goes_to_the_store():
+    lupa = pytest.importorskip("lupa.lua52")
+    runtime = lupa.LuaRuntime()
+    runtime.execute(SERVICE_POINT_TRANSFORMATION)
+    out = runtime.globals().aimc_main(runtime.eval("{ Service = { X = '660.0', Y = '360.0' } }"))
+    assert (out.ServiceX, out.ServiceY) == (660.0, 360.0)

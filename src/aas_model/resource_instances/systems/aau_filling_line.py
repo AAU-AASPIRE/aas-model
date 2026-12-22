@@ -3,7 +3,7 @@
 from aas_model.constants import BASE_URL, SYSTEM_TYPE
 from aas_pydantic.submodel_templates.hierarchical_structures import EntryNode, Node
 from aas_model.resource_template.modules import lab_nameplate
-from aas_model.resource_template.resources import ProductionLine
+from aas_model.resource_template.resources import ProductionLine, service_point
 from aas_model.submodel_templates.hierarchical_structures import ResourceHierarchicalStructures
 
 
@@ -14,7 +14,7 @@ def aau_filling_line() -> ProductionLine:
         "StopperingModule", "CappingModule", "FillingModule", "LoadingModule",
         "UnloadingModule", "InspectionModule", "PlanarTable",
     )
-    return ProductionLine(
+    line = ProductionLine(
         id_short=identity,
         id=resource_id,
         asset_type=f"{SYSTEM_TYPE}/FillingLine",
@@ -27,3 +27,5 @@ def aau_filling_line() -> ProductionLine:
             ),
         ),
     )
+    # The right edge between unloading and inspection: no station's point, and no module in a person's way.
+    return service_point(line, 660.0, 360.0)

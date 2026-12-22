@@ -37,7 +37,7 @@ from aas_model.submodel_templates.capability_description import (
 from aas_model.submodel_templates.execution import (
     CarrierSubject, condition, ConditionSet, effect, EffectSet, EndTerms, ExecutionDuration, ExecutionSubject, individual,
     FormulaOperand, formula_fields, SubjectElement, type_element,
-    InvariantTerms, OccupantSubject, PlaceSubject, PreTerms, type_reference,
+    InvariantTerms, OccupantSubject, PlaceSubject, PreTerms, ServicePointSubject, type_reference,
     RequirementSubject, SelfSubject, Subjects, TermValue, UnitSubject, fluent, OneOfEffects, Outcome, OutcomeCondition,
 )
 from aas_model.submodel_templates.knowledge import Knowledge, StateVariable, StateVariableInitial
@@ -694,8 +694,8 @@ class Shuttle(Resource):
 # MoveToPosition's call: the place's pose in the line's frame (its projected AbsoluteX/Y), on behalf of the task the
 # shuttle serves (the head of its queue, whose IRI every command it runs for the task carries, D50). The table's frame is
 # the line's; the heading stays 0 until places state one.
-def _move_to_place_call():
-    shuttle, place = (subject_ref(AUXILIARY_CAPABILITIES, "MoveToPosition", i) for i in (0, 1))
+def _move_to_place_call(capability: str):
+    shuttle, place = (subject_ref(AUXILIARY_CAPABILITIES, capability, i) for i in (0, 1))
     return packml_call("MoveToPosition", {
         "Uuid": fluent(f"{LAB}OccupiedBy", shuttle), "ProductID": fluent(f"{LAB}OccupiedBy", shuttle),
         "X": fluent(f"{LAB}AbsoluteX", place), "Y": fluent(f"{LAB}AbsoluteY", place),
@@ -722,9 +722,9 @@ def _move_property(name: str) -> ModelReference:
 # is when the call starts (its reported X and Y) to the target place's absolute pose, at top speed after accelerating
 # and before braking (d / v + v / a, exact for a move longer than v² / a, 125 mm, as every move between stations is),
 # and the call's own time. The scheduler evaluates it per move, from the place the move before it left the shuttle at.
-def _move_duration() -> dict:
+def _move_duration(capability: str) -> dict:
     def subject(i: int, element: Optional[ModelReference], axis: str) -> SubjectElement:
-        place = subject_ref(AUXILIARY_CAPABILITIES, "MoveToPosition", i)
+        place = subject_ref(AUXILIARY_CAPABILITIES, capability, i)
         return SubjectElement(place, element or place, f"{LAB}Absolute{axis}")
     shuttle = lambda axis: subject(0, type_element("Shuttle", "Variables", "Knowledge", axis), axis)
     return formula_fields(FormulaOperand.of(
@@ -733,6 +733,22 @@ def _move_duration() -> dict:
         Speed=_move_property("Speed"), Acceleration=_move_property("Acceleration"),
         CallOverhead=_move_property("CallOverhead"),
     ).typed(name="Travel time"))
+
+
+def _move(capability: str, target: ExecutionSubject, pre: tuple = ()) -> ModuleCapabilityRelations:
+    """A move of the shuttle to the place ``target`` stands for, by MoveToPosition, for the task it serves; ``pre``: what
+    more it needs of the shuttle. Its duration from the distance (D60); learned durations replace it (D11)."""
+    at = lambda i: subject_ref(AUXILIARY_CAPABILITIES, capability, i)                                # noqa: E731
+    terms = (condition(f"{LAB}OccupiedBy", at(0), "eq", at(2), description="Serves the task"), *pre)
+    return ModuleCapabilityRelations(
+        Subjects=Subjects(value=[SelfSubject(display_name={"en": "This shuttle"}), target,
+                                 OccupantSubject(display_name={"en": "Task served"})]),
+        ConditionSet=ConditionSet(Pre=PreTerms(term={f"Term_{i:02d}": t for i, t in enumerate(terms)})),
+        EffectSet=EffectSet(End=EndTerms(term={"Term_00": effect(
+            f"{LAB}Location", at(0), "assign", at(1), description="Shuttle at the target place")})),
+        Duration=ExecutionDuration(**_move_duration(capability)),
+        Call=_move_to_place_call(capability),
+    )
 
 
 class PlanarShuttle(Shuttle):
@@ -761,22 +777,15 @@ class PlanarShuttle(Shuttle):
                             value=value, value_type="xs:double", supplemental_semantic_ids=[f"{LAB}{name}"],
                             qualifiers=[learnable()] if name in LEARNABLE_MOTION else [])})
                         for name, value in SHUTTLE_MOTION.items()})},
-                    CapabilityRelations=ModuleCapabilityRelations(
-                        Subjects=Subjects(value=[SelfSubject(display_name={"en": "This shuttle"}),
-                                                PlaceSubject(display_name={"en": "Target place"}),
-                                                OccupantSubject(display_name={"en": "Task served"})]),
-                        ConditionSet=ConditionSet(Pre=PreTerms(term={"Term_00": condition(
-                            f"{LAB}OccupiedBy", subject_ref(AUXILIARY_CAPABILITIES, "MoveToPosition", 0), "eq",
-                            subject_ref(AUXILIARY_CAPABILITIES, "MoveToPosition", 2), description="Serves the task")})),
-                        EffectSet=EffectSet(End=EndTerms(term={"Term_00": effect(f"{LAB}Location",
-                                                                                 subject_ref(AUXILIARY_CAPABILITIES, "MoveToPosition", 0),
-                                                                                 "assign",
-                                                                                 subject_ref(AUXILIARY_CAPABILITIES, "MoveToPosition", 1),
-                                                                                 description="Shuttle at the target place")})),
-                        # From the distance (D60); learned durations replace it (D11).
-                        Duration=ExecutionDuration(**_move_duration()),
-                        Call=_move_to_place_call(),
-                    ),
+                    CapabilityRelations=_move("MoveToPosition", PlaceSubject(display_name={"en": "Target place"})),
+                ),
+                # The same skill, to the line's service point (D66 (4)): in Maintenance only, so no production plan sends
+                # a shuttle there; how fast it moves is MoveToPosition's.
+                "MoveToServicePoint": ModuleCapabilityContainer(
+                    Capability=Capability(supplemental_semantic_ids=[f"{LAB}Transporting"]),
+                    CapabilityRelations=_move("MoveToServicePoint", ServicePointSubject(display_name={"en": "Service point"}), (
+                        condition(f"{LAB}UnitMode", subject_ref(AUXILIARY_CAPABILITIES, "MoveToServicePoint", 0), "eq",
+                                  individual(f"{LAB}MaintenanceMode"), description="In Maintenance"),)),
                 ),
             }),
         },
@@ -810,6 +819,34 @@ class ProductionLine(System):
     """A production line: its modules and the planar table between them."""
     asset_type: str = PRODUCTION_LINE_TYPE
     derived_from: str = f"{TYPE_AAS}ProductionLine"
+
+
+SERVICE_POINT_TRANSFORMATION = """function aimc_main(sources)
+  return { ServiceX = tonumber(sources.Service.X), ServiceY = tonumber(sources.Service.Y) }
+end
+"""
+
+
+def service_point(line: ProductionLine, x: float, y: float, table: str = TABLE) -> ProductionLine:
+    """The line's service point (vocabulary 0.33, D66 (4)) at (x, y) mm in its table's frame: a coordinate of the line,
+    which the web UI's Configurator moves, and the mapping that puts where it is into the state store (static sources, read
+    again when one changes), as ``locate`` does for a station's processing point."""
+    from aas_pydantic.submodel_templates.asset_interfaces_mapping_configuration import SinksItem, SourcesItem
+    from aas_model.submodel_templates import AimcMappingConfiguration
+    line.variables.Measurements = MeasurementsGroup(value={"Coordinates": Coordinates(coordinate={
+        "Service": RelativeCoordinate(
+            id_short="Service", display_name={"en": "Where a person puts a shuttle on the line or takes it out"},
+            supplemental_semantic_ids=[f"{LAB}ServicePoint"],
+            RelativeTo=CoordinateRelativeTo(value=coordinate_ref("TableBase", table)),
+            X=CoordinateX(value=str(float(x))), Y=CoordinateY(value=str(float(y))))})})
+    line.variables.Knowledge = Knowledge(variable={
+        f"Service{axis}": StateVariable.about(f"{LAB}Absolute{axis}", coordinate_ref("Service")) for axis in ("X", "Y")})
+    line.asset_interfaces_mapping_configuration.MappingConfigurations.value.append(AimcMappingConfiguration(
+        id_short="Service", DefaultPollingInterval="0.0",
+        Sources=[SourcesItem(SourceId="Service", Source=coordinate_ref("Service"))],
+        Sinks=[SinksItem(SinkId=f"Service{axis}", Sink=state_variable_ref(f"Service{axis}")) for axis in ("X", "Y")],
+        Transformation=SERVICE_POINT_TRANSFORMATION))
+    return line
 
 
 class PlanarTable(System):
