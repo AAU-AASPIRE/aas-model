@@ -176,7 +176,7 @@
                             "keys": [
                               {
                                 "type": "GlobalReference",
-                                "value": "https://admin-shell.io/idta/CapabilityPropertyEnumType/Range/1/0"
+                                "value": "https://admin-shell.io/idta/CapabilityPropertyType/Range/1/0"
                               }
                             ],
                             "type": "ExternalReference"

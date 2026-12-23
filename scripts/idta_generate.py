@@ -84,7 +84,7 @@ _ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TEMPLATE_ROOT = os.path.join(_ROOT, "submodel-templates", "published")
 OUTPUT_ROOT = os.path.join(_ROOT, "src", "aas_pydantic", "submodel_templates")
 TEMPLATES = (
-    "Capability Description/1/0/2/IDTA 02020_Template_Capability_Description.json",
+    "Capability Description/1/0/3/IDTA 02020_Template_Capability_Description.json",
     "Control Component Instance/2/0/2/IDTA 02016-2-0-2 _Template_ControlComponentInstance.json",
     "Control Component Type/2/0/3/IDTA 02015-2-0-3 _Template_ControlComponentType.json",
     "Hierarchical Structures enabling Bills of Material/1/1/4/IDTA 02011-1-1-4_Template_HSEBoM.json",

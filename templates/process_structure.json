@@ -444,6 +444,57 @@
                           ],
                           "value": [
                             {
+                              "idShort": "PropertyRealizedBy",
+                              "displayName": [
+                                {
+                                  "language": "en",
+                                  "text": "Property Realized By"
+                                }
+                              ],
+                              "description": [
+                                {
+                                  "language": "en",
+                                  "text": "Relationship of the Property described in the Property container as first element and the realized property by a property of a Skill, not defined in this Submodel template, as second element in another Submodel or an external information source."
+                                }
+                              ],
+                              "modelType": "RelationshipElement",
+                              "semanticId": {
+                                "type": "ExternalReference",
+                                "keys": [
+                                  {
+                                    "type": "GlobalReference",
+                                    "value": "https://admin-shell.io/idta/CapabilityDescription/PropertyRealizedBy/1/0"
+                                  }
+                                ]
+                              },
+                              "qualifiers": [
+                                {
+                                  "value": "ZeroToMany",
+                                  "kind": "TemplateQualifier",
+                                  "valueType": "xs:string",
+                                  "type": "SMT/Cardinality"
+                                }
+                              ],
+                              "first": {
+                                "type": "ExternalReference",
+                                "keys": [
+                                  {
+                                    "type": "GlobalReference",
+                                    "value": "https://admin-shell.io/SMT/General/IntentionallyEmpty"
+                                  }
+                                ]
+                              },
+                              "second": {
+                                "type": "ExternalReference",
+                                "keys": [
+                                  {
+                                    "type": "GlobalReference",
+                                    "value": "https://admin-shell.io/SMT/General/IntentionallyEmpty"
+                                  }
+                                ]
+                              }
+                            },
+                            {
                               "idShort": "SameProperty",
                               "displayName": [
                                 {
@@ -514,7 +565,7 @@
                                 "keys": [
                                   {
                                     "type": "GlobalReference",
-                                    "value": "https://admin-shell.io/idta/CapabilityPropertyEnumType/Range/1/0"
+                                    "value": "https://admin-shell.io/idta/CapabilityPropertyType/Range/1/0"
                                   }
                                 ]
                               },
@@ -1155,8 +1206,7 @@
                                       "valueType": "xs:string",
                                       "type": "SMT/Cardinality"
                                     }
-                                  ],
-                                  "contentType": "application/octet-stream"
+                                  ]
                                 },
                                 {
                                   "idShort": "OperationConstraint",
