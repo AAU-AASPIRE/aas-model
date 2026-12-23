@@ -2,7 +2,7 @@
 
 from aas_model.constants import BASE_URL
 from aas_pydantic.submodel_templates.hierarchical_structures import EntryNode, Node
-from aas_pydantic.submodel_templates.nameplate import ManufacturerName, ManufacturerProductDesignation
+from aas_pydantic.submodel_templates.nameplate import ManufacturerName, ModelNameOfProduct
 from aas_model.resource_template import ResourceNameplate
 from aas_model.resource_template.planar_controller import planar_contract
 from aas_model.resource_template.resources import PlanarTable, flyways
@@ -21,13 +21,12 @@ def planar_table() -> PlanarTable:
         id=resource_id,
         specific_asset_ids={"serialNumber": serial},
         nameplate=ResourceNameplate(
-            URIOfTheProduct=resource_id,
+            UniqueProductIdentifier=resource_id,
             ManufacturerName=ManufacturerName(value={"en": "Planar Motors"}),
-            ManufacturerProductDesignation=ManufacturerProductDesignation(value={"en": "Planar Motors Table"}),
-            ManufacturerProductType="Planar Motors Table",
-            OrderCodeOfManufacturer=serial,
+            ModelNameOfProduct=ModelNameOfProduct(value={"en": "Planar Motors Table"}),
+            CodeOfProduct="Planar Motors Table",
+            OrderCodeOfProduct=serial,
             SerialNumber=serial,
-            YearOfConstruction="2024",
             CountryOfOrigin="DK",
         ),
         hierarchical_structures=ResourceHierarchicalStructures(

@@ -5,7 +5,7 @@ from aas_pydantic import Property
 from aas_pydantic.submodel_templates.asset_interfaces_mapping_configuration import SinksItem, SourcesItem
 from aas_model.submodel_templates.capability_description import AUXILIARY_CAPABILITIES, RealizedBySkill
 from aas_pydantic.submodel_templates.hierarchical_structures import EntryNode, Node
-from aas_pydantic.submodel_templates.nameplate import ManufacturerName, ManufacturerProductDesignation
+from aas_pydantic.submodel_templates.nameplate import ManufacturerName, ModelNameOfProduct
 from aas_model.resource_template import ResourceNameplate
 from aas_pydantic.submodel_templates.time_series import Name
 
@@ -64,12 +64,10 @@ def _planar_shuttle(number: int, x: float) -> PlanarShuttle:
         id=resource_id,
         **_controller(number),
         nameplate=ResourceNameplate(
-            URIOfTheProduct=resource_id,
+            UniqueProductIdentifier=resource_id,
             ManufacturerName=ManufacturerName(value={"en": "Planar Motors"}),
-            ManufacturerProductDesignation=ManufacturerProductDesignation(value={"en": "Planar Motors Shuttle"}),
-            ManufacturerProductType="Planar Motors Shuttle",
-            OrderCodeOfManufacturer="",
-            YearOfConstruction="2024",
+            ModelNameOfProduct=ModelNameOfProduct(value={"en": "Planar Motors Shuttle"}),
+            CodeOfProduct="Planar Motors Shuttle",
             CountryOfOrigin="DK",
         ),
         hierarchical_structures=ResourceHierarchicalStructures(

@@ -11486,61 +11486,51 @@
         "keys": [
           {
             "type": "GlobalReference",
-            "value": "https://admin-shell.io/idta/nameplate/3/0/Nameplate"
+            "value": "https://admin-shell.io/idta/cds/nameplate/4"
           }
         ],
         "type": "ExternalReference"
       },
       "submodelElements": [
         {
-          "idShort": "URIOfTheProduct",
+          "description": [
+            {
+              "language": "en",
+              "text": "unique string of characters for the identification of a product, that also enables a web link to the digital product passport"
+            }
+          ],
+          "idShort": "UniqueProductIdentifier",
           "modelType": "Property",
           "semanticId": {
             "keys": [
               {
                 "type": "GlobalReference",
-                "value": "0112/2///61987#ABN590#002"
+                "value": "0112//2///61360_7#CBA055#001"
               }
             ],
             "type": "ExternalReference"
           },
-          "supplementalSemanticIds": [
-            {
-              "keys": [
-                {
-                  "type": "GlobalReference",
-                  "value": "0173-1#02-ABH173#003"
-                }
-              ],
-              "type": "ExternalReference"
-            }
-          ],
           "value": "https://smartproductionlab.aau.dk/aas/FillingModule",
           "valueType": "xs:anyURI"
         },
         {
+          "description": [
+            {
+              "language": "en",
+              "text": "designation of the entity, company or organization responsible for the manufacturing of the product"
+            }
+          ],
           "idShort": "ManufacturerName",
           "modelType": "MultiLanguageProperty",
           "semanticId": {
             "keys": [
               {
                 "type": "GlobalReference",
-                "value": "0112/2///61987#ABA565#009"
+                "value": "0112//2///61360_7#CBA031#001"
               }
             ],
             "type": "ExternalReference"
           },
-          "supplementalSemanticIds": [
-            {
-              "keys": [
-                {
-                  "type": "GlobalReference",
-                  "value": "0173-1#02-AAO677#004"
-                }
-              ],
-              "type": "ExternalReference"
-            }
-          ],
           "value": [
             {
               "language": "en",
@@ -11549,40 +11539,10 @@
           ]
         },
         {
-          "idShort": "ManufacturerProductDesignation",
-          "modelType": "MultiLanguageProperty",
-          "semanticId": {
-            "keys": [
-              {
-                "type": "GlobalReference",
-                "value": "0112/2///61987#ABA567#009"
-              }
-            ],
-            "type": "ExternalReference"
-          },
-          "supplementalSemanticIds": [
-            {
-              "keys": [
-                {
-                  "type": "GlobalReference",
-                  "value": "0173-1#02-AAW338#003"
-                }
-              ],
-              "type": "ExternalReference"
-            }
-          ],
-          "value": [
-            {
-              "language": "en",
-              "text": "Filling module of the AP2030 filling line"
-            }
-          ]
-        },
-        {
           "description": [
             {
               "language": "en",
-              "text": "Note: this set of information is defined by SMT drop-in \"Address Information\""
+              "text": "properties providing the manufacturer contact information\n\nNOTE: The manufacturer contact information of the type plate, if defined by regulations."
             }
           ],
           "idShort": "AddressInformation",
@@ -11591,49 +11551,26 @@
             "keys": [
               {
                 "type": "GlobalReference",
-                "value": "https://admin-shell.io/zvei/nameplate/1/0/ContactInformations/AddressInformation"
+                "value": "0112//2///61360_7#AAS002#002"
               }
             ],
             "type": "ExternalReference"
           },
-          "supplementalSemanticIds": [
-            {
-              "keys": [
-                {
-                  "type": "GlobalReference",
-                  "value": "https://admin-shell.io/smt-dropin/smt-dropin-use/1/0"
-                }
-              ],
-              "type": "ExternalReference"
-            },
-            {
-              "keys": [
-                {
-                  "type": "GlobalReference",
-                  "value": "0112/2///61360_7#AAS002#001"
-                }
-              ],
-              "type": "ExternalReference"
-            },
-            {
-              "keys": [
-                {
-                  "type": "GlobalReference",
-                  "value": "0173-1#02-AAQ837#008/0173-1#01-ADR448#008"
-                }
-              ],
-              "type": "ExternalReference"
-            }
-          ],
           "value": [
             {
-              "idShort": "Street",
+              "description": [
+                {
+                  "language": "en",
+                  "text": "street name of the building where an organization is located"
+                }
+              ],
+              "idShort": "StreetName",
               "modelType": "MultiLanguageProperty",
               "semanticId": {
                 "keys": [
                   {
                     "type": "GlobalReference",
-                    "value": "0173-1#02-AAO128#002"
+                    "value": "0112//2///61360_7#CBA072#001"
                   }
                 ],
                 "type": "ExternalReference"
@@ -11641,37 +11578,66 @@
               "value": [
                 {
                   "language": "en",
-                  "text": "Fibigerstræde 14"
+                  "text": "Fibigerstræde"
                 }
               ]
             },
             {
-              "idShort": "Zipcode",
-              "modelType": "MultiLanguageProperty",
+              "description": [
+                {
+                  "language": "en",
+                  "text": "identification number of an entrance to a building related to a domain defined by the street as issued by the local authorities\n\nsynonym: house number"
+                }
+              ],
+              "idShort": "StreetNo",
+              "modelType": "Property",
               "semanticId": {
                 "keys": [
                   {
                     "type": "GlobalReference",
-                    "value": "0173-1#02-AAO129#002"
+                    "value": "0112//2///61360_7#CBA093#001"
                   }
                 ],
                 "type": "ExternalReference"
               },
-              "value": [
-                {
-                  "language": "en",
-                  "text": "9220"
-                }
-              ]
+              "value": "14",
+              "valueType": "xs:string"
             },
             {
-              "idShort": "CityTown",
+              "description": [
+                {
+                  "language": "en",
+                  "text": "zip/postal code of the area in which an organization is located"
+                }
+              ],
+              "idShort": "PostalCode",
+              "modelType": "Property",
+              "semanticId": {
+                "keys": [
+                  {
+                    "type": "GlobalReference",
+                    "value": "0112//2///61360_7#CBA073#001"
+                  }
+                ],
+                "type": "ExternalReference"
+              },
+              "value": "9220",
+              "valueType": "xs:string"
+            },
+            {
+              "description": [
+                {
+                  "language": "en",
+                  "text": "city or town where the company or organization is located"
+                }
+              ],
+              "idShort": "CityName",
               "modelType": "MultiLanguageProperty",
               "semanticId": {
                 "keys": [
                   {
                     "type": "GlobalReference",
-                    "value": "0173-1#02-AAO132#002"
+                    "value": "0112//2///61360_7#CBA076#001"
                   }
                 ],
                 "type": "ExternalReference"
@@ -11684,23 +11650,25 @@
               ]
             },
             {
-              "idShort": "NationalCode",
-              "modelType": "MultiLanguageProperty",
+              "description": [
+                {
+                  "language": "en",
+                  "text": "two-letter country code (ISO 3166-1 alpha-2 code)\n\nNOTE: a value list with all country codes is available in IEC CDD, IRDI 0112//2///61360_7#CEA008#001"
+                }
+              ],
+              "idShort": "CountryCode",
+              "modelType": "Property",
               "semanticId": {
                 "keys": [
                   {
                     "type": "GlobalReference",
-                    "value": "0173-1#02-AAO134#002"
+                    "value": "0112//2///61360_7#CBA015#001"
                   }
                 ],
                 "type": "ExternalReference"
               },
-              "value": [
-                {
-                  "language": "en",
-                  "text": "DK"
-                }
-              ]
+              "value": "DK",
+              "valueType": "xs:string"
             },
             {
               "idShort": "Company",
@@ -11743,28 +11711,23 @@
           ]
         },
         {
-          "idShort": "ManufacturerProductRoot",
+          "description": [
+            {
+              "language": "en",
+              "text": "first level of a product description hierarchy as defined by the manufacturer, characterizing the article or product based on its usage, operation principle and its fabricated form\n\nsynonym: ManufacturerProductRoot"
+            }
+          ],
+          "idShort": "TypeNameOfProduct",
           "modelType": "MultiLanguageProperty",
           "semanticId": {
             "keys": [
               {
                 "type": "GlobalReference",
-                "value": "0112/2///61360_7#AAS011#001"
+                "value": "0112//2///61360_7#CBA037#001"
               }
             ],
             "type": "ExternalReference"
           },
-          "supplementalSemanticIds": [
-            {
-              "keys": [
-                {
-                  "type": "GlobalReference",
-                  "value": "0173-1#02-AAU732#003"
-                }
-              ],
-              "type": "ExternalReference"
-            }
-          ],
           "value": [
             {
               "language": "en",
@@ -11773,28 +11736,23 @@
           ]
         },
         {
-          "idShort": "ManufacturerProductFamily",
+          "description": [
+            {
+              "language": "en",
+              "text": "second level of a product description hierarchy as defined by the manufacturer, classifying the article or product based on a manufacturer-specific nomenclature \n\nsynonym: ManufacturerProductFamily"
+            }
+          ],
+          "idShort": "FamilyNameOfProduct",
           "modelType": "MultiLanguageProperty",
           "semanticId": {
             "keys": [
               {
                 "type": "GlobalReference",
-                "value": "0112/2///61987#ABP464#002"
+                "value": "0112//2///61360_7#CBA038#001"
               }
             ],
             "type": "ExternalReference"
           },
-          "supplementalSemanticIds": [
-            {
-              "keys": [
-                {
-                  "type": "GlobalReference",
-                  "value": "0173-1#02-AAU731#003"
-                }
-              ],
-              "type": "ExternalReference"
-            }
-          ],
           "value": [
             {
               "language": "en",
@@ -11803,87 +11761,56 @@
           ]
         },
         {
-          "idShort": "ManufacturerProductType",
+          "description": [
+            {
+              "language": "en",
+              "text": "third level of a product description hierarchy as defined by the manufacturer, being the article or product designation under which the article or product is marketed\n\nNOTE: If there are more or fewer levels in the product description hierarchy, this property is used for the lowest level.\n\nsynonym: ManufacturerProductDesignation"
+            }
+          ],
+          "idShort": "ModelNameOfProduct",
+          "modelType": "MultiLanguageProperty",
+          "semanticId": {
+            "keys": [
+              {
+                "type": "GlobalReference",
+                "value": "0112//2///61360_7#CBA039#001"
+              }
+            ],
+            "type": "ExternalReference"
+          },
+          "value": [
+            {
+              "language": "en",
+              "text": "Filling module of the AP2030 filling line"
+            }
+          ]
+        },
+        {
+          "description": [
+            {
+              "language": "en",
+              "text": "combination of numbers and letters used to identify the type of product (product type)\n\nNOTE: CodeOfProduct may complement the property ModelNameOfProduct\n\nExample: Descriptive type code containing the exact specifications of the product"
+            }
+          ],
+          "idShort": "CodeOfProduct",
           "modelType": "Property",
           "semanticId": {
             "keys": [
               {
                 "type": "GlobalReference",
-                "value": "0112/2///61987#ABA300#008"
+                "value": "0112//2///61360_7#CBA040#001"
               }
             ],
             "type": "ExternalReference"
           },
-          "supplementalSemanticIds": [
-            {
-              "keys": [
-                {
-                  "type": "GlobalReference",
-                  "value": "0173-1#02-AAO057#004"
-                }
-              ],
-              "type": "ExternalReference"
-            }
-          ],
           "value": "FillingModule",
-          "valueType": "xs:string"
-        },
-        {
-          "idShort": "OrderCodeOfManufacturer",
-          "modelType": "Property",
-          "semanticId": {
-            "keys": [
-              {
-                "type": "GlobalReference",
-                "value": "0112/2///61987#ABA950#008"
-              }
-            ],
-            "type": "ExternalReference"
-          },
-          "supplementalSemanticIds": [
-            {
-              "keys": [
-                {
-                  "type": "GlobalReference",
-                  "value": "0173-1#02-AAO227#004"
-                }
-              ],
-              "type": "ExternalReference"
-            }
-          ],
-          "valueType": "xs:string"
-        },
-        {
-          "idShort": "YearOfConstruction",
-          "modelType": "Property",
-          "semanticId": {
-            "keys": [
-              {
-                "type": "GlobalReference",
-                "value": "0112/2///61987#ABP000#002"
-              }
-            ],
-            "type": "ExternalReference"
-          },
-          "supplementalSemanticIds": [
-            {
-              "keys": [
-                {
-                  "type": "GlobalReference",
-                  "value": "0173-1#02-AAP906#003"
-                }
-              ],
-              "type": "ExternalReference"
-            }
-          ],
-          "value": "2026",
           "valueType": "xs:string"
         },
         {
           "description": [
             {
               "language": "en",
-              "text": "Note: Country codes defined accord. to DIN EN ISO 3166-1 alpha-2 codes"
+              "text": "country where the product was manufactured\n\nNOTE: two-letter country code in accordance with ISO 3166-1 (alpha-2 code) to be used; a value list with all country codes is available in IEC CDD, IRDI 0112//2///61360_7#CEA008#001"
             }
           ],
           "idShort": "CountryOfOrigin",
@@ -11892,50 +11819,13 @@
             "keys": [
               {
                 "type": "GlobalReference",
-                "value": "0112/2///61987#ABP462#001"
+                "value": "0112//2///61360_7#CBA034#001"
               }
             ],
             "type": "ExternalReference"
           },
-          "supplementalSemanticIds": [
-            {
-              "keys": [
-                {
-                  "type": "GlobalReference",
-                  "value": "0173-1#02-AAO259#007"
-                }
-              ],
-              "type": "ExternalReference"
-            }
-          ],
           "value": "DK",
           "valueType": "xs:string"
-        },
-        {
-          "contentType": "image/png",
-          "idShort": "CompanyLogo",
-          "modelType": "File",
-          "semanticId": {
-            "keys": [
-              {
-                "type": "GlobalReference",
-                "value": "0112/2///61987#ABP463#001"
-              }
-            ],
-            "type": "ExternalReference"
-          },
-          "supplementalSemanticIds": [
-            {
-              "keys": [
-                {
-                  "type": "GlobalReference",
-                  "value": "0173-1#02-ABI776#002"
-                }
-              ],
-              "type": "ExternalReference"
-            }
-          ],
-          "value": "AP2030-logo.png"
         }
       ]
     },

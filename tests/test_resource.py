@@ -238,11 +238,11 @@ def test_build_from_model_keeps_resource_subclass_fields():
 
 def test_concrete_resources_are_fresh_instances():
     first = stoppering_station()
-    first.nameplate.ManufacturerProductDesignation.value = {"en": "changed"}
+    first.nameplate.ModelNameOfProduct.value = {"en": "changed"}
     first.skills.Skill.clear()
     second = stoppering_station()
 
-    assert second.nameplate.ManufacturerProductDesignation.value == {"en": "Stoppering station of the AP2030 filling line"}
+    assert second.nameplate.ModelNameOfProduct.value == {"en": "Stoppering station of the AP2030 filling line"}
     assert set(second.skills.Skill) == {"Halt", "Occupy", "Release", "Stoppering"}
 
 

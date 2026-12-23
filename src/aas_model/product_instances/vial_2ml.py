@@ -18,7 +18,7 @@ planner's pharma example), with what the execution model adds:
 from aas_pydantic import Capability, Key, ModelReference, Qualifier
 from aas_pydantic.submodel_templates.capability_description import PropertyProperty, PropertyRange
 from aas_pydantic.submodel_templates.nameplate import (
-    ManufacturerProductDesignation, ManufacturerProductType, OrderCodeOfManufacturer, URIOfTheProduct,
+    ModelNameOfProduct, CodeOfProduct, OrderCodeOfProduct, ProductTypeId,
 )
 
 from aas_model.constants import BASE_URL, LAB, VIAL_PRODUCT_TYPE
@@ -67,10 +67,10 @@ def vial_2ml() -> LiquidProduct:
 
         # ── Nameplate (IDTA 02006): what the product is ─────────────────────────────────────────────────────
         nameplate=ProductNameplate(
-            URIOfTheProduct=URIOfTheProduct(value=ASSET_ID),
-            ManufacturerProductDesignation=ManufacturerProductDesignation(value={"en": "Filled vial 2 mL"}),
-            ManufacturerProductType=ManufacturerProductType(value="Vial2mL"),
-            OrderCodeOfManufacturer=OrderCodeOfManufacturer(value="VIAL-2ML"),
+            ProductTypeId=ProductTypeId(value=ASSET_ID),
+            ModelNameOfProduct=ModelNameOfProduct(value={"en": "Filled vial 2 mL"}),
+            CodeOfProduct=CodeOfProduct(value="Vial2mL"),
+            OrderCodeOfProduct=OrderCodeOfProduct(value="VIAL-2ML"),
         ),
 
         # ── Hierarchical Structures (IDTA 02011): the bill of material ──────────────────────────────────────

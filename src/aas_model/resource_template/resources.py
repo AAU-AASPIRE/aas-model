@@ -19,8 +19,8 @@ from aas_pydantic.submodel_templates.capability_description import PropertyPrope
 from pydantic import model_validator
 from aas_pydantic.submodel_templates.hierarchical_structures import HierarchicalStructures
 from aas_pydantic.submodel_templates.nameplate import (
-    AddressInformation, AddressInformation_t, CityTown, ManufacturerName, ManufacturerProductDesignation, Nameplate,
-    NationalCode, OrderCodeOfManufacturer, Street, URIOfTheProduct, Zipcode,
+    AddressInformation, AddressInformation_t, CityName, CountryCode, ManufacturerName, ModelNameOfProduct, Nameplate,
+    PostalCode, StreetName, StreetNo, UniqueProductIdentifier,
 )
 
 from aas_model.constants import (
@@ -68,10 +68,10 @@ from aas_model.resource_template.references import (
 class ResourceNameplate(Nameplate):
     """A resource's Nameplate: the lab's address unless the instance names its manufacturer's."""
     AddressInformation: AddressInformation_t = AddressInformation(
-        Street=Street(value={"en": "Fibigerstr\u00e6de 14"}),
-        Zipcode=Zipcode(value={"en": "9220"}),
-        CityTown=CityTown(value={"en": "Aalborg \u00d8st"}),
-        NationalCode=NationalCode(value={"en": "DK"}),
+        StreetName=StreetName(value={"en": "Fibigerstr\u00e6de"}), StreetNo=StreetNo(value="14"),
+        PostalCode=PostalCode(value="9220"),
+        CityName=CityName(value={"en": "Aalborg \u00d8st"}),
+        CountryCode=CountryCode(value="DK"),
     )
 
 
@@ -99,10 +99,9 @@ class Resource(AAS):
     # ── Nameplate (included unless explicitly omitted: a person has none) ──
     nameplate: Optional[Nameplate] = ResourceNameplate(
         id_short="Nameplate",
-        URIOfTheProduct=URIOfTheProduct(value="https://smartproductionlab.aau.dk/product/1"),
+        UniqueProductIdentifier=UniqueProductIdentifier(value="{aas_id}"),
         ManufacturerName=ManufacturerName(value={"en": "Not specified"}),
-        ManufacturerProductDesignation=ManufacturerProductDesignation(value={"en": "Resource"}),
-        OrderCodeOfManufacturer=OrderCodeOfManufacturer(value=""),
+        ModelNameOfProduct=ModelNameOfProduct(value={"en": "Resource"}),
     )
 
     # ── Asset Interfaces Description ──────────────────────────────────────

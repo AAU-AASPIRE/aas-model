@@ -1,5 +1,5 @@
 """Nameplate - generated from IDTA template.
-Source: Digital nameplate/3/0/3/IDTA 02006-3-0-3_Template_Digital Nameplate.json
+Source: Digital nameplate/4/0/IDTA 02006-4-0_Template_Digital Nameplate.json
 """
 
 from __future__ import annotations
@@ -10,329 +10,327 @@ from aas_pydantic import (
 )
 from aas_pydantic.aas_model import AasIdString
 
-class URIOfTheProduct(Property):
-    id_short: AasIdString = "URIOfTheProduct"
-    semantic_id: str = "0112/2///61987#ABN590#002"
-    supplemental_semantic_ids: List[str] = ["0173-1#02-ABH173#003"]
+class UniqueProductIdentifier(Property):
+    id_short: AasIdString = "UniqueProductIdentifier"
+    semantic_id: str = "0112//2///61360_7#CBA055#001"
+    description: str = "unique string of characters for the identification of a product, that also enables a web link to the digital product passport"
+    TEMPLATE_DISPLAY_NAME: ClassVar[Dict[str, str]] = {"en": "unique product identifier"}
+    value_type: str = "xs:anyURI"
+
+class ProductBatchOrLotId(Property):
+    id_short: AasIdString = "ProductBatchOrLotId"
+    semantic_id: str = "0112//2///61360_7#CBA056#001"
+    description: str = "unique global identification of a product batch or lot using an uniform resource identifier (URI)"
+    TEMPLATE_DISPLAY_NAME: ClassVar[Dict[str, str]] = {"en": "product batch or lot id"}
+    value_type: str = "xs:anyURI"
+
+class ProductTypeId(Property):
+    id_short: AasIdString = "ProductTypeId"
+    semantic_id: str = "0112//2///61360_7#CBA057#001"
+    description: str = "unique global identification of a product type using an uniform resource identifier (URI)"
+    TEMPLATE_DISPLAY_NAME: ClassVar[Dict[str, str]] = {"en": "product type id"}
     value_type: str = "xs:anyURI"
 
 class ManufacturerName(MultiLanguageProperty):
     id_short: AasIdString = "ManufacturerName"
-    semantic_id: str = "0112/2///61987#ABA565#009"
-    supplemental_semantic_ids: List[str] = ["0173-1#02-AAO677#004"]
+    semantic_id: str = "0112//2///61360_7#CBA031#001"
+    description: str = "designation of the entity, company or organization responsible for the manufacturing of the product"
+    TEMPLATE_DISPLAY_NAME: ClassVar[Dict[str, str]] = {"en": "manufacturer name"}
 
-class ManufacturerProductDesignation(MultiLanguageProperty):
-    id_short: AasIdString = "ManufacturerProductDesignation"
-    semantic_id: str = "0112/2///61987#ABA567#009"
-    supplemental_semantic_ids: List[str] = ["0173-1#02-AAW338#003"]
+class ManufacturerId(Property):
+    id_short: AasIdString = "ManufacturerId"
+    semantic_id: str = "0112//2///61360_7#CBA032#001"
+    description: str = "fully qualified domain name of the manufacturer of a product using a uniform resource identifier (URI)\n\nNOTE: The URI comprises the URL and the URN"
+    TEMPLATE_DISPLAY_NAME: ClassVar[Dict[str, str]] = {"en": "manufacturer id"}
+    value_type: str = "xs:anyURI"
 
-class Street(MultiLanguageProperty):
-    id_short: AasIdString = "Street"
-    semantic_id: str = "0173-1#02-AAO128#002"
+class StreetName(MultiLanguageProperty):
+    id_short: AasIdString = "StreetName"
+    semantic_id: str = "0112//2///61360_7#CBA072#001"
+    description: str = "street name of the building where an organization is located"
+    TEMPLATE_DISPLAY_NAME: ClassVar[Dict[str, str]] = {"en": "street name"}
 
-class Zipcode(MultiLanguageProperty):
-    id_short: AasIdString = "Zipcode"
-    semantic_id: str = "0173-1#02-AAO129#002"
+class StreetNo(Property):
+    id_short: AasIdString = "StreetNo"
+    semantic_id: str = "0112//2///61360_7#CBA093#001"
+    description: str = "identification number of an entrance to a building related to a domain defined by the street as issued by the local authorities\n\nsynonym: house number"
+    TEMPLATE_DISPLAY_NAME: ClassVar[Dict[str, str]] = {"en": "street number"}
+    value_type: str = "xs:string"
 
-class CityTown(MultiLanguageProperty):
-    id_short: AasIdString = "CityTown"
-    semantic_id: str = "0173-1#02-AAO132#002"
+class PostalCode(Property):
+    id_short: AasIdString = "PostalCode"
+    semantic_id: str = "0112//2///61360_7#CBA073#001"
+    description: str = "zip/postal code of the area in which an organization is located"
+    TEMPLATE_DISPLAY_NAME: ClassVar[Dict[str, str]] = {"en": "ZIP/postal code"}
+    value_type: str = "xs:string"
 
-class NationalCode(MultiLanguageProperty):
-    id_short: AasIdString = "NationalCode"
-    semantic_id: str = "0173-1#02-AAO134#002"
+class CityName(MultiLanguageProperty):
+    id_short: AasIdString = "CityName"
+    semantic_id: str = "0112//2///61360_7#CBA076#001"
+    description: str = "city or town where the company or organization is located"
+    TEMPLATE_DISPLAY_NAME: ClassVar[Dict[str, str]] = {"en": "city name"}
 
-class AddressOfAdditionalLink(Property):
-    id_short: AasIdString = "AddressOfAdditionalLink"
-    semantic_id: str = "0173-1#02-AAQ326#002"
+class CountryCode(Property):
+    id_short: AasIdString = "CountryCode"
+    semantic_id: str = "0112//2///61360_7#CBA015#001"
+    description: str = "two-letter country code (ISO 3166-1 alpha-2 code)\n\nNOTE: a value list with all country codes is available in IEC CDD, IRDI 0112//2///61360_7#CEA008#001"
+    TEMPLATE_DISPLAY_NAME: ClassVar[Dict[str, str]] = {"en": "country code"}
     value_type: str = "xs:string"
 
 class AddressInformation(SubmodelElementCollection):
     id_short: AasIdString = "AddressInformation"
-    semantic_id: str = "https://admin-shell.io/zvei/nameplate/1/0/ContactInformations/AddressInformation"
-    description: str = "Note: this set of information is defined by SMT drop-in \"Address Information\""
-    supplemental_semantic_ids: List[str] = ["https://admin-shell.io/smt-dropin/smt-dropin-use/1/0", "0112/2///61360_7#AAS002#001", "0173-1#02-AAQ837#008/0173-1#01-ADR448#008"]
-    Street: Street_t
-    Zipcode: Zipcode_t
-    CityTown: CityTown_t
-    NationalCode: NationalCode_t
-    AddressOfAdditionalLink: Optional[AddressOfAdditionalLink_t] = None
+    semantic_id: str = "0112//2///61360_7#AAS002#002"
+    description: str = "properties providing the manufacturer contact information\n\nNOTE: The manufacturer contact information of the type plate, if defined by regulations."
+    TEMPLATE_DISPLAY_NAME: ClassVar[Dict[str, str]] = {"en": "manufacturer contact information"}
+    StreetName: Optional[StreetName_t] = None
+    StreetNo: Optional[StreetNo_t] = None
+    PostalCode: PostalCode_t
+    CityName: CityName_t
+    CountryCode: CountryCode_t
 
-class ManufacturerProductRoot(MultiLanguageProperty):
-    id_short: AasIdString = "ManufacturerProductRoot"
-    semantic_id: str = "0112/2///61360_7#AAS011#001"
-    supplemental_semantic_ids: List[str] = ["0173-1#02-AAU732#003"]
+class TypeNameOfProduct(MultiLanguageProperty):
+    id_short: AasIdString = "TypeNameOfProduct"
+    semantic_id: str = "0112//2///61360_7#CBA037#001"
+    description: str = "first level of a product description hierarchy as defined by the manufacturer, characterizing the article or product based on its usage, operation principle and its fabricated form\n\nsynonym: ManufacturerProductRoot"
+    TEMPLATE_DISPLAY_NAME: ClassVar[Dict[str, str]] = {"en": "type name of product"}
 
-class ManufacturerProductFamily(MultiLanguageProperty):
-    id_short: AasIdString = "ManufacturerProductFamily"
-    semantic_id: str = "0112/2///61987#ABP464#002"
-    supplemental_semantic_ids: List[str] = ["0173-1#02-AAU731#003"]
+class FamilyNameOfProduct(MultiLanguageProperty):
+    id_short: AasIdString = "FamilyNameOfProduct"
+    semantic_id: str = "0112//2///61360_7#CBA038#001"
+    description: str = "second level of a product description hierarchy as defined by the manufacturer, classifying the article or product based on a manufacturer-specific nomenclature \n\nsynonym: ManufacturerProductFamily"
+    TEMPLATE_DISPLAY_NAME: ClassVar[Dict[str, str]] = {"en": "family name of product"}
 
-class ManufacturerProductType(Property):
-    id_short: AasIdString = "ManufacturerProductType"
-    semantic_id: str = "0112/2///61987#ABA300#008"
-    supplemental_semantic_ids: List[str] = ["0173-1#02-AAO057#004"]
+class ModelNameOfProduct(MultiLanguageProperty):
+    id_short: AasIdString = "ModelNameOfProduct"
+    semantic_id: str = "0112//2///61360_7#CBA039#001"
+    description: str = "third level of a product description hierarchy as defined by the manufacturer, being the article or product designation under which the article or product is marketed\n\nNOTE: If there are more or fewer levels in the product description hierarchy, this property is used for the lowest level.\n\nsynonym: ManufacturerProductDesignation"
+    TEMPLATE_DISPLAY_NAME: ClassVar[Dict[str, str]] = {"en": "model name of product"}
+
+class CodeOfProduct(Property):
+    id_short: AasIdString = "CodeOfProduct"
+    semantic_id: str = "0112//2///61360_7#CBA040#001"
+    description: str = "combination of numbers and letters used to identify the type of product (product type)\n\nNOTE: CodeOfProduct may complement the property ModelNameOfProduct\n\nExample: Descriptive type code containing the exact specifications of the product"
+    TEMPLATE_DISPLAY_NAME: ClassVar[Dict[str, str]] = {"en": "code of product"}
     value_type: str = "xs:string"
 
-class OrderCodeOfManufacturer(Property):
-    id_short: AasIdString = "OrderCodeOfManufacturer"
-    semantic_id: str = "0112/2///61987#ABA950#008"
-    supplemental_semantic_ids: List[str] = ["0173-1#02-AAO227#004"]
+class OrderCodeOfProduct(Property):
+    id_short: AasIdString = "OrderCodeOfProduct"
+    semantic_id: str = "0112//2///61360_7#CBA041#001"
+    description: str = "unique combination of numbers and letters used to configure and order the product instance\n\nsynonym: OrderCodeOfManufacturer, config ID"
+    TEMPLATE_DISPLAY_NAME: ClassVar[Dict[str, str]] = {"en": "order code of product"}
     value_type: str = "xs:string"
 
-class ProductArticleNumberOfManufacturer(Property):
-    id_short: AasIdString = "ProductArticleNumberOfManufacturer"
-    semantic_id: str = "0112/2///61987#ABA581#007"
-    supplemental_semantic_ids: List[str] = ["0173-1#02-AAO676#005"]
+class ArticleNumber(Property):
+    id_short: AasIdString = "ArticleNumber"
+    semantic_id: str = "0112//2///61360_7#CBA042#001"
+    description: str = "alphanumeric character sequence identifying a manufactured, non-configurable product\n\nsynonym: ProductArticleNumberOfManufacturer"
+    TEMPLATE_DISPLAY_NAME: ClassVar[Dict[str, str]] = {"en": "article number"}
     value_type: str = "xs:string"
 
 class SerialNumber(Property):
     id_short: AasIdString = "SerialNumber"
-    semantic_id: str = "0112/2///61987#ABA951#009"
-    supplemental_semantic_ids: List[str] = ["0173-1#02-AAM556#004"]
-    value_type: str = "xs:string"
-
-class YearOfConstruction(Property):
-    id_short: AasIdString = "YearOfConstruction"
-    semantic_id: str = "0112/2///61987#ABP000#002"
-    supplemental_semantic_ids: List[str] = ["0173-1#02-AAP906#003"]
+    semantic_id: str = "0112//2///61360_7#CBA050#001"
+    description: str = "unique combination of numbers and letters used to identify the instance of a device or entity once it has been manufactured"
+    TEMPLATE_DISPLAY_NAME: ClassVar[Dict[str, str]] = {"en": "serial number"}
     value_type: str = "xs:string"
 
 class DateOfManufacture(Property):
     id_short: AasIdString = "DateOfManufacture"
-    semantic_id: str = "0112/2///61987#ABB757#007"
-    supplemental_semantic_ids: List[str] = ["0173-1#02-AAR972#004"]
+    semantic_id: str = "0112//2///61360_7#CBA051#001"
+    description: str = "date when an item was manufactured\n\nNOTE: The format for date is the lexical representation according to ISO 8601, i.e. \"YYYY-MM-DD\" with optional time zone"
+    TEMPLATE_DISPLAY_NAME: ClassVar[Dict[str, str]] = {"en": "date of manufacture"}
     value_type: str = "xs:date"
 
 class HardwareVersion(Property):
     id_short: AasIdString = "HardwareVersion"
-    semantic_id: str = "0112/2///61987#ABA926#008"
-    supplemental_semantic_ids: List[str] = ["0173-1#02-AAN270#004"]
+    semantic_id: str = "0112//2///61360_7#CBA047#001"
+    description: str = "current version of the hardware of the product"
+    TEMPLATE_DISPLAY_NAME: ClassVar[Dict[str, str]] = {"en": "hardware version"}
     value_type: str = "xs:string"
 
 class FirmwareVersion(Property):
     id_short: AasIdString = "FirmwareVersion"
-    semantic_id: str = "0112/2///61987#ABA302#006"
-    supplemental_semantic_ids: List[str] = ["0173-1#02-AAM985#004"]
+    semantic_id: str = "0112//2///61360_7#CBA048#001"
+    description: str = "current version of the firmware of the product"
+    TEMPLATE_DISPLAY_NAME: ClassVar[Dict[str, str]] = {"en": "firmware version"}
     value_type: str = "xs:string"
 
 class SoftwareVersion(Property):
     id_short: AasIdString = "SoftwareVersion"
-    semantic_id: str = "0112/2///61987#ABA601#008"
-    supplemental_semantic_ids: List[str] = ["0173-1#02-AAM737#004"]
+    semantic_id: str = "0112//2///61360_7#CBA046#001"
+    description: str = "current version of the software used by the product"
+    TEMPLATE_DISPLAY_NAME: ClassVar[Dict[str, str]] = {"en": "software version"}
     value_type: str = "xs:string"
 
 class CountryOfOrigin(Property):
     id_short: AasIdString = "CountryOfOrigin"
-    semantic_id: str = "0112/2///61987#ABP462#001"
-    description: str = "Note: Country codes defined accord. to DIN EN ISO 3166-1 alpha-2 codes"
-    supplemental_semantic_ids: List[str] = ["0173-1#02-AAO259#007"]
+    semantic_id: str = "0112//2///61360_7#CBA034#001"
+    description: str = "country where the product was manufactured\n\nNOTE: two-letter country code in accordance with ISO 3166-1 (alpha-2 code) to be used; a value list with all country codes is available in IEC CDD, IRDI 0112//2///61360_7#CEA008#001"
+    TEMPLATE_DISPLAY_NAME: ClassVar[Dict[str, str]] = {"en": "country of origin"}
     value_type: str = "xs:string"
 
-class UniqueFacilityIdentifier(Property):
-    id_short: AasIdString = "UniqueFacilityIdentifier"
-    semantic_id: str = "https://admin-shell.io/idta/nameplate/3/0/UniqueFacilityIdentifier"
+class FacilityId(Property):
+    id_short: AasIdString = "FacilityId"
+    semantic_id: str = "https://admin-shell.io/idta/cds/facilityId/1/0"
+    description: str = "unique string of characters for the identification of locations or buildings involved in a product\u2019s value chain or used by actors involved in a product\u2019s value chain\n\nNOTE: Typically, this should be the same identifier as used in the DPP metadata submodel template."
+    TEMPLATE_DISPLAY_NAME: ClassVar[Dict[str, str]] = {"en": "facility id"}
     value_type: str = "xs:string"
 
 class CompanyLogo(File):
     id_short: AasIdString = "CompanyLogo"
-    semantic_id: str = "0112/2///61987#ABP463#001"
-    supplemental_semantic_ids: List[str] = ["0173-1#02-ABI776#002"]
-    content_type: str = "image/png"
+    semantic_id: str = "0112//2///61360_7#CBA033#001"
+    description: str = "graphical symbol used to represent a manufacturer, a company, an organisation or a product\n\nNOTE: The use of common image file formats (e.g. JPG, PNG) is recommended."
+    TEMPLATE_DISPLAY_NAME: ClassVar[Dict[str, str]] = {"en": "company logo"}
 
-class MarkingName(Property):
-    id_short: AasIdString = "MarkingName"
-    semantic_id: str = "0112/2///61987#ABA231#009"
-    supplemental_semantic_ids: List[str] = ["0173-1#02-ABI190#003"]
+class TypeOfConformityRegulation(Property):
+    id_short: AasIdString = "TypeOfConformityRegulation"
+    semantic_id: str = "0112//2///61360_7#CBA276#001"
+    description: str = "classification of a certificate or approval document according to the regulations against which the conformity of an entity is tested\n\nsynonym: MarkingName"
+    TEMPLATE_DISPLAY_NAME: ClassVar[Dict[str, str]] = {"en": "type of conformity regulation or certification"}
     value_type: str = "xs:string"
 
-class DesignationOfCertificateOrApproval(Property):
-    id_short: AasIdString = "DesignationOfCertificateOrApproval"
-    semantic_id: str = "0112/2///61987#ABH783#003"
-    description: str = "Note: Approval identifier, reference to the certificate number, to be entered without spaces "
-    supplemental_semantic_ids: List[str] = ["0173-1#02-ABI975#002"]
+class IdentifierOfCertificate(Property):
+    id_short: AasIdString = "IdentifierOfCertificate"
+    semantic_id: str = "0112//2///61360_7#CBA279#001"
+    description: str = "alphanumeric character sequence identifying a certificate, approval, declaration or license\n\nNOTE: to be entered without spaces \n\nsynonym: DesignationOfCertificateOrApproval"
+    TEMPLATE_DISPLAY_NAME: ClassVar[Dict[str, str]] = {"en": "identifier of certificate, approval, declaration or license"}
     value_type: str = "xs:string"
 
-class IssueDate(Property):
-    id_short: AasIdString = "IssueDate"
-    semantic_id: str = "0112/2///61987#ABO097#001"
-    description: str = "Note: format by lexical representation: CCYY-MM-DD Note: to be specified to the day "
-    supplemental_semantic_ids: List[str] = ["0173-1#02-ABL774#001"]
+class CertificateSupplement(Property):
+    id_short: AasIdString = "CertificateSupplement"
+    semantic_id: str = "https://admin-shell.io/idta/cds/CertificateSupplement/1"
+    description: str = "running number or designation of a supplement/amendment issued to an existing certificate, approval, declaration or license"
+    TEMPLATE_DISPLAY_NAME: ClassVar[Dict[str, str]] = {"en": "designation of supplement to certificate, approval, declaration or license"}
+    value_type: str = "xs:string"
+
+class DateOfIssue(Property):
+    id_short: AasIdString = "DateOfIssue"
+    semantic_id: str = "0112//2///61360_7#CBA284#001"
+    description: str = "date when a document was issued\n\nNOTE 1: The format for date is the lexical representation allowed by ISO 8601, i. e. \"YYYY-MM-DD\" with optional time zone.\n\nNOTE 2: The date of issue is normally the date, when the document becomes valid.\n\nsynonym: IssueDate"
+    TEMPLATE_DISPLAY_NAME: ClassVar[Dict[str, str]] = {"en": "date of issue"}
     value_type: str = "xs:date"
 
-class ExpiryDate(Property):
-    id_short: AasIdString = "ExpiryDate"
-    semantic_id: str = "0112/2///61987#ABH830#002"
-    description: str = "Note: format by lexical representation: CCYY-MM-DD Note: to be specified to the day "
-    supplemental_semantic_ids: List[str] = ["0173-1#02-ABL775#001"]
+class EndOfValidity(Property):
+    id_short: AasIdString = "EndOfValidity"
+    semantic_id: str = "0112//2///61360_7#CBA286#001"
+    description: str = "date when a document becomes invalid\n\nNOTE: The format for date is the lexical representation allowed by ISO 8601, i. e. \"YYYY-MM-DD\" with optional time zone.\n\nsynonym: ExpiryDate"
+    TEMPLATE_DISPLAY_NAME: ClassVar[Dict[str, str]] = {"en": "end of validity"}
     value_type: str = "xs:date"
 
 class MarkingFile(File):
     id_short: AasIdString = "MarkingFile"
-    semantic_id: str = "0112/2///61987#ABO100#002"
-    supplemental_semantic_ids: List[str] = ["0173-1#02-ABI191#003"]
-    content_type: str = "image/png"
+    semantic_id: str = "0112//2///61360_7#CBA290#001"
+    description: str = "graphical symbol defined by and indicating conformance to a particular directive, standard or specification"
+    TEMPLATE_DISPLAY_NAME: ClassVar[Dict[str, str]] = {"en": "marking file"}
 
-class MarkingAdditionalText(Property):
-    id_short: AasIdString = "MarkingAdditionalText"
-    semantic_id: str = "0112/2///61987#ABB146#007"
-    supplemental_semantic_ids: List[str] = ["0173-1#02-ABI192#003"]
-    value_type: str = "xs:string"
+class AdditionalMarkingText(MultiLanguageProperty):
+    id_short: AasIdString = "AdditionalMarkingText"
+    semantic_id: str = "0112//2///61360_7#CBA292#001"
+    description: str = "additional plain text on a name plate indicating conformance to a particular directive, standard or specification\n\nsynonym: MarkingAdditionalText"
+    TEMPLATE_DISPLAY_NAME: ClassVar[Dict[str, str]] = {"en": "additional marking text"}
 
-class MarkingsItem(SubmodelElementCollection):
-    semantic_id: str = "0112/2///61360_7#AAS009#001"
-    description: str = "Note: CE marking is declared as mandatory according to the Blue Guide of the EU-Commission"
-    supplemental_semantic_ids: List[str] = ["0173-1#02-ABI564#003/0173-1#01-AHF850#003"]
-    MarkingName: MarkingName_t
-    DesignationOfCertificateOrApproval: Optional[DesignationOfCertificateOrApproval_t] = None
-    IssueDate: Optional[IssueDate_t] = None
-    ExpiryDate: Optional[ExpiryDate_t] = None
+class Marking(SubmodelElementCollection):
+    semantic_id: str = "0112//2///61360_7#AAS009#001"
+    description: str = "properties characterizing a marking or a certificate supplied or associated with a device or entity"
+    TEMPLATE_DISPLAY_NAME: ClassVar[Dict[str, str]] = {"en": "marking"}
+    TypeOfConformityRegulation: TypeOfConformityRegulation_t
+    IdentifierOfCertificate: Optional[IdentifierOfCertificate_t] = None
+    CertificateSupplement: Optional[CertificateSupplement_t] = None
+    DateOfIssue: Optional[DateOfIssue_t] = None
+    EndOfValidity: Optional[EndOfValidity_t] = None
     MarkingFile: MarkingFile_t
-    MarkingAdditionalText: Dict[str, MarkingAdditionalText_t] = {}
+    AdditionalMarkingText: Optional[AdditionalMarkingText_t] = None
 
 class Markings(SubmodelElementList):
     id_short: AasIdString = "Markings"
-    semantic_id: str = "0112/2///61360_7#AAS006#001"
-    description: str = "Note: CE marking is declared as mandatory according to EU Blue Guide"
-    supplemental_semantic_ids: List[str] = ["0173-1#02-ABI563#003/0173-1#01-AHF849#003"]
+    semantic_id: str = "0112//2///61360_7#AAS006#001"
+    description: str = "collection of several markings relevant to the product\n\nNOTE: CE marking is declared as mandatory according to EU Blue Guide"
+    TEMPLATE_DISPLAY_NAME: ClassVar[Dict[str, str]] = {"en": "markings"}
     type_value_list_element: str = "SubmodelElementCollection"
     order_relevant: bool = False
     ITEM_CARDINALITY: ClassVar[str] = 'OneToMany'
-    item_type: ClassVar = MarkingsItem
-    value: List[MarkingsItem] = []
-
-class ArbitraryProperty(Property):
-    id_short: AasIdString = "ArbitraryProperty"
-    semantic_id: str = "https://admin-shell.io/SMT/General/ArbitraryProp"
-    description: str = "Note: Every property can be used. Note: The idShort is arbitrary Note: The use of a displayName is recommended."
-    value_type: str = "xs:string"
-
-class ArbitraryMLP(MultiLanguageProperty):
-    id_short: AasIdString = "ArbitraryMLP"
-    semantic_id: str = "https://admin-shell.io/SMT/General/ArbitraryMLP"
-    description: str = "Note: Every multilanguage property can be used. Note: The idShort is arbitrary Note: The use of a displayName is recommended."
-
-class ArbitraryFile(File):
-    id_short: AasIdString = "ArbitraryFile"
-    semantic_id: str = "https://admin-shell.io/SMT/General/ArbitraryFile"
-    description: str = "Note: Every file can be used. The idShort is arbitrary Note: The use of a displayName is recommended."
-    content_type: str = "application/pdf"
-
-class GuidelineForConformityDeclaration(Property):
-    id_short: AasIdString = "GuidelineForConformityDeclaration"
-    semantic_id: str = "0173-1#02-AAO856#002"
-    value_type: str = "xs:string"
-
-class ArbitraryFile_general(File):
-    id_short: AasIdString = "ArbitraryFile"
-    semantic_id: str = "https://admin-shell.io/SMT/General/ArbitraryFile"
-    description: str = "Note: Every file can be used. The idShort is arbitrary Note: The use of a displayName is recommended."
-    content_type: str = "image/png"
-
-class GuidelineSpecificPropertiesItem(SubmodelElementCollection):
-    semantic_id: str = "0173-1#01-AHD205#004"
-    GuidelineForConformityDeclaration: GuidelineForConformityDeclaration_t
-    ArbitraryProperty: Dict[str, ArbitraryProperty_t] = {}
-    ArbitraryFile: Dict[str, ArbitraryFile_general] = {}
-    ArbitraryMLP: Dict[str, ArbitraryMLP_t] = {}
-
-class GuidelineSpecificProperties(SubmodelElementList):
-    id_short: AasIdString = "GuidelineSpecificProperties"
-    semantic_id: str = "0173-1#02-ABI219#003/0173-1#01-AHD205#004"
-    type_value_list_element: str = "SubmodelElementCollection"
-    ITEM_CARDINALITY: ClassVar[str] = 'OneToMany'
-    item_type: ClassVar = GuidelineSpecificPropertiesItem
-    value: List[GuidelineSpecificPropertiesItem] = []
-
-class AssetSpecificProperties(SubmodelElementCollection):
-    id_short: AasIdString = "AssetSpecificProperties"
-    semantic_id: str = "0173-1#02-ABI218#003/0173-1#01-AGZ672#004"
-    ArbitraryProperty: Dict[str, ArbitraryProperty_t] = {}
-    ArbitraryMLP: Dict[str, ArbitraryMLP_t] = {}
-    ArbitraryFile: Dict[str, ArbitraryFile_t] = {}
-    GuidelineSpecificProperties: Optional[GuidelineSpecificProperties_t] = None
+    item_type: ClassVar = Marking
+    value: List[Marking] = []
 
 class Nameplate(Submodel):
     id_short: AasIdString = "Nameplate"
-    semantic_id: str = "https://admin-shell.io/idta/nameplate/3/0/Nameplate"
+    semantic_id: str = "https://admin-shell.io/idta/cds/nameplate/4"
     description: str = "Contains the nameplate information attached to the product"
-    VERSION: ClassVar[str] = "3"
+    TEMPLATE_DISPLAY_NAME: ClassVar[Dict[str, str]] = {"en": "Nameplate"}
+    VERSION: ClassVar[str] = "4"
     REVISION: ClassVar[str] = "0"
-    URIOfTheProduct: URIOfTheProduct_t
+    UniqueProductIdentifier: Optional[UniqueProductIdentifier_t] = None
+    ProductBatchOrLotId: Optional[ProductBatchOrLotId_t] = None
+    ProductTypeId: Optional[ProductTypeId_t] = None
     ManufacturerName: ManufacturerName_t
-    ManufacturerProductDesignation: ManufacturerProductDesignation_t
+    ManufacturerId: Optional[ManufacturerId_t] = None
     AddressInformation: AddressInformation_t
-    ManufacturerProductRoot: Optional[ManufacturerProductRoot_t] = None
-    ManufacturerProductFamily: Optional[ManufacturerProductFamily_t] = None
-    ManufacturerProductType: Optional[ManufacturerProductType_t] = None
-    OrderCodeOfManufacturer: OrderCodeOfManufacturer_t
-    ProductArticleNumberOfManufacturer: Optional[ProductArticleNumberOfManufacturer_t] = None
+    TypeNameOfProduct: Optional[TypeNameOfProduct_t] = None
+    FamilyNameOfProduct: Optional[FamilyNameOfProduct_t] = None
+    ModelNameOfProduct: Optional[ModelNameOfProduct_t] = None
+    CodeOfProduct: Optional[CodeOfProduct_t] = None
+    OrderCodeOfProduct: Optional[OrderCodeOfProduct_t] = None
+    ArticleNumber: Optional[ArticleNumber_t] = None
     SerialNumber: Optional[SerialNumber_t] = None
-    YearOfConstruction: Optional[YearOfConstruction_t] = None
     DateOfManufacture: Optional[DateOfManufacture_t] = None
     HardwareVersion: Optional[HardwareVersion_t] = None
     FirmwareVersion: Optional[FirmwareVersion_t] = None
     SoftwareVersion: Optional[SoftwareVersion_t] = None
     CountryOfOrigin: Optional[CountryOfOrigin_t] = None
-    UniqueFacilityIdentifier: Optional[UniqueFacilityIdentifier_t] = None
+    FacilityId: Optional[FacilityId_t] = None
     CompanyLogo: Optional[CompanyLogo_t] = None
     Markings: Optional[Markings_t] = None
-    AssetSpecificProperties: Optional[AssetSpecificProperties_t] = None
 
-# alias so field ``Street_t`` can name a class of the same id_short
-Street_t: TypeAlias = Street
-# alias so field ``Zipcode_t`` can name a class of the same id_short
-Zipcode_t: TypeAlias = Zipcode
-# alias so field ``CityTown_t`` can name a class of the same id_short
-CityTown_t: TypeAlias = CityTown
-# alias so field ``NationalCode_t`` can name a class of the same id_short
-NationalCode_t: TypeAlias = NationalCode
-# alias so field ``AddressOfAdditionalLink_t`` can name a class of the same id_short
-AddressOfAdditionalLink_t: TypeAlias = AddressOfAdditionalLink
-# alias so field ``MarkingName_t`` can name a class of the same id_short
-MarkingName_t: TypeAlias = MarkingName
-# alias so field ``DesignationOfCertificateOrApproval_t`` can name a class of the same id_short
-DesignationOfCertificateOrApproval_t: TypeAlias = DesignationOfCertificateOrApproval
-# alias so field ``IssueDate_t`` can name a class of the same id_short
-IssueDate_t: TypeAlias = IssueDate
-# alias so field ``ExpiryDate_t`` can name a class of the same id_short
-ExpiryDate_t: TypeAlias = ExpiryDate
+# alias so field ``StreetName_t`` can name a class of the same id_short
+StreetName_t: TypeAlias = StreetName
+# alias so field ``StreetNo_t`` can name a class of the same id_short
+StreetNo_t: TypeAlias = StreetNo
+# alias so field ``PostalCode_t`` can name a class of the same id_short
+PostalCode_t: TypeAlias = PostalCode
+# alias so field ``CityName_t`` can name a class of the same id_short
+CityName_t: TypeAlias = CityName
+# alias so field ``CountryCode_t`` can name a class of the same id_short
+CountryCode_t: TypeAlias = CountryCode
+# alias so field ``TypeOfConformityRegulation_t`` can name a class of the same id_short
+TypeOfConformityRegulation_t: TypeAlias = TypeOfConformityRegulation
+# alias so field ``IdentifierOfCertificate_t`` can name a class of the same id_short
+IdentifierOfCertificate_t: TypeAlias = IdentifierOfCertificate
+# alias so field ``CertificateSupplement_t`` can name a class of the same id_short
+CertificateSupplement_t: TypeAlias = CertificateSupplement
+# alias so field ``DateOfIssue_t`` can name a class of the same id_short
+DateOfIssue_t: TypeAlias = DateOfIssue
+# alias so field ``EndOfValidity_t`` can name a class of the same id_short
+EndOfValidity_t: TypeAlias = EndOfValidity
 # alias so field ``MarkingFile_t`` can name a class of the same id_short
 MarkingFile_t: TypeAlias = MarkingFile
-# alias so field ``MarkingAdditionalText_t`` can name a class of the same id_short
-MarkingAdditionalText_t: TypeAlias = MarkingAdditionalText
-# alias so field ``GuidelineForConformityDeclaration_t`` can name a class of the same id_short
-GuidelineForConformityDeclaration_t: TypeAlias = GuidelineForConformityDeclaration
-# alias so field ``ArbitraryProperty_t`` can name a class of the same id_short
-ArbitraryProperty_t: TypeAlias = ArbitraryProperty
-# alias so field ``ArbitraryMLP_t`` can name a class of the same id_short
-ArbitraryMLP_t: TypeAlias = ArbitraryMLP
-# alias so field ``ArbitraryFile_t`` can name a class of the same id_short
-ArbitraryFile_t: TypeAlias = ArbitraryFile
-# alias so field ``GuidelineSpecificProperties_t`` can name a class of the same id_short
-GuidelineSpecificProperties_t: TypeAlias = GuidelineSpecificProperties
-# alias so field ``URIOfTheProduct_t`` can name a class of the same id_short
-URIOfTheProduct_t: TypeAlias = URIOfTheProduct
+# alias so field ``AdditionalMarkingText_t`` can name a class of the same id_short
+AdditionalMarkingText_t: TypeAlias = AdditionalMarkingText
+# alias so field ``UniqueProductIdentifier_t`` can name a class of the same id_short
+UniqueProductIdentifier_t: TypeAlias = UniqueProductIdentifier
+# alias so field ``ProductBatchOrLotId_t`` can name a class of the same id_short
+ProductBatchOrLotId_t: TypeAlias = ProductBatchOrLotId
+# alias so field ``ProductTypeId_t`` can name a class of the same id_short
+ProductTypeId_t: TypeAlias = ProductTypeId
 # alias so field ``ManufacturerName_t`` can name a class of the same id_short
 ManufacturerName_t: TypeAlias = ManufacturerName
-# alias so field ``ManufacturerProductDesignation_t`` can name a class of the same id_short
-ManufacturerProductDesignation_t: TypeAlias = ManufacturerProductDesignation
+# alias so field ``ManufacturerId_t`` can name a class of the same id_short
+ManufacturerId_t: TypeAlias = ManufacturerId
 # alias so field ``AddressInformation_t`` can name a class of the same id_short
 AddressInformation_t: TypeAlias = AddressInformation
-# alias so field ``ManufacturerProductRoot_t`` can name a class of the same id_short
-ManufacturerProductRoot_t: TypeAlias = ManufacturerProductRoot
-# alias so field ``ManufacturerProductFamily_t`` can name a class of the same id_short
-ManufacturerProductFamily_t: TypeAlias = ManufacturerProductFamily
-# alias so field ``ManufacturerProductType_t`` can name a class of the same id_short
-ManufacturerProductType_t: TypeAlias = ManufacturerProductType
-# alias so field ``OrderCodeOfManufacturer_t`` can name a class of the same id_short
-OrderCodeOfManufacturer_t: TypeAlias = OrderCodeOfManufacturer
-# alias so field ``ProductArticleNumberOfManufacturer_t`` can name a class of the same id_short
-ProductArticleNumberOfManufacturer_t: TypeAlias = ProductArticleNumberOfManufacturer
+# alias so field ``TypeNameOfProduct_t`` can name a class of the same id_short
+TypeNameOfProduct_t: TypeAlias = TypeNameOfProduct
+# alias so field ``FamilyNameOfProduct_t`` can name a class of the same id_short
+FamilyNameOfProduct_t: TypeAlias = FamilyNameOfProduct
+# alias so field ``ModelNameOfProduct_t`` can name a class of the same id_short
+ModelNameOfProduct_t: TypeAlias = ModelNameOfProduct
+# alias so field ``CodeOfProduct_t`` can name a class of the same id_short
+CodeOfProduct_t: TypeAlias = CodeOfProduct
+# alias so field ``OrderCodeOfProduct_t`` can name a class of the same id_short
+OrderCodeOfProduct_t: TypeAlias = OrderCodeOfProduct
+# alias so field ``ArticleNumber_t`` can name a class of the same id_short
+ArticleNumber_t: TypeAlias = ArticleNumber
 # alias so field ``SerialNumber_t`` can name a class of the same id_short
 SerialNumber_t: TypeAlias = SerialNumber
-# alias so field ``YearOfConstruction_t`` can name a class of the same id_short
-YearOfConstruction_t: TypeAlias = YearOfConstruction
 # alias so field ``DateOfManufacture_t`` can name a class of the same id_short
 DateOfManufacture_t: TypeAlias = DateOfManufacture
 # alias so field ``HardwareVersion_t`` can name a class of the same id_short
@@ -343,52 +341,45 @@ FirmwareVersion_t: TypeAlias = FirmwareVersion
 SoftwareVersion_t: TypeAlias = SoftwareVersion
 # alias so field ``CountryOfOrigin_t`` can name a class of the same id_short
 CountryOfOrigin_t: TypeAlias = CountryOfOrigin
-# alias so field ``UniqueFacilityIdentifier_t`` can name a class of the same id_short
-UniqueFacilityIdentifier_t: TypeAlias = UniqueFacilityIdentifier
+# alias so field ``FacilityId_t`` can name a class of the same id_short
+FacilityId_t: TypeAlias = FacilityId
 # alias so field ``CompanyLogo_t`` can name a class of the same id_short
 CompanyLogo_t: TypeAlias = CompanyLogo
 # alias so field ``Markings_t`` can name a class of the same id_short
 Markings_t: TypeAlias = Markings
-# alias so field ``AssetSpecificProperties_t`` can name a class of the same id_short
-AssetSpecificProperties_t: TypeAlias = AssetSpecificProperties
 # ── Resolve forward references (Pydantic circular refs) ──
-URIOfTheProduct.model_rebuild()
+UniqueProductIdentifier.model_rebuild()
+ProductBatchOrLotId.model_rebuild()
+ProductTypeId.model_rebuild()
 ManufacturerName.model_rebuild()
-ManufacturerProductDesignation.model_rebuild()
-Street.model_rebuild()
-Zipcode.model_rebuild()
-CityTown.model_rebuild()
-NationalCode.model_rebuild()
-AddressOfAdditionalLink.model_rebuild()
+ManufacturerId.model_rebuild()
+StreetName.model_rebuild()
+StreetNo.model_rebuild()
+PostalCode.model_rebuild()
+CityName.model_rebuild()
+CountryCode.model_rebuild()
 AddressInformation.model_rebuild()
-ManufacturerProductRoot.model_rebuild()
-ManufacturerProductFamily.model_rebuild()
-ManufacturerProductType.model_rebuild()
-OrderCodeOfManufacturer.model_rebuild()
-ProductArticleNumberOfManufacturer.model_rebuild()
+TypeNameOfProduct.model_rebuild()
+FamilyNameOfProduct.model_rebuild()
+ModelNameOfProduct.model_rebuild()
+CodeOfProduct.model_rebuild()
+OrderCodeOfProduct.model_rebuild()
+ArticleNumber.model_rebuild()
 SerialNumber.model_rebuild()
-YearOfConstruction.model_rebuild()
 DateOfManufacture.model_rebuild()
 HardwareVersion.model_rebuild()
 FirmwareVersion.model_rebuild()
 SoftwareVersion.model_rebuild()
 CountryOfOrigin.model_rebuild()
-UniqueFacilityIdentifier.model_rebuild()
+FacilityId.model_rebuild()
 CompanyLogo.model_rebuild()
-MarkingName.model_rebuild()
-DesignationOfCertificateOrApproval.model_rebuild()
-IssueDate.model_rebuild()
-ExpiryDate.model_rebuild()
+TypeOfConformityRegulation.model_rebuild()
+IdentifierOfCertificate.model_rebuild()
+CertificateSupplement.model_rebuild()
+DateOfIssue.model_rebuild()
+EndOfValidity.model_rebuild()
 MarkingFile.model_rebuild()
-MarkingAdditionalText.model_rebuild()
-MarkingsItem.model_rebuild()
+AdditionalMarkingText.model_rebuild()
+Marking.model_rebuild()
 Markings.model_rebuild()
-ArbitraryProperty.model_rebuild()
-ArbitraryMLP.model_rebuild()
-ArbitraryFile.model_rebuild()
-GuidelineForConformityDeclaration.model_rebuild()
-ArbitraryFile_general.model_rebuild()
-GuidelineSpecificPropertiesItem.model_rebuild()
-GuidelineSpecificProperties.model_rebuild()
-AssetSpecificProperties.model_rebuild()
 Nameplate.model_rebuild()

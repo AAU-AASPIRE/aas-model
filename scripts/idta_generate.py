@@ -88,7 +88,7 @@ TEMPLATES = (
     "Control Component Instance/2/0/2/IDTA 02016-2-0-2 _Template_ControlComponentInstance.json",
     "Control Component Type/2/0/3/IDTA 02015-2-0-3 _Template_ControlComponentType.json",
     "Hierarchical Structures enabling Bills of Material/1/1/4/IDTA 02011-1-1-4_Template_HSEBoM.json",
-    "Digital nameplate/3/0/3/IDTA 02006-3-0-3_Template_Digital Nameplate.json",
+    "Digital nameplate/4/0/IDTA 02006-4-0_Template_Digital Nameplate.json",
     "Asset Interfaces Mapping Configuration/2/0/1/IDTA 02027_Template_AIMC.json",
     "Asset Interfaces Description/1/2/2/IDTA 02017_Template_Asset Interfaces Description.json",
     "Time Series Data/1/1/3/IDTA 02008-1-1-3_Template_TimeSeriesData.json",

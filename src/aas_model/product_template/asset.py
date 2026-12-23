@@ -23,7 +23,7 @@ from aas_pydantic.submodel_templates.hierarchical_structures import (
     ArcheType, ArcheType_t, EntryNode, HierarchicalStructures, Node,
 )
 from aas_pydantic.submodel_templates.nameplate import (
-    ManufacturerProductDesignation, ManufacturerProductDesignation_t, Nameplate,
+    ModelNameOfProduct, ModelNameOfProduct_t, Nameplate, ProductTypeId, ProductTypeId_t, UniqueProductIdentifier_t,
 )
 from pydantic import model_validator
 
@@ -84,8 +84,14 @@ class BillOfMaterial(HierarchicalStructures):
     ArcheType: ArcheType_t = ArcheType(value="OneDown")
 
 
-class ProductNameplate(LabNameplate):
-    ManufacturerProductDesignation: ManufacturerProductDesignation_t = ManufacturerProductDesignation(
+class TypeNameplate(LabNameplate):
+    """The nameplate of a kind of thing, not of one item: its id is the type's (ProductTypeId)."""
+    UniqueProductIdentifier: Optional[UniqueProductIdentifier_t] = None
+    ProductTypeId: ProductTypeId_t = ProductTypeId(value="{aas_id}")
+
+
+class ProductNameplate(TypeNameplate):
+    ModelNameOfProduct: ModelNameOfProduct_t = ModelNameOfProduct(
         value={"en": "Product"})
 
 
@@ -161,8 +167,8 @@ class LiquidProduct(Product):
         }
 
 
-class PartNameplate(LabNameplate):
-    ManufacturerProductDesignation: ManufacturerProductDesignation_t = ManufacturerProductDesignation(
+class PartNameplate(TypeNameplate):
+    ModelNameOfProduct: ModelNameOfProduct_t = ModelNameOfProduct(
         value={"en": "Part"})
 
 
