@@ -8743,7 +8743,7 @@
       },
       "DmpProperty": {
         "additionalProperties": false,
-        "description": "The AID PropertyDefinition plus the :class:`DataSchemaTerms`\n(``readOnly``/``writeOnly`` say which operations the property serves) and\nthe form's ``op``. ``observable`` is AID's own.",
+        "description": "The AID PropertyDefinition plus the :class:`DataSchemaTerms`\n(``readOnly``/``writeOnly`` say which operations the property serves) and\nthe form's ``op``. ``observable`` is AID's own. ``uriVariables``: AID 1.2.2 has them on BACnet's properties only; WoT\nhas them on every affordance, as the actions and events here do (an image's address with its number).",
         "properties": {
           "const": {
             "anyOf": [
@@ -9070,6 +9070,17 @@
             "anyOf": [
               {
                 "$ref": "#/$defs/Unit"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "uriVariables": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/uriVariables"
               },
               {
                 "type": "null"
@@ -15219,6 +15230,17 @@
             ],
             "default": null
           },
+          "uriVariables": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/uriVariables"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
           "valueSemantics": {
             "anyOf": [
               {
@@ -17490,86 +17512,25 @@
           "value": {
             "default": [],
             "items": {
-              "$ref": "#/$defs/enumItem"
+              "$ref": "#/$defs/Property"
             },
             "title": "Value",
             "type": "array"
           },
           "value_type_list_element": {
-            "default": "xs:string",
-            "title": "Value Type List Element",
-            "type": "string"
-          }
-        },
-        "title": "enum",
-        "type": "object"
-      },
-      "enumItem": {
-        "additionalProperties": false,
-        "properties": {
-          "description": {
-            "default": "",
-            "title": "Description",
-            "type": "string"
-          },
-          "display_name": {
             "anyOf": [
               {
-                "additionalProperties": {
-                  "type": "string"
-                },
-                "type": "object"
+                "type": "string"
               },
               {
                 "type": "null"
               }
             ],
             "default": null,
-            "title": "Display Name"
-          },
-          "id_short": {
-            "default": "Property",
-            "title": "Id Short",
-            "type": "string"
-          },
-          "qualifiers": {
-            "default": [],
-            "items": {
-              "$ref": "#/$defs/Qualifier"
-            },
-            "title": "Qualifiers",
-            "type": "array"
-          },
-          "semantic_id": {
-            "default": "",
-            "title": "Semantic Id",
-            "type": "string"
-          },
-          "supplemental_semantic_ids": {
-            "default": [],
-            "items": {
-              "type": "string"
-            },
-            "title": "Supplemental Semantic Ids",
-            "type": "array"
-          },
-          "value": {
-            "default": "",
-            "title": "Value",
-            "type": "string"
-          },
-          "value_id": {
-            "default": "",
-            "title": "Value Id",
-            "type": "string"
-          },
-          "value_type": {
-            "default": "xs:string",
-            "title": "Value Type",
-            "type": "string"
+            "title": "Value Type List Element"
           }
         },
-        "title": "enumItem",
+        "title": "enum",
         "type": "object"
       },
       "items": {

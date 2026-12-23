@@ -1,5 +1,5 @@
 """CapabilityDescription - generated from IDTA template.
-Source: Capability Description/1/0/2/IDTA 02020_Template_Capability_Description.json
+Source: Capability Description/1/0/3/IDTA 02020_Template_Capability_Description.json
 """
 
 from __future__ import annotations
@@ -17,6 +17,12 @@ class CapabilityComment(MultiLanguageProperty):
     description: str = "Individual comment of the capability."
     TEMPLATE_DISPLAY_NAME: ClassVar[Dict[str, str]] = {"en": "Capability Comment"}
 
+class PropertyRealizedBy(RelationshipElement):
+    id_short: AasIdString = "PropertyRealizedBy"
+    semantic_id: str = "https://admin-shell.io/idta/CapabilityDescription/PropertyRealizedBy/1/0"
+    description: str = "Relationship of the Property described in the Property container as first element and the realized property by a property of a Skill, not defined in this Submodel template, as second element in another Submodel or an external information source."
+    TEMPLATE_DISPLAY_NAME: ClassVar[Dict[str, str]] = {"en": "Property Realized By"}
+
 class SameProperty(RelationshipElement):
     id_short: AasIdString = "SameProperty"
     semantic_id: str = "https://admin-shell.io/idta/CapabilityDescription/SameProperty/1/0"
@@ -25,7 +31,7 @@ class SameProperty(RelationshipElement):
 
 class PropertyRange(Range):
     id_short: AasIdString = "PropertyRange"
-    semantic_id: str = "https://admin-shell.io/idta/CapabilityPropertyEnumType/Range/1/0"
+    semantic_id: str = "https://admin-shell.io/idta/CapabilityPropertyType/Range/1/0"
     description: str = "Range made of min and max values forming an interval. A valueId shall be set to define the semantic for the values."
     TEMPLATE_DISPLAY_NAME: ClassVar[Dict[str, str]] = {"en": "Property Range"}
     value_type: str = "xs:string"
@@ -49,7 +55,6 @@ class PropertySubmodelList(SubmodelElementList):
     description: str = "A list of one or more elements defined by only the enum type CapabilityPropertyType. "
     TEMPLATE_DISPLAY_NAME: ClassVar[Dict[str, str]] = {"en": "Property Submodel List"}
     type_value_list_element: str = "SubmodelElement"
-    ITEM_CARDINALITY: ClassVar[str] = 'ZeroToMany'
     value: List[Any] = []
 
 class PropertyComment(MultiLanguageProperty):
@@ -63,6 +68,7 @@ class PropertyContainer(SubmodelElementCollection):
     semantic_id: str = "https://admin-shell.io/idta/CapabilityDescription/PropertyContainer/1/0"
     description: str = "Information for a certain property as defined by CapabilityPropertyType and its descriptive elements."
     TEMPLATE_DISPLAY_NAME: ClassVar[Dict[str, str]] = {"en": "Property Container"}
+    PropertyRealizedBy: Dict[str, PropertyRealizedBy_t] = {}
     SameProperty: Dict[str, SameProperty_t] = {}
     PropertyRange: Dict[str, PropertyRange_t] = {}
     PropertyProperty: Dict[str, PropertyProperty_t] = {}
@@ -141,7 +147,6 @@ class OCLConstraint(File):
     semantic_id: str = "https://admin-shell.io/idta/CapabilityDescription/PropertyConstraintType/OCLConstraint/1/0"
     description: str = "Object Contraint Language (OCL) as File element which can be used to validate the constraint for the considered Properties in this PropertyConstraintContainer against other properties."
     TEMPLATE_DISPLAY_NAME: ClassVar[Dict[str, str]] = {"en": "OCL Constraint"}
-    content_type: str = "application/octet-stream"
 
 class OperationConstraint(ReferenceElement):
     id_short: AasIdString = "OperationConstraint"
@@ -256,6 +261,8 @@ class CapabilityDescription(Submodel):
     REVISION: ClassVar[str] = "0"
     CapabilitySet: Dict[str, CapabilitySet_t] = _Field(default_factory=dict, json_schema_extra={"idta_min_cardinality": 1})
 
+# alias so field ``PropertyRealizedBy_t`` can name a class of the same id_short
+PropertyRealizedBy_t: TypeAlias = PropertyRealizedBy
 # alias so field ``SameProperty_t`` can name a class of the same id_short
 SameProperty_t: TypeAlias = SameProperty
 # alias so field ``PropertyRange_t`` can name a class of the same id_short
@@ -324,6 +331,7 @@ CapabilityContainer_t: TypeAlias = CapabilityContainer
 CapabilitySet_t: TypeAlias = CapabilitySet
 # ── Resolve forward references (Pydantic circular refs) ──
 CapabilityComment.model_rebuild()
+PropertyRealizedBy.model_rebuild()
 SameProperty.model_rebuild()
 PropertyRange.model_rebuild()
 PropertyProperty.model_rebuild()

@@ -1,0 +1,53 @@
+{
+  "graphs": {
+    "ProcessStructures/Main": {
+      "aas": "https://smartproductionlab.aau.dk/aas/fixtures/g05-open-binding",
+      "processes": {
+        "ProcessStructures/Main/Processes/Move": {
+          "capability": "lab:Transporting",
+          "binding": {
+            "role": "Shuttle",
+            "subjects": {
+              "1": {
+                "role": "Station",
+                "path": "Coordinates#Unload"
+              }
+            },
+            "inputs": [
+              {
+                "name": "X",
+                "variable": "Skills#MoveToPosition.Start.Start.X",
+                "value": "0.36"
+              }
+            ]
+          }
+        },
+        "ProcessStructures/Main/Processes/Unload": {
+          "capability": "lab:Unloading",
+          "binding": {
+            "role": "Station"
+          }
+        }
+      },
+      "precedes": [
+        {
+          "first": "ProcessStructures/Main/Processes/Move",
+          "second": "ProcessStructures/Main/Processes/Unload"
+        }
+      ],
+      "roles": {
+        "Shuttle": {
+          "type": "https://smartproductionlab.aau.dk/aas/fixtures/g05-open-binding/types/Shuttle",
+          "only": [
+            "https://smartproductionlab.aau.dk/aas/fixtures/g05-open-binding/shuttle1",
+            "https://smartproductionlab.aau.dk/aas/fixtures/g05-open-binding/shuttle2"
+          ]
+        },
+        "Station": {
+          "type": "https://smartproductionlab.aau.dk/aas/fixtures/g05-open-binding/types/Station"
+        }
+      }
+    }
+  },
+  "findings": []
+}

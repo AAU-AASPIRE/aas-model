@@ -16,9 +16,9 @@ mappings name it as ResponseSource and the Operation as ResponseSink.
 Module control: Occupy and Release are also capabilities of the device
 (``CapabilityDescription/ModuleControl``: Occupying and Releasing, named as the skills),
 with what they need and change: occupying hands the unit to the device, which
-then serves it (OccupiedBy); releasing hands it back and frees the device. The
-station's process queue arbitrates between units: Occupy answers SUCCESS once the
-unit's uuid is at its head. Who the device serves is observed: the station-state
+then serves the unit's task (OccupiedBy, D50); releasing hands it back and frees the
+device. The station's process queue arbitrates between tasks: Occupy answers SUCCESS
+once the task's IRI is at its head. Who the device serves is observed: the station-state
 mapping sinks the queue's head into the state store as well as the series row
 (Variables/Knowledge/OccupiedBy), and the behaviour tree waits for it rather than
 writing it.
@@ -31,13 +31,13 @@ the current value.
 for failed calls); the skill's response mapping writes it. Halt answers
 nothing, so it has no log.
 
-The protocol-specific types in ``resources`` (MqttOperationalStation,
-OpcuaOperationalStation, PlanarShuttle) default to these classes; an instance
-of a protocol-neutral station type picks them for the protocol its asset
-speaks. Pydantic deep-copies defaults per constructed model.
+Protocol is no kind (D39): no resource type defaults to these classes. An
+instance picks them for the protocol its asset speaks, all four at once with
+``mqtt_contract()`` or ``opcua_contract()``. Pydantic deep-copies defaults per
+constructed model; the contracts are made anew per call.
 """
 
-from typing import Dict
+from typing import ClassVar, Dict
 
 from aas_pydantic import Capability, Property
 from aas_model.submodel_templates.capability_description import (
@@ -64,18 +64,19 @@ from aas_model.submodel_templates.skills import (
 )
 from aas_model.submodel_templates.variables import LogGroup, StateGroup, Variables
 from aas_model.submodel_templates.execution import (
-    CarrierSubject, ConditionOperator, ConditionSet, EffectOperator, EffectSet, EndTerms, ExecutionDuration,
-    PlaceSubject, PreTerms, SelfSubject, StateCondition, StateEffect, Subjects, TermSubject, TermValue,
-    TermValueReference, Translation, UnitSubject,
+    CarrierSubject, condition, ConditionSet, effect, EffectSet, EndTerms, ExecutionDuration, ExecutionSubject, individual,
+    Not, Or, PreTerms, type_reference,
+    StateRelation,
+    OccupantSubject, SelfSubject, SubjectSet, TermValue, UnitSubject,
 )
-from aas_model.resource_template.translations import COMMAND_STATE_REPLY, command_for_unit
+from aas_model.resource_template.calls import packml_call
 from aas_pydantic.submodel_templates.time_series import Name
 from aas_model.submodel_templates.time_series import (
     DmpLinkedSegment, InfluxDb2Target, RecordField, RecordReference, TimeSeriesCollection, TimeSeriesMetadata,
     TimeSeriesRecord, TimeSeriesSegments,
 )
 from aas_model.resource_template.references import (
-    MQTT_INTERFACE, OPCUA_INTERFACE, action_member_ref, affordance_ref, capability_ref,
+    MQTT_INTERFACE, OPCUA_INTERFACE, OPCUA_STATE_INTERVAL_S, action_member_ref, affordance_ref, capability_ref,
     operation_ref, operation_variable_ref, series_segment_ref, skill_ref, state_variable_ref, subject_ref,
 )
 from aas_model.json_schema_aid import datapoint_from_schema, load_schema
@@ -124,143 +125,316 @@ def station_state(occupation: bool = True) -> StateGroup:
     )})
 
 
+def call_log(skills: tuple) -> LogGroup:
+    """``Variables/Log``: a series per skill that answers (measurement ``operation_<skill>``), a call's outcome and
+    duration next to the Operation itself, referenced: its input, InOut and output variables are fields
+    (Operation.Uuid) with their valueTypes and follow its definition."""
+    return LogGroup(value={name: TimeSeriesCollection(
+        Metadata=TimeSeriesMetadata(Name=Name(value={"en": f"{name} calls"}), Record=TimeSeriesRecord(field={
+            "Outcome": RecordField(value_type="xs:string", description="How the invocation ended"),
+            "DurationMs": RecordField(value_type="xs:long", description="Time from accepting the call to its answer"),
+            "Operation": RecordReference(value=operation_ref(name), description="The invoked Operation's variables"),
+        })),
+        Segments=TimeSeriesSegments(LinkedSegment={
+            "Live": DmpLinkedSegment(InfluxDb2Target=InfluxDb2Target(Measurement=f"operation_{name.lower()}")),
+        }),
+    ) for name in skills})
+
+
 class OperationalVariables(Variables):
     """A station's Variables: the history of its PackML state and the logs of the skills that answer.
 
     The series are added unless authored, not class defaults: a class default is recorded in the AAS, and the
     resource restored from JSON holds a plain Variables without it."""
     id_short: AasIdString = "Variables"
+    logged: ClassVar[tuple] = LOGGED_SKILLS
 
     @model_validator(mode="after")
     def _series_follow_from_the_station(self):
         if self.State is None:
             self.State = station_state()
-        # A call's outcome and duration next to the Operation itself, referenced: its input, InOut and output
-        # variables are fields (Operation.Uuid) with their valueTypes and follow its definition.
         if self.Log is None:
-            self.Log = LogGroup(value={name: TimeSeriesCollection(
-                Metadata=TimeSeriesMetadata(Name=Name(value={"en": f"{name} calls"}), Record=TimeSeriesRecord(field={
-                    "Outcome": RecordField(value_type="xs:string", description="How the invocation ended"),
-                    "DurationMs": RecordField(value_type="xs:long",
-                                              description="Time from accepting the call to its answer"),
-                    "Operation": RecordReference(value=operation_ref(name),
-                                                 description="The invoked Operation's variables"),
-                })),
-                Segments=TimeSeriesSegments(LinkedSegment={
-                    "Live": DmpLinkedSegment(InfluxDb2Target=InfluxDb2Target(Measurement=f"operation_{name.lower()}")),
-                }),
-            ) for name in LOGGED_SKILLS})
+            self.Log = call_log(self.logged)
         return self
+
 
 
 # ── Capabilities: what Occupy and Release need and change ───────────────────
 
-class ModuleControlCapabilities(ModuleCapabilitySet):
-    """Occupying (Occupy) and Releasing (Release): the device takes a unit off the
-    shuttle at its transfer point, or puts it back on one. Custody (HeldBy, asserted: the unit's) moves between the
-    shuttle and the device; who the device serves (OccupiedBy, observed: the head of its process queue) is the unit
-    until it is released. The station's queue makes one unit wait for another, so occupying needs no free device.
+# The PackML states of a device in its production cycle (D64): ready (Idle), working (Starting, Execute), finishing a job
+# and getting ready for the next (Completing, Complete, Resetting: the AP2030 stations run this cycle for every unit), or
+# waiting for material (Suspending, Suspended, Unsuspending: it resumes by itself). Not: Stopped, Aborted and the ways
+# into and out of them, Held (something to be put right), Undefined; a restarted device waits there until the line has
+# cleared, reset and started it.
+IN_PRODUCTION_CYCLE = ("Idle", "Starting", "Execute", "Completing", "Complete", "Resetting", "Suspending", "Suspended",
+                       "Unsuspending")
 
-    The transfer point is the device's own coordinate: an instance that declares it binds the subject to it (a
-    ModelReference), as the filling module does; until then it is a place, bound at run time. Both calls carry the
-    unit's uuid (the Translation), the claim the station queues."""
+
+def ready_for_production(this) -> dict:
+    """What a production task's Occupying needs of the device ``this`` (a subject reference), D64: it is in its production
+    cycle (its PackML state, observed; ``IN_PRODUCTION_CYCLE``) and in Production (a resource in Maintenance serves
+    maintenance tasks only). A device that reports no state is not."""
+    return {
+        "Ready": Or(description="Ready: in its PackML production cycle", term={
+            f"Term_{i:02d}": condition(f"{LAB}PackMLState", this, "eq", individual(f"{LAB}PackML{state}"), description=state)
+            for i, state in enumerate(IN_PRODUCTION_CYCLE)}),
+        "Production": condition(f"{LAB}UnitMode", this, "eq", individual(f"{LAB}ProductionMode"),
+                                description="In Production"),
+    }
+
+
+def empty(this) -> StateRelation:
+    """A carrier holds no unit (D64): its Occupancy, kept by the effects that put a unit on it and take it off, is zero.
+    So a shuttle that kept a unit after a failure is never claimed for production again until the unit is off it."""
+    return condition(f"{LAB}Occupancy", this, "eq", TermValue(value="0", value_type="xs:double"), description="Holds no unit")
+
+
+def in_maintenance(this, description: str = "In Maintenance") -> StateRelation:
+    """The resource ``this`` is taken out of production, in Maintenance (D64 (7), D66)."""
+    return condition(f"{LAB}UnitMode", this, "eq", individual(f"{LAB}MaintenanceMode"), description=description)
+
+
+class ModuleControlCapabilities(ModuleCapabilitySet):
+    """Occupying (Occupy) and Releasing (Release) of a processing station: it starts serving the task whose unit a shuttle
+    brings, and stops. No custody moves: the unit stays on the shuttle from its loading to its unloading, the station
+    has no means to take it off (Tristan, 12-15; the filling module's were so already, D39). Who the device serves
+    (OccupiedBy, observed: the head of its process queue) is the task the unit is produced by (D50) until it is
+    released. The station's queue makes one task wait for another, so occupying needs no free device. Where the shuttle
+    has to be is said by the capability that works on the unit (the shuttle at the station's processing point), not
+    here. Both calls carry the task's IRI (the SkillInvocation), the claim the station queues. Occupying and Releasing never move a
+    unit, at any station: a robot cell takes the unit in its own capabilities (``resources``: the loading station's
+    Loading, the unloading station's Unloading and Rejecting), and its Occupying and Releasing need no unit on a shuttle."""
     CapabilityContainer: Dict[str, ModuleCapabilityContainer] = {
         "Occupying": ModuleCapabilityContainer(
             Capability=Capability(supplemental_semantic_ids=[f"{LAB}Occupying"]),
+            SubjectSet=SubjectSet.of(
+                Resource=SelfSubject(display_name={"en": "This device"}),
+                Shuttle=CarrierSubject(display_name={"en": "Delivering shuttle"}),
+                Unit=UnitSubject(display_name={"en": "Unit served"}),
+                Task=OccupantSubject(display_name={"en": "Task served"}),
+            ),
             CapabilityRelations=ModuleCapabilityRelations(
                 CapabilityRealizedBy={"RealizedBy_Occupy": RealizedBySkill(
                     first=capability_ref(MODULE_CONTROL, "Occupying"), second=skill_ref("Occupy"),
                 )},
-                Subjects=Subjects(value=[
-                    SelfSubject(display_name={"en": "This device"}),
-                    PlaceSubject(display_name={"en": "Transfer point"}),
-                    CarrierSubject(display_name={"en": "Delivering shuttle"}),
-                    UnitSubject(display_name={"en": "Unit received"}),
-                ]),
                 ConditionSet=ConditionSet(Pre=PreTerms(term={
-                    "Term_00": StateCondition(
-                        display_name={"en": "Shuttle at the transfer point"},
-                        supplemental_semantic_ids=[f"{LAB}Location"],
-                        Subject=TermSubject(value=subject_ref(MODULE_CONTROL, "Occupying", 2)),
-                        Operator=ConditionOperator(value="equal"),
-                        ValueReference=TermValueReference(value=subject_ref(MODULE_CONTROL, "Occupying", 1)),
-                    ),
-                    "Term_01": StateCondition(
-                        display_name={"en": "Unit on the shuttle"}, supplemental_semantic_ids=[f"{LAB}HeldBy"],
-                        Subject=TermSubject(value=subject_ref(MODULE_CONTROL, "Occupying", 3)),
-                        Operator=ConditionOperator(value="equal"),
-                        ValueReference=TermValueReference(value=subject_ref(MODULE_CONTROL, "Occupying", 2)),
-                    ),
+                    "Term_00": condition(f"{LAB}HeldBy", subject_ref(MODULE_CONTROL, "Occupying", "Unit"), "eq",
+                                         subject_ref(MODULE_CONTROL, "Occupying", "Shuttle"),
+                                         description="Unit on the shuttle"),
+                    **dict(zip(("Term_01", "Term_02"),
+                               ready_for_production(subject_ref(MODULE_CONTROL, "Occupying", "Resource")).values())),
                 })),
                 EffectSet=EffectSet(End=EndTerms(term={
-                    "Term_00": StateEffect(
-                        display_name={"en": "Unit held here"}, supplemental_semantic_ids=[f"{LAB}HeldBy"],
-                        Subject=TermSubject(value=subject_ref(MODULE_CONTROL, "Occupying", 3)),
-                        Operator=EffectOperator(value="assign"),
-                        ValueReference=TermValueReference(value=subject_ref(MODULE_CONTROL, "Occupying", 0)),
-                    ),
-                    "Term_01": StateEffect(
-                        display_name={"en": "Serves the unit"}, supplemental_semantic_ids=[f"{LAB}OccupiedBy"],
-                        Subject=TermSubject(value=subject_ref(MODULE_CONTROL, "Occupying", 0)),
-                        Operator=EffectOperator(value="assign"),
-                        ValueReference=TermValueReference(value=subject_ref(MODULE_CONTROL, "Occupying", 3)),
-                    ),
+                    "Term_00": effect(f"{LAB}OccupiedBy", subject_ref(MODULE_CONTROL, "Occupying", "Resource"), "assign",
+                                      subject_ref(MODULE_CONTROL, "Occupying", "Task"), description="Serves the task"),
                 })),
                 Duration=ExecutionDuration(Value=TermValue(value="2.0", value_type="xs:double")),   # nominal, s
-                Translation=Translation.lua(command_for_unit(3), COMMAND_STATE_REPLY),
+                SkillInvocation=packml_call("Occupy", {"Uuid": subject_ref(MODULE_CONTROL, "Occupying", "Task")}, uuid=()),
             ),
         ),
         "Releasing": ModuleCapabilityContainer(
             Capability=Capability(supplemental_semantic_ids=[f"{LAB}Releasing"]),
+            SubjectSet=SubjectSet.of(
+                Resource=SelfSubject(display_name={"en": "This device"}),
+                Shuttle=CarrierSubject(display_name={"en": "Collecting shuttle"}),
+                Unit=UnitSubject(display_name={"en": "Unit released"}),
+                Task=OccupantSubject(display_name={"en": "Task served"}),
+            ),
             CapabilityRelations=ModuleCapabilityRelations(
                 CapabilityRealizedBy={"RealizedBy_Release": RealizedBySkill(
                     first=capability_ref(MODULE_CONTROL, "Releasing"), second=skill_ref("Release"),
                 )},
-                Subjects=Subjects(value=[
-                    SelfSubject(display_name={"en": "This device"}),
-                    PlaceSubject(display_name={"en": "Transfer point"}),
-                    CarrierSubject(display_name={"en": "Collecting shuttle"}),
-                    UnitSubject(display_name={"en": "Unit released"}),
-                ]),
                 ConditionSet=ConditionSet(Pre=PreTerms(term={
-                    "Term_00": StateCondition(
-                        display_name={"en": "Shuttle at the transfer point"},
-                        supplemental_semantic_ids=[f"{LAB}Location"],
-                        Subject=TermSubject(value=subject_ref(MODULE_CONTROL, "Releasing", 2)),
-                        Operator=ConditionOperator(value="equal"),
-                        ValueReference=TermValueReference(value=subject_ref(MODULE_CONTROL, "Releasing", 1)),
-                    ),
-                    "Term_01": StateCondition(
-                        display_name={"en": "Unit held here"}, supplemental_semantic_ids=[f"{LAB}HeldBy"],
-                        Subject=TermSubject(value=subject_ref(MODULE_CONTROL, "Releasing", 3)),
-                        Operator=ConditionOperator(value="equal"),
-                        ValueReference=TermValueReference(value=subject_ref(MODULE_CONTROL, "Releasing", 0)),
-                    ),
-                    "Term_02": StateCondition(
-                        display_name={"en": "Serves the unit"}, supplemental_semantic_ids=[f"{LAB}OccupiedBy"],
-                        Subject=TermSubject(value=subject_ref(MODULE_CONTROL, "Releasing", 0)),
-                        Operator=ConditionOperator(value="equal"),
-                        ValueReference=TermValueReference(value=subject_ref(MODULE_CONTROL, "Releasing", 3)),
-                    ),
+                    "Term_00": condition(f"{LAB}HeldBy", subject_ref(MODULE_CONTROL, "Releasing", "Unit"), "eq",
+                                         subject_ref(MODULE_CONTROL, "Releasing", "Shuttle"), description="Unit on the shuttle"),
+                    "Term_01": condition(f"{LAB}OccupiedBy", subject_ref(MODULE_CONTROL, "Releasing", "Resource"), "eq",
+                                         subject_ref(MODULE_CONTROL, "Releasing", "Task"), description="Serves the task"),
                 })),
                 EffectSet=EffectSet(End=EndTerms(term={
-                    "Term_00": StateEffect(
-                        display_name={"en": "Unit on the shuttle"}, supplemental_semantic_ids=[f"{LAB}HeldBy"],
-                        Subject=TermSubject(value=subject_ref(MODULE_CONTROL, "Releasing", 3)),
-                        Operator=EffectOperator(value="assign"),
-                        ValueReference=TermValueReference(value=subject_ref(MODULE_CONTROL, "Releasing", 2)),
-                    ),
-                    "Term_01": StateEffect(
-                        display_name={"en": "Free again"}, supplemental_semantic_ids=[f"{LAB}OccupiedBy"],
-                        Subject=TermSubject(value=subject_ref(MODULE_CONTROL, "Releasing", 0)),
-                        Operator=EffectOperator(value="clear"),
-                    ),
+                    "Term_00": effect(f"{LAB}OccupiedBy", subject_ref(MODULE_CONTROL, "Releasing", "Resource"), "clear",
+                                      description="Free again"),
                 })),
                 Duration=ExecutionDuration(Value=TermValue(value="2.0", value_type="xs:double")),   # nominal, s
-                Translation=Translation.lua(command_for_unit(3), COMMAND_STATE_REPLY),
+                SkillInvocation=packml_call("Release", {"Uuid": subject_ref(MODULE_CONTROL, "Releasing", "Task")}, uuid=()),
             ),
         ),
     }
+
+
+def occupying_without_handover(this: str, carrier: bool = False, maintenance: bool = False) -> ModuleCapabilityContainer:
+    """Occupying (Occupy) with no unit at hand: the device starts serving the task, the unit staying where it is. A
+    shuttle's (the unit is put on it later), a robot cell's (the loading station's, the unit in a nest; the unloading
+    station's, the unit on the shuttle it unloads). Pre: the device is ready and in Production, a ``carrier`` also empty
+    (D64). End: it serves the task. ``maintenance``: the claim of a maintenance task instead (OccupyingInMaintenance, D66
+    (5)), of a device in Maintenance, whatever its state and whatever is on it."""
+    name = "OccupyingInMaintenance" if maintenance else "Occupying"
+    at = lambda s: subject_ref(MODULE_CONTROL, name, s)                                              # noqa: E731
+    pre = ([in_maintenance(at("Resource"))] if maintenance else
+           list(ready_for_production(at("Resource")).values()) + ([empty(at("Resource"))] if carrier else []))
+    return ModuleCapabilityContainer(
+        Capability=Capability(supplemental_semantic_ids=[f"{LAB}Occupying"]),
+        SubjectSet=SubjectSet.of(Resource=SelfSubject(display_name={"en": this}),
+                                 Task=OccupantSubject(display_name={"en": "Task served"})),
+        CapabilityRelations=ModuleCapabilityRelations(
+            CapabilityRealizedBy={"RealizedBy_Occupy": RealizedBySkill(
+                first=capability_ref(MODULE_CONTROL, name), second=skill_ref("Occupy"),
+            )},
+            ConditionSet=ConditionSet(Pre=PreTerms(term={f"Term_{i:02d}": t for i, t in enumerate(pre)})),
+            EffectSet=EffectSet(End=EndTerms(term={
+                "Term_00": effect(f"{LAB}OccupiedBy", at("Resource"), "assign", at("Task"), description="Serves the task"),
+            })),
+            Duration=ExecutionDuration(Value=TermValue(value="2.0", value_type="xs:double")),   # nominal, s
+            SkillInvocation=packml_call("Occupy", {"Uuid": at("Task")}, uuid=()),
+        ),
+    )
+
+
+def releasing_without_handover(this: str, unit: str) -> ModuleCapabilityContainer:
+    """Releasing (Release) where the unit is not handed back: the device stops serving a unit it does not hold. A shuttle
+    is released once the unit has left it (the unloading station's Unloading or Rejecting took it off), a robot cell once its
+    work on the unit is done. Pre: it serves the task, and the unit is not known to be held here (`Not(Equals(HeldBy,
+    this))`, true also where custody was cleared, 5.6); End: it is free again."""
+    at = lambda s: subject_ref(MODULE_CONTROL, "Releasing", s)                                       # noqa: E731
+    return ModuleCapabilityContainer(
+        Capability=Capability(supplemental_semantic_ids=[f"{LAB}Releasing"]),
+        SubjectSet=SubjectSet.of(Resource=SelfSubject(display_name={"en": this}),
+                                 Unit=UnitSubject(display_name={"en": "Unit released"}),
+                                 Task=OccupantSubject(display_name={"en": "Task served"})),
+        CapabilityRelations=ModuleCapabilityRelations(
+            CapabilityRealizedBy={"RealizedBy_Release": RealizedBySkill(
+                first=capability_ref(MODULE_CONTROL, "Releasing"), second=skill_ref("Release"),
+            )},
+            ConditionSet=ConditionSet(Pre=PreTerms(term={
+                "Term_00": condition(f"{LAB}OccupiedBy", at("Resource"), "eq", at("Task"), description="Serves the task"),
+                "Term_01": Not(description="Unit no longer held here", term={
+                    "Term_00": condition(f"{LAB}HeldBy", at("Unit"), "eq", at("Resource"), description="Unit held here")}),
+            })),
+            EffectSet=EffectSet(End=EndTerms(term={
+                "Term_00": effect(f"{LAB}OccupiedBy", at("Resource"), "clear", description="Free again"),
+            })),
+            Duration=ExecutionDuration(Value=TermValue(value="2.0", value_type="xs:double")),   # nominal, s
+            SkillInvocation=packml_call("Release", {"Uuid": at("Task")}, uuid=()),
+        ),
+    )
+
+
+class CarrierControlCapabilities(ModuleCapabilitySet):
+    """A carrier's Occupying (Occupy) and Releasing (Release): the shuttle starts serving the unit it carries, and stops
+    once the unit has left it. No custody moves: the unit is put on the shuttle by the loading station's robot and taken
+    off by the unloading station's (its Unloading or Rejecting), so the shuttle's Releasing needs only that it no longer holds
+    the unit: the shuttle is released once the unit is off it. Who the shuttle serves
+    (OccupiedBy, observed: the head of its queue) is the task its moves are made for (D50)."""
+    CapabilityContainer: Dict[str, ModuleCapabilityContainer] = {
+        "Occupying": occupying_without_handover("This shuttle", carrier=True),
+        "Releasing": releasing_without_handover("This shuttle", "Unit released"),
+    }
+
+
+# The PackML commands as capabilities (D64 (4), (5); vocabulary 0.29): skill -> (capability, its meaning, the states it is
+# taken in, the state or mode it leads to). Each is called with the task it is planned for as its session, and changes
+# the device's state or mode only (observed: the tree waits until the device reports it), never a unit.
+WAITING_STATES = ("Stopped", "Idle", "Aborted")
+MODULE_COMMANDS = {
+    "Clear": ("Clearing", "Clearing", ("Aborted",), ("PackMLState", "PackMLStopped")),
+    "Reset": ("Resetting", "Resetting", ("Stopped",), ("PackMLState", "PackMLIdle")),
+    "Start": ("Starting", "Starting", ("Idle",), ("PackMLState", "PackMLExecute")),
+    "Stop": ("Stopping", "Stopping", ("Idle", "Execute"), ("PackMLState", "PackMLStopped")),
+    "ToMaintenance": ("ToMaintenance", "ToMaintenance", WAITING_STATES, ("UnitMode", "MaintenanceMode")),
+    "ToProduction": ("ToProduction", "ToProduction", WAITING_STATES, ("UnitMode", "ProductionMode")),
+}
+
+
+class CommandedVariables(OperationalVariables):
+    """A device's Variables whose PackML commands (``MODULE_COMMANDS``) are skills too: their calls logged as well."""
+    logged: ClassVar[tuple] = (*LOGGED_SKILLS, *MODULE_COMMANDS)
+
+# What a part's Reset and Start need of the system it is part of (``parent``), as planar-controller enforces it for a
+# shuttle on its table: its Reset the table Idle or in Execute, its Start the table in Execute.
+PARENT_STATES = {"Reset": ("Idle", "Execute"), "Start": ("Execute",)}
+
+
+def module_command(skill: str, this: str = "This device", carrier: bool = False,
+                   parent: str | None = None, maintenance: bool = False,
+                   capability_set: str = MODULE_CONTROL) -> ModuleCapabilityContainer:
+    """The capability of the PackML command ``skill`` (``MODULE_COMMANDS``). Pre: the device in a state that takes it
+    (PackML's own condition, which the device enforces; the model mirrors it so a plan never sends one it refuses). A
+    ``carrier`` comes back into production only without a unit on it (D64 (4)): its ToProduction needs it empty, its Reset
+    empty or in Maintenance (there it runs with the unit still on it, to the service point: D66 (5)). ``parent``: the type of the system the device is part of (``PlanarTable``), a run-time subject
+    whose state a Reset or Start needs (``PARENT_STATES``). End: the state or mode it leads to. ToMaintenance says
+    nothing of the claim, which the device frees (D66; observed, so the store shows it): that is how a failed task loses
+    its resource, not a way for a plan to end, which would leave the unit on it. The units stay on it (Occupancy).
+    ``maintenance``: the command as <name>InMaintenance, for a device in Maintenance only; ``capability_set``: the set it is
+    in, where not ModuleControl."""
+    name, meaning, states, (prop, value) = MODULE_COMMANDS[skill]
+    name = f"{name}InMaintenance" if maintenance else name
+    at = lambda s: subject_ref(capability_set, name, s)                                             # noqa: E731
+    taken = [condition(f"{LAB}PackMLState", at("Resource"), "eq", individual(f"{LAB}PackML{s}"), description=s) for s in states]
+    pre = [taken[0] if len(taken) == 1 else Or(description=f"In {', '.join(states)}",
+                                               term={f"Term_{i:02d}": t for i, t in enumerate(taken)})]
+    if maintenance:
+        pre.append(in_maintenance(at("Resource")))
+    if carrier and skill == "Reset":
+        pre.append(Or(description="Holds no unit, or in Maintenance", term={
+            "Term_00": empty(at("Resource")), "Term_01": in_maintenance(at("Resource"))}))
+    if carrier and skill == "ToProduction":
+        pre.append(empty(at("Resource")))
+    subjects = {"Resource": SelfSubject(display_name={"en": this}),
+                "Task": OccupantSubject(display_name={"en": "Task it is done for"})}
+    if parent and skill in PARENT_STATES:
+        subjects["System"] = ExecutionSubject(display_name={"en": "The system it is part of"}, value=type_reference(parent))
+        up = [condition(f"{LAB}PackMLState", at("System"), "eq", individual(f"{LAB}PackML{s}"), description=f"System {s}")
+              for s in PARENT_STATES[skill]]
+        pre.append(up[0] if len(up) == 1 else Or(description=f"System in {' or '.join(PARENT_STATES[skill])}",
+                                                 term={f"Term_{i:02d}": t for i, t in enumerate(up)}))
+    end = {"Term_00": effect(f"{LAB}{prop}", at("Resource"), "assign", individual(f"{LAB}{value}"),
+                             description=value.removeprefix("PackML"))}
+    return ModuleCapabilityContainer(
+        Capability=Capability(supplemental_semantic_ids=[f"{LAB}{meaning}"]),
+        SubjectSet=SubjectSet.of(**subjects),
+        CapabilityRelations=ModuleCapabilityRelations(
+            CapabilityRealizedBy={f"RealizedBy_{skill}": RealizedBySkill(
+                first=capability_ref(capability_set, name), second=skill_ref(skill))},
+            ConditionSet=ConditionSet(Pre=PreTerms(term={f"Term_{i:02d}": t for i, t in enumerate(pre)})),
+            EffectSet=EffectSet(End=EndTerms(term=end)),
+            Duration=ExecutionDuration(Value=TermValue(value="2.0", value_type="xs:double")),   # nominal, s
+            SkillInvocation=packml_call(skill, {"Uuid": at("Task")}, uuid=()),
+        ),
+    )
+
+
+def module_command_capabilities(this: str = "This device", carrier: bool = False,
+                                parent: str | None = None) -> Dict[str, ModuleCapabilityContainer]:
+    """The PackML commands a line plans with, by capability name: all but Stopping, which would let a production plan stop
+    what it runs on. A device in Maintenance is stopped by a plan (StoppingInMaintenance), one in Production only by the task
+    that failed on it (Stopping, an auxiliary capability: the executor's, no planner's)."""
+    return {MODULE_COMMANDS[s][0]: module_command(s, this, carrier, parent) for s in MODULE_COMMANDS if s != "Stop"}
+
+
+def module_command_skills(interface: str) -> Dict[str, ModuleSkill]:
+    """The PackML commands' skills on ``interface``: each returns the command's Uuid with its State."""
+    return {name: command_skill(name, MODULE_CONTROL_SKILL, affordance_ref(interface, "actions", name), SkillOperation(
+        in_output_variable=[Property(id_short="Uuid", description="The UUID of the command")],
+        output_variable=[Property(id_short="State", description="The state of the command being executed")],
+    )) for name in MODULE_COMMANDS}
+
+
+class PlanarCarrierControlCapabilities(ModuleCapabilitySet):
+    """A planar shuttle's module control: a carrier's Occupying and Releasing, and its PackML commands (D64): the
+    controller gives every shuttle a state machine and a unit mode of its own."""
+    CapabilityContainer: Dict[str, ModuleCapabilityContainer] = {
+        "Occupying": occupying_without_handover("This shuttle", carrier=True),
+        "OccupyingInMaintenance": occupying_without_handover("This shuttle", carrier=True, maintenance=True),
+        "Releasing": releasing_without_handover("This shuttle", "Unit released"),
+        **module_command_capabilities("This shuttle", carrier=True, parent="PlanarTable"),
+        "StoppingInMaintenance": module_command("Stop", "This shuttle", carrier=True, maintenance=True),
+    }
+
+
+class TableControlCapabilities(ModuleCapabilitySet):
+    """A planar table's module control: its PackML commands (D64). Its Reset and Start reach the shuttles in the matching
+    state, its Stop and Abort every one (planar-controller); it carries no unit, so no claim of it is planned. No Stopping:
+    what it does to every shuttle on it is not said, so no plan may use it."""
+    CapabilityContainer: Dict[str, ModuleCapabilityContainer] = module_command_capabilities("This table")
 
 
 class OperationalCapabilityDescription(ModuleCapabilityDescription):
@@ -301,6 +475,11 @@ class OperationalMqttSkills(ModuleSkills):
 class OperationalOpcuaSkills(ModuleSkills):
     """The Skills of a station with the PackML contract over OPC UA: Halt, Occupy and Release."""
     Skill: Dict[str, ModuleSkill] = _packml_skills(OPCUA_INTERFACE)
+
+
+class CommandedOpcuaSkills(ModuleSkills):
+    """Halt, Occupy and Release, and the PackML commands (``MODULE_COMMANDS``), over OPC UA (D64)."""
+    Skill: Dict[str, ModuleSkill] = {**_packml_skills(OPCUA_INTERFACE), **module_command_skills(OPCUA_INTERFACE)}
 
 
 # ── Asset interfaces ─────────────────────────────────────────────────────────
@@ -421,24 +600,54 @@ end
 """
 
 
-# One row into Variables/State/Station and, into the state store, who the station serves: the unit whose uuid is at
-# the head of the queue (units are urn:uuid:<uuid>, D35), none when it is empty. The occupation queue is written as
+# A PackML state as the vocabulary's individual (D64): from its PackTags number (planar-controller, a generated module)
+# or its name (the AP2030 stations' MQTT "IDLE"); and the unit mode, Production where the device reports none (PackML's
+# default mode). Lua put before a mapping's aimc_main.
+PACKML_LUA = """local PACKML = { [0] = "Undefined", "Clearing", "Stopped", "Starting", "Idle", "Suspended", "Execute", "Stopping",
+    "Aborting", "Aborted", "Holding", "Held", "Unholding", "Suspending", "Unsuspending", "Resetting", "Completing",
+    "Complete" }
+local LAB = "@LAB@"
+local function capitalised(text)
+    return string.upper(string.sub(text, 1, 1)) .. string.lower(string.sub(text, 2))
+end
+local function packml_state(value)
+    local number = tonumber(value)
+    local name = number and PACKML[number] or nil
+    if name == nil and type(value) == "string" and value ~= "" then name = capitalised(value) end
+    if name == nil then return nil end
+    return LAB .. "PackML" .. name
+end
+local MODES = { [1] = "Production", [2] = "Maintenance", [3] = "Manual" }
+local function unit_mode(value)
+    local number = tonumber(value)
+    if number then return LAB .. (MODES[number] or "Production") .. "Mode" end
+    if type(value) ~= "string" or value == "" then return LAB .. "ProductionMode" end
+    return LAB .. capitalised(value) .. "Mode"
+end
+""".replace("@LAB@", LAB)
+
+
+# One row into Variables/State/Station and, into the state store, who the station serves: the task whose IRI is at
+# the head of the queue (the Session its calls carried, D50), none when it is empty. The occupation queue is written as
 # JSON array text: the field is a string, and an empty Lua table would not encode as an array.
-_STATE_TRANSFORMATION = """function aimc_main(sources)
+_STATE_TRANSFORMATION = PACKML_LUA.replace("{", "{{").replace("}", "}}") + """function aimc_main(sources)
     local queue = {queue} or {{}}
     return {{
         Live = {{
             PackMLState = {state},
             OccupationState = (#queue == 0) and "[]" or json.encode(queue),
         }},
-        OccupiedBy = queue[1] and ("urn:uuid:" .. queue[1]) or nil,
+        OccupiedBy = queue[1],
+        PackMLState = packml_state({state}),
+        UnitMode = unit_mode({mode}),
     }}
 end
 """
 
-# The sinks of the station-state mapping: the series, and the state store (Variables/Knowledge/OccupiedBy).
+# The sinks of the station-state mapping: the series, and the state store (Variables/Knowledge/OccupiedBy, PackMLState,
+# UnitMode: D64).
 _STATE_SINKS = [SinksItem(SinkId="Live", Sink=series_segment_ref("State", "Station")),
-                SinksItem(SinkId="OccupiedBy", Sink=state_variable_ref("OccupiedBy"))]
+                *[SinksItem(SinkId=name, Sink=state_variable_ref(name)) for name in ("OccupiedBy", "PackMLState", "UnitMode")]]
 
 
 class OperationalMqttMappings(Aimc):
@@ -449,7 +658,8 @@ class OperationalMqttMappings(Aimc):
                                  Source=affordance_ref(MQTT_INTERFACE, "properties", "StationState"))],
             Sinks=_STATE_SINKS,
             Transformation=_STATE_TRANSFORMATION.format(
-                queue="sources.StationState.ProcessQueue", state="sources.StationState.State"),
+                queue="sources.StationState.ProcessQueue", state="sources.StationState.State",
+                mode="sources.StationState.UnitMode"),
         ),
         # Each skill: the Operation's Uuid into its action's command; Occupy and Release also answer.
         *[AimcMappingConfiguration(
@@ -480,10 +690,11 @@ class OperationalOpcuaMappings(Aimc):
     MappingConfigurations: AimcMappingConfigurations = AimcMappingConfigurations(value=[
         AimcMappingConfiguration(
             id_short="StationState", DefaultPollingInterval="0.0",
-            Sources=[SourcesItem(SourceId=name, Source=affordance_ref(OPCUA_INTERFACE, "properties", name))
+            Sources=[SourcesItem(SourceId=name, Source=affordance_ref(OPCUA_INTERFACE, "properties", name),
+                                 PollingInterval=OPCUA_STATE_INTERVAL_S)
                      for name in ("State", "ProcessQueue")],
             Sinks=_STATE_SINKS,
-            Transformation=_STATE_TRANSFORMATION.format(queue="sources.ProcessQueue", state="sources.State"),
+            Transformation=_STATE_TRANSFORMATION.format(queue="sources.ProcessQueue", state="sources.State", mode="sources.UnitMode"),
         ),
         # Each skill: the Operation's Uuid into its action's command; Occupy and Release also answer.
         *[AimcMappingConfiguration(
@@ -508,3 +719,27 @@ class OperationalOpcuaMappings(Aimc):
             ],
         ) for name in LOGGED_SKILLS],
     ])
+
+
+# ── The contract per protocol: what an instance passes for the protocol its asset speaks ─────────────────────
+
+def mqtt_contract() -> dict:
+    """The stations' contract over MQTT, as the four submodels a station or shuttle instance passes: the interface
+    (Halt, Occupy and Release, the station state), the skills, the mappings, and the Variables with the state's series
+    and the call logs. New objects on every call."""
+    return {
+        "asset_interfaces_description": OperationalMqttInterfaces(id_short="AssetInterfacesDescription"),
+        "skills": OperationalMqttSkills(id_short="Skills"),
+        "asset_interfaces_mapping_configuration": OperationalMqttMappings(id_short="AssetInterfacesMappingConfiguration"),
+        "variables": OperationalVariables(),
+    }
+
+
+def opcua_contract() -> dict:
+    """The stations' contract over OPC UA (the Methods and variables of the Station Object), as ``mqtt_contract``."""
+    return {
+        "asset_interfaces_description": OperationalOpcuaInterfaces(id_short="AssetInterfacesDescription"),
+        "skills": OperationalOpcuaSkills(id_short="Skills"),
+        "asset_interfaces_mapping_configuration": OperationalOpcuaMappings(id_short="AssetInterfacesMappingConfiguration"),
+        "variables": OperationalVariables(),
+    }

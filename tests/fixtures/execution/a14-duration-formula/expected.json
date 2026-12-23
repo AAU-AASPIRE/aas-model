@@ -1,0 +1,36 @@
+{
+  "capabilities": {
+    "CapabilityDescription/AuxiliaryCapabilities/Dosing": {
+      "aas": "https://smartproductionlab.aau.dk/aas/fixtures/a14-duration-formula",
+      "meaning": "lab:Dosing",
+      "subjects": [{"name": "Unit dosed into", "standsFor": "https://smartproductionlab.aau.dk/aas/types/LiquidProduct"}],
+      "pre": [],
+      "invariant": [],
+      "post": [],
+      "start": [],
+      "during": [],
+      "end": [
+        {
+          "effect": {
+            "op": "increase",
+            "args": [
+              {"fluent": {"subject": {"subject": 0}, "property": "lab:ContentVolume"}},
+              {"parameter": {"operation": "Skills/Dispense/Start/Start", "variable": "Volume"}}
+            ]
+          }
+        }
+      ],
+      "duration": {
+        "formula": {"/": [{"argument": 0}, {"argument": 1}]},
+        "arguments": [
+          {"parameter": {"operation": "Skills/Dispense/Start/Start", "variable": "Volume"}},
+          {"element": "CapabilityDescription/AuxiliaryCapabilities/Dosing/PropertySet/FlowRate/Value"}
+        ]
+      },
+      "features": ["durative", "numeric"]
+    }
+  },
+  "goal": null,
+  "knowledge": [],
+  "findings": []
+}

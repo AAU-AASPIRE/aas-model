@@ -4,19 +4,24 @@ entity that exists, in the same submodel (IsPartOf, HasPart) or in the related r
 from __future__ import annotations
 
 import json
+from pathlib import Path
 
 from basyx.aas.adapter.json import json_serialization
 
 from aas_model import build_from_model
 from aas_model.resource_instances import RESOURCE_FACTORIES
+from aas_model.resource_instances.stations.robots import ROBOT_FACTORIES
 
 
 def _submodels() -> dict:
-    """Every built submodel of the catalog by its id."""
+    """Every built submodel of the catalog by its id, the robots' (parts of the loading and unloading modules), and the
+    example filling module's, which the line names as a part."""
     found = {}
-    for factory in RESOURCE_FACTORIES.values():
+    for factory in (*RESOURCE_FACTORIES.values(), *ROBOT_FACTORIES.values()):
         document = json.loads(json_serialization.object_store_to_json(build_from_model(factory())))
         found.update({submodel["id"]: submodel for submodel in document["submodels"]})
+    example = Path(__file__).resolve().parents[1] / "examples" / "aas" / "FillingModule.json"
+    found.update({sm["id"]: sm for sm in json.loads(example.read_text(encoding="utf-8"))["submodels"]})
     return found
 
 
@@ -56,8 +61,8 @@ def test_every_relationship_references_an_entity_that_exists():
 
 def test_a_node_is_the_entry_node_of_the_related_resource():
     submodels = _submodels()
-    capping = next(s for s in submodels.values() if s["id"].endswith("CappingStationAAS/submodels/"
+    capping = next(s for s in submodels.values() if s["id"].endswith("CappingModule/submodels/"
                                                                        "HierarchicalStructures"))
     [same_as] = [r for r in _relationships(capping) if r["idShort"] == "SameAs"]
     line = _resolve(submodels, same_as["second"])
-    assert line["globalAssetId"].endswith("/aauFillingLineAAS")
+    assert line["globalAssetId"].endswith("/AAUFillingLine")

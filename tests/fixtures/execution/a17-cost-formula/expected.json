@@ -1,0 +1,34 @@
+{
+  "capabilities": {
+    "CapabilityDescription/AuxiliaryCapabilities/Dosing": {
+      "aas": "https://smartproductionlab.aau.dk/aas/fixtures/a17-cost-formula",
+      "meaning": "lab:Dosing",
+      "subjects": [{"name": "Unit dosed into", "standsFor": "https://smartproductionlab.aau.dk/aas/types/LiquidProduct"}],
+      "pre": [],
+      "invariant": [],
+      "post": [],
+      "start": [],
+      "during": [],
+      "end": [
+        {
+          "effect": {
+            "op": "increase",
+            "args": [
+              {"fluent": {"subject": {"subject": 0}, "property": "lab:ContentVolume"}},
+              {"parameter": {"operation": "Skills/Dispense/Start/Start", "variable": "Volume"}}
+            ]
+          }
+        }
+      ],
+      "duration": null,
+      "cost": {
+        "formula": {"max": [{"number": 1.0}, {"*": [{"number": 2.0}, {"argument": 0}]}]},
+        "arguments": [{"parameter": {"operation": "Skills/Dispense/Start/Start", "variable": "Volume"}}]
+      },
+      "features": ["action-costs", "numeric"]
+    }
+  },
+  "goal": null,
+  "knowledge": [],
+  "findings": []
+}

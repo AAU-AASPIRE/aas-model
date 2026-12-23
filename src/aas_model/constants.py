@@ -48,31 +48,71 @@ LAB = f"{BASE_URL}/semantics/"
 # Execution semantics — what a capability needs and changes (plans/kg-planning-execution-PLAN.md, 4.2)
 # ═══════════════════════════════════════════════════════════════════════════════
 # In a capability's CapabilityRelations, beside 02020's relations and ConstraintSet (which the lab leaves as IDTA
-# has it): Subjects (who takes part), ConditionSet (Pre, Invariant, Post) and EffectSet (Start, During, End), each
-# a tree of terms. A term's kind is its semantic id; the property it is about rides as a supplemental semantic id.
+# has it): ConditionSet (Pre, Invariant, Post) and EffectSet (Start, During, End), each
+# a tree of terms; who takes part is in the SubjectSet beside the PropertySet (a Goal's, a Knowledge element's and a skill's
+# Conditions' in their Subjects). A term's kind is its semantic id; the property it is about rides as a supplemental semantic id.
 
 EXECUTION_SUBJECTS = f"{BASE_URL}/execution/Subjects/1/0"
 EXECUTION_SUBJECT = f"{BASE_URL}/execution/Subject/1/0"
+# A capability's subjects by name, beside its PropertySet (D75): a SubjectContainer each.
+EXECUTION_SUBJECT_SET = f"{BASE_URL}/execution/SubjectSet/1/0"
+EXECUTION_SUBJECT_CONTAINER = f"{BASE_URL}/execution/SubjectContainer/1/0"
 # A subject that is what the unit's product requires (a property of one of its required capabilities, found by its
 # meaning): bound when the behaviour tree is built, from the batch's product type.
 EXECUTION_SUBJECT_REQUIREMENT = f"{BASE_URL}/execution/Subject/Requirement/1/0"
 
 # What a resource is, as its asset type says (the ARSO ontology recognises an AAS by the beginning of it): css:Resource,
 # then its ARSO kind (a Module, a Component of one, a System of modules; software has no ARSO kind), then the kind of
-# resource it is (…/Resource/Module/LoadingStation). The lab's nameplates derive their product hierarchy from it.
+# resource it is (…/Resource/Module/LoadingModule). The lab's nameplates derive their product hierarchy from it.
 RESOURCE_TYPE = f"{BASE_URL}/Resource"
 MODULE_TYPE = f"{RESOURCE_TYPE}/Module"
 COMPONENT_TYPE = f"{RESOURCE_TYPE}/Component"
 SYSTEM_TYPE = f"{RESOURCE_TYPE}/System"
 SOFTWARE_TYPE = f"{RESOURCE_TYPE}/Software"
 
+# The systems (ARSO's system AAS): resources made of resources. A production system has lines, a line its modules
+# and a planar table, the table its shuttles (their Hierarchical Structures; ontologies Vocabulary/types.ttl).
+PRODUCTION_SYSTEM_TYPE = f"{SYSTEM_TYPE}/ProductionSystem"
+PRODUCTION_LINE_TYPE = f"{SYSTEM_TYPE}/ProductionLine"
+PLANAR_TABLE_TYPE = f"{SYSTEM_TYPE}/PlanarTable"
+
 # What a unit of any product is (the asset type of a product type AAS): what a subject that is a unit stands for.
 PRODUCT_ASSET_TYPE = f"{BASE_URL}/Product"
+# A liquid filled into a container and closed (the container's geometry is the product's), and in a vial.
+LIQUID_PRODUCT_TYPE = f"{PRODUCT_ASSET_TYPE}/LiquidProduct"
+VIAL_PRODUCT_TYPE = f"{PRODUCT_ASSET_TYPE}/VialProduct"
+# What goes into a product (a container, a closure, the liquid), beside Product, not below it.
+PART_ASSET_TYPE = f"{BASE_URL}/Part"
+# A product's recipe bound to a production system (the asset of a process AAS).
+PROCESS_ASSET_TYPE = f"{BASE_URL}/Process"
+
+# The Type AASs (D39): one per kind that has a type, ``<TYPE_AAS><Name>`` (``aas_model.types``). Every AAS aas-model
+# builds names the one of its kind's type, or the nearest above it, as derivedFrom.
+TYPE_AAS = f"{BASE_URL}/aas/types/"
 # What a shuttle is (the asset type of the shuttles begins with it): what a subject that is a carrier stands for.
 SHUTTLE_ASSET_TYPE = f"{COMPONENT_TYPE}/Shuttle"
+NEST_TYPE = f"{RESOURCE_TYPE}/Nest"
+OPERATOR_TYPE = f"{RESOURCE_TYPE}/Operator"
 
 # How long an action takes, in seconds, where no Rate of an End effect says it.
 EXECUTION_DURATION = f"{BASE_URL}/execution/Duration/1/0"
+# The longest a primitive skill that its Postcondition ends may run before it fails with Timeout (ARSO 0.15): a Duration's form.
+SKILL_TIMEOUT = f"{BASE_URL}/skill/Timeout"
+# What a primitive skill needs, keeps and ends on (ARSO 0.16): the execution model's term trees over its resource's own state.
+SKILL_CONDITIONS = f"{BASE_URL}/skill/Conditions"
+# What an action costs, in the unit of the goal's metric (draft 2, feature action-costs): beside Duration.
+EXECUTION_COST = f"{BASE_URL}/execution/Cost/1/0"
+
+# The order AAS (plan D56, 4.16 gap 1): what is asked (order lines: a product type and how many, each with its sampling;
+# a due date, a priority, the line) and where the order stands (the order manager's record). It names no nests (D57).
+ORDER_ASSET_TYPE = f"{BASE_URL}/Order"
+SM_ORDER_INFORMATION = f"{BASE_URL}/submodels/OrderInformation/1/0"
+SM_ORDER_STATUS = f"{BASE_URL}/submodels/OrderStatus/1/0"
+SM_CONTROL_RECIPE = f"{BASE_URL}/submodels/ControlRecipe/1/0"   # one entry per task (4.16 gaps 4 and 9)
+SM_DEVIATIONS = f"{BASE_URL}/submodels/Deviations/1/0"          # what went wrong in it, and its evidence (D66)
+DEVIATION = f"{BASE_URL}/deviation"    # its elements' semantic ids: f"{DEVIATION}/<Name>/1/0"
+SM_ELIGIBILITY = f"{BASE_URL}/submodels/Eligibility/1/0"       # who can carry out what (plan D76)
+ORDER = f"{BASE_URL}/order"            # the elements' semantic ids: f"{ORDER}/<Name>/1/0"
 
 # The batch AAS (D10, D13): what is made, how many, and the goal every unit is to reach. Units are not listed: each
 # BT instance mints the IRI of the unit it makes (urn:uuid:<uuid>, D35).
@@ -80,8 +120,32 @@ BATCH_ASSET_TYPE = f"{BASE_URL}/Batch"
 SM_BATCH_INFORMATION = f"{BASE_URL}/submodels/BatchInformation/1/0"
 SM_GOAL = f"{BASE_URL}/submodels/Goal/1/0"
 BATCH_PRODUCT_TYPE = f"{BASE_URL}/batch/ProductType/1/0"
+
+# The task AAS (D64 (4), 4.18): work on the line that makes no unit (bringing resources up after a restart, taking one
+# out of production), stated as a goal over resources; planned like a unit's work and run as a task without a unit.
+TASK_ASSET_TYPE = f"{BASE_URL}/Task"
 BATCH_QUANTITY = f"{BASE_URL}/batch/Quantity/1/0"
 GOAL_CONDITION = f"{BASE_URL}/goal/Condition/1/0"
+# Beside the Goal's Condition (draft 2): trajectory constraints over the whole plan (PDDL3), soft goals, a metric.
+GOAL_CONSTRAINTS = f"{BASE_URL}/goal/Constraints/1/0"
+GOAL_CONSTRAINT_ALWAYS = f"{BASE_URL}/goal/Constraint/Always/1/0"
+GOAL_CONSTRAINT_SOMETIME = f"{BASE_URL}/goal/Constraint/Sometime/1/0"
+GOAL_CONSTRAINT_AT_MOST_ONCE = f"{BASE_URL}/goal/Constraint/AtMostOnce/1/0"
+GOAL_CONSTRAINT_SOMETIME_BEFORE = f"{BASE_URL}/goal/Constraint/SometimeBefore/1/0"
+GOAL_CONSTRAINT_SOMETIME_AFTER = f"{BASE_URL}/goal/Constraint/SometimeAfter/1/0"
+GOAL_CONSTRAINT_WITHIN = f"{BASE_URL}/goal/Constraint/Within/1/0"
+GOAL_CONSTRAINT_TRIGGER = f"{BASE_URL}/goal/Constraint/Trigger/1/0"
+GOAL_CONSTRAINT_WITNESS = f"{BASE_URL}/goal/Constraint/Witness/1/0"
+GOAL_CONSTRAINT_TIME = f"{BASE_URL}/goal/Constraint/Time/1/0"
+GOAL_PREFERENCES = f"{BASE_URL}/goal/Preferences/1/0"
+GOAL_PREFERENCE = f"{BASE_URL}/goal/Preference/1/0"
+GOAL_METRIC = f"{BASE_URL}/goal/Metric/1/0"
+# A Metric holds one Objective (draft 9): Minimize or Maximize, an SMC whose symbol (exec-metric) says which, wrapping the operand.
+METRIC_OBJECTIVE = f"{BASE_URL}/execution/Metric/Objective/1/0"
+# What a metric's Argument may stand for besides a subject's state or a preference of the goal: the makespan of the plan
+# (seconds) and the sum of its actions' Costs. External references, the value of an Argument.
+METRIC_TOTAL_TIME = f"{BASE_URL}/execution/Metric/TotalTime/1/0"
+METRIC_TOTAL_COST = f"{BASE_URL}/execution/Metric/TotalCost/1/0"
 EXECUTION_CONDITION_SET = f"{BASE_URL}/execution/ConditionSet/1/0"
 EXECUTION_PRE = f"{BASE_URL}/execution/ConditionSet/Pre/1/0"
 EXECUTION_INVARIANT = f"{BASE_URL}/execution/ConditionSet/Invariant/1/0"
@@ -90,16 +154,52 @@ EXECUTION_EFFECT_SET = f"{BASE_URL}/execution/EffectSet/1/0"
 EXECUTION_START = f"{BASE_URL}/execution/EffectSet/Start/1/0"
 EXECUTION_DURING = f"{BASE_URL}/execution/EffectSet/During/1/0"
 EXECUTION_END = f"{BASE_URL}/execution/EffectSet/End/1/0"
-EXECUTION_CONDITION = f"{BASE_URL}/execution/Condition/1/0"
+# The kinds of a term (draft 6): a Fluent is one property of one subject, a Relation (conditions) or an Effect applies
+# its operator, the supplemental semantic id, to a Fluent and (unless the operator is unary) one operand.
+EXECUTION_FLUENT = f"{BASE_URL}/execution/Fluent/1/0"
+EXECUTION_RELATION = f"{BASE_URL}/execution/Relation/1/0"
 EXECUTION_EFFECT = f"{BASE_URL}/execution/Effect/1/0"
 EXECUTION_TERM_SUBJECT = f"{BASE_URL}/execution/Term/Subject/1/0"
-EXECUTION_CONDITION_OPERATOR = f"{BASE_URL}/execution/Condition/Operator/1/0"
-EXECUTION_EFFECT_OPERATOR = f"{BASE_URL}/execution/Effect/Operator/1/0"
 EXECUTION_TERM_VALUE = f"{BASE_URL}/execution/Term/Value/1/0"
 EXECUTION_TERM_VALUE_REFERENCE = f"{BASE_URL}/execution/Term/ValueReference/1/0"
+# An arithmetic operand is text: a Formula (infix) beside the Arguments (ReferenceElements) its names stand for.
 EXECUTION_TERM_FORMULA = f"{BASE_URL}/execution/Term/Formula/1/0"
-EXECUTION_FORMULA_USES = f"{BASE_URL}/execution/Term/Uses/1/0"
-EXECUTION_FORMULA_USE = f"{BASE_URL}/execution/Term/Use/1/0"
+# Draft 10: a Formula is an SMC (its result's meaning as supplemental semantic id, its unit a qualifier) holding its Text and Arguments.
+EXECUTION_FORMULA_TEXT = f"{BASE_URL}/execution/Term/Formula/Text/1/0"
+EXECUTION_FORMULA_ARGUMENTS = f"{BASE_URL}/execution/Term/Arguments/1/0"
+EXECUTION_FORMULA_ARGUMENT = f"{BASE_URL}/execution/Term/Argument/1/0"
+OPENMATH = "http://www.openmath.org/cd/"
+# The identifiers of what a term does are OpenMath symbols (<CDBase>/<cd>#<name>, docs/execution-model.md 5.4): OpenMath's
+# own content dictionaries where it has the symbol (relation1, set1, logic1, quant1), the lab's where it has not
+# (docs/cd/exec-conditions.ocd, exec-effects.ocd, exec-temporal.ocd, exec-metric.ocd). The semantic id says the structure, the symbol the meaning.
+CD_BASE = f"{BASE_URL}/cd"
+OM_EQ, OM_NEQ, OM_LT = f"{OPENMATH}relation1#eq", f"{OPENMATH}relation1#neq", f"{OPENMATH}relation1#lt"
+OM_LEQ, OM_GT, OM_GEQ = f"{OPENMATH}relation1#leq", f"{OPENMATH}relation1#gt", f"{OPENMATH}relation1#geq"
+OM_IN, OM_NOTIN = f"{OPENMATH}set1#in", f"{OPENMATH}set1#notin"
+OM_AND, OM_OR, OM_NOT = f"{OPENMATH}logic1#and", f"{OPENMATH}logic1#or", f"{OPENMATH}logic1#not"
+OM_EXISTS, OM_FORALL = f"{OPENMATH}quant1#exists", f"{OPENMATH}quant1#forall"
+EXEC_UNCHANGED = f"{CD_BASE}/exec-conditions#unchanged"
+EXEC_ASSIGN, EXEC_INCREASE, EXEC_DECREASE = (f"{CD_BASE}/exec-effects#{n}" for n in ("assign", "increase", "decrease"))
+EXEC_MEASURED, EXEC_CLEAR, EXEC_ADD, EXEC_REMOVE = (f"{CD_BASE}/exec-effects#{n}" for n in ("measured", "clear", "add", "remove"))
+EXEC_WHEN, EXEC_ONE_OF = f"{CD_BASE}/exec-effects#when", f"{CD_BASE}/exec-effects#oneOf"
+EXEC_ALWAYS, EXEC_SOMETIME, EXEC_AT_MOST_ONCE = (f"{CD_BASE}/exec-temporal#{n}" for n in ("always", "sometime", "atMostOnce"))
+EXEC_SOMETIME_BEFORE, EXEC_SOMETIME_AFTER, EXEC_WITHIN = (
+    f"{CD_BASE}/exec-temporal#{n}" for n in ("sometimeBefore", "sometimeAfter", "within"))
+EXEC_MINIMIZE, EXEC_MAXIMIZE = (f"{CD_BASE}/exec-metric#{n}" for n in ("minimize", "maximize"))
+# The display name of a node that carries a symbol is the symbol as a word (draft 8, docs/execution-model.md 5.9): a view for
+# viewers that show the display name before the idShort, generated by the builders and read by no consumer. The lab's
+# dictionaries (docs/cd/*.ocd) give each of their symbols the same word as the first words of its description.
+SYMBOL_LABELS = {
+    OM_EQ: "Equals", OM_NEQ: "NotEquals", OM_LT: "Less", OM_LEQ: "LessOrEqual", OM_GT: "Greater", OM_GEQ: "GreaterOrEqual",
+    OM_IN: "In", OM_NOTIN: "NotIn", EXEC_UNCHANGED: "Unchanged",
+    EXEC_ASSIGN: "Assign", EXEC_INCREASE: "Increase", EXEC_DECREASE: "Decrease", EXEC_MEASURED: "Measured",
+    EXEC_CLEAR: "Clear", EXEC_ADD: "Add", EXEC_REMOVE: "Remove",
+    OM_AND: "And", OM_OR: "Or", OM_NOT: "Not", OM_EXISTS: "Exists", OM_FORALL: "ForAll", EXEC_WHEN: "When",
+    EXEC_ONE_OF: "OneOf",
+    EXEC_ALWAYS: "Always", EXEC_SOMETIME: "Sometime", EXEC_AT_MOST_ONCE: "AtMostOnce", EXEC_SOMETIME_BEFORE: "SometimeBefore",
+    EXEC_SOMETIME_AFTER: "SometimeAfter", EXEC_WITHIN: "Within",
+    EXEC_MINIMIZE: "Minimize", EXEC_MAXIMIZE: "Maximize",
+}
 EXECUTION_RATE = f"{BASE_URL}/execution/Effect/Rate/1/0"
 EXECUTION_AND = f"{BASE_URL}/execution/And/1/0"
 EXECUTION_OR = f"{BASE_URL}/execution/Or/1/0"
@@ -113,12 +213,23 @@ EXECUTION_WHEN_CONDITION = f"{BASE_URL}/execution/When/Condition/1/0"
 EXECUTION_WHEN_THEN = f"{BASE_URL}/execution/When/Then/1/0"
 EXECUTION_ONE_OF = f"{BASE_URL}/execution/OneOf/1/0"
 EXECUTION_OUTCOME = f"{BASE_URL}/execution/OneOf/Outcome/1/0"
+# The qualifier of the Outcome that normally happens, which a plan and a schedule count on (D77 (3)).
+EXECUTION_EXPECTED_OUTCOME = f"{BASE_URL}/execution/ExpectedOutcome/1/0"
 
-# How the behaviour tree calls the realizing skill and reads its answer (D34): two Lua scripts in the capability's
-# CapabilityRelations, beside its Subjects, conditions and effects.
-EXECUTION_TRANSLATION = f"{BASE_URL}/execution/Translation/1/0"
-EXECUTION_TRANSLATION_CALL = f"{BASE_URL}/execution/Translation/Call/1/0"
-EXECUTION_TRANSLATION_REPLY = f"{BASE_URL}/execution/Translation/Reply/1/0"
+# What selects an Outcome of a OneOf (D40): conditions on the state after the action.
+EXECUTION_OUTCOME_CONDITION = f"{BASE_URL}/execution/OneOf/Outcome/Condition/1/0"
+
+# How the behaviour tree calls the realizing skill and reads its answer (D40, replacing D34's Lua Translation): one
+# operand per input of the realizing Operation, and which outputs say that it succeeded or why it failed.
+EXECUTION_SKILL_INVOCATION = f"{BASE_URL}/execution/SkillInvocation/1/0"
+EXECUTION_SKILL_INVOCATION_INPUTS = f"{BASE_URL}/execution/SkillInvocation/Inputs/1/0"
+EXECUTION_SKILL_INVOCATION_INPUT = f"{BASE_URL}/execution/SkillInvocation/Input/1/0"
+EXECUTION_SKILL_INVOCATION_VARIABLE = f"{BASE_URL}/execution/SkillInvocation/Input/Variable/1/0"
+EXECUTION_SKILL_INVOCATION_SUCCESS = f"{BASE_URL}/execution/SkillInvocation/Success/1/0"
+EXECUTION_SKILL_INVOCATION_OUTPUT = f"{BASE_URL}/execution/SkillInvocation/Output/1/0"
+EXECUTION_SKILL_INVOCATION_ERROR_CODE = f"{BASE_URL}/execution/SkillInvocation/ErrorCode/1/0"
+# A reading of an input's operand (supplemental semantic id of the Input): the uuid of a unit's IRI (urn:uuid:<uuid>, D35).
+EXECUTION_SKILL_INVOCATION_UUID = f"{BASE_URL}/execution/SkillInvocation/Uuid/1/0"
 
 # The role of an Operation variable (D27): a parameter the payload is built from.
 OPERATION_VARIABLE_PARAMETER = f"{BASE_URL}/aas/OperationVariable/Parameter/1/0"
@@ -132,6 +243,16 @@ STATE_VARIABLE_INITIAL = f"{BASE_URL}/state/StateVariable/Initial/1/0"
 STATE_VARIABLE_SUBJECT = f"{BASE_URL}/state/StateVariable/Subject/1/0"
 STATE_VARIABLE_VALUE_TYPE = f"{BASE_URL}/state/StateVariable/ValueType/1/0"
 STATE_VARIABLE_CARDINALITY = f"{BASE_URL}/state/StateVariable/Cardinality/1/0"
+# What the world does without an action (draft 2): processes (continuous) and events (instantaneous) of a Knowledge,
+# and the derivation of a derived variable.
+STATE_PROCESSES = f"{BASE_URL}/state/Processes/1/0"
+STATE_PROCESS = f"{BASE_URL}/state/Process/1/0"
+STATE_EVENTS = f"{BASE_URL}/state/Events/1/0"
+STATE_EVENT = f"{BASE_URL}/state/Event/1/0"
+STATE_DYNAMICS_CONDITION = f"{BASE_URL}/state/Dynamics/Condition/1/0"
+STATE_DYNAMICS_EFFECTS = f"{BASE_URL}/state/Dynamics/Effects/1/0"
+STATE_DERIVATION = f"{BASE_URL}/state/Derivation/1/0"
+STATE_DERIVATION_HOLDS = f"{BASE_URL}/state/Derivation/Holds/1/0"
 STATE_SPARQL_TARGET = f"{BASE_URL}/state/SparqlTarget/1/0"
 STATE_SPARQL_TARGET_ENDPOINT = f"{BASE_URL}/state/SparqlTarget/Endpoint/1/0"
 STATE_SPARQL_TARGET_GRAPH = f"{BASE_URL}/state/SparqlTarget/Graph/1/0"
@@ -265,6 +386,7 @@ TS_RECORD_REFERENCE = f"{BASE_URL}/timeseries/RecordReference/1/0"
 TS_RECORD_RANGE = f"{BASE_URL}/timeseries/RecordRange/1/0"
 TS_RECORD_FILE = f"{BASE_URL}/timeseries/RecordFile/1/0"
 TS_RECORD_TEXT = f"{BASE_URL}/timeseries/RecordText/1/0"
+TS_RECORD_TAG = f"{BASE_URL}/timeseries/RecordTag/1/0"
 TS_INFLUX_TARGET = f"{BASE_URL}/timeseries/InfluxDb2Target/1/0"
 TS_INFLUX_TARGET_BUCKET = f"{BASE_URL}/timeseries/InfluxDb2Target/Bucket/1/0"
 TS_INFLUX_TARGET_MEASUREMENT = f"{BASE_URL}/timeseries/InfluxDb2Target/Measurement/1/0"

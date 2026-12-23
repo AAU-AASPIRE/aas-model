@@ -1,0 +1,59 @@
+{
+  "capabilities": {},
+  "goal": null,
+  "knowledge": [
+    {
+      "aas": "https://smartproductionlab.aau.dk/aas/fixtures/c09-process",
+      "subject": null,
+      "property": "lab:OpenTime",
+      "valueType": "number",
+      "cardinality": "single",
+      "initial": {"number": 0.0},
+      "kind": "asserted"
+    },
+    {
+      "aas": "https://smartproductionlab.aau.dk/aas/fixtures/c09-process",
+      "subject": null,
+      "property": "lab:Spoiled",
+      "valueType": "boolean",
+      "cardinality": "single",
+      "initial": {"boolean": false},
+      "kind": "asserted"
+    },
+    {
+      "aas": "https://smartproductionlab.aau.dk/aas/fixtures/c09-process",
+      "subject": null,
+      "property": "lab:Stoppered",
+      "valueType": "boolean",
+      "cardinality": "single",
+      "initial": {"boolean": false},
+      "kind": "asserted"
+    }
+  ],
+  "findings": [],
+  "dynamics": {
+    "Variables/Knowledge/Processes/OpenClock": {
+      "aas": "https://smartproductionlab.aau.dk/aas/fixtures/c09-process",
+      "kind": "process",
+      "subjects": [{"name": "Unit", "standsFor": "https://smartproductionlab.aau.dk/aas/types/LiquidProduct"}],
+      "condition": [
+        {
+          "condition": {
+            "op": "eq",
+            "args": [{"fluent": {"subject": {"subject": 0}, "property": "lab:Stoppered"}}, {"boolean": false}]
+          }
+        }
+      ],
+      "effects": [
+        {
+          "effect": {
+            "op": "increase",
+            "args": [{"fluent": {"subject": {"subject": 0}, "property": "lab:OpenTime"}}],
+            "rate": {"element": "CapabilityDescription/RequiredCapabilities/Stoppering/PropertySet/OpenRate/Value"}
+          }
+        }
+      ],
+      "features": ["continuous", "numeric", "processes"]
+    }
+  }
+}

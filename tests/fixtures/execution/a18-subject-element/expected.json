@@ -1,0 +1,59 @@
+{
+  "capabilities": {
+    "CapabilityDescription/AuxiliaryCapabilities/Positioning": {
+      "aas": "https://smartproductionlab.aau.dk/aas/fixtures/a18-subject-element",
+      "meaning": "lab:Positioning",
+      "subjects": [
+        {"name": "This axis", "fixed": "https://smartproductionlab.aau.dk/aas/fixtures/a18-subject-element"},
+        {"name": "Container under the needle", "standsFor": "https://smartproductionlab.aau.dk/aas/types/LiquidProduct"},
+        {"name": "Shuttle holding it", "standsFor": "https://smartproductionlab.aau.dk/aas/types/Shuttle"}
+      ],
+      "pre": [],
+      "invariant": [
+        {
+          "condition": {
+            "op": "leq",
+            "args": [
+              {"fluent": {"subject": {"subject": 0}, "property": "lab:Position"}},
+              {
+                "formula": {
+                  "-": [{"-": [{"-": [{"argument": 0}, {"argument": 1}]}, {"argument": 2}]}, {"argument": 3}]
+                },
+                "meaning": "lab:Position",
+                "unit": "mm",
+                "arguments": [
+                  {"element": "Variables/Measurements/Coordinates/AxisOrigin", "property": "lab:AbsoluteZ"},
+                  {"static": {"subject": 2, "property": "lab:AbsoluteZ", "element": "Variables/Measurements/Coordinates/Mount"}},
+                  {"state": {"subject": 1, "property": "lab:InnerBottomHeight", "element": "Variables/Knowledge/InnerBottomHeight"}},
+                  {"element": "CapabilityDescription/AuxiliaryCapabilities/Positioning/PropertySet/BottomClearance/Value"}
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "condition": {"op": "eq", "args": [{"fluent": {"subject": {"subject": 1}, "property": "lab:HeldBy"}}, {"subject": 2}]}
+        }
+      ],
+      "post": [],
+      "start": [],
+      "during": [],
+      "end": [],
+      "duration": null,
+      "features": ["durative", "numeric"]
+    }
+  },
+  "goal": null,
+  "knowledge": [
+    {
+      "aas": "https://smartproductionlab.aau.dk/aas/fixtures/a18-subject-element",
+      "subject": "https://smartproductionlab.aau.dk/aas/fixtures/a18-subject-element",
+      "property": "lab:Position",
+      "valueType": "number",
+      "cardinality": "single",
+      "initial": null,
+      "kind": "asserted"
+    }
+  ],
+  "findings": []
+}

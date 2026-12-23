@@ -10,7 +10,13 @@ from pydantic import ValidationError
 from aas_model import Resource, ResourceTypeAAS, build_from_model, inject_ids
 from aas_model.constants import BASE_URL
 from aas_model.submodel_templates.parameters import Position
-from aas_model.resource_template import MqttOperationalStation as Station
+from aas_model.resource_template import Station as _Station, mqtt_contract
+
+
+def Station(**kwargs):
+    """A station over MQTT: the protocol is the instance's (D39)."""
+    return _Station(**mqtt_contract(), **kwargs)
+
 from aas_model.resource_instances import stoppering_station
 from aas_model.submodel_templates.control_component_instance import SkillOperation
 from aas_model.submodel_templates.skills import ModuleSkill
@@ -129,7 +135,8 @@ def test_build_from_model_resolves_references_without_mutating_resource():
     assert shell.id == f"{BASE_URL}/aas/{resource.id_short}"
     assert len(shell.submodel) == 8
     knowledge = store.get_item(f"{shell.id}/submodels/Variables").get_referable("Knowledge")
-    assert {e.id_short for e in knowledge.value} == {"OccupiedBy", "Target"}      # what is known: its occupancy
+    # What is known: its occupancy, and where its processing point is in the line's frame.
+    assert {e.id_short for e in knowledge.value} == {"OccupiedBy", "PackMLState", "UnitMode", "Target", "ProcessX", "ProcessY"}
     assert all(reference.resolve(store) is not None for reference in shell.submodel)
     submodels = {obj.id_short: obj for obj in store if isinstance(obj, model.Submodel)}
     assert "CapabilityDescription" in submodels
@@ -167,6 +174,7 @@ def test_pydantic_loading_preserves_empty_containers_without_default_overlay(sou
     resource.variables.State = None
     resource.variables.Log = None
     resource.variables.Knowledge = None
+    resource.variables.Measurements = None
     resource.parameters.parameter.clear()
     resource.asset_interfaces_description.InterfaceTemplateForMQTT.clear()
     resource.skills.Skill.clear()
@@ -230,11 +238,11 @@ def test_build_from_model_keeps_resource_subclass_fields():
 
 def test_concrete_resources_are_fresh_instances():
     first = stoppering_station()
-    first.nameplate.ManufacturerProductDesignation.value = {"en": "changed"}
+    first.nameplate.ModelNameOfProduct.value = {"en": "changed"}
     first.skills.Skill.clear()
     second = stoppering_station()
 
-    assert second.nameplate.ManufacturerProductDesignation.value == {"en": "Stoppering station of the AP2030 filling line"}
+    assert second.nameplate.ModelNameOfProduct.value == {"en": "Stoppering station of the AP2030 filling line"}
     assert set(second.skills.Skill) == {"Halt", "Occupy", "Release", "Stoppering"}
 
 

@@ -1,0 +1,41 @@
+{
+  "capabilities": {
+    "CapabilityDescription/AuxiliaryCapabilities/MoveToPosition": {
+      "aas": "https://smartproductionlab.aau.dk/aas/fixtures/a16-cost-value",
+      "meaning": "lab:Transporting",
+      "subjects": [
+        {"name": "This shuttle", "fixed": "https://smartproductionlab.aau.dk/aas/fixtures/a16-cost-value"},
+        {"name": "Target place", "standsFor": "lab:ProcessingPoint"}
+      ],
+      "pre": [],
+      "invariant": [],
+      "post": [],
+      "start": [],
+      "during": [],
+      "end": [
+        {
+          "effect": {
+            "op": "assign",
+            "args": [{"fluent": {"subject": {"subject": 0}, "property": "lab:Location"}}, {"subject": 1}]
+          }
+        }
+      ],
+      "duration": {"number": 3.0},
+      "cost": {"number": 2.5},
+      "features": ["action-costs", "durative"]
+    }
+  },
+  "goal": null,
+  "knowledge": [
+    {
+      "aas": "https://smartproductionlab.aau.dk/aas/fixtures/a16-cost-value",
+      "subject": "https://smartproductionlab.aau.dk/aas/fixtures/a16-cost-value",
+      "property": "lab:Location",
+      "valueType": "reference",
+      "cardinality": "single",
+      "initial": null,
+      "kind": "derived"
+    }
+  ],
+  "findings": []
+}

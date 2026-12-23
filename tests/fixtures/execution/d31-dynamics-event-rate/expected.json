@@ -1,0 +1,9 @@
+{
+  "findings": [
+    {
+      "code": "dynamics.event-rate",
+      "severity": "error",
+      "path": "Variables/Knowledge/Events/Spoil/Effects/Term_00/Rate"
+    }
+  ]
+}

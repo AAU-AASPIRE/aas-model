@@ -1,0 +1,37 @@
+{
+  "capabilities": {},
+  "goal": null,
+  "knowledge": [
+    {
+      "aas": "https://smartproductionlab.aau.dk/aas/fixtures/c11-derivation",
+      "subject": "https://smartproductionlab.aau.dk/aas/fixtures/c11-derivation",
+      "property": "lab:Free",
+      "valueType": "boolean",
+      "cardinality": "single",
+      "initial": null,
+      "kind": "derived",
+      "derivation": {
+        "subjects": [{"name": "This station", "fixed": "https://smartproductionlab.aau.dk/aas/fixtures/c11-derivation"}],
+        "holds": [
+          {
+            "not": {
+              "exists": {
+                "variable": {"id": "v0", "name": "Any unit", "standsFor": "https://smartproductionlab.aau.dk/aas/types/LiquidProduct"},
+                "body": [
+                  {
+                    "condition": {
+                      "op": "eq",
+                      "args": [{"fluent": {"subject": {"variable": "v0"}, "property": "lab:HeldBy"}}, {"subject": 0}]
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        ],
+        "features": ["derived", "existential-conditions", "negative-conditions"]
+      }
+    }
+  ],
+  "findings": []
+}

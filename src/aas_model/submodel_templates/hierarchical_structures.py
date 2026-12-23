@@ -52,3 +52,23 @@ class ResourceHierarchicalStructures(HierarchicalStructures):
                 node.SameAs = {"SameAs": SameAs(first=_entity(here, "EntryNode", name),
                                                 second=_entity(there, "EntryNode"))}
         return self
+
+
+def part_with_parts(resource_id: str, above: dict[str, str], below: dict[str, str]) -> ResourceHierarchicalStructures:
+    """A resource that is a part of the resources ``above`` and has the parts ``below`` (each node's name to its
+    asset's id): archetype Full, its relationships authored (``PartOf_<node>`` up, ``HasPart_<node>`` down) and each
+    node ``SameAs`` the entry node of the related resource's HierarchicalStructures, as the archetypes' are. A station
+    of the line with the robot it is built around (17 Dec 2026)."""
+    from aas_pydantic.submodel_templates.hierarchical_structures import Node
+    here = HIERARCHICAL_STRUCTURES_SUBMODEL_ID
+    nodes = {}
+    for name, asset in {**above, **below}.items():
+        there = HIERARCHICAL_STRUCTURES_SUBMODEL_ID.replace("{aas_id}", asset)
+        nodes[name] = Node(global_asset_id=asset, SameAs={"SameAs": SameAs(first=_entity(here, "EntryNode", name),
+                                                                           second=_entity(there, "EntryNode"))})
+    entry = EntryNode(global_asset_id=resource_id, Node=nodes)
+    for name in above:
+        entry.IsPartOf[f"PartOf_{name}"] = IsPartOf(first=_entity(here, "EntryNode"), second=_entity(here, "EntryNode", name))
+    for name in below:
+        entry.HasPart[f"HasPart_{name}"] = HasPart(first=_entity(here, "EntryNode"), second=_entity(here, "EntryNode", name))
+    return ResourceHierarchicalStructures(ArcheType="Full", EntryNode=entry)

@@ -1,0 +1,36 @@
+{
+  "capabilities": {
+    "CapabilityDescription/AuxiliaryCapabilities/Dosing": {
+      "aas": "https://smartproductionlab.aau.dk/aas/fixtures/a09-increase-decrease",
+      "meaning": "lab:Dosing",
+      "subjects": [
+        {"name": "Unit dosed into", "standsFor": "https://smartproductionlab.aau.dk/aas/types/LiquidProduct"},
+        {"name": "Source container", "standsFor": "https://smartproductionlab.aau.dk/aas/types/LiquidProduct"}
+      ],
+      "pre": [],
+      "invariant": [],
+      "post": [],
+      "start": [],
+      "during": [],
+      "end": [
+        {
+          "effect": {
+            "op": "increase",
+            "args": [{"fluent": {"subject": {"subject": 0}, "property": "lab:ContentVolume"}}, {"number": 2.0}]
+          }
+        },
+        {
+          "effect": {
+            "op": "decrease",
+            "args": [{"fluent": {"subject": {"subject": 1}, "property": "lab:ContentVolume"}}, {"number": 2.0}]
+          }
+        }
+      ],
+      "duration": null,
+      "features": ["numeric"]
+    }
+  },
+  "goal": null,
+  "knowledge": [],
+  "findings": []
+}

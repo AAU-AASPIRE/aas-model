@@ -1,0 +1,310 @@
+{
+  "assetAdministrationShells": [
+    {
+      "assetInformation": {
+        "assetKind": "Type",
+        "assetType": "https://smartproductionlab.aau.dk/Process",
+        "globalAssetId": "https://smartproductionlab.aau.dk/aas/types/Process"
+      },
+      "id": "https://smartproductionlab.aau.dk/aas/types/Process",
+      "idShort": "ProcessType",
+      "modelType": "AssetAdministrationShell",
+      "submodels": [
+        {
+          "keys": [
+            {
+              "type": "Submodel",
+              "value": "https://smartproductionlab.aau.dk/aas/types/Process/submodels/Bindings"
+            }
+          ],
+          "type": "ModelReference"
+        },
+        {
+          "keys": [
+            {
+              "type": "Submodel",
+              "value": "https://smartproductionlab.aau.dk/aas/types/Process/submodels/ProcessInformation"
+            }
+          ],
+          "type": "ModelReference"
+        },
+        {
+          "keys": [
+            {
+              "type": "Submodel",
+              "value": "https://smartproductionlab.aau.dk/aas/types/Process/submodels/Validation"
+            }
+          ],
+          "type": "ModelReference"
+        }
+      ]
+    }
+  ],
+  "submodels": [
+    {
+      "description": [
+        {
+          "language": "en",
+          "text": "The recipe bound to the line: per step of the product's recipe, the resource and the skill that carry it out and what each input of the skill is handed."
+        }
+      ],
+      "id": "https://smartproductionlab.aau.dk/aas/types/Process/submodels/Bindings",
+      "idShort": "Bindings",
+      "modelType": "Submodel",
+      "qualifiers": [
+        {
+          "kind": "TemplateQualifier",
+          "semanticId": {
+            "keys": [
+              {
+                "type": "GlobalReference",
+                "value": "https://admin-shell.io/SubmodelTemplates/Cardinality/1/0"
+              }
+            ],
+            "type": "ExternalReference"
+          },
+          "type": "SMT/Cardinality",
+          "value": "One",
+          "valueType": "xs:string"
+        }
+      ],
+      "semanticId": {
+        "keys": [
+          {
+            "type": "GlobalReference",
+            "value": "https://smartproductionlab.aau.dk/ProcessBindings/1/0/Submodel"
+          }
+        ],
+        "type": "ExternalReference"
+      }
+    },
+    {
+      "description": [
+        {
+          "language": "en",
+          "text": "What the process AAS binds: the product, the line and the recipe it binds, and the state of the binding."
+        }
+      ],
+      "id": "https://smartproductionlab.aau.dk/aas/types/Process/submodels/ProcessInformation",
+      "idShort": "ProcessInformation",
+      "modelType": "Submodel",
+      "qualifiers": [
+        {
+          "kind": "TemplateQualifier",
+          "semanticId": {
+            "keys": [
+              {
+                "type": "GlobalReference",
+                "value": "https://admin-shell.io/SubmodelTemplates/Cardinality/1/0"
+              }
+            ],
+            "type": "ExternalReference"
+          },
+          "type": "SMT/Cardinality",
+          "value": "One",
+          "valueType": "xs:string"
+        }
+      ],
+      "semanticId": {
+        "keys": [
+          {
+            "type": "GlobalReference",
+            "value": "https://smartproductionlab.aau.dk/ProcessInformation/1/0/Submodel"
+          }
+        ],
+        "type": "ExternalReference"
+      },
+      "submodelElements": [
+        {
+          "description": [
+            {
+              "language": "en",
+              "text": "The revision of the recipe the bindings were made for; a newer recipe needs binding again."
+            }
+          ],
+          "idShort": "RecipeRevision",
+          "modelType": "Property",
+          "qualifiers": [
+            {
+              "kind": "TemplateQualifier",
+              "semanticId": {
+                "keys": [
+                  {
+                    "type": "GlobalReference",
+                    "value": "https://admin-shell.io/SubmodelTemplates/Cardinality/1/0"
+                  }
+                ],
+                "type": "ExternalReference"
+              },
+              "type": "SMT/Cardinality",
+              "value": "ZeroToOne",
+              "valueType": "xs:string"
+            }
+          ],
+          "semanticId": {
+            "keys": [
+              {
+                "type": "GlobalReference",
+                "value": "https://smartproductionlab.aau.dk/ProcessInformation/RecipeRevision/1/0"
+              }
+            ],
+            "type": "ExternalReference"
+          },
+          "value": "0",
+          "valueType": "xs:nonNegativeInteger"
+        },
+        {
+          "description": [
+            {
+              "language": "en",
+              "text": "Where the binding stands: Draft, Approved or Withdrawn."
+            }
+          ],
+          "idShort": "Status",
+          "modelType": "Property",
+          "qualifiers": [
+            {
+              "kind": "TemplateQualifier",
+              "semanticId": {
+                "keys": [
+                  {
+                    "type": "GlobalReference",
+                    "value": "https://admin-shell.io/SubmodelTemplates/Cardinality/1/0"
+                  }
+                ],
+                "type": "ExternalReference"
+              },
+              "type": "SMT/Cardinality",
+              "value": "ZeroToOne",
+              "valueType": "xs:string"
+            }
+          ],
+          "semanticId": {
+            "keys": [
+              {
+                "type": "GlobalReference",
+                "value": "https://smartproductionlab.aau.dk/ProcessInformation/Status/1/0"
+              }
+            ],
+            "type": "ExternalReference"
+          },
+          "value": "Draft",
+          "valueType": "xs:string"
+        }
+      ]
+    },
+    {
+      "description": [
+        {
+          "language": "en",
+          "text": "Whether the bound recipe fits the line: the result of the plan check and what it found."
+        }
+      ],
+      "id": "https://smartproductionlab.aau.dk/aas/types/Process/submodels/Validation",
+      "idShort": "Validation",
+      "modelType": "Submodel",
+      "qualifiers": [
+        {
+          "kind": "TemplateQualifier",
+          "semanticId": {
+            "keys": [
+              {
+                "type": "GlobalReference",
+                "value": "https://admin-shell.io/SubmodelTemplates/Cardinality/1/0"
+              }
+            ],
+            "type": "ExternalReference"
+          },
+          "type": "SMT/Cardinality",
+          "value": "One",
+          "valueType": "xs:string"
+        }
+      ],
+      "semanticId": {
+        "keys": [
+          {
+            "type": "GlobalReference",
+            "value": "https://smartproductionlab.aau.dk/ProcessValidation/1/0/Submodel"
+          }
+        ],
+        "type": "ExternalReference"
+      },
+      "submodelElements": [
+        {
+          "description": [
+            {
+              "language": "en",
+              "text": "Fits, or DoesNotFit."
+            }
+          ],
+          "idShort": "Result",
+          "modelType": "Property",
+          "qualifiers": [
+            {
+              "kind": "TemplateQualifier",
+              "semanticId": {
+                "keys": [
+                  {
+                    "type": "GlobalReference",
+                    "value": "https://admin-shell.io/SubmodelTemplates/Cardinality/1/0"
+                  }
+                ],
+                "type": "ExternalReference"
+              },
+              "type": "SMT/Cardinality",
+              "value": "ZeroToOne",
+              "valueType": "xs:string"
+            }
+          ],
+          "semanticId": {
+            "keys": [
+              {
+                "type": "GlobalReference",
+                "value": "https://smartproductionlab.aau.dk/ProcessValidation/Result/1/0"
+              }
+            ],
+            "type": "ExternalReference"
+          },
+          "valueType": "xs:string"
+        },
+        {
+          "description": [
+            {
+              "language": "en",
+              "text": "The check that gave the result."
+            }
+          ],
+          "idShort": "CheckedBy",
+          "modelType": "Property",
+          "qualifiers": [
+            {
+              "kind": "TemplateQualifier",
+              "semanticId": {
+                "keys": [
+                  {
+                    "type": "GlobalReference",
+                    "value": "https://admin-shell.io/SubmodelTemplates/Cardinality/1/0"
+                  }
+                ],
+                "type": "ExternalReference"
+              },
+              "type": "SMT/Cardinality",
+              "value": "ZeroToOne",
+              "valueType": "xs:string"
+            }
+          ],
+          "semanticId": {
+            "keys": [
+              {
+                "type": "GlobalReference",
+                "value": "https://smartproductionlab.aau.dk/ProcessValidation/CheckedBy/1/0"
+              }
+            ],
+            "type": "ExternalReference"
+          },
+          "valueType": "xs:string"
+        }
+      ]
+    }
+  ]
+}

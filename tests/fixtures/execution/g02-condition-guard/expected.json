@@ -1,0 +1,74 @@
+{
+  "graphs": {
+    "ProcessStructures/Main": {
+      "aas": "https://smartproductionlab.aau.dk/aas/fixtures/g02-condition-guard",
+      "processes": {
+        "ProcessStructures/Main/Processes/Log": {
+          "capability": "lab:Unloading",
+          "binding": {
+            "role": "Station"
+          }
+        },
+        "ProcessStructures/Main/Processes/Pass": {
+          "capability": "lab:Unloading",
+          "binding": {
+            "role": "Station"
+          }
+        },
+        "ProcessStructures/Main/Processes/Weigh": {
+          "capability": "lab:Weighing",
+          "binding": {
+            "role": "Station"
+          }
+        }
+      },
+      "precedes": [
+        {
+          "first": "ProcessStructures/Main/Processes/Weigh",
+          "second": "ProcessStructures/Main/Processes/Log"
+        },
+        {
+          "first": "ProcessStructures/Main/Processes/Weigh",
+          "second": "ProcessStructures/Main/Processes/Pass",
+          "condition": "ProcessStructures/Main/Guards/Heavy"
+        }
+      ],
+      "guards": {
+        "ProcessStructures/Main/Guards/Heavy": {
+          "subjects": [
+            {
+              "name": "Unit",
+              "standsFor": "https://smartproductionlab.aau.dk/aas/types/LiquidProduct"
+            }
+          ],
+          "terms": [
+            {
+              "condition": {
+                "op": "geq",
+                "args": [
+                  {
+                    "fluent": {
+                      "subject": {
+                        "subject": 0
+                      },
+                      "property": "lab:FillWeight"
+                    }
+                  },
+                  {
+                    "number": 2.0
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "roles": {
+        "Station": {
+          "type": "https://smartproductionlab.aau.dk/aas/fixtures/g02-condition-guard/types/Station"
+        }
+      }
+    }
+  },
+  "findings": []
+}

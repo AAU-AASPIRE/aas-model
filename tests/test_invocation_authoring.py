@@ -5,7 +5,14 @@ from pydantic import ValidationError
 
 from aas_model import Resource, build_from_model, inject_ids
 from aas_model.invocation_authoring import OPERATION_PATH, operation_path
-from aas_model.resource_template import MQTT_INTERFACE, MqttOperationalStation as Station, affordance_ref
+from aas_model.resource_template import MQTT_INTERFACE, affordance_ref
+from aas_model.resource_template import Station as _Station, mqtt_contract
+
+
+def Station(**kwargs):
+    """A station over MQTT: the protocol is the instance's (D39)."""
+    return _Station(**mqtt_contract(), **kwargs)
+
 from aas_model.submodel_templates.control_component_instance import SkillOperation
 from aas_model.submodel_templates.skills import PRIMITIVE, command_skill
 from aas_model.submodel_templates import AimcMappingConfiguration

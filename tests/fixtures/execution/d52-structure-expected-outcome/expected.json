@@ -1,0 +1,9 @@
+{
+  "findings": [
+    {
+      "code": "structure.expected-outcome",
+      "severity": "error",
+      "path": "CapabilityDescription/OfferedCapabilities/Filling/CapabilityRelations/EffectSet/End/Term_00"
+    }
+  ]
+}

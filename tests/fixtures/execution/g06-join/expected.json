@@ -1,0 +1,63 @@
+{
+  "graphs": {
+    "ProcessStructures/Main": {
+      "aas": "https://smartproductionlab.aau.dk/aas/fixtures/g06-join",
+      "processes": {
+        "ProcessStructures/Main/Processes/InspectSide": {
+          "capability": "lab:Inspection",
+          "binding": {
+            "role": "Station"
+          }
+        },
+        "ProcessStructures/Main/Processes/InspectTop": {
+          "capability": "lab:Inspection",
+          "binding": {
+            "role": "Station"
+          }
+        },
+        "ProcessStructures/Main/Processes/Reject": {
+          "capability": "lab:Rejecting",
+          "binding": {
+            "role": "Station"
+          },
+          "join": "Any"
+        },
+        "ProcessStructures/Main/Processes/Unload": {
+          "capability": "lab:Unloading",
+          "binding": {
+            "role": "Station"
+          },
+          "join": "All"
+        }
+      },
+      "precedes": [
+        {
+          "first": "ProcessStructures/Main/Processes/InspectSide",
+          "second": "ProcessStructures/Main/Processes/Reject",
+          "outcome": "lab:Failed"
+        },
+        {
+          "first": "ProcessStructures/Main/Processes/InspectSide",
+          "second": "ProcessStructures/Main/Processes/Unload",
+          "outcome": "lab:Passed"
+        },
+        {
+          "first": "ProcessStructures/Main/Processes/InspectTop",
+          "second": "ProcessStructures/Main/Processes/Reject",
+          "outcome": "lab:Failed"
+        },
+        {
+          "first": "ProcessStructures/Main/Processes/InspectTop",
+          "second": "ProcessStructures/Main/Processes/Unload",
+          "outcome": "lab:Passed"
+        }
+      ],
+      "roles": {
+        "Station": {
+          "type": "https://smartproductionlab.aau.dk/aas/fixtures/g06-join/types/Station"
+        }
+      }
+    }
+  },
+  "findings": []
+}

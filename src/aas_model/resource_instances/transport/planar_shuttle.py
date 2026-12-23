@@ -1,25 +1,23 @@
-"""Three planar movers sharing the PlanarShuttle type: MoveToPosition and the reported Location over MQTT."""
+"""Six planar movers sharing the PlanarShuttle type: each the planar controller's PlanarShuttle<N> over OPC UA
+(``resource_template.planar_controller``): MoveToPosition, and the pose it measures as the shuttle's position."""
 
 from aas_pydantic import Property
-from aas_pydantic.submodel_templates.asset_interfaces_description import Title
 from aas_pydantic.submodel_templates.asset_interfaces_mapping_configuration import SinksItem, SourcesItem
 from aas_model.submodel_templates.capability_description import AUXILIARY_CAPABILITIES, RealizedBySkill
 from aas_pydantic.submodel_templates.hierarchical_structures import EntryNode, Node
-from aas_pydantic.submodel_templates.nameplate import ManufacturerName, ManufacturerProductDesignation
+from aas_pydantic.submodel_templates.nameplate import ManufacturerName, ModelNameOfProduct
 from aas_model.resource_template import ResourceNameplate
 from aas_pydantic.submodel_templates.time_series import Name
 
-from aas_model.constants import BASE_URL, BROKER, LAB, SCHEMA_BASE, SITE
-from aas_model.json_schema_aid import datapoint_from_schema, load_schema
-from aas_model.resource_template.operational import COMMAND_RESPONSE_SCHEMA, COMMAND_RESPONSE_SCHEMA_URL
+from aas_model.constants import BASE_URL, LAB
+from aas_model.resource_template.planar_controller import method, planar_contract, variable
 from aas_model.resource_template.references import (
-    MQTT_INTERFACE, action_member_ref, affordance_ref, capability_ref, operation_variable_ref, series_segment_ref,
-    skill_ref, state_variable_ref,
+    OPCUA_INTERFACE, OPCUA_STATE_INTERVAL_S, action_member_ref, affordance_ref, capability_ref, coordinate_ref,
+    operation_variable_ref, series_segment_ref, skill_ref, state_variable_ref,
 )
 from aas_model.submodel_templates.hierarchical_structures import ResourceHierarchicalStructures
 from aas_model.resource_template.resources import PlanarShuttle
 from aas_model.submodel_templates import AimcMappingConfiguration, DmpResponseSink, DmpResponseSource
-from aas_model.submodel_templates.aid import DmpActionInput, DmpActionOutput, MqttAction, MqttActionForm, MqttForm
 from aas_model.submodel_templates.control_component_instance import (
     OptionalVariable, ParameterVariable, SkillOperation,
 )
@@ -28,7 +26,7 @@ from aas_model.submodel_templates.time_series import (
     DmpLinkedSegment, InfluxDb2Target, RecordField, TimeSeriesCollection, TimeSeriesMetadata, TimeSeriesRecord,
     TimeSeriesSegments,
 )
-from aas_model.submodel_templates.variables import MeasurementsGroup
+from aas_model.submodel_templates.coordinates import CoordinateRelativeTo, CoordinateZ
 
 
 def planar_shuttle_1() -> PlanarShuttle:
@@ -43,22 +41,33 @@ def planar_shuttle_3() -> PlanarShuttle:
     return _planar_shuttle(3, x=480.0)
 
 
+def planar_shuttle_4() -> PlanarShuttle:
+    return _planar_shuttle(4, x=240.0)
+
+
+def planar_shuttle_5() -> PlanarShuttle:
+    return _planar_shuttle(5, x=480.0)
+
+
+def planar_shuttle_6() -> PlanarShuttle:
+    return _planar_shuttle(6, x=240.0)
+
+
 def _planar_shuttle(number: int, x: float) -> PlanarShuttle:
     """Shuttle *number*, the table's Xbot<number>, starting at *x*."""
-    identity = f"planarTableShuttle{number}AAS"
-    parent = "planarTableAAS"
+    identity = f"PlanarShuttle{number}"
+    parent = "PlanarTable"
     resource_id = f"{BASE_URL}/aas/{identity}"
     # The legacy shuttles shared one serial; their individual serials are unknown.
     resource = PlanarShuttle(
         id_short=identity,
         id=resource_id,
+        **_controller(number),
         nameplate=ResourceNameplate(
-            URIOfTheProduct=resource_id,
+            UniqueProductIdentifier=resource_id,
             ManufacturerName=ManufacturerName(value={"en": "Planar Motors"}),
-            ManufacturerProductDesignation=ManufacturerProductDesignation(value={"en": "Planar Motors Shuttle"}),
-            ManufacturerProductType="Planar Motors Shuttle",
-            OrderCodeOfManufacturer="",
-            YearOfConstruction="2024",
+            ModelNameOfProduct=ModelNameOfProduct(value={"en": "Planar Motors Shuttle"}),
+            CodeOfProduct="Planar Motors Shuttle",
             CountryOfOrigin="DK",
         ),
         hierarchical_structures=ResourceHierarchicalStructures(
@@ -68,27 +77,14 @@ def _planar_shuttle(number: int, x: float) -> PlanarShuttle:
             ),
         ),
     )
-    mqtt = resource.asset_interfaces_description.InterfaceTemplateForMQTT[MQTT_INTERFACE]
-    mqtt.title.value = "Planar Motors Shuttle"
-    mqtt.EndpointMetadata.base.value = f"{BROKER}/{SITE}/Planar/Xbot{number}/"
     resource.parameters.parameter["Location"].x.parameter.value = x
-    interaction = mqtt.InteractionMetadata
-    mappings = resource.asset_interfaces_mapping_configuration.MappingConfigurations.value
+    # The face a container stands on: the nest's top, 30 mm above the mover on the lab's shuttles.
+    resource.variables.Measurements.value["Coordinates"].coordinate["Mount"].Z = CoordinateZ(value="30.0")
 
-    # MoveToPosition: the device's motion topics are CMD/XYMotion and DATA/XYMotion.
+    # MoveToPosition: the skill's Start(Session, X, Y, Rz), answering when the xbot has arrived.
     name = "MoveToPosition"
-    input_url = f"{SCHEMA_BASE}/moveToPosition.schema.json"
-    interaction.actions.property_name[name] = MqttAction(
-        title=name,
-        synchronous="false",
-        input=datapoint_from_schema(load_schema(input_url), cls=DmpActionInput, schema_url=input_url),
-        output=datapoint_from_schema(
-            COMMAND_RESPONSE_SCHEMA, cls=DmpActionOutput, schema_url=COMMAND_RESPONSE_SCHEMA_URL
-        ),
-        forms=MqttActionForm(href="CMD/XYMotion", mqv_qos="2", mqv_responseTopic="DATA/XYMotion"),
-    )
     resource.skills.Skill[name] = command_skill(
-        name, PRIMITIVE, affordance_ref(MQTT_INTERFACE, "actions", name), SkillOperation(
+        name, PRIMITIVE, affordance_ref(OPCUA_INTERFACE, "actions", name), SkillOperation(
             # ProductID is not sent to the device; the reply echoes the caller's value (traceability only: where a
             # unit is follows from custody, so it is not a subject of the move).
             in_output_variable=[
@@ -96,7 +92,7 @@ def _planar_shuttle(number: int, x: float) -> PlanarShuttle:
                 Property(id_short="ProductID", description="The product the shuttle carries, echoed for tracing"),
             ],
             # X, Y, Theta: the pose the device is sent to, in the table's frame. A planned move is built from the
-            # target place by MoveToPosition's Translation (the place's projected pose, the served unit's uuid); a
+            # target place by MoveToPosition's SkillInvocation (the place's projected pose, the served unit's uuid); a
             # manual move sends a pose and changes no symbolic state.
             input_variable=[
                 *(ParameterVariable(id_short=axis, value_type="xs:double", value="0.0",
@@ -109,64 +105,74 @@ def _planar_shuttle(number: int, x: float) -> PlanarShuttle:
             ],
         ),
     )
-    mappings.append(AimcMappingConfiguration(
-        id_short=name, DefaultPollingInterval="0.0",
-        Sources=[SourcesItem(SourceId=member, Source=operation_variable_ref(name, member))
-                 for member in ("Uuid", "ProductID", "X", "Y", "Theta")],
-        Sinks=[SinksItem(SinkId=name, Sink=action_member_ref(MQTT_INTERFACE, name, "input"))],
-        Transformation="""function aimc_main(sources)
-    return { MoveToPosition = { Uuid = sources.Uuid, Position = {sources.X, sources.Y, sources.Theta} } }
-end
-""",
-        ResponseSources=[
-            DmpResponseSource(SourceId="Reply", Source=action_member_ref(MQTT_INTERFACE, name, "output")),
-        ],
-        ResponseTransformation=(
-            "function aimc_main(sources, requestSources) local reply = sources.Reply "
-            "return { Uuid = reply.Uuid, State = reply.State, Outcome = reply.Outcome, "
-            "ProductID = requestSources.ProductID } end"
-        ),
-        ResponseSinks=[DmpResponseSink(SinkId=member, Sink=operation_variable_ref(name, member))
-                       for member in ("Uuid", "State", "Outcome", "ProductID")],
-    ))
-    container = resource.capability_description.CapabilitySet[AUXILIARY_CAPABILITIES].CapabilityContainer[name]
-    container.CapabilityRelations.CapabilityRealizedBy[f"RealizedBy_{name}"] = RealizedBySkill(
-        id_short=f"RealizedBy_{name}", first=capability_ref(AUXILIARY_CAPABILITIES, name), second=skill_ref(name))
+    for capability in (name, "MoveToServicePoint"):         # one skill, to a station's point or to the line's service point
+        container = resource.capability_description.CapabilitySet[AUXILIARY_CAPABILITIES].CapabilityContainer[capability]
+        container.CapabilityRelations.CapabilityRealizedBy[f"RealizedBy_{name}"] = RealizedBySkill(
+            id_short=f"RealizedBy_{name}", first=capability_ref(AUXILIARY_CAPABILITIES, capability), second=skill_ref(name))
 
-    # Location: the reported position, as Properties and, one row per report, into Variables/Measurements/Location.
-    location_url = f"{SCHEMA_BASE}/positionStamped.schema.json"
-    interaction.properties.property_name["Location"] = datapoint_from_schema(
-        load_schema(location_url),
-        key="Location",
-        schema_url=location_url,
-        title=Title(value="Location"),
-        observable="true",
-        readOnly="true",
-        forms=MqttForm(href="DATA/Location", mqv_retain="true", mqv_qos="0"),
-    )
-    resource.variables.Measurements = MeasurementsGroup(value={"Location": TimeSeriesCollection(
+    # The mover is on the table: relative to its base; its pose, one row per change, into Variables/Measurements/Location.
+    resource.variables.Measurements.value["Coordinates"].coordinate["Mover"].RelativeTo = CoordinateRelativeTo(
+        value=coordinate_ref("TableBase", f"{BASE_URL}/aas/{parent}"))
+    resource.variables.Measurements.value["Location"] = TimeSeriesCollection(
         Metadata=TimeSeriesMetadata(Name=Name(value={"en": "Shuttle position"}), Record=TimeSeriesRecord(field={
             axis: RecordField(value_type="xs:double") for axis in ("x", "y", "yaw")
         })),
         Segments=TimeSeriesSegments(LinkedSegment={
             "Live": DmpLinkedSegment(InfluxDb2Target=InfluxDb2Target(Measurement="transport_position")),
         }),
-    )})
-    mappings.extend([
-        AimcMappingConfiguration(
-            id_short="Location", DefaultPollingInterval="0.0",
-            Sources=[SourcesItem(SourceId="Location", Source=affordance_ref(MQTT_INTERFACE, "properties", "Location"))],
-            # The series row, and the position into the state store (Variables/Knowledge/X, Y; the table's frame is the
-            # line's), where the shuttle's Location is derived from it.
-            Sinks=[SinksItem(SinkId="Live", Sink=series_segment_ref("Measurements", "Location")),
-                   SinksItem(SinkId="X", Sink=state_variable_ref("X")),
-                   SinksItem(SinkId="Y", Sink=state_variable_ref("Y"))],
-            Transformation="""function aimc_main(sources)
-    local position = sources.Location.Position
-    return { Live = { x = position[1], y = position[2], yaw = position[3] or 0.0 },
-             X = position[1], Y = position[2] }
+    )
+    return resource
+
+
+def _controller(number: int) -> dict:
+    """The shuttle as the planar controller's PlanarShuttle<number>: its PackML commands and state, MoveToPosition, and
+    the pose of its xbot (Equipment/Xbot), into the series and, as its position, the state store."""
+    module, name = f"PlanarShuttle{number}", "MoveToPosition"
+    pose = {axis: {"type": "number", "title": axis, "description": f"Where to go: {axis} ({unit})"}
+            for axis, unit in (("X", "mm"), ("Y", "mm"), ("Rz", "deg"))}
+    return planar_contract(
+        module, "Planar Motors Shuttle",
+        actions={name: method(module, f"Skills/{name}/Start", "Start MoveToPosition", pose)},
+        properties={f"Xbot_{axis}": variable(module, f"Equipment/Xbot/{axis}", f"Xbot_{axis}", f"The xbot's {axis}",
+                                             "number", unit) for axis, unit in (("X", "mm"), ("Y", "mm"), ("Rz", "deg"))},
+        extra=[
+            AimcMappingConfiguration(
+                id_short=name, DefaultPollingInterval="0.0",
+                Sources=[SourcesItem(SourceId=member, Source=operation_variable_ref(name, member))
+                         for member in ("Uuid", "ProductID", "X", "Y", "Theta")],
+                Sinks=[SinksItem(SinkId=name, Sink=action_member_ref(OPCUA_INTERFACE, name, "input"))],
+                Transformation="""function aimc_main(sources)
+    return { MoveToPosition = { Session = sources.Uuid, X = sources.X, Y = sources.Y, Rz = sources.Theta } }
 end
 """,
-        ),
-    ])
-    return resource
+                ResponseSources=[
+                    DmpResponseSource(SourceId="Reply", Source=action_member_ref(OPCUA_INTERFACE, name, "output")),
+                ],
+                # Answered when the xbot has arrived (the controller's ANSWER_WHEN_DONE): SUCCESS where it was accepted
+                # and ended without an error, its ErrorID the Outcome.
+                ResponseTransformation=(
+                    "function aimc_main(sources, requestSources) local reply = sources.Reply or {} "
+                    "local error = tonumber(reply.ErrorID) or 0 "
+                    "local ok = reply.Accepted == true and error == 0 "
+                    "return { Uuid = requestSources.Uuid, State = ok and \"SUCCESS\" or \"FAILURE\", Outcome = error, "
+                    "ProductID = requestSources.ProductID } end"
+                ),
+                ResponseSinks=[DmpResponseSink(SinkId=member, Sink=operation_variable_ref(name, member))
+                               for member in ("Uuid", "State", "Outcome", "ProductID")],
+            ),
+            # The pose: the series row, and the position into the state store (Variables/Knowledge/X, Y; the table's
+            # frame is the line's), where the shuttle's Location is derived from it.
+            AimcMappingConfiguration(
+                id_short="Location", DefaultPollingInterval="0.0",
+                Sources=[SourcesItem(SourceId=axis, Source=affordance_ref(OPCUA_INTERFACE, "properties", f"Xbot_{axis}"),
+                                     PollingInterval=OPCUA_STATE_INTERVAL_S)
+                         for axis in ("X", "Y", "Rz")],
+                Sinks=[SinksItem(SinkId="Live", Sink=series_segment_ref("Measurements", "Location")),
+                       SinksItem(SinkId="X", Sink=state_variable_ref("X")),
+                       SinksItem(SinkId="Y", Sink=state_variable_ref("Y"))],
+                Transformation="""function aimc_main(sources)
+    return { Live = { x = sources.X, y = sources.Y, yaw = sources.Rz or 0.0 }, X = sources.X, Y = sources.Y }
+end
+""",
+            ),
+        ])

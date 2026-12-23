@@ -1,0 +1,54 @@
+{
+  "capabilities": {
+    "CapabilityDescription/ModuleControl/Handover": {
+      "aas": "https://smartproductionlab.aau.dk/aas/fixtures/a07-set-valued",
+      "meaning": "lab:Releasing",
+      "subjects": [
+        {"name": "This tray", "fixed": "https://smartproductionlab.aau.dk/aas/fixtures/a07-set-valued"},
+        {"name": "Unit leaving", "standsFor": "https://smartproductionlab.aau.dk/aas/types/LiquidProduct"},
+        {"name": "Unit arriving", "standsFor": "https://smartproductionlab.aau.dk/aas/types/LiquidProduct"}
+      ],
+      "pre": [
+        {
+          "condition": {
+            "op": "in",
+            "args": [{"fluent": {"subject": {"subject": 0}, "property": "fixture:Carrying"}}, {"subject": 1}]
+          }
+        }
+      ],
+      "invariant": [],
+      "post": [],
+      "start": [],
+      "during": [],
+      "end": [
+        {
+          "effect": {
+            "op": "remove",
+            "args": [{"fluent": {"subject": {"subject": 0}, "property": "fixture:Carrying"}}, {"subject": 1}]
+          }
+        },
+        {
+          "effect": {
+            "op": "add",
+            "args": [{"fluent": {"subject": {"subject": 0}, "property": "fixture:Carrying"}}, {"subject": 2}]
+          }
+        }
+      ],
+      "duration": null,
+      "features": ["set-valued"]
+    }
+  },
+  "goal": null,
+  "knowledge": [
+    {
+      "aas": "https://smartproductionlab.aau.dk/aas/fixtures/a07-set-valued",
+      "subject": "https://smartproductionlab.aau.dk/aas/fixtures/a07-set-valued",
+      "property": "fixture:Carrying",
+      "valueType": "reference",
+      "cardinality": "set",
+      "initial": null,
+      "kind": "asserted"
+    }
+  ],
+  "findings": []
+}

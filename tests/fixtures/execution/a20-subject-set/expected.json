@@ -1,0 +1,51 @@
+{
+  "capabilities": {
+    "CapabilityDescription/AuxiliaryCapabilities/Dosing": {
+      "aas": "https://smartproductionlab.aau.dk/aas/fixtures/a20-subject-set",
+      "meaning": "lab:Dosing",
+      "subjects": [
+        {"name": "This axis", "fixed": "https://smartproductionlab.aau.dk/aas/fixtures/a20-subject-set"},
+        {"name": "Container in the nest", "standsFor": "https://smartproductionlab.aau.dk/aas/types/LiquidProduct"}
+      ],
+      "pre": [],
+      "invariant": [
+        {
+          "condition": {
+            "op": "geq",
+            "args": [
+              {"fluent": {"subject": {"subject": 0}, "property": "lab:Position"}},
+              {
+                "formula": {
+                  "+": [{"-": [{"argument": 0}, {"argument": 1}]}, {"*": [{"number": 2.0}, {"pi": true}]}]
+                },
+                "arguments": [
+                  {"element": "CapabilityDescription/AuxiliaryCapabilities/Dosing/PropertySet/NestPosition/Value"},
+                  {"state": {"subject": 1, "property": "lab:RimHeight", "element": "Variables/Knowledge/RimHeight"}}
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "post": [],
+      "start": [],
+      "during": [],
+      "end": [],
+      "duration": null,
+      "features": ["durative", "numeric"]
+    }
+  },
+  "goal": null,
+  "knowledge": [
+    {
+      "aas": "https://smartproductionlab.aau.dk/aas/fixtures/a20-subject-set",
+      "subject": "https://smartproductionlab.aau.dk/aas/fixtures/a20-subject-set",
+      "property": "lab:Position",
+      "valueType": "number",
+      "cardinality": "single",
+      "initial": null,
+      "kind": "asserted"
+    }
+  ],
+  "findings": []
+}

@@ -16,6 +16,12 @@ from aas_model.constants import (
 # names its interface.
 MQTT_INTERFACE = "interface_mqtt"
 OPCUA_INTERFACE = "interface_opcua"
+HTTP_INTERFACE = "interface_http"
+
+# How often a state variable observed over OPC UA is sampled and published, in seconds: a Source's PollingInterval.
+# Without one the DMP subscribes with a publishing interval of 1 s, and the behaviour tree, which waits for an observed
+# effect (a claim, a move), waits for that. The mapping's DefaultPollingInterval does not reach an observed source.
+OPCUA_STATE_INTERVAL_S = "0.1"
 
 
 def _collections(*names: str) -> tuple[Key, ...]:
@@ -69,6 +75,13 @@ def state_variable_ref(name: str) -> ModelReference:
                                Key(type_="SubmodelElementCollection", value=name)))
 
 
+def coordinate_ref(name: str, aas_id: str = "{aas_id}") -> ModelReference:
+    """A coordinate of an AAS's Variables (``Variables/Measurements/Coordinates/<name>``): what another coordinate is
+    relative to. Of this AAS unless ``aas_id`` names another (a shuttle's mover is relative to its table's base)."""
+    return ModelReference(key=(Key(type_="Submodel", value=f"{aas_id}/submodels/Variables"),
+                               *_collections("Measurements", "Coordinates", name)))
+
+
 def series_segment_ref(group: str, series: str, segment: str = "Live") -> ModelReference:
     """A TimeSeries LinkedSegment in Variables, e.g. ``.../Variables/State/Station/Segments/Live``: the target
     of a history Sink."""
@@ -90,10 +103,8 @@ def capability_property_ref(capability_set: str, name: str, prop: str) -> ModelR
                                Key(type_="Property", value=prop)))
 
 
-def subject_ref(capability_set: str, name: str, index: int) -> ModelReference:
-    """A Subject of a capability, by its place in the list (``.../<name>/CapabilityRelations/Subjects/<index>``):
-    what a condition or effect is about, or the value it compares with."""
+def subject_ref(capability_set: str, name: str, subject: str) -> ModelReference:
+    """A subject of a capability, by its name in the SubjectSet (``.../<name>/SubjectSet/<subject>``, D75): what a condition or
+    effect is about, or the value it compares with."""
     return ModelReference(key=(Key(type_="Submodel", value=CAPABILITIES_SUBMODEL_ID),
-                               *_collections(capability_set, name, "CapabilityRelations"),
-                               Key(type_="SubmodelElementList", value="Subjects"),
-                               Key(type_="ReferenceElement", value=str(index))))
+                               *_collections(capability_set, name, "SubjectSet", subject)))

@@ -18,25 +18,26 @@ planner's pharma example), with what the execution model adds:
 from aas_pydantic import Capability, Key, ModelReference, Qualifier
 from aas_pydantic.submodel_templates.capability_description import PropertyProperty, PropertyRange
 from aas_pydantic.submodel_templates.nameplate import (
-    ManufacturerProductDesignation, ManufacturerProductType, OrderCodeOfManufacturer, URIOfTheProduct,
+    ModelNameOfProduct, CodeOfProduct, OrderCodeOfProduct, ProductTypeId,
 )
 
-from aas_model.constants import BASE_URL, LAB
+from aas_model.constants import BASE_URL, LAB, VIAL_PRODUCT_TYPE
 from aas_model.product_template import (
-    BillOfMaterial, PartQuantity, PartQuantityUnit, Product, ProductEntry, ProductNameplate, ProductPart, plan_id,
+    BillOfMaterial, LiquidProduct, PartQuantity, PartQuantityUnit, ProductEntry, ProductNameplate, ProductPart, plan_id,
 )
 from aas_model.submodel_templates.capability_description import (
     ModuleCapabilityContainer, ModuleCapabilityDescription, ModuleCapabilitySet, StatedProperty, StatedPropertySet,
+    role,
 )
 from aas_model.submodel_templates.product import process_parameters as pp, production_sequence as ps
+from aas_model.required_posts import with_posts
 from aas_model.submodel_templates.knowledge import Knowledge, StateVariable, StateVariableInitial
 from aas_model.submodel_templates.variables import Variables
 
 SMC = "SubmodelElementCollection"
-AAS_ID = f"{BASE_URL}/aas/Vial2mLAAS"
+AAS_ID = f"{BASE_URL}/aas/Vial2mL"
 ASSET_ID = f"{BASE_URL}/assets/Vial2mL"
 IDTA_CAPABILITY = "https://admin-shell.io/idta/CapabilityDescription/Capability/1/0"
-REQUIRED = "https://admin-shell.io/idta/CapabilityDescription/CapabilityRoleQualifier/Required/1/0"
 # The unit a value is in (a qualifier, as the planner writes it).
 MM = "mm"
 ML = "mL"
@@ -50,36 +51,46 @@ REQUIRED_SET = (Key(type_="Submodel", value=f"{AAS_ID}/submodels/CapabilityDescr
 CAPABILITY_KEY = Key(type_="Capability", value="Capability")
 
 
-def vial_2ml() -> Product:
-    return Product(
-        id_short="Vial2mLAAS", id=AAS_ID,
+def _liquid_product_knowledge(**geometry: str) -> dict:
+    """LiquidProduct's state variables in its order, the geometry's with the values given (mm)."""
+    known = LiquidProduct.knowledge()
+    for name, value in geometry.items():
+        known[name].Initial = StateVariableInitial(value=value, value_type="xs:double")
+    return known
+
+
+def vial_2ml() -> LiquidProduct:
+    return LiquidProduct(
+        id_short="Vial2mL", id=AAS_ID, asset_type=VIAL_PRODUCT_TYPE,
         description="A 2 mL vial, filled, stoppered, capped and inspected",
         display_name={"en": "Vial 2 mL"},
 
         # ── Nameplate (IDTA 02006): what the product is ─────────────────────────────────────────────────────
         nameplate=ProductNameplate(
-            URIOfTheProduct=URIOfTheProduct(value=ASSET_ID),
-            ManufacturerProductDesignation=ManufacturerProductDesignation(value={"en": "Filled vial 2 mL"}),
-            ManufacturerProductType=ManufacturerProductType(value="Vial2mL"),
-            OrderCodeOfManufacturer=OrderCodeOfManufacturer(value="VIAL-2ML"),
+            ProductTypeId=ProductTypeId(value=ASSET_ID),
+            ModelNameOfProduct=ModelNameOfProduct(value={"en": "Filled vial 2 mL"}),
+            CodeOfProduct=CodeOfProduct(value="Vial2mL"),
+            OrderCodeOfProduct=OrderCodeOfProduct(value="VIAL-2ML"),
         ),
 
         # ── Hierarchical Structures (IDTA 02011): the bill of material ──────────────────────────────────────
+        # Each part a bought material with an asset of its own (a self-managed entity naming it): what a station's holder
+        # holds is checked against it (lab:Material, plan D57).
         hierarchical_structures=BillOfMaterial(EntryNode=ProductEntry(
             display_name={"en": "Vial 2 mL"}, global_asset_id=ASSET_ID,
             Node={
-                "Vial": ProductPart(display_name={"en": "Glass vial 2R"},
-                                    Quantity=PartQuantity(value="1.0"),
-                                    QuantityUnit=PartQuantityUnit(value="piece")),
-                "Liquid": ProductPart(display_name={"en": "Demo liquid"},
-                                      Quantity=PartQuantity(value="2.0"),
-                                    QuantityUnit=PartQuantityUnit(value="mL")),
-                "Stopper": ProductPart(display_name={"en": "Rubber stopper 13 mm"},
-                                       Quantity=PartQuantity(value="1.0"),
-                                    QuantityUnit=PartQuantityUnit(value="piece")),
-                "Cap": ProductPart(display_name={"en": "Crimp cap 13 mm"},
-                                   Quantity=PartQuantity(value="1.0"),
-                                    QuantityUnit=PartQuantityUnit(value="piece")),
+                "Vial": ProductPart(display_name={"en": "Glass vial 2R"}, entity_type="SelfManagedEntity",
+                                  global_asset_id=f"{BASE_URL}/assets/Vial2R",
+                                  Quantity=PartQuantity(value="1.0"), QuantityUnit=PartQuantityUnit(value="piece")),
+                "Liquid": ProductPart(display_name={"en": "Demo liquid"}, entity_type="SelfManagedEntity",
+                                  global_asset_id=f"{BASE_URL}/assets/DemoLiquid",
+                                  Quantity=PartQuantity(value="2.0"), QuantityUnit=PartQuantityUnit(value="mL")),
+                "Stopper": ProductPart(display_name={"en": "Rubber stopper 13 mm"}, entity_type="SelfManagedEntity",
+                                  global_asset_id=f"{BASE_URL}/assets/RubberStopper13",
+                                  Quantity=PartQuantity(value="1.0"), QuantityUnit=PartQuantityUnit(value="piece")),
+                "Cap": ProductPart(display_name={"en": "Crimp cap 13 mm"}, entity_type="SelfManagedEntity",
+                                  global_asset_id=f"{BASE_URL}/assets/CrimpCap13",
+                                  Quantity=PartQuantity(value="1.0"), QuantityUnit=PartQuantityUnit(value="piece")),
             },
         )),
 
@@ -196,13 +207,13 @@ def vial_2ml() -> Product:
         # ── Capability Description (IDTA 02020, role Required) ──────────────────────────────────────────────
         # What each process requires of a resource, with the product's values: a resource offers a capability
         # of the same meaning whose properties cover these. The fill error is a range: at most 0.1 mL.
+        # What each step leaves the unit with is generated into its CapabilityRelations (the Post, plan D49).
         capability_description=ModuleCapabilityDescription(id_short="CapabilityDescription", CapabilitySet={
-            "RequiredCapabilities": ModuleCapabilitySet(CapabilityContainer={
+            "RequiredCapabilities": ModuleCapabilitySet(CapabilityContainer=with_posts(AAS_ID, "RequiredCapabilities", {
                 "Filling": ModuleCapabilityContainer(
                     Capability=Capability(
                         semantic_id=IDTA_CAPABILITY, supplemental_semantic_ids=[f"{LAB}Filling"],
-                        qualifiers=[Qualifier(type_="CapabilityRoleQualifier/Required", value="true",
-                                              semantic_id=REQUIRED, kind="ConceptQualifier")]),
+                        qualifiers=[role("Required")]),
                     PropertySet={"PropertySet": StatedPropertySet(PropertyContainer={
                         "ContainerType": StatedProperty(PropertyProperty={"Value": PropertyProperty(
                             value="vial", supplemental_semantic_ids=[f"{LAB}ContainerType"])}),
@@ -216,6 +227,10 @@ def vial_2ml() -> Product:
                             min="0.0", max="0.1", value_type="xs:double",
                             supplemental_semantic_ids=[f"{LAB}AbsoluteFillError"],
                             qualifiers=[Qualifier(type_="Unit", value=ML, kind="ConceptQualifier")])}),
+                        # The liquid's density: what turns the weighed fill into its volume (vocabulary 0.17).
+                        "Density": StatedProperty(PropertyProperty={"Value": PropertyProperty(
+                            value="1.0", value_type="xs:double", supplemental_semantic_ids=[f"{LAB}Density"],
+                            qualifiers=[Qualifier(type_="Unit", value="g/mL", kind="ConceptQualifier")])}),
                         # The result a filled vial is checked against: what its weight may be (2.0 mL of a liquid of
                         # density 1.0 g/mL, at most 0.1 mL off). A planner classifies the measured FillWeight against
                         # it (FillResult: in or out of tolerance), the outcomes its plan branches on (D23).
@@ -228,8 +243,7 @@ def vial_2ml() -> Product:
                 "Stoppering": ModuleCapabilityContainer(
                     Capability=Capability(
                         semantic_id=IDTA_CAPABILITY, supplemental_semantic_ids=[f"{LAB}Stoppering"],
-                        qualifiers=[Qualifier(type_="CapabilityRoleQualifier/Required", value="true",
-                                              semantic_id=REQUIRED, kind="ConceptQualifier")]),
+                        qualifiers=[role("Required")]),
                     PropertySet={"PropertySet": StatedPropertySet(PropertyContainer={
                         "ContainerType": StatedProperty(PropertyProperty={"Value": PropertyProperty(
                             value="vial", supplemental_semantic_ids=[f"{LAB}ContainerType"])}),
@@ -244,8 +258,7 @@ def vial_2ml() -> Product:
                 "Capping": ModuleCapabilityContainer(
                     Capability=Capability(
                         semantic_id=IDTA_CAPABILITY, supplemental_semantic_ids=[f"{LAB}Capping"],
-                        qualifiers=[Qualifier(type_="CapabilityRoleQualifier/Required", value="true",
-                                              semantic_id=REQUIRED, kind="ConceptQualifier")]),
+                        qualifiers=[role("Required")]),
                     PropertySet={"PropertySet": StatedPropertySet(PropertyContainer={
                         "ContainerType": StatedProperty(PropertyProperty={"Value": PropertyProperty(
                             value="vial", supplemental_semantic_ids=[f"{LAB}ContainerType"])}),
@@ -260,8 +273,7 @@ def vial_2ml() -> Product:
                 "Inspection": ModuleCapabilityContainer(
                     Capability=Capability(
                         semantic_id=IDTA_CAPABILITY, supplemental_semantic_ids=[f"{LAB}Inspection"],
-                        qualifiers=[Qualifier(type_="CapabilityRoleQualifier/Required", value="true",
-                                              semantic_id=REQUIRED, kind="ConceptQualifier")]),
+                        qualifiers=[role("Required")]),
                     PropertySet={"PropertySet": StatedPropertySet(PropertyContainer={
                         "ContainerType": StatedProperty(PropertyProperty={"Value": PropertyProperty(
                             value="vial", supplemental_semantic_ids=[f"{LAB}ContainerType"])}),
@@ -272,7 +284,7 @@ def vial_2ml() -> Product:
                             value="vision", supplemental_semantic_ids=[f"{LAB}InspectionMethod"])}),
                     })},
                 ),
-            }),
+            }, unit_type="LiquidProduct")),
         }),
 
         # ── Production Sequence (the planner's recipe): four steps in order, no equipment ───────────────────
@@ -324,28 +336,11 @@ def vial_2ml() -> Product:
         # ── Variables/Knowledge: the state of a unit, and the vial's geometry ───────────────────────────────
         # A unit starts empty, in no one's custody, and not yet weighed, stoppered, capped or inspected; what it
         # weighs is unknown until it is weighed. The geometry never changes: no effect writes it.
+        # The geometry and content are what LiquidProduct declares; the vial states its geometry's values.
         variables=Variables(id_short="Variables", Knowledge=Knowledge(variable={
-            "InnerDiameter": StateVariable(supplemental_semantic_ids=[f"{LAB}InnerDiameter"],
-                                           Initial=StateVariableInitial(value="14.0", value_type="xs:double")),
-            "InnerBottomHeight": StateVariable(supplemental_semantic_ids=[f"{LAB}InnerBottomHeight"],
-                                               Initial=StateVariableInitial(value="0.7", value_type="xs:double")),
-            "RimHeight": StateVariable(supplemental_semantic_ids=[f"{LAB}RimHeight"],
-                                       Initial=StateVariableInitial(value="35.0", value_type="xs:double")),
-            "ContentVolume": StateVariable(supplemental_semantic_ids=[f"{LAB}ContentVolume"],
-                                           Initial=StateVariableInitial(value="0.0", value_type="xs:double")),
-            "OutletImmersion": StateVariable(supplemental_semantic_ids=[f"{LAB}OutletImmersion"]),
-            "HeldBy": StateVariable(supplemental_semantic_ids=[f"{LAB}HeldBy"]),
-            "FillWeight": StateVariable(supplemental_semantic_ids=[f"{LAB}FillWeight"]),
-            # Whether the measured fill is within the requirement (lab:InTolerance / lab:OutOfTolerance): unknown
-            # until the unit is weighed and the result classified.
-            "FillResult": StateVariable(supplemental_semantic_ids=[f"{LAB}FillResult"]),
-            "Weighed": StateVariable(supplemental_semantic_ids=[f"{LAB}Weighed"],
-                                     Initial=StateVariableInitial(value="false", value_type="xs:boolean")),
-            "Stoppered": StateVariable(supplemental_semantic_ids=[f"{LAB}Stoppered"],
-                                       Initial=StateVariableInitial(value="false", value_type="xs:boolean")),
-            "Capped": StateVariable(supplemental_semantic_ids=[f"{LAB}Capped"],
-                                    Initial=StateVariableInitial(value="false", value_type="xs:boolean")),
-            "Inspected": StateVariable(supplemental_semantic_ids=[f"{LAB}Inspected"],
-                                       Initial=StateVariableInitial(value="false", value_type="xs:boolean")),
+            # What LiquidProduct declares: its geometry, with the vial's values; its content, fill, closure and inspection
+            # (a unit starts empty, unweighed, open and not inspected; its fill weight and result unknown until it is
+            # weighed and classified).
+            **_liquid_product_knowledge(InnerDiameter="14.0", InnerBottomHeight="0.7", RimHeight="35.0"),
         })),
     )

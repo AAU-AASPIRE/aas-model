@@ -1,5 +1,5 @@
 """AssetInterfacesDescription - generated from IDTA template.
-Source: Asset Interfaces Description/1/2/1/IDTA 02017_Template_Asset Interfaces Description.json
+Source: Asset Interfaces Description/1/2/2/IDTA 02017_Template_Asset Interfaces Description.json
 """
 
 from __future__ import annotations
@@ -302,7 +302,10 @@ class Observable(Property):
     description: str = "An indicator that tells that the interaction datapoint can be observed with a, e.g., subscription mechanism by an underlying protocol."
     value_type: str = "xs:boolean"
 
-class enumItem(Property):
+class Const(Property):
+    id_short: AasIdString = "const"
+    semantic_id: str = "https://www.w3.org/2019/wot/json-schema#const"
+    description: str = "Provides a constant value for defined datapoint. The data type should be identical to the one provided by the Property type."
     value_type: str = "xs:string"
 
 class enum(SubmodelElementList):
@@ -311,15 +314,8 @@ class enum(SubmodelElementList):
     description: str = "Provides a list of restricted set of values that the asset can provide as datapoint value."
     TEMPLATE_DISPLAY_NAME: ClassVar[Dict[str, str]] = {"en": "Enum"}
     type_value_list_element: str = "Property"
-    value_type_list_element: str = "xs:string"
-    item_type: ClassVar = enumItem
-    value: List[enumItem] = []
-
-class Const(Property):
-    id_short: AasIdString = "const"
-    semantic_id: str = "https://www.w3.org/2019/wot/json-schema#const"
-    description: str = "Provides a constant value for defined datapoint. The data type should be identical to the one provided by the Property type."
-    value_type: str = "xs:string"
+    item_type: ClassVar = Property
+    value: List[Property] = []
 
 class Default(Property):
     id_short: AasIdString = "default"
@@ -359,8 +355,8 @@ class items(SubmodelElementCollection):
     type: Optional[Type] = None
     unit: Optional[Unit] = None
     default: Optional[Default] = None
-    enum: Optional[enum_t] = None
     const: Optional[Const] = None
+    enum: Optional[enum_t] = None
     observable: Optional[Observable] = None
     title: Optional[Union[Title_td, Title]] = None
     min_max: Optional[MinMax] = None
@@ -387,8 +383,8 @@ class property_name_json_schema(SubmodelElementCollection):
     key: Optional[Union[Key_asset_interfaces_description, Key]] = None
     type: Optional[Type] = None
     title: Optional[Union[Title_td, Title]] = None
-    enum: Optional[enum_t] = None
     const: Optional[Const] = None
+    enum: Optional[enum_t] = None
     default: Optional[Default] = None
     unit: Optional[Unit] = None
     min_max: Optional[MinMax] = None
@@ -480,8 +476,8 @@ class property_name(SubmodelElementCollection):
     type: Optional[Type] = None
     title: Optional[Union[Title_td, Title]] = None
     observable: Optional[Observable] = None
-    enum: Optional[enum_t] = None
     const: Optional[Const] = None
+    enum: Optional[enum_t] = None
     default: Optional[Default] = None
     unit: Optional[Unit] = None
     min_max: Optional[MinMax] = None
@@ -845,7 +841,7 @@ class bacv_hasValueMap(SubmodelElementList):
     type_value_list_element: str = "SubmodelElementCollection"
     semantic_id_list_element: str = "http://www.w3.org/2022/bacnet#hasMapEntry"
     order_relevant: bool = True
-    ITEM_CARDINALITY: ClassVar[str] = 'ZeroToMany'
+    ITEM_CARDINALITY: ClassVar[str] = 'OneToMany'
     item_type: ClassVar = bacv_hasValueMapItem
     value: List[bacv_hasValueMapItem] = []
 
@@ -1314,9 +1310,8 @@ Key.model_rebuild()
 Type.model_rebuild()
 Title_td.model_rebuild()
 Observable.model_rebuild()
-enumItem.model_rebuild()
-enum.model_rebuild()
 Const.model_rebuild()
+enum.model_rebuild()
 Default.model_rebuild()
 Unit.model_rebuild()
 MinMax.model_rebuild()

@@ -1,0 +1,30 @@
+{
+  "capabilities": {
+    "CapabilityDescription/AuxiliaryCapabilities/Dosing": {
+      "aas": "https://smartproductionlab.aau.dk/aas/fixtures/a03-parameter-operand",
+      "meaning": "lab:Dosing",
+      "subjects": [{"name": "Unit dosed into", "standsFor": "https://smartproductionlab.aau.dk/aas/types/LiquidProduct"}],
+      "pre": [],
+      "invariant": [],
+      "post": [],
+      "start": [],
+      "during": [],
+      "end": [
+        {
+          "effect": {
+            "op": "increase",
+            "args": [
+              {"fluent": {"subject": {"subject": 0}, "property": "lab:ContentVolume"}},
+              {"parameter": {"operation": "Skills/Dispense/Start/Start", "variable": "Volume"}}
+            ]
+          }
+        }
+      ],
+      "duration": null,
+      "features": ["numeric"]
+    }
+  },
+  "goal": null,
+  "knowledge": [],
+  "findings": []
+}

@@ -83,7 +83,8 @@ def test_legacy_single_child_wrapper_is_rejected_loudly():
 
 
 def test_a_station_holds_its_state_as_a_series_not_as_properties():
-    from aas_model.resource_template import MqttOperationalStation as Station
+    from aas_model.resource_template import Station as _Station, mqtt_contract
+    Station = lambda **kwargs: _Station(**mqtt_contract(), **kwargs)  # noqa: E731
     asset = Station(id_short="shapeTestAAS")
     assert not hasattr(asset.variables, "variable")
     assert {k: type(v).__name__ for k, v in asset.variables.State.value.items()} == {"Station": "TimeSeriesCollection"}

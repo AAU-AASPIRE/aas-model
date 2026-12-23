@@ -23,15 +23,16 @@ from aas_pydantic.submodel_templates.hierarchical_structures import (
     ArcheType, ArcheType_t, EntryNode, HierarchicalStructures, Node,
 )
 from aas_pydantic.submodel_templates.nameplate import (
-    ManufacturerProductDesignation, ManufacturerProductDesignation_t, Nameplate,
+    ModelNameOfProduct, ModelNameOfProduct_t, Nameplate, ProductTypeId, ProductTypeId_t, UniqueProductIdentifier_t,
 )
 from pydantic import model_validator
 
-from aas_model.constants import BASE_URL, PRODUCT_ASSET_TYPE
+from aas_model.constants import BASE_URL, LAB, LIQUID_PRODUCT_TYPE, PART_ASSET_TYPE, PRODUCT_ASSET_TYPE, TYPE_AAS
 from aas_model.resource_template.modules.submodels import LabNameplate
 from aas_model.submodel_templates.product.process_parameters import Processes, ProcessParameters
 from aas_model.submodel_templates.capability_description import ModuleCapabilityDescription
 from aas_model.submodel_templates.product.production_sequence import ProductionSequence
+from aas_model.submodel_templates.knowledge import StateVariable, StateVariableInitial
 from aas_model.submodel_templates.variables import Variables
 
 PLANS = f"{BASE_URL}/sm/process-plan"
@@ -83,8 +84,14 @@ class BillOfMaterial(HierarchicalStructures):
     ArcheType: ArcheType_t = ArcheType(value="OneDown")
 
 
-class ProductNameplate(LabNameplate):
-    ManufacturerProductDesignation: ManufacturerProductDesignation_t = ManufacturerProductDesignation(
+class TypeNameplate(LabNameplate):
+    """The nameplate of a kind of thing, not of one item: its id is the type's (ProductTypeId)."""
+    UniqueProductIdentifier: Optional[UniqueProductIdentifier_t] = None
+    ProductTypeId: ProductTypeId_t = ProductTypeId(value="{aas_id}")
+
+
+class ProductNameplate(TypeNameplate):
+    ModelNameOfProduct: ModelNameOfProduct_t = ModelNameOfProduct(
         value={"en": "Product"})
 
 
@@ -95,6 +102,7 @@ class Product(AAS):
     # A product AAS describes a kind of product, not one item of it.
     ASSET_KIND: ClassVar[str] = "Type"
     asset_type: str = PRODUCT_ASSET_TYPE
+    derived_from: str = f"{TYPE_AAS}Product"
     nameplate: Nameplate = ProductNameplate()
     hierarchical_structures: BillOfMaterial = BillOfMaterial()
     process_parameters: ProcessParameters = ProcessParameters(id_short="ProcessParameters", Processes=Processes())
@@ -109,6 +117,12 @@ class Product(AAS):
             self.nameplate.derive_from(self.asset_type)
         return self
 
+    @classmethod
+    def knowledge(cls) -> Dict[str, StateVariable]:
+        """The state of a unit that every product of this type has (Variables/Knowledge; no Subject: each is about
+        a unit): who holds it. A product type states the values a unit starts with."""
+        return {"HeldBy": StateVariable(supplemental_semantic_ids=[f"{LAB}HeldBy"])}
+
     @model_validator(mode="after")
     def the_recipe_has_the_planners_identifier(self):
         recipe = self.production_sequence
@@ -117,7 +131,68 @@ class Product(AAS):
         return self
 
 
+class LiquidProduct(Product):
+    """A liquid filled into a container and closed (a vial, a cartridge, a syringe product): a unit of it has its
+    container's geometry, which says where the liquid is. Its asset type names the container's kind
+    (``…/Product/VialProduct``)."""
+    asset_type: str = LIQUID_PRODUCT_TYPE
+    derived_from: str = f"{TYPE_AAS}LiquidProduct"
+
+    @classmethod
+    def knowledge(cls) -> Dict[str, StateVariable]:
+        """Its container's geometry, which no effect changes (the product type states it as the Initial values), how much
+        it holds (empty when a unit starts) and, while it is filled, how deep the outlet is in it; what filling and
+        closing it leave known: whether it is weighed, its fill weight and how that compares with what the product
+        requires, whether it is stoppered, capped and inspected and what the inspection found, whether it was rejected (a unit starts unweighed and open); beside a product's (draft 10:
+        what a term reads of a unit, its type declares)."""
+        def boolean(name: str) -> StateVariable:
+            return StateVariable(supplemental_semantic_ids=[f"{LAB}{name}"],
+                                 Initial=StateVariableInitial(value="false", value_type="xs:boolean"))
+        return {
+            **{name: StateVariable(supplemental_semantic_ids=[f"{LAB}{name}"])
+               for name in ("InnerDiameter", "InnerBottomHeight", "RimHeight")},
+            "ContentVolume": StateVariable(supplemental_semantic_ids=[f"{LAB}ContentVolume"],
+                                           Initial=StateVariableInitial(value="0.0", value_type="xs:double")),
+            "OutletImmersion": StateVariable(supplemental_semantic_ids=[f"{LAB}OutletImmersion"]),
+            "Weighed": boolean("Weighed"),
+            "FillWeight": StateVariable(supplemental_semantic_ids=[f"{LAB}FillWeight"]),
+            "FillResult": StateVariable(supplemental_semantic_ids=[f"{LAB}FillResult"]),
+            "Stoppered": boolean("Stoppered"),
+            "Capped": boolean("Capped"),
+            "Inspected": boolean("Inspected"),
+            "InspectionResult": StateVariable(supplemental_semantic_ids=[f"{LAB}InspectionResult"]),
+            "Rejected": boolean("Rejected"),
+            "Delivered": boolean("Delivered"),          # into a delivery nest (plan D57)
+            **super().knowledge(),
+        }
+
+
+class PartNameplate(TypeNameplate):
+    ModelNameOfProduct: ModelNameOfProduct_t = ModelNameOfProduct(
+        value={"en": "Part"})
+
+
+class Part(AAS):
+    """AAS of a part type: what goes into a product (a container, a closure, the liquid), named by a node of the
+    product's bill of material. Beside Product, not below it: a part has no recipe of its own unless it gets a product
+    AAS. Its own parts, if it has any, are its bill of material."""
+    model_config = {"extra": "forbid"}
+    ASSET_KIND: ClassVar[str] = "Type"
+    asset_type: str = PART_ASSET_TYPE
+    derived_from: str = f"{TYPE_AAS}Part"
+    nameplate: Nameplate = PartNameplate()
+    hierarchical_structures: Optional[BillOfMaterial] = None
+
+    @model_validator(mode="after")
+    def _nameplate_says_what_it_is(self):
+        if getattr(self.nameplate, "DERIVES_PRODUCT_HIERARCHY", False):
+            self.nameplate.derive_from(self.asset_type)
+        return self
+
+
 ProductPart.model_rebuild()
 ProductEntry.model_rebuild()
 BillOfMaterial.model_rebuild()
 Product.model_rebuild()
+LiquidProduct.model_rebuild()
+Part.model_rebuild()

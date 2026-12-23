@@ -1,0 +1,27 @@
+{
+  "capabilities": {
+    "CapabilityDescription/OfferedCapabilities/Unloading": {
+      "aas": "https://smartproductionlab.aau.dk/aas/fixtures/b04-forall-condition",
+      "meaning": "lab:Unloading",
+      "subjects": [{"name": "This tray", "fixed": "https://smartproductionlab.aau.dk/aas/fixtures/b04-forall-condition"}],
+      "pre": [
+        {
+          "forall": {
+            "variable": {"id": "v0", "name": "Every unit", "standsFor": "https://smartproductionlab.aau.dk/aas/types/LiquidProduct"},
+            "body": [{"condition": {"op": "eq", "args": [{"fluent": {"subject": {"variable": "v0"}, "property": "lab:Weighed"}}, {"boolean": true}]}}]
+          }
+        }
+      ],
+      "invariant": [],
+      "post": [],
+      "start": [],
+      "during": [],
+      "end": [],
+      "duration": null,
+      "features": ["universal-conditions"]
+    }
+  },
+  "goal": null,
+  "knowledge": [],
+  "findings": []
+}

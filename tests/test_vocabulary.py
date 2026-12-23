@@ -10,7 +10,7 @@ import pytest
 from basyx.aas import model
 
 from aas_model import build_from_model
-from aas_model.constants import EXECUTION_CONDITION, EXECUTION_EFFECT, EXECUTION_FORMULA_USE, STATE_VARIABLE
+from aas_model.constants import EXECUTION_FLUENT, EXECUTION_FORMULA_ARGUMENT, STATE_VARIABLE
 
 rdflib = pytest.importorskip("rdflib")
 
@@ -32,8 +32,8 @@ def _state_properties() -> set:
     from aas_model.resource_instances.modules import MODULE_FACTORIES
 
     factories = [*MODULE_FACTORIES.values(), *PRODUCT_FACTORIES.values(), *BATCH_FACTORIES.values(),
-                 RESOURCE_FACTORIES["planarShuttle1"], RESOURCE_FACTORIES["dispensingStation"]]
-    kinds = {EXECUTION_CONDITION, EXECUTION_EFFECT, EXECUTION_FORMULA_USE, STATE_VARIABLE}
+                 RESOURCE_FACTORIES["PlanarShuttle1"]]
+    kinds = {EXECUTION_FLUENT, EXECUTION_FORMULA_ARGUMENT, STATE_VARIABLE}
     found = set()
 
     def walk(element):
@@ -78,3 +78,33 @@ def test_custody_and_place_are_references_and_occupying_is_named_as_its_skill():
     for prop in (LAB.HeldBy, LAB.Location):
         assert (prop, LAB.valueType, rdflib.Literal("reference")) in graph
     assert (LAB.Occupying, rdflib.OWL.equivalentClass, LAB.Receiving) in graph
+
+
+def test_the_posts_and_conforming_values_aas_model_generates_are_the_vocabularys():
+    """A product's step leaves what its capability's `=` posts say and its classifications' conforming values (plan D49):
+    aas_model.required_posts must say what the vocabulary says, for every process capability."""
+    from aas_model.required_posts import CLASSIFICATIONS, POSTS, SPECIALIZES
+
+    graph = rdflib.Graph().parse(VOCABULARY)
+    pprl = rdflib.Namespace("https://w3id.org/2025/pprl#")
+    if (None, pprl.post, None) not in graph:
+        pprl = rdflib.Namespace("https://w3id.org/2025/pprl/")
+    stated = {}
+    for capability in graph.subjects(rdflib.RDFS.subClassOf, LAB.ProcessCapability):
+        for post in graph.objects(capability, pprl.post):
+            expression = str(graph.value(post, pprl.expression))
+            if expression.startswith("= "):
+                value = expression[2:]
+                value = {"true": True, "false": False}.get(value, value)
+                stated.setdefault(str(capability), set()).add((str(graph.value(post, pprl.onProperty)), value))
+    assert {k: set(v) for k, v in POSTS.items()} == stated
+    process = set(graph.subjects(rdflib.RDFS.subClassOf, LAB.ProcessCapability))
+    below = {str(s): str(o) for s, o in graph.subject_objects(rdflib.RDFS.subClassOf) if o in process}
+    assert SPECIALIZES == below
+
+    classifications = {}
+    for prop, conforming in graph.subject_objects(LAB.conformingValue):
+        classifies = graph.value(prop, LAB.classifies)
+        classifications[str(prop)] = (frozenset(str(c) for c in graph.objects(prop, LAB.characterizes)),
+                                      str(classifies) if classifies else None, str(conforming))
+    assert CLASSIFICATIONS == classifications

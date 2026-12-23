@@ -7,11 +7,12 @@ from aas_pydantic.submodel_templates.hierarchical_structures import EntryNode, N
 from aas_model.resource_template.operational import (
     OperationalMqttSkills, OperationalMqttInterfaces, OperationalMqttMappings, OperationalVariables,
 )
-from aas_model.resource_template.resources import CappingStation
+from aas_model.resource_template.resources import CappingModule, locate, on_edge, reach
 from aas_model.constants import SCHEMA_BASE
 from aas_model.json_schema_aid import datapoint_from_schema, load_schema
+from aas_model.resource_template.calls import packml_call
 from aas_model.resource_template.references import (
-    MQTT_INTERFACE, action_member_ref, affordance_ref, capability_ref, operation_variable_ref, skill_ref,
+    MQTT_INTERFACE, subject_ref, action_member_ref, affordance_ref, capability_ref, operation_variable_ref, skill_ref,
 )
 from aas_model.submodel_templates.control_component_instance import (
     SkillOperation, OptionalVariable,
@@ -19,16 +20,16 @@ from aas_model.submodel_templates.control_component_instance import (
 from aas_model.submodel_templates.skills import PRIMITIVE, command_skill
 from aas_pydantic.submodel_templates.asset_interfaces_mapping_configuration import SourcesItem, SinksItem
 from aas_model.submodel_templates import AimcMappingConfiguration, DmpResponseSink, DmpResponseSource
-from aas_model.submodel_templates.capability_description import OFFERED_CAPABILITIES, ModuleCapabilityRelations, RealizedBySkill
+from aas_model.submodel_templates.capability_description import OFFERED_CAPABILITIES, ModuleCapabilityRelations, RealizedBySkill, stated
 from aas_model.submodel_templates.aid import DmpActionInput, DmpActionOutput, MqttAction, MqttActionForm
 from aas_model.submodel_templates.hierarchical_structures import ResourceHierarchicalStructures
 
 
-def capping_station() -> CappingStation:
-    identity = "CappingStationAAS"
-    parent = "aauFillingLineAAS"
+def capping_station() -> CappingModule:
+    identity = "CappingModule"
+    parent = "AAUFillingLine"
     resource_id = f"{BASE_URL}/aas/{identity}"
-    resource = CappingStation(
+    resource = CappingModule(
         id_short=identity,
         id=resource_id,
         nameplate=lab_nameplate("Capping station of the AP2030 filling line"),
@@ -48,8 +49,7 @@ def capping_station() -> CappingStation:
     mqtt = resource.asset_interfaces_description.InterfaceTemplateForMQTT["interface_mqtt"]
     mqtt.title.value = "Capping station"
     mqtt.EndpointMetadata.base.value = f"{BROKER}/{SITE}/Capping/"
-    resource.parameters.parameter["Location"].x.parameter.value = 240.0
-    resource.parameters.parameter["Location"].y.parameter.value = 240.0
+    point = on_edge(resource, "top", 600.0)   # the top edge, on the right (N3)
     name = "Capping"
     input_url = f"{SCHEMA_BASE}/command.schema.json"
     output_url = f"{SCHEMA_BASE}/commandResponse.schema.json"
@@ -89,9 +89,12 @@ def capping_station() -> CappingStation:
         ),
     )
     container = resource.capability_description.CapabilitySet[OFFERED_CAPABILITIES].CapabilityContainer[name]
-    container.CapabilityRelations = ModuleCapabilityRelations(
-        CapabilityRealizedBy={
-            f"RealizedBy_{name}": RealizedBySkill(first=capability_ref(OFFERED_CAPABILITIES, name), second=skill_ref(name))
-        }
-    )
-    return resource
+    # What it is set up for, the one format the line runs (2R vials, 13 mm caps): what a product's requirements are matched
+    # with (plan D76). Another format is a changeover, or another module.
+    container.PropertySet = stated({"ContainerType": ("vial", ""), "GraspDiameter": ("16.0", "mm"), "CapDiameter": ("13.0", "mm")})
+    # The type's model stays; the instance adds the skill that realizes it and the SkillInvocation, whose command carries the
+    # Session: the task the station serves (D50).
+    container.CapabilityRelations.CapabilityRealizedBy[f"RealizedBy_{name}"] = RealizedBySkill(
+        id_short=f"RealizedBy_{name}", first=capability_ref(OFFERED_CAPABILITIES, name), second=skill_ref(name))
+    container.CapabilityRelations.SkillInvocation = packml_call(name, {"Uuid": subject_ref(OFFERED_CAPABILITIES, name, "Task")}, uuid=())
+    return reach(locate(resource), *point)

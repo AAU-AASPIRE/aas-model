@@ -1,0 +1,9 @@
+{
+  "findings": [
+    {
+      "code": "graph.leaf",
+      "severity": "error",
+      "path": "ProcessStructures/Main/Processes/B"
+    }
+  ]
+}

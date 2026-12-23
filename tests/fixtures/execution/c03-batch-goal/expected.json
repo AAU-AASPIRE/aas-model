@@ -1,0 +1,23 @@
+{
+  "capabilities": {},
+  "goal": {
+    "aas": "https://smartproductionlab.aau.dk/aas/fixtures/c03-batch-goal/batch",
+    "subjects": [{"name": "The unit", "standsFor": "https://smartproductionlab.aau.dk/aas/types/LiquidProduct"}],
+    "condition": [
+      {
+        "condition": {
+          "op": "eq",
+          "args": [
+            {"fluent": {"subject": {"subject": 0}, "property": "lab:ContentVolume"}},
+            {
+              "element": "https://smartproductionlab.aau.dk/aas/fixtures/c03-batch-goal/product/submodels/CapabilityDescription#RequiredCapabilities.Filling.PropertySet.FillVolume.Value"
+            }
+          ]
+        }
+      },
+      {"condition": {"op": "eq", "args": [{"fluent": {"subject": {"subject": 0}, "property": "lab:Weighed"}}, {"boolean": true}]}}
+    ]
+  },
+  "knowledge": [],
+  "findings": []
+}

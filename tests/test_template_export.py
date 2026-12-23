@@ -41,6 +41,11 @@ KNOWN = (
     r"/properties/property_name/observable: extra",
     r"/uriVariables/property_name/properties/property_name: extra",
     r"/bacv_hasDataType/(.+/)?bacv_hasNamedMember(/0/bacv_hasDataType)?: (description|supplementalSemanticIds) ",
+    # AID 1.2.2 leaves an enum's value type open; a list of Properties states one (AASd-109), xs:string unless set.
+    r"/enum: valueTypeListElement '' != 'xs:string'",
+    # ... has no enum in BACnet's uriVariables, and describes Modbus' events as its actions.
+    r"/uriVariables/property_name/(items/)?enum: extra",
+    r"/InterfaceTemplateForMODBUS/InteractionMetadata/events: description ",
     # A copy the template leaves undescribed is described as its other copies are.
     r": (description|displayName) '' != ",
 )

@@ -1,0 +1,46 @@
+{
+  "capabilities": {
+    "CapabilityDescription/OfferedCapabilities/Filling": {
+      "aas": "https://smartproductionlab.aau.dk/aas/fixtures/b01-implicit-and",
+      "meaning": "lab:Filling",
+      "subjects": [{"name": "Unit being filled", "standsFor": "https://smartproductionlab.aau.dk/aas/types/LiquidProduct"}],
+      "pre": [
+        {
+          "condition": {
+            "op": "eq",
+            "args": [{"fluent": {"subject": {"subject": 0}, "property": "lab:ContentVolume"}}, {"number": 0.0}]
+          }
+        },
+        {
+          "condition": {"op": "eq", "args": [{"fluent": {"subject": {"subject": 0}, "property": "lab:Weighed"}}, {"boolean": false}]}
+        },
+        {
+          "and": [
+            {
+              "condition": {
+                "op": "eq",
+                "args": [{"fluent": {"subject": {"subject": 0}, "property": "lab:Stoppered"}}, {"boolean": false}]
+              }
+            },
+            {
+              "condition": {
+                "op": "eq",
+                "args": [{"fluent": {"subject": {"subject": 0}, "property": "lab:Capped"}}, {"boolean": false}]
+              }
+            }
+          ]
+        }
+      ],
+      "invariant": [],
+      "post": [],
+      "start": [],
+      "during": [],
+      "end": [],
+      "duration": null,
+      "features": []
+    }
+  },
+  "goal": null,
+  "knowledge": [],
+  "findings": []
+}

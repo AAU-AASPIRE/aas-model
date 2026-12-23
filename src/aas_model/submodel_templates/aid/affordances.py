@@ -35,7 +35,9 @@ from aas_model.submodel_templates.aid.forms import DmpActionForm, DmpForm
 class DmpProperty(_BaseProperty, DataSchemaTerms):
     """The AID PropertyDefinition plus the :class:`DataSchemaTerms`
     (``readOnly``/``writeOnly`` say which operations the property serves) and
-    the form's ``op``. ``observable`` is AID's own."""
+    the form's ``op``. ``observable`` is AID's own. ``uriVariables``: AID 1.2.2 has them on BACnet's properties only; WoT
+    has them on every affordance, as the actions and events here do (an image's address with its number)."""
+    uriVariables: Optional[uriVariables_t] = None
     items: Optional[DmpItems] = None
     properties: Optional[DmpSchemaProperties] = None
     forms: DmpForm = DmpForm()

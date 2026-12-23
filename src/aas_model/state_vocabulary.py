@@ -1,6 +1,6 @@
 """What the lab vocabulary says of each state property: its value type and cardinality (plan D14).
 
-The lab vocabulary (AAU-AASPIRE/ontologies, ``Vocabulary/capabilities.ttl``, 0.11) is where they are defined; this table is
+The lab vocabulary (AAU-AASPIRE/ontologies, ``Vocabulary/capabilities.ttl``, 0.20) is where they are defined; this table is
 what aas-model writes into every StateVariable from it (D32: an AAS is generated complete, so its consumers, the DMP
 among them, read one element and infer nothing from the vocabulary at run time). ``tests/test_vocabulary.py`` checks
 that the two agree.
@@ -16,19 +16,47 @@ STATE_PROPERTIES: dict[str, tuple[str, str]] = {
         ("Location", "reference", "single"),
         ("AbsoluteX", "number", "single"),
         ("AbsoluteY", "number", "single"),
+        ("AbsoluteZ", "number", "single"),
         ("FillResult", "reference", "single"),
+        ("InspectionResult", "reference", "single"),
         ("HeldBy", "reference", "single"),
         ("OccupiedBy", "reference", "single"),
+        ("PackMLState", "reference", "single"),
+        ("UnitMode", "reference", "single"),
+        ("Available", "boolean", "single"),
+        ("UnitCondition", "reference", "single"),
+        ("MountedAt", "reference", "single"),
+        ("NestPurpose", "reference", "single"),
+        ("Material", "reference", "single"),
+        ("Delivered", "boolean", "single"),
+        ("Sampled", "boolean", "single"),
+        ("Serves", "reference", "single"),
         ("Position", "number", "single"),
         ("ContentVolume", "number", "single"),
         ("OutletImmersion", "number", "single"),
         ("FillWeight", "number", "single"),
         ("Weighed", "boolean", "single"),
         ("Stoppered", "boolean", "single"),
+        ("StopperLoaded", "boolean", "single"),
+        ("ApproachPosition", "number", "single"),
         ("Capped", "boolean", "single"),
         ("Inspected", "boolean", "single"),
+        ("Rejected", "boolean", "single"),
         ("InnerDiameter", "number", "single"),
         ("InnerBottomHeight", "number", "single"),
         ("RimHeight", "number", "single"),
+        ("Density", "number", "single"),
+        ("Referenced", "boolean", "single"),
+        ("Moving", "boolean", "single"),
+        ("AtHome", "boolean", "single"),
+        ("Tared", "boolean", "single"),
+        ("Weight", "number", "single"),
+        ("Holding", "boolean", "single"),
+        ("Occupancy", "number", "single"),
+        ("OpenTime", "number", "single"),
+        ("Spoiled", "boolean", "single"),
+        ("Free", "boolean", "single"),
+        ("DeviationState", "reference", "single"),
+        ("Concerns", "reference", "set"),
     )
 }

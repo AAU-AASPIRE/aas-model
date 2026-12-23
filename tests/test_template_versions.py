@@ -44,8 +44,8 @@ def test_generated_model_matches_its_selected_template(relative_path):
     assert f"Source: {relative_path}" in module.__doc__
 
 
-def test_latest_nameplate_retains_the_fork_address_dropin():
-    assert {"Street", "Zipcode", "CityTown", "NationalCode", "AddressOfAdditionalLink"} <= (
+def test_the_nameplates_address_is_its_own_collection():
+    assert {"StreetName", "StreetNo", "PostalCode", "CityName", "CountryCode"} <= (
         AddressInformation.model_fields.keys()
     )
     relative_path = next(path for path in GENERATOR["TEMPLATES"] if path.startswith("Digital nameplate/"))

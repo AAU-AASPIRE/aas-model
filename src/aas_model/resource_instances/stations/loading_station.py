@@ -3,16 +3,16 @@
 from aas_pydantic import Property
 from aas_model.constants import BASE_URL, BROKER, SITE
 from aas_model.resource_template.modules import lab_nameplate
-from aas_pydantic.submodel_templates.hierarchical_structures import EntryNode, Node
 from aas_model.resource_template.operational import (
     OperationalMqttSkills, OperationalMqttInterfaces, OperationalMqttMappings, OperationalVariables,
 )
-from aas_model.resource_template.resources import LoadingStation
+from aas_model.resource_template.resources import LoadingModule, in_corner, locate, reach
 from aas_model.constants import SCHEMA_BASE
 from aas_model.json_schema_aid import datapoint_from_schema, load_schema
 from aas_model.resource_template.references import (
-    MQTT_INTERFACE, action_member_ref, affordance_ref, capability_ref, operation_variable_ref, skill_ref,
+    MQTT_INTERFACE, action_member_ref, affordance_ref, capability_ref, operation_variable_ref, skill_ref, subject_ref,
 )
+from aas_model.resource_template.calls import packml_call
 from aas_model.submodel_templates.control_component_instance import (
     OptionalVariable, SkillOperation,
 )
@@ -21,23 +21,21 @@ from aas_pydantic.submodel_templates.asset_interfaces_mapping_configuration impo
 from aas_model.submodel_templates import AimcMappingConfiguration, DmpResponseSink, DmpResponseSource
 from aas_model.submodel_templates.capability_description import OFFERED_CAPABILITIES, ModuleCapabilityRelations, RealizedBySkill
 from aas_model.submodel_templates.aid import DmpActionInput, DmpActionOutput, MqttAction, MqttActionForm
-from aas_model.submodel_templates.hierarchical_structures import ResourceHierarchicalStructures
+from aas_model.resource_instances.stations.robots import KUKA1
+from aas_model.submodel_templates.hierarchical_structures import part_with_parts
 
 
-def loading_station() -> LoadingStation:
-    identity = "LoadingStationAAS"
-    parent = "aauFillingLineAAS"
+def loading_station() -> LoadingModule:
+    identity = "LoadingModule"
+    parent = "AAUFillingLine"
     resource_id = f"{BASE_URL}/aas/{identity}"
-    resource = LoadingStation(
+    resource = LoadingModule(
         id_short=identity,
         id=resource_id,
         nameplate=lab_nameplate("Loading station of the AP2030 filling line"),
-        hierarchical_structures=ResourceHierarchicalStructures(
-            ArcheType="OneUp",
-            EntryNode=EntryNode(
-                global_asset_id=resource_id, Node={parent: Node(global_asset_id=f"{BASE_URL}/aas/{parent}")}
-            ),
-        ),
+        # A part of the line, built around its robot (KUKA1, a component of it: stations/robots.py).
+        hierarchical_structures=part_with_parts(
+            resource_id, {parent: f"{BASE_URL}/aas/{parent}"}, {"KUKA1": KUKA1}),
         asset_interfaces_description=OperationalMqttInterfaces(id_short="AssetInterfacesDescription"),
         skills=OperationalMqttSkills(id_short="Skills"),
         asset_interfaces_mapping_configuration=OperationalMqttMappings(
@@ -48,10 +46,9 @@ def loading_station() -> LoadingStation:
     mqtt = resource.asset_interfaces_description.InterfaceTemplateForMQTT["interface_mqtt"]
     mqtt.title.value = "Loading station"
     mqtt.EndpointMetadata.base.value = f"{BROKER}/{SITE}/Loading/"
-    position = resource.parameters.parameter["Location"]
-    position.x.parameter.value = 360.0
-    position.y.parameter.value = 840.0
-    position.yaw.parameter.value = 270.0
+    # In the table's corner, where its robot (KUKA1) reaches the corner flyway beside it (centre 120, 120), on which the
+    # shuttle stands for it. The robot's own base is KUKA1's (stations/robots.py).
+    in_corner(resource, "left")
     name = "Loading"
     input_url = f"{SCHEMA_BASE}/command.schema.json"
     output_url = f"{SCHEMA_BASE}/commandResponse.schema.json"
@@ -93,9 +90,8 @@ def loading_station() -> LoadingStation:
         ),
     )
     container = resource.capability_description.CapabilitySet[OFFERED_CAPABILITIES].CapabilityContainer[name]
-    container.CapabilityRelations = ModuleCapabilityRelations(
-        CapabilityRealizedBy={
-            f"RealizedBy_{name}": RealizedBySkill(first=capability_ref(OFFERED_CAPABILITIES, name), second=skill_ref(name))
-        }
-    )
-    return resource
+    container.CapabilityRelations.CapabilityRealizedBy[f"RealizedBy_{name}"] = RealizedBySkill(
+        id_short=f"RealizedBy_{name}", first=capability_ref(OFFERED_CAPABILITIES, name), second=skill_ref(name))
+    # The command carries the Session: the task the station serves, whose unit it loads (D50).
+    container.CapabilityRelations.SkillInvocation = packml_call(name, {"Uuid": subject_ref(OFFERED_CAPABILITIES, name, "Task")}, uuid=())
+    return reach(locate(resource), 120.0, 120.0)

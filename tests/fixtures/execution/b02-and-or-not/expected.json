@@ -1,0 +1,34 @@
+{
+  "capabilities": {
+    "CapabilityDescription/OfferedCapabilities/Inspection": {
+      "aas": "https://smartproductionlab.aau.dk/aas/fixtures/b02-and-or-not",
+      "meaning": "lab:Inspection",
+      "subjects": [{"name": "Unit inspected", "standsFor": "https://smartproductionlab.aau.dk/aas/types/LiquidProduct"}],
+      "pre": [
+        {
+          "or": [
+            {"condition": {"op": "eq", "args": [{"fluent": {"subject": {"subject": 0}, "property": "lab:Weighed"}}, {"boolean": true}]}},
+            {"condition": {"op": "eq", "args": [{"fluent": {"subject": {"subject": 0}, "property": "lab:Stoppered"}}, {"boolean": true}]}}
+          ]
+        },
+        {"not": {"condition": {"op": "eq", "args": [{"fluent": {"subject": {"subject": 0}, "property": "lab:Inspected"}}, {"boolean": true}]}}},
+        {
+          "and": [
+            {"condition": {"op": "eq", "args": [{"fluent": {"subject": {"subject": 0}, "property": "lab:Stoppered"}}, {"boolean": true}]}},
+            {"not": {"condition": {"op": "eq", "args": [{"fluent": {"subject": {"subject": 0}, "property": "lab:Capped"}}, {"boolean": true}]}}}
+          ]
+        }
+      ],
+      "invariant": [],
+      "post": [],
+      "start": [],
+      "during": [],
+      "end": [],
+      "duration": null,
+      "features": ["disjunctive-conditions", "negative-conditions"]
+    }
+  },
+  "goal": null,
+  "knowledge": [],
+  "findings": []
+}

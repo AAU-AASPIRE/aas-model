@@ -1,0 +1,50 @@
+{
+  "capabilities": {
+    "CapabilityDescription/AuxiliaryCapabilities/Dosing": {
+      "aas": "https://smartproductionlab.aau.dk/aas/fixtures/a12-during",
+      "meaning": "lab:Dosing",
+      "subjects": [
+        {"name": "This axis", "fixed": "https://smartproductionlab.aau.dk/aas/fixtures/a12-during"},
+        {"name": "Container in the nest", "standsFor": "https://smartproductionlab.aau.dk/aas/types/LiquidProduct"}
+      ],
+      "pre": [],
+      "invariant": [],
+      "post": [],
+      "start": [],
+      "during": [
+        {
+          "effect": {
+            "op": "assign",
+            "args": [
+              {"fluent": {"subject": {"subject": 1}, "property": "lab:OutletImmersion"}},
+              {
+                "formula": {"+": [{"-": [{"argument": 0}, {"argument": 1}]}, {"argument": 2}]},
+                "arguments": [
+                  {"state": {"subject": 0, "property": "lab:Position", "element": "Variables/Knowledge/Position"}},
+                  {"element": "CapabilityDescription/AuxiliaryCapabilities/Dosing/PropertySet/NestPosition/Value"},
+                  {"state": {"subject": 1, "property": "lab:InnerBottomHeight", "element": "Variables/Knowledge/InnerBottomHeight"}}
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "end": [],
+      "duration": null,
+      "features": ["durative", "numeric"]
+    }
+  },
+  "goal": null,
+  "knowledge": [
+    {
+      "aas": "https://smartproductionlab.aau.dk/aas/fixtures/a12-during",
+      "subject": "https://smartproductionlab.aau.dk/aas/fixtures/a12-during",
+      "property": "lab:Position",
+      "valueType": "number",
+      "cardinality": "single",
+      "initial": null,
+      "kind": "asserted"
+    }
+  ],
+  "findings": []
+}

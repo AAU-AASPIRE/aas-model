@@ -1,0 +1,25 @@
+{
+  "capabilities": {},
+  "goal": {
+    "aas": "https://smartproductionlab.aau.dk/aas/fixtures/c06-goal-preferences/batch",
+    "subjects": [{"name": "The unit", "standsFor": "https://smartproductionlab.aau.dk/aas/types/LiquidProduct"}],
+    "condition": [{"condition": {"op": "eq", "args": [{"fluent": {"subject": {"subject": 0}, "property": "lab:Weighed"}}, {"boolean": true}]}}],
+    "preferences": [
+      {
+        "id": "InTolerance",
+        "condition": [
+          {
+            "condition": {
+              "op": "eq",
+              "args": [{"fluent": {"subject": {"subject": 0}, "property": "lab:FillResult"}}, {"iri": "lab:InTolerance"}]
+            }
+          }
+        ]
+      },
+      {"id": "Capped", "condition": [{"condition": {"op": "eq", "args": [{"fluent": {"subject": {"subject": 0}, "property": "lab:Capped"}}, {"boolean": true}]}}]}
+    ],
+    "features": ["preferences"]
+  },
+  "knowledge": [],
+  "findings": []
+}

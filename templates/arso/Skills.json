@@ -537,7 +537,7 @@
                "description": [
                 {
                  "language": "en",
-                 "text": "One input of the step's skill (Name): a constant (Value) or a variable of the command's Operation (SourceElement)."
+                 "text": "One input of the step's skill (Name) and what it is handed, an operand of the execution model: a constant (Value), an element (SourceElement: a variable of the command's Operation, or the Output of an earlier step of the same flow), or a Formula over such elements."
                 }
                ],
                "qualifiers": [
@@ -647,7 +647,7 @@
                  "description": [
                   {
                    "language": "en",
-                   "text": "The variable of the command's Operation that is handed down to the input, or that a Condition looks at."
+                   "text": "What is handed down to the input: a variable of the command's Operation, or the Output (Output_0000, ...) of an earlier step of the same flow, whose result it is."
                   }
                  ],
                  "qualifiers": [
@@ -667,6 +667,43 @@
                    }
                   }
                  ]
+                },
+                {
+                 "modelType": "SubmodelElementCollection",
+                 "idShort": "Formula",
+                 "semanticId": {
+                  "type": "ExternalReference",
+                  "keys": [
+                   {
+                    "type": "GlobalReference",
+                    "value": "https://smartproductionlab.aau.dk/execution/Term/Formula/1/0"
+                   }
+                  ]
+                 },
+                 "description": [
+                  {
+                   "language": "en",
+                   "text": "What the input is handed, computed: the execution model's Formula (aas-model docs/execution-model.md 5.5), its Text over $0, $1, ... and its Arguments, each a RelationshipElement whose first is this AAS and second a variable of the command's Operation or the Output of an earlier step of the flow; its unit a Unit qualifier."
+                  }
+                 ],
+                 "qualifiers": [
+                  {
+                   "type": "SMT/Cardinality",
+                   "valueType": "xs:string",
+                   "kind": "TemplateQualifier",
+                   "value": "ZeroToOne",
+                   "semanticId": {
+                    "type": "ExternalReference",
+                    "keys": [
+                     {
+                      "type": "GlobalReference",
+                      "value": "https://admin-shell.io/SubmodelTemplates/Cardinality/1/0"
+                     }
+                    ]
+                   }
+                  }
+                 ],
+                 "value": []
                 },
                 {
                  "modelType": "ReferenceElement",
@@ -759,7 +796,7 @@
                "description": [
                 {
                  "language": "en",
-                 "text": "One result: OutputId names the output variable of the command's Operation, ResultReference the result of the step's skill it is."
+                 "text": "One result: OutputId names the output variable of the command's Operation; it is the result of the step's skill (ResultReference) or computed as the step has ended (Formula, v0.15)."
                 }
                ],
                "qualifiers": [
@@ -963,6 +1000,43 @@
                    }
                   }
                  ]
+                },
+                {
+                 "modelType": "SubmodelElementCollection",
+                 "idShort": "Formula",
+                 "semanticId": {
+                  "type": "ExternalReference",
+                  "keys": [
+                   {
+                    "type": "GlobalReference",
+                    "value": "https://smartproductionlab.aau.dk/execution/Term/Formula/1/0"
+                   }
+                  ]
+                 },
+                 "description": [
+                  {
+                   "language": "en",
+                   "text": "The result, computed as the step has ended: the execution model's Formula (aas-model docs/execution-model.md 5.5) whose Arguments are variables of the command's Operation or the Outputs of this and earlier steps of the flow; its unit a Unit qualifier."
+                  }
+                 ],
+                 "qualifiers": [
+                  {
+                   "type": "SMT/Cardinality",
+                   "valueType": "xs:string",
+                   "kind": "TemplateQualifier",
+                   "value": "ZeroToOne",
+                   "semanticId": {
+                    "type": "ExternalReference",
+                    "keys": [
+                     {
+                      "type": "GlobalReference",
+                      "value": "https://admin-shell.io/SubmodelTemplates/Cardinality/1/0"
+                     }
+                    ]
+                   }
+                  }
+                 ],
+                 "value": []
                 }
                ]
               }
@@ -1676,7 +1750,7 @@
                  "description": [
                   {
                    "language": "en",
-                   "text": "The variable of the command's Operation that is handed down to the input, or that a Condition looks at."
+                   "text": "What is handed down to the input: a variable of the command's Operation, or the Output (Output_0000, ...) of an earlier step of the same flow, whose result it is."
                   }
                  ],
                  "qualifiers": [
@@ -2237,7 +2311,7 @@
                "description": [
                 {
                  "language": "en",
-                 "text": "One input of the step's skill (Name): a constant (Value) or a variable of the command's Operation (SourceElement)."
+                 "text": "One input of the step's skill (Name) and what it is handed, an operand of the execution model: a constant (Value), an element (SourceElement: a variable of the command's Operation, or the Output of an earlier step of the same flow), or a Formula over such elements."
                 }
                ],
                "qualifiers": [
@@ -2347,7 +2421,7 @@
                  "description": [
                   {
                    "language": "en",
-                   "text": "The variable of the command's Operation that is handed down to the input, or that a Condition looks at."
+                   "text": "What is handed down to the input: a variable of the command's Operation, or the Output (Output_0000, ...) of an earlier step of the same flow, whose result it is."
                   }
                  ],
                  "qualifiers": [
@@ -2367,6 +2441,43 @@
                    }
                   }
                  ]
+                },
+                {
+                 "modelType": "SubmodelElementCollection",
+                 "idShort": "Formula",
+                 "semanticId": {
+                  "type": "ExternalReference",
+                  "keys": [
+                   {
+                    "type": "GlobalReference",
+                    "value": "https://smartproductionlab.aau.dk/execution/Term/Formula/1/0"
+                   }
+                  ]
+                 },
+                 "description": [
+                  {
+                   "language": "en",
+                   "text": "What the input is handed, computed: the execution model's Formula (aas-model docs/execution-model.md 5.5), its Text over $0, $1, ... and its Arguments, each a RelationshipElement whose first is this AAS and second a variable of the command's Operation or the Output of an earlier step of the flow; its unit a Unit qualifier."
+                  }
+                 ],
+                 "qualifiers": [
+                  {
+                   "type": "SMT/Cardinality",
+                   "valueType": "xs:string",
+                   "kind": "TemplateQualifier",
+                   "value": "ZeroToOne",
+                   "semanticId": {
+                    "type": "ExternalReference",
+                    "keys": [
+                     {
+                      "type": "GlobalReference",
+                      "value": "https://admin-shell.io/SubmodelTemplates/Cardinality/1/0"
+                     }
+                    ]
+                   }
+                  }
+                 ],
+                 "value": []
                 },
                 {
                  "modelType": "ReferenceElement",
@@ -2459,7 +2570,7 @@
                "description": [
                 {
                  "language": "en",
-                 "text": "One result: OutputId names the output variable of the command's Operation, ResultReference the result of the step's skill it is."
+                 "text": "One result: OutputId names the output variable of the command's Operation; it is the result of the step's skill (ResultReference) or computed as the step has ended (Formula, v0.15)."
                 }
                ],
                "qualifiers": [
@@ -2663,6 +2774,43 @@
                    }
                   }
                  ]
+                },
+                {
+                 "modelType": "SubmodelElementCollection",
+                 "idShort": "Formula",
+                 "semanticId": {
+                  "type": "ExternalReference",
+                  "keys": [
+                   {
+                    "type": "GlobalReference",
+                    "value": "https://smartproductionlab.aau.dk/execution/Term/Formula/1/0"
+                   }
+                  ]
+                 },
+                 "description": [
+                  {
+                   "language": "en",
+                   "text": "The result, computed as the step has ended: the execution model's Formula (aas-model docs/execution-model.md 5.5) whose Arguments are variables of the command's Operation or the Outputs of this and earlier steps of the flow; its unit a Unit qualifier."
+                  }
+                 ],
+                 "qualifiers": [
+                  {
+                   "type": "SMT/Cardinality",
+                   "valueType": "xs:string",
+                   "kind": "TemplateQualifier",
+                   "value": "ZeroToOne",
+                   "semanticId": {
+                    "type": "ExternalReference",
+                    "keys": [
+                     {
+                      "type": "GlobalReference",
+                      "value": "https://admin-shell.io/SubmodelTemplates/Cardinality/1/0"
+                     }
+                    ]
+                   }
+                  }
+                 ],
+                 "value": []
                 }
                ]
               }
@@ -3376,7 +3524,7 @@
                  "description": [
                   {
                    "language": "en",
-                   "text": "The variable of the command's Operation that is handed down to the input, or that a Condition looks at."
+                   "text": "What is handed down to the input: a variable of the command's Operation, or the Output (Output_0000, ...) of an earlier step of the same flow, whose result it is."
                   }
                  ],
                  "qualifiers": [
@@ -3937,7 +4085,7 @@
                "description": [
                 {
                  "language": "en",
-                 "text": "One input of the step's skill (Name): a constant (Value) or a variable of the command's Operation (SourceElement)."
+                 "text": "One input of the step's skill (Name) and what it is handed, an operand of the execution model: a constant (Value), an element (SourceElement: a variable of the command's Operation, or the Output of an earlier step of the same flow), or a Formula over such elements."
                 }
                ],
                "qualifiers": [
@@ -4047,7 +4195,7 @@
                  "description": [
                   {
                    "language": "en",
-                   "text": "The variable of the command's Operation that is handed down to the input, or that a Condition looks at."
+                   "text": "What is handed down to the input: a variable of the command's Operation, or the Output (Output_0000, ...) of an earlier step of the same flow, whose result it is."
                   }
                  ],
                  "qualifiers": [
@@ -4067,6 +4215,43 @@
                    }
                   }
                  ]
+                },
+                {
+                 "modelType": "SubmodelElementCollection",
+                 "idShort": "Formula",
+                 "semanticId": {
+                  "type": "ExternalReference",
+                  "keys": [
+                   {
+                    "type": "GlobalReference",
+                    "value": "https://smartproductionlab.aau.dk/execution/Term/Formula/1/0"
+                   }
+                  ]
+                 },
+                 "description": [
+                  {
+                   "language": "en",
+                   "text": "What the input is handed, computed: the execution model's Formula (aas-model docs/execution-model.md 5.5), its Text over $0, $1, ... and its Arguments, each a RelationshipElement whose first is this AAS and second a variable of the command's Operation or the Output of an earlier step of the flow; its unit a Unit qualifier."
+                  }
+                 ],
+                 "qualifiers": [
+                  {
+                   "type": "SMT/Cardinality",
+                   "valueType": "xs:string",
+                   "kind": "TemplateQualifier",
+                   "value": "ZeroToOne",
+                   "semanticId": {
+                    "type": "ExternalReference",
+                    "keys": [
+                     {
+                      "type": "GlobalReference",
+                      "value": "https://admin-shell.io/SubmodelTemplates/Cardinality/1/0"
+                     }
+                    ]
+                   }
+                  }
+                 ],
+                 "value": []
                 },
                 {
                  "modelType": "ReferenceElement",
@@ -4159,7 +4344,7 @@
                "description": [
                 {
                  "language": "en",
-                 "text": "One result: OutputId names the output variable of the command's Operation, ResultReference the result of the step's skill it is."
+                 "text": "One result: OutputId names the output variable of the command's Operation; it is the result of the step's skill (ResultReference) or computed as the step has ended (Formula, v0.15)."
                 }
                ],
                "qualifiers": [
@@ -4363,6 +4548,43 @@
                    }
                   }
                  ]
+                },
+                {
+                 "modelType": "SubmodelElementCollection",
+                 "idShort": "Formula",
+                 "semanticId": {
+                  "type": "ExternalReference",
+                  "keys": [
+                   {
+                    "type": "GlobalReference",
+                    "value": "https://smartproductionlab.aau.dk/execution/Term/Formula/1/0"
+                   }
+                  ]
+                 },
+                 "description": [
+                  {
+                   "language": "en",
+                   "text": "The result, computed as the step has ended: the execution model's Formula (aas-model docs/execution-model.md 5.5) whose Arguments are variables of the command's Operation or the Outputs of this and earlier steps of the flow; its unit a Unit qualifier."
+                  }
+                 ],
+                 "qualifiers": [
+                  {
+                   "type": "SMT/Cardinality",
+                   "valueType": "xs:string",
+                   "kind": "TemplateQualifier",
+                   "value": "ZeroToOne",
+                   "semanticId": {
+                    "type": "ExternalReference",
+                    "keys": [
+                     {
+                      "type": "GlobalReference",
+                      "value": "https://admin-shell.io/SubmodelTemplates/Cardinality/1/0"
+                     }
+                    ]
+                   }
+                  }
+                 ],
+                 "value": []
                 }
                ]
               }
@@ -5076,7 +5298,7 @@
                  "description": [
                   {
                    "language": "en",
-                   "text": "The variable of the command's Operation that is handed down to the input, or that a Condition looks at."
+                   "text": "What is handed down to the input: a variable of the command's Operation, or the Output (Output_0000, ...) of an earlier step of the same flow, whose result it is."
                   }
                  ],
                  "qualifiers": [
@@ -5637,7 +5859,7 @@
                "description": [
                 {
                  "language": "en",
-                 "text": "One input of the step's skill (Name): a constant (Value) or a variable of the command's Operation (SourceElement)."
+                 "text": "One input of the step's skill (Name) and what it is handed, an operand of the execution model: a constant (Value), an element (SourceElement: a variable of the command's Operation, or the Output of an earlier step of the same flow), or a Formula over such elements."
                 }
                ],
                "qualifiers": [
@@ -5747,7 +5969,7 @@
                  "description": [
                   {
                    "language": "en",
-                   "text": "The variable of the command's Operation that is handed down to the input, or that a Condition looks at."
+                   "text": "What is handed down to the input: a variable of the command's Operation, or the Output (Output_0000, ...) of an earlier step of the same flow, whose result it is."
                   }
                  ],
                  "qualifiers": [
@@ -5767,6 +5989,43 @@
                    }
                   }
                  ]
+                },
+                {
+                 "modelType": "SubmodelElementCollection",
+                 "idShort": "Formula",
+                 "semanticId": {
+                  "type": "ExternalReference",
+                  "keys": [
+                   {
+                    "type": "GlobalReference",
+                    "value": "https://smartproductionlab.aau.dk/execution/Term/Formula/1/0"
+                   }
+                  ]
+                 },
+                 "description": [
+                  {
+                   "language": "en",
+                   "text": "What the input is handed, computed: the execution model's Formula (aas-model docs/execution-model.md 5.5), its Text over $0, $1, ... and its Arguments, each a RelationshipElement whose first is this AAS and second a variable of the command's Operation or the Output of an earlier step of the flow; its unit a Unit qualifier."
+                  }
+                 ],
+                 "qualifiers": [
+                  {
+                   "type": "SMT/Cardinality",
+                   "valueType": "xs:string",
+                   "kind": "TemplateQualifier",
+                   "value": "ZeroToOne",
+                   "semanticId": {
+                    "type": "ExternalReference",
+                    "keys": [
+                     {
+                      "type": "GlobalReference",
+                      "value": "https://admin-shell.io/SubmodelTemplates/Cardinality/1/0"
+                     }
+                    ]
+                   }
+                  }
+                 ],
+                 "value": []
                 },
                 {
                  "modelType": "ReferenceElement",
@@ -5859,7 +6118,7 @@
                "description": [
                 {
                  "language": "en",
-                 "text": "One result: OutputId names the output variable of the command's Operation, ResultReference the result of the step's skill it is."
+                 "text": "One result: OutputId names the output variable of the command's Operation; it is the result of the step's skill (ResultReference) or computed as the step has ended (Formula, v0.15)."
                 }
                ],
                "qualifiers": [
@@ -6063,6 +6322,43 @@
                    }
                   }
                  ]
+                },
+                {
+                 "modelType": "SubmodelElementCollection",
+                 "idShort": "Formula",
+                 "semanticId": {
+                  "type": "ExternalReference",
+                  "keys": [
+                   {
+                    "type": "GlobalReference",
+                    "value": "https://smartproductionlab.aau.dk/execution/Term/Formula/1/0"
+                   }
+                  ]
+                 },
+                 "description": [
+                  {
+                   "language": "en",
+                   "text": "The result, computed as the step has ended: the execution model's Formula (aas-model docs/execution-model.md 5.5) whose Arguments are variables of the command's Operation or the Outputs of this and earlier steps of the flow; its unit a Unit qualifier."
+                  }
+                 ],
+                 "qualifiers": [
+                  {
+                   "type": "SMT/Cardinality",
+                   "valueType": "xs:string",
+                   "kind": "TemplateQualifier",
+                   "value": "ZeroToOne",
+                   "semanticId": {
+                    "type": "ExternalReference",
+                    "keys": [
+                     {
+                      "type": "GlobalReference",
+                      "value": "https://admin-shell.io/SubmodelTemplates/Cardinality/1/0"
+                     }
+                    ]
+                   }
+                  }
+                 ],
+                 "value": []
                 }
                ]
               }
@@ -6776,7 +7072,7 @@
                  "description": [
                   {
                    "language": "en",
-                   "text": "The variable of the command's Operation that is handed down to the input, or that a Condition looks at."
+                   "text": "What is handed down to the input: a variable of the command's Operation, or the Output (Output_0000, ...) of an earlier step of the same flow, whose result it is."
                   }
                  ],
                  "qualifiers": [
@@ -6975,10 +7271,19 @@
       {
        "modelType": "SubmodelElementCollection",
        "idShort": "Conditions",
+       "semanticId": {
+        "type": "ExternalReference",
+        "keys": [
+         {
+          "type": "GlobalReference",
+          "value": "https://smartproductionlab.aau.dk/skill/Conditions"
+         }
+        ]
+       },
        "description": [
         {
          "language": "en",
-         "text": "Of a primitive skill: Precondition, Postcondition, Invariant (css:Constraint), expressions over the resource's signals and the skill's parameters, checked as it runs."
+         "text": "Of a primitive skill: what has to hold when it starts (Pre), all the while it runs (Invariant) and when it has succeeded (Post: a sensor ends it), as the execution model's term trees (aas-model docs/execution-model.md section 5): Subjects, whose item 0 is the resource whose skill it is (its own AAS), and Pre, Invariant and Post, each holding its terms (relations of a Fluent, the connectives And, Or, Not)."
         }
        ],
        "qualifiers": [
@@ -6998,100 +7303,24 @@
          }
         }
        ],
-       "value": [
-        {
-         "modelType": "Property",
-         "idShort": "Precondition",
-         "description": [
-          {
-           "language": "en",
-           "text": "What has to hold when the skill starts."
-          }
-         ],
-         "qualifiers": [
-          {
-           "type": "SMT/Cardinality",
-           "valueType": "xs:string",
-           "kind": "TemplateQualifier",
-           "value": "ZeroToOne",
-           "semanticId": {
-            "type": "ExternalReference",
-            "keys": [
-             {
-              "type": "GlobalReference",
-              "value": "https://admin-shell.io/SubmodelTemplates/Cardinality/1/0"
-             }
-            ]
-           }
-          }
-         ],
-         "valueType": "xs:string"
-        },
-        {
-         "modelType": "Property",
-         "idShort": "Postcondition",
-         "description": [
-          {
-           "language": "en",
-           "text": "The skill has succeeded when it holds (a sensor ends it)."
-          }
-         ],
-         "qualifiers": [
-          {
-           "type": "SMT/Cardinality",
-           "valueType": "xs:string",
-           "kind": "TemplateQualifier",
-           "value": "ZeroToOne",
-           "semanticId": {
-            "type": "ExternalReference",
-            "keys": [
-             {
-              "type": "GlobalReference",
-              "value": "https://admin-shell.io/SubmodelTemplates/Cardinality/1/0"
-             }
-            ]
-           }
-          }
-         ],
-         "valueType": "xs:string"
-        },
-        {
-         "modelType": "Property",
-         "idShort": "Invariant",
-         "description": [
-          {
-           "language": "en",
-           "text": "What has to hold all the while the skill runs."
-          }
-         ],
-         "qualifiers": [
-          {
-           "type": "SMT/Cardinality",
-           "valueType": "xs:string",
-           "kind": "TemplateQualifier",
-           "value": "ZeroToOne",
-           "semanticId": {
-            "type": "ExternalReference",
-            "keys": [
-             {
-              "type": "GlobalReference",
-              "value": "https://admin-shell.io/SubmodelTemplates/Cardinality/1/0"
-             }
-            ]
-           }
-          }
-         ],
-         "valueType": "xs:string"
-        }
-       ]
+       "value": []
       },
       {
        "modelType": "SubmodelElementCollection",
-       "idShort": "Completion",
+       "idShort": "Duration",
+       "semanticId": {
+        "type": "ExternalReference",
+        "keys": [
+         {
+          "type": "GlobalReference",
+          "value": "https://smartproductionlab.aau.dk/execution/Duration/1/0"
+         }
+        ]
+       },
        "description": [
         {
          "language": "en",
-         "text": "Of a primitive skill: how it ends when no Postcondition ends it (After), and the longest it may run (Timeout)."
+         "text": "Of a primitive skill a time ends (no Postcondition): how long it runs, in seconds; it has succeeded when that has passed."
         }
        ],
        "qualifiers": [
@@ -7111,64 +7340,44 @@
          }
         }
        ],
-       "value": [
+       "value": []
+      },
+      {
+       "modelType": "SubmodelElementCollection",
+       "idShort": "Timeout",
+       "semanticId": {
+        "type": "ExternalReference",
+        "keys": [
+         {
+          "type": "GlobalReference",
+          "value": "https://smartproductionlab.aau.dk/skill/Timeout"
+         }
+        ]
+       },
+       "description": [
         {
-         "modelType": "Property",
-         "idShort": "After",
-         "description": [
-          {
-           "language": "en",
-           "text": "The open-loop duration: the skill has succeeded when it has passed, in seconds (a time ends it)."
-          }
-         ],
-         "qualifiers": [
-          {
-           "type": "SMT/Cardinality",
-           "valueType": "xs:string",
-           "kind": "TemplateQualifier",
-           "value": "ZeroToOne",
-           "semanticId": {
-            "type": "ExternalReference",
-            "keys": [
-             {
-              "type": "GlobalReference",
-              "value": "https://admin-shell.io/SubmodelTemplates/Cardinality/1/0"
-             }
-            ]
-           }
-          }
-         ],
-         "valueType": "xs:string"
-        },
-        {
-         "modelType": "Property",
-         "idShort": "Timeout",
-         "description": [
-          {
-           "language": "en",
-           "text": "The longest the skill may run, a duration."
-          }
-         ],
-         "qualifiers": [
-          {
-           "type": "SMT/Cardinality",
-           "valueType": "xs:string",
-           "kind": "TemplateQualifier",
-           "value": "ZeroToOne",
-           "semanticId": {
-            "type": "ExternalReference",
-            "keys": [
-             {
-              "type": "GlobalReference",
-              "value": "https://admin-shell.io/SubmodelTemplates/Cardinality/1/0"
-             }
-            ]
-           }
-          }
-         ],
-         "valueType": "xs:string"
+         "language": "en",
+         "text": "Of a primitive skill its Postcondition ends: the longest it may run, in seconds, before the program aborts it with the error Timeout."
         }
-       ]
+       ],
+       "qualifiers": [
+        {
+         "type": "SMT/Cardinality",
+         "valueType": "xs:string",
+         "kind": "TemplateQualifier",
+         "value": "ZeroToOne",
+         "semanticId": {
+          "type": "ExternalReference",
+          "keys": [
+           {
+            "type": "GlobalReference",
+            "value": "https://admin-shell.io/SubmodelTemplates/Cardinality/1/0"
+           }
+          ]
+         }
+        }
+       ],
+       "value": []
       },
       {
        "modelType": "Property",

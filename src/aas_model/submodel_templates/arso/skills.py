@@ -6,10 +6,11 @@ from __future__ import annotations
 
 from typing import ClassVar, Dict, Optional, TypeAlias
 from aas_pydantic import (
-    Operation, Property, ReferenceElement, Submodel, SubmodelElementCollection,
+    DynamicSubmodelElementCollection, Operation, Property, ReferenceElement, Submodel, SubmodelElementCollection,
 )
 from pydantic import Field as _Field
 from aas_pydantic.aas_model import AasIdString
+from aas_model.submodel_templates.execution import TermFormula as Formula
 from aas_model.submodel_templates.control_component_instance import SkillOperation as DelegatedOperation
 
 class Deployment(Property):
@@ -67,7 +68,8 @@ class Value(Property):
 class SourceElement(ReferenceElement):
     id_short: AasIdString = "SourceElement"
     semantic_id: str = "https://smartproductionlab.aau.dk/ProductionSequence/SourceElement/1/0"
-    description: str = "The variable of the command's Operation that is handed down to the input, or that a Condition looks at."
+    description: str = "What is handed down to the input: a variable of the command's Operation, or the Output (Output_0000, ...) of an earlier step of the same flow, whose result it is."
+
 
 class InputReference(ReferenceElement):
     id_short: AasIdString = "InputReference"
@@ -76,10 +78,11 @@ class InputReference(ReferenceElement):
 
 class StepBinding(SubmodelElementCollection):
     semantic_id: str = "https://smartproductionlab.aau.dk/ProductionSequence/Binding/1/0"
-    description: str = "One input of the step's skill (Name): a constant (Value) or a variable of the command's Operation (SourceElement)."
+    description: str = "One input of the step's skill (Name) and what it is handed, an operand of the execution model: a constant (Value), an element (SourceElement: a variable of the command's Operation, or the Output of an earlier step of the same flow), or a Formula over such elements."
     Name: Name_t
     Value: Optional[Value_t] = None
     SourceElement: Optional[SourceElement_t] = None
+    Formula: Optional[Formula_t] = None
     InputReference: Optional[InputReference_t] = None
 
 class Bindings(SubmodelElementCollection):
@@ -113,12 +116,13 @@ class ResultReference(ReferenceElement):
 
 class StepOutput(SubmodelElementCollection):
     semantic_id: str = "https://smartproductionlab.aau.dk/ProductionSequence/Output/1/0"
-    description: str = "One result: OutputId names the output variable of the command's Operation, ResultReference the result of the step's skill it is."
+    description: str = "One result: OutputId names the output variable of the command's Operation; it is the result of the step's skill (ResultReference) or computed as the step has ended (Formula, v0.15)."
     Name: Optional[Name_t] = None
     OutputId: OutputId_t
     DataType: Optional[DataType_t] = None
     Unit: Optional[Unit_t] = None
     ResultReference: Optional[ResultReference_t] = None
+    Formula: Optional[Formula_t] = None
 
 class Outputs(SubmodelElementCollection):
     id_short: AasIdString = "Outputs"
@@ -270,45 +274,20 @@ class Reset(SubmodelElementCollection):
     SkillOperation: Dict[str, SkillOperation_t] = {}
     Steps: Optional[Steps_t] = None
 
-class Precondition(Property):
-    id_short: AasIdString = "Precondition"
-    description: str = "What has to hold when the skill starts."
-    value_type: str = "xs:string"
-
-class Postcondition(Property):
-    id_short: AasIdString = "Postcondition"
-    description: str = "The skill has succeeded when it holds (a sensor ends it)."
-    value_type: str = "xs:string"
-
-class Invariant(Property):
-    id_short: AasIdString = "Invariant"
-    description: str = "What has to hold all the while the skill runs."
-    value_type: str = "xs:string"
-
-class Conditions_2(SubmodelElementCollection):
+class ArsoSkillConditions(DynamicSubmodelElementCollection):
     id_short: AasIdString = "Conditions"
-    semantic_id: str = ""
-    description: str = "Of a primitive skill: Precondition, Postcondition, Invariant (css:Constraint), expressions over the resource's signals and the skill's parameters, checked as it runs."
-    Precondition: Optional[Precondition_t] = None
-    Postcondition: Optional[Postcondition_t] = None
-    Invariant: Optional[Invariant_t] = None
+    semantic_id: str = "https://smartproductionlab.aau.dk/skill/Conditions"
+    description: str = "Of a primitive skill: what has to hold when it starts (Pre), all the while it runs (Invariant) and when it has succeeded (Post: a sensor ends it), as the execution model's term trees (aas-model docs/execution-model.md section 5): Subjects, whose item 0 is the resource whose skill it is (its own AAS), and Pre, Invariant and Post, each holding its terms (relations of a Fluent, the connectives And, Or, Not)."
 
-class After(Property):
-    id_short: AasIdString = "After"
-    description: str = "The open-loop duration: the skill has succeeded when it has passed, in seconds (a time ends it)."
-    value_type: str = "xs:string"
+class ArsoSkillDuration(DynamicSubmodelElementCollection):
+    id_short: AasIdString = "Duration"
+    semantic_id: str = "https://smartproductionlab.aau.dk/execution/Duration/1/0"
+    description: str = "Of a primitive skill a time ends (no Postcondition): how long it runs, in seconds; it has succeeded when that has passed."
 
-class Timeout(Property):
+class ArsoSkillTimeout(DynamicSubmodelElementCollection):
     id_short: AasIdString = "Timeout"
-    description: str = "The longest the skill may run, a duration."
-    value_type: str = "xs:string"
-
-class Completion(SubmodelElementCollection):
-    id_short: AasIdString = "Completion"
-    semantic_id: str = ""
-    description: str = "Of a primitive skill: how it ends when no Postcondition ends it (After), and the longest it may run (Timeout)."
-    After: Optional[After_t] = None
-    Timeout: Optional[Timeout_t] = None
+    semantic_id: str = "https://smartproductionlab.aau.dk/skill/Timeout"
+    description: str = "Of a primitive skill its Postcondition ends: the longest it may run, in seconds, before the program aborts it with the error Timeout."
 
 class StateMachine(Property):
     id_short: AasIdString = "StateMachine"
@@ -326,8 +305,9 @@ class Skill(SubmodelElementCollection):
     Reset: Optional[Reset_t] = None
     InterfaceReference: Optional[InterfaceReference_t] = None
     SkillOperation: Dict[str, SkillOperation_t] = {}
-    Conditions: Optional[Conditions_2] = None
-    Completion: Optional[Completion_t] = None
+    Conditions: Optional[ArsoSkillConditions] = None
+    Duration: Optional[Duration_t] = None
+    Timeout: Optional[Timeout_t] = None
     StateMachine: Optional[StateMachine_t] = None
 
 class RuleSet(Property):
@@ -361,6 +341,8 @@ Name_t: TypeAlias = Name
 Value_t: TypeAlias = Value
 # alias so field ``SourceElement_t`` can name a class of the same id_short
 SourceElement_t: TypeAlias = SourceElement
+# alias so field ``Formula_t`` can name a class of the same id_short
+Formula_t: TypeAlias = Formula
 # alias so field ``InputReference_t`` can name a class of the same id_short
 InputReference_t: TypeAlias = InputReference
 # alias so field ``StepBinding_t`` can name a class of the same id_short
@@ -419,16 +401,6 @@ SkillStep_t: TypeAlias = SkillStep
 InterfaceReference_t: TypeAlias = InterfaceReference
 # alias so field ``SkillOperation_t`` can name a class of the same id_short
 SkillOperation_t: TypeAlias = SkillOperation
-# alias so field ``Precondition_t`` can name a class of the same id_short
-Precondition_t: TypeAlias = Precondition
-# alias so field ``Postcondition_t`` can name a class of the same id_short
-Postcondition_t: TypeAlias = Postcondition
-# alias so field ``Invariant_t`` can name a class of the same id_short
-Invariant_t: TypeAlias = Invariant
-# alias so field ``After_t`` can name a class of the same id_short
-After_t: TypeAlias = After
-# alias so field ``Timeout_t`` can name a class of the same id_short
-Timeout_t: TypeAlias = Timeout
 # alias so field ``Deployment_t`` can name a class of the same id_short
 Deployment_t: TypeAlias = Deployment
 # alias so field ``SemanticId_t`` can name a class of the same id_short
@@ -441,8 +413,10 @@ Stop_t: TypeAlias = Stop
 Abort_t: TypeAlias = Abort
 # alias so field ``Reset_t`` can name a class of the same id_short
 Reset_t: TypeAlias = Reset
-# alias so field ``Completion_t`` can name a class of the same id_short
-Completion_t: TypeAlias = Completion
+# alias so field ``Duration_t`` can name a class of the same id_short
+Duration_t: TypeAlias = ArsoSkillDuration
+# alias so field ``Timeout_t`` can name a class of the same id_short
+Timeout_t: TypeAlias = ArsoSkillTimeout
 # alias so field ``StateMachine_t`` can name a class of the same id_short
 StateMachine_t: TypeAlias = StateMachine
 # alias so field ``SkillError_t`` can name a class of the same id_short
@@ -493,13 +467,9 @@ Start.model_rebuild()
 Stop.model_rebuild()
 Abort.model_rebuild()
 Reset.model_rebuild()
-Precondition.model_rebuild()
-Postcondition.model_rebuild()
-Invariant.model_rebuild()
-Conditions_2.model_rebuild()
-After.model_rebuild()
-Timeout.model_rebuild()
-Completion.model_rebuild()
+ArsoSkillConditions.model_rebuild()
+ArsoSkillDuration.model_rebuild()
+ArsoSkillTimeout.model_rebuild()
 StateMachine.model_rebuild()
 Skill.model_rebuild()
 RuleSet.model_rebuild()

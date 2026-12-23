@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import json
-from typing import Dict, List
+from typing import Dict, List, Optional
 
 import pytest
 from basyx.aas import model
@@ -11,7 +11,7 @@ from basyx.aas.adapter.json import json_serialization
 from pydantic import Field
 
 from aas_pydantic import (
-    AAS, ExternalReference, Key, Operation, Property, Qualifier, Range, ReferenceElement,
+    AAS, AnnotatedRelationshipElement, ExternalReference, Key, ModelReference, Operation, Property, Qualifier, Range, ReferenceElement,
     Submodel, SubmodelElementCollection, SubmodelElementList, convert_model_to_aas,
 )
 from aas_pydantic.convert_pydantic_model import convert_model_to_submodel
@@ -173,3 +173,43 @@ def test_a_named_list_item_is_shown_by_its_name():
     [item] = json.loads(json_serialization.object_store_to_json(store))["submodels"][0]["submodelElements"][0]["value"]
     assert "idShort" not in item
     assert item["displayName"] == [{"language": "en", "text": "First"}]
+
+
+class _Guarded(AnnotatedRelationshipElement):
+    id_short: str = "Guarded"
+    Outcome: Optional[Property] = None
+    Leaf: Optional[ReferenceElement] = None
+
+
+class _GraphSM(Submodel):
+    id_short: str = "Graph"
+    Edge: Dict[str, _Guarded] = {}
+
+
+def _ref(name: str):
+    return ModelReference(key=(Key(type_="Submodel", value="urn:graph"), Key(type_="Entity", value=name)))
+
+
+def test_an_annotated_relationship_keeps_its_annotations():
+    edge = _Guarded(first=_ref("b"), second=_ref("c"), Outcome=Property(value="InTolerance"), Leaf=ReferenceElement(value=_ref("b")))
+    sm = convert_model_to_submodel(_GraphSM(id="urn:graph", Edge={"b_c": edge}))
+    element = _element(sm, "b_c")
+    assert isinstance(element, model.AnnotatedRelationshipElement)
+    assert element.first.key[-1].value == "b"
+    assert {a.id_short: getattr(a, "value", None) for a in element.annotation}["Outcome"] == "InTolerance"
+    assert {a.id_short for a in element.annotation} == {"Outcome", "Leaf"}
+
+
+def test_an_annotated_relationship_survives_its_dump():
+    edge = _Guarded(first=_ref("b"), second=_ref("c"), Outcome=Property(value="InTolerance"))
+    again = _GraphSM.model_validate(_GraphSM(id="urn:graph", Edge={"b_c": edge}).model_dump())
+    assert again.Edge["b_c"].Outcome.value == "InTolerance"
+    assert again.Edge["b_c"].second.key[-1].value == "c"
+
+
+def test_an_annotated_relationship_template_declares_its_annotations():
+    from aas_pydantic import convert_model_to_submodel_template
+    template = convert_model_to_submodel_template(_GraphSM, "urn:graph-template")
+    element = next(iter(template.submodel_element))
+    assert isinstance(element, model.AnnotatedRelationshipElement)
+    assert {a.id_short for a in element.annotation} == {"Outcome", "Leaf"}

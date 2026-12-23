@@ -3,17 +3,17 @@
 from aas_pydantic import Property
 from aas_model.constants import BASE_URL, BROKER, SITE
 from aas_model.resource_template.modules import lab_nameplate
-from aas_pydantic.submodel_templates.hierarchical_structures import EntryNode, Node
 from aas_model.resource_template.operational import (
     OperationalMqttSkills, OperationalMqttInterfaces, OperationalMqttMappings, OperationalVariables,
 )
-from aas_model.resource_template.resources import UnloadingStation
+from aas_model.resource_template.resources import UnloadingModule, in_corner, locate, reach
 from aas_model.constants import SCHEMA_BASE
 from aas_model.json_schema_aid import datapoint_from_schema, load_schema
 from aas_model.submodel_templates import AimcMappingConfiguration, DmpResponseSink, DmpResponseSource
 from aas_model.resource_template.references import (
-    MQTT_INTERFACE, action_member_ref, affordance_ref, capability_ref, operation_variable_ref, skill_ref,
+    MQTT_INTERFACE, action_member_ref, affordance_ref, capability_ref, operation_variable_ref, skill_ref, subject_ref,
 )
+from aas_model.resource_template.calls import packml_call
 from aas_model.submodel_templates.control_component_instance import (
     SkillOperation, OptionalVariable,
 )
@@ -21,23 +21,21 @@ from aas_model.submodel_templates.skills import PRIMITIVE, command_skill
 from aas_pydantic.submodel_templates.asset_interfaces_mapping_configuration import SourcesItem, SinksItem
 from aas_model.submodel_templates.capability_description import OFFERED_CAPABILITIES, ModuleCapabilityRelations, RealizedBySkill
 from aas_model.submodel_templates.aid import DmpActionInput, DmpActionOutput, MqttAction, MqttActionForm
-from aas_model.submodel_templates.hierarchical_structures import ResourceHierarchicalStructures
+from aas_model.resource_instances.stations.robots import KUKA4
+from aas_model.submodel_templates.hierarchical_structures import part_with_parts
 
 
-def unloading_station() -> UnloadingStation:
-    identity = "UnloadingStationAAS"
-    parent = "aauFillingLineAAS"
+def unloading_station() -> UnloadingModule:
+    identity = "UnloadingModule"
+    parent = "AAUFillingLine"
     resource_id = f"{BASE_URL}/aas/{identity}"
-    resource = UnloadingStation(
+    resource = UnloadingModule(
         id_short=identity,
         id=resource_id,
         nameplate=lab_nameplate("Unloading station of the AP2030 filling line"),
-        hierarchical_structures=ResourceHierarchicalStructures(
-            ArcheType="OneUp",
-            EntryNode=EntryNode(
-                global_asset_id=resource_id, Node={parent: Node(global_asset_id=f"{BASE_URL}/aas/{parent}")}
-            ),
-        ),
+        # A part of the line, built around its robot (KUKA4, a component of it: stations/robots.py).
+        hierarchical_structures=part_with_parts(
+            resource_id, {parent: f"{BASE_URL}/aas/{parent}"}, {"KUKA4": KUKA4}),
         asset_interfaces_description=OperationalMqttInterfaces(id_short="AssetInterfacesDescription"),
         skills=OperationalMqttSkills(id_short="Skills"),
         asset_interfaces_mapping_configuration=OperationalMqttMappings(
@@ -48,12 +46,14 @@ def unloading_station() -> UnloadingStation:
     mqtt = resource.asset_interfaces_description.InterfaceTemplateForMQTT["interface_mqtt"]
     mqtt.title.value = "Unloading station"
     mqtt.EndpointMetadata.base.value = f"{BROKER}/{SITE}/Unloading/"
-    resource.parameters.parameter["Location"].y.parameter.value = 240.0
+    # In the table's corner, where its robot (KUKA4) reaches the corner flyway beside it (centre 600, 120), on which the
+    # shuttle stands for it. The robot's own base is KUKA4's (stations/robots.py).
+    in_corner(resource, "right")
     mqtt_actions = resource.asset_interfaces_description.InterfaceTemplateForMQTT[
         "interface_mqtt"
     ].InteractionMetadata.actions.property_name
     mappings = resource.asset_interfaces_mapping_configuration.MappingConfigurations.value
-    for name in ("Unloading", "Scrap"):
+    for name in ("Unloading", "Rejecting"):
         input_url = f"{SCHEMA_BASE}/command.schema.json"
         output_url = f"{SCHEMA_BASE}/commandResponse.schema.json"
         mqtt_actions[name] = MqttAction(
@@ -90,11 +90,12 @@ def unloading_station() -> UnloadingStation:
                            for member in ("Uuid", "State", "Outcome")],
         ))
         container = resource.capability_description.CapabilitySet[OFFERED_CAPABILITIES].CapabilityContainer[name]
-        container.CapabilityRelations = ModuleCapabilityRelations(
-            CapabilityRealizedBy={
-                f"RealizedBy_{name}": RealizedBySkill(
-                    first=capability_ref(OFFERED_CAPABILITIES, name), second=skill_ref(name)
-                )
-            }
-        )
-    return resource
+        if container.CapabilityRelations is None:
+            container.CapabilityRelations = ModuleCapabilityRelations()
+        container.CapabilityRelations.CapabilityRealizedBy[f"RealizedBy_{name}"] = RealizedBySkill(
+            id_short=f"RealizedBy_{name}", first=capability_ref(OFFERED_CAPABILITIES, name), second=skill_ref(name))
+        if name in ("Unloading", "Rejecting"):
+            # The command carries the Session: the task the station serves, whose unit it takes out of the line (D50).
+            container.CapabilityRelations.SkillInvocation = packml_call(name, {"Uuid": subject_ref(OFFERED_CAPABILITIES, name, "Task")},
+                                                             uuid=())
+    return reach(locate(resource), 600.0, 120.0)

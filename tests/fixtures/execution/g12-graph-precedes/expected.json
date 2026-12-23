@@ -1,0 +1,9 @@
+{
+  "findings": [
+    {
+      "code": "graph.precedes",
+      "severity": "error",
+      "path": "ProcessStructures/Main/Precedes/A_C"
+    }
+  ]
+}

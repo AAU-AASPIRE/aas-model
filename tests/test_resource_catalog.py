@@ -9,18 +9,20 @@ from pydantic import BaseModel
 from pydantic import ValidationError
 
 from aas_model import Resource, build_from_model, inject_ids
-from aas_model.constants import BASE_URL, SCHEMA_BASE
+from aas_model.constants import BASE_URL
 from aas_model.invocation_authoring import operation_path
 from aas_model.resource_instances import RESOURCE_FACTORIES
+from aas_model.resource_instances.modules import filling_module  # noqa: E402
+
+FACTORIES = {**RESOURCE_FACTORIES, "fillingModule": filling_module}
 from aas_pydantic.submodel_templates.hierarchical_structures import (
     ArcheType, EntryNode, HierarchicalStructures,
 )
 from aas_model.resource_template import (
-    CompositeResource, HandlingStation, MqttOperationalStation, OpcuaOperationalStation, OperationalResource,
-    PhysicalResource, ProcessingStation, Shuttle, SoftwareResource, Station, TransportResource,
+    CompositeResource, Shuttle, SoftwareResource, Station, mqtt_contract, opcua_contract,
 )
 from aas_model.submodel_templates.aid import DmpAssetInterfacesDescription
-from aas_model.resource_template.resources import MqttSoftwareResource, PlanarShuttle
+from aas_model.resource_template.resources import PlanarShuttle
 from aas_pydantic import ExternalReference, Key, ModelReference
 from aas_pydantic.submodel_templates.capability_description import CapabilityRealizedBy
 from aas_pydantic.convert_pydantic_model import _make_basyx_reference
@@ -28,10 +30,11 @@ from test_resource import _document
 
 
 CATALOG_NAMES = {
-    "aauFillingLine", "cappingStation", "dispensingStation", "loadingStation",
-    "inspectionStation", "unloadingStation", "orchestrator", "planarShuttle1",
-    "planarShuttle2", "planarShuttle3", "planarTable", "productionPlanner",
-    "stopperingStation",
+    "AAUFillingLine", "cappingStation", "loadingStation",
+    "inspectionStation", "unloadingStation", "orchestrator", "PlanarShuttle1",
+    "PlanarShuttle2", "PlanarShuttle3", "PlanarShuttle4", "PlanarShuttle5", "PlanarShuttle6", "PlanarTable",
+    "productionPlanner",
+    "stopperingStation", "inputNest", "goodNest", "rejectNest", "Operator1",
 }
 
 
@@ -53,7 +56,7 @@ def test_catalog_covers_every_legacy_resource():
 
 @pytest.mark.parametrize("name", sorted(CATALOG_NAMES))
 def test_instances_round_trip_through_specific_and_registration_types(name):
-    resource = RESOURCE_FACTORIES[name]()
+    resource = FACTORIES[name]()
     encoded = resource.model_dump_json()
     restored = type(resource).model_validate_json(encoded)
     base_restored = Resource.model_validate_json(encoded)
@@ -68,8 +71,8 @@ def test_instances_round_trip_through_specific_and_registration_types(name):
 
 @pytest.mark.parametrize("name", sorted(CATALOG_NAMES))
 def test_each_factory_returns_independent_defaults(name):
-    first = RESOURCE_FACTORIES[name]()
-    second = RESOURCE_FACTORIES[name]()
+    first = FACTORIES[name]()
+    second = FACTORIES[name]()
     before = second.model_dump_json()
     first.parameters.parameter.clear()
     for group in _groups(first):
@@ -79,7 +82,7 @@ def test_each_factory_returns_independent_defaults(name):
     first.asset_interfaces_description.InterfaceTemplateForOPCUA.clear()
     first.asset_interfaces_mapping_configuration.MappingConfigurations.value.clear()
     assert second.model_dump_json() == before
-    assert RESOURCE_FACTORIES[name]().model_dump_json() == before
+    assert FACTORIES[name]().model_dump_json() == before
 
 
 def _interfaces(resource):
@@ -87,17 +90,16 @@ def _interfaces(resource):
     return {**aid.InterfaceTemplateForMQTT, **aid.InterfaceTemplateForOPCUA}
 
 
-@pytest.mark.parametrize("resource_type", [
-    Resource, Station, MqttOperationalStation, OpcuaOperationalStation, ProcessingStation,
-    HandlingStation, TransportResource, Shuttle, PlanarShuttle, SoftwareResource,
-    MqttSoftwareResource, CompositeResource,
+@pytest.mark.parametrize("resource_type, contract", [
+    (Resource, None), (Station, None), (Station, mqtt_contract), (Station, opcua_contract), (Shuttle, None),
+    (PlanarShuttle, None), (PlanarShuttle, mqtt_contract), (SoftwareResource, None), (CompositeResource, None),
 ])
-def test_resource_types_have_coherent_defaults_and_preserve_empty_imports(resource_type):
+def test_resource_types_have_coherent_defaults_and_preserve_empty_imports(resource_type, contract):
     kwargs = {"hierarchical_structures": HierarchicalStructures(
         id_short="HierarchicalStructures", ArcheType=ArcheType(value="OneDown"),
         EntryNode=EntryNode(id_short="EntryNode", global_asset_id="Example"),
     )} if resource_type is CompositeResource else {}
-    resource = resource_type(id_short="Example", **kwargs)
+    resource = resource_type(id_short="Example", **kwargs, **(contract() if contract else {}))
     assert isinstance(resource, Resource)
     resolved = resource.model_copy(deep=True)
     inject_ids(resolved)
@@ -135,7 +137,7 @@ def _references(value):
 
 @pytest.mark.parametrize("name", sorted(CATALOG_NAMES))
 def test_all_local_runtime_references_resolve(name):
-    resource = RESOURCE_FACTORIES[name]()
+    resource = FACTORIES[name]()
     store = build_from_model(resource)
     resolved = resource.model_copy(deep=True)
     inject_ids(resolved)
@@ -150,24 +152,26 @@ def test_all_local_runtime_references_resolve(name):
 
 
 def test_filling_line_and_table_topology_matches_catalog_identities():
-    line = RESOURCE_FACTORIES["aauFillingLine"]()
-    table = RESOURCE_FACTORIES["planarTable"]()
+    line = FACTORIES["AAUFillingLine"]()
+    table = FACTORIES["PlanarTable"]()
     station_names = (
-        "stopperingStation", "cappingStation", "dispensingStation", "loadingStation",
+        "stopperingStation", "cappingStation", "loadingStation",
         "unloadingStation", "inspectionStation",
     )
-    stations = [RESOURCE_FACTORIES[name]() for name in station_names]
+    stations = [FACTORIES[name]() for name in station_names]
     assert set(line.hierarchical_structures.EntryNode.Node) == {
         station.id_short for station in stations
-    } | {table.id_short}
+    } | {table.id_short, "FillingModule"}                      # and the filling module (examples/aas)
+    robots = {"LoadingModule": "KUKA1", "UnloadingModule": "KUKA4"}   # the robot modules' robots
     for station in stations:
-        assert station.hierarchical_structures.ArcheType.value == "OneUp"
-        assert set(station.hierarchical_structures.EntryNode.Node) == {line.id_short}
+        robot = robots.get(station.id_short)
+        assert station.hierarchical_structures.ArcheType.value == ("Full" if robot else "OneUp")
+        assert set(station.hierarchical_structures.EntryNode.Node) == {line.id_short, *([robot] if robot else [])}
     for number in (1, 2, 3):
-        shuttle = RESOURCE_FACTORIES[f"planarShuttle{number}"]()
+        shuttle = FACTORIES[f"PlanarShuttle{number}"]()
         assert shuttle.id_short in table.hierarchical_structures.EntryNode.Node
         assert set(shuttle.hierarchical_structures.EntryNode.Node) == {table.id_short}
-        assert isinstance(shuttle, TransportResource)
+        assert isinstance(shuttle, Shuttle)
 
 
 def test_system_type_requires_its_hierarchical_structure():
@@ -176,19 +180,20 @@ def test_system_type_requires_its_hierarchical_structure():
 
 
 def test_motion_schema_operation_and_mapping_describe_the_same_payload():
-    shuttle = RESOURCE_FACTORIES["planarShuttle1"]()
+    shuttle = FACTORIES["PlanarShuttle1"]()
     skill = shuttle.skills.Skill["MoveToPosition"]
     assert [(v.id_short, v.value_type) for v in skill.Start.SkillOperation["Start"].input_variable[:3]] == [
         ("X", "xs:double"), ("Y", "xs:double"), ("Theta", "xs:double"),
     ]
-    # Only the pose: which place, and on whose behalf, is the capability's Translation's to turn into it.
+    # Only the pose: which place, and on whose behalf, is the capability's SkillInvocation's to turn into it.
     assert not skill.Start.SkillOperation["Start"].input_variable[3:]
-    action = shuttle.asset_interfaces_description.InterfaceTemplateForMQTT[
-        "interface_mqtt"
+    # The planar controller's Skills/MoveToPosition/Start(Session, X, Y, Rz) of the shuttle's module, over OPC UA.
+    action = shuttle.asset_interfaces_description.InterfaceTemplateForOPCUA[
+        "interface_opcua"
     ].InteractionMetadata.actions.property_name["MoveToPosition"]
-    assert f"{SCHEMA_BASE}/moveToPosition.schema.json" in action.input.supplemental_semantic_ids
-    assert action.forms.href.value == "CMD/XYMotion"
-    assert action.forms.mqv_responseTopic.value == "DATA/XYMotion"
+    assert action.forms.href.value == "/0:Objects/2:PlanarShuttle1/2:Skills/2:MoveToPosition/2:Start"
+    assert action.uav_componentOf.value == "/0:Objects/2:PlanarShuttle1/2:Skills/2:MoveToPosition"
+    assert action.synchronous.value == "true"
     assert [v.id_short for v in skill.Start.SkillOperation["Start"].in_output_variable] == ["Uuid", "ProductID"]
     mapping = next(
         m for m in shuttle.asset_interfaces_mapping_configuration.MappingConfigurations.value
@@ -197,8 +202,8 @@ def test_motion_schema_operation_and_mapping_describe_the_same_payload():
     assert [source.SourceId.value for source in mapping.Sources.value] == [
         "Uuid", "ProductID", "X", "Y", "Theta",
     ]
-    assert b"Position = {sources.X, sources.Y, sources.Theta}" in mapping.Transformation.value
-    assert b"Uuid = sources.Uuid" in mapping.Transformation.value
+    assert b"X = sources.X, Y = sources.Y, Rz = sources.Theta" in mapping.Transformation.value
+    assert b"Session = sources.Uuid" in mapping.Transformation.value
     assert [sink.SinkId.value for sink in mapping.ResponseSinks.value] == [
         "Uuid", "State", "Outcome", "ProductID",
     ]
@@ -211,17 +216,15 @@ def test_motion_schema_operation_and_mapping_describe_the_same_payload():
 
 
 def test_extra_station_telemetry_has_variables_and_live_mappings():
-    dispensing = RESOURCE_FACTORIES["dispensingStation"]()
-    camera = RESOURCE_FACTORIES["inspectionStation"]()
-    for resource, kinds in ((dispensing, {"Weight": "TimeSeriesCollection"}),
-                            (camera, {"Image": "VariableProp", "QualityResult": "TimeSeriesCollection"})):
+    camera = FACTORIES["inspectionStation"]()
+    for resource, kinds in ((camera, {"Image": "VariableProp", "QualityResult": "TimeSeriesCollection", "Coordinates": "Coordinates"}),):
         assert {k: type(v).__name__ for k, v in resource.variables.Measurements.value.items()} == kinds
         mappings = resource.asset_interfaces_mapping_configuration.MappingConfigurations.value
-        assert set(kinds) <= {m.id_short for m in mappings}
+        assert set(kinds) - {"Coordinates"} <= {m.id_short for m in mappings}       # coordinates are static
 
 
 def test_software_commands_include_their_native_payload_inputs():
-    planner = RESOURCE_FACTORIES["productionPlanner"]()
+    planner = FACTORIES["productionPlanner"]()
     assert {v.id_short for v in planner.skills.Skill["Plan"].Start.SkillOperation["Start"].input_variable} == {
         "Assets", "Order",
     }
@@ -229,7 +232,7 @@ def test_software_commands_include_their_native_payload_inputs():
     assert "StationState" in planner.asset_interfaces_description.InterfaceTemplateForMQTT[
         "interface_mqtt"
     ].InteractionMetadata.properties.property_name
-    orchestrator = RESOURCE_FACTORIES["orchestrator"]()
+    orchestrator = FACTORIES["orchestrator"]()
     props = orchestrator.asset_interfaces_description.InterfaceTemplateForMQTT[
         "interface_mqtt"
     ].InteractionMetadata.properties.property_name
@@ -249,12 +252,12 @@ def test_static_location_does_not_advertise_a_nonexistent_live_interface():
     assert all(getattr(location, axis).interface_reference is None for axis in ("x", "y", "yaw"))
 
 
-@pytest.mark.parametrize("template,interface,state", [
-    (MqttOperationalStation, "interface_mqtt", {"StationState"}),
-    (OpcuaOperationalStation, "interface_opcua", {"State", "ProcessQueue"}),
+@pytest.mark.parametrize("contract,interface,state", [
+    (mqtt_contract, "interface_mqtt", {"StationState"}),
+    (opcua_contract, "interface_opcua", {"State", "ProcessQueue"}),
 ])
-def test_generic_templates_do_not_claim_instance_specific_operations_or_telemetry(template, interface, state):
-    resource = template(id_short="Generic")
+def test_generic_contracts_do_not_claim_instance_specific_operations_or_telemetry(contract, interface, state):
+    resource = Station(id_short="Generic", **contract())
     assert set(_interfaces(resource)) == {interface}
     interaction = _interfaces(resource)[interface].InteractionMetadata
     assert set(interaction.actions.property_name) == {"Halt", "Occupy", "Release"}
@@ -277,33 +280,31 @@ def test_non_station_resources_do_not_inherit_physical_location_or_station_skill
     assert ("Location" in resource.parameters.parameter) is (template is Station)
 
 
-def test_physical_and_operational_inheritance_is_declared_at_the_right_level():
-    physical = PhysicalResource(id_short="Pump")
-    operational = OperationalResource(id_short="Shuttle")
-    assert "Location" in physical.parameters.parameter
-    assert physical.skills.Skill == {}
-    assert operational.skills.Skill == {}
-    lab = MqttOperationalStation(id_short="Lab")
-    assert set(lab.skills.Skill) == {
-        "Halt", "Occupy", "Release",
-    }
+def test_module_control_and_location_are_declared_where_they_hold():
+    """A station and a shuttle are under module control and say where they are; the protocol (the skills, the
+    interface, the state's series) is the instance's."""
+    station, shuttle = Station(id_short="Station"), Shuttle(id_short="Shuttle")
+    assert "Location" in station.parameters.parameter and "Location" in shuttle.parameters.parameter
+    assert station.skills.Skill == {} and shuttle.skills.Skill == {}
+    assert set(station.variables.Knowledge.variable) == {"OccupiedBy", "PackMLState", "UnitMode"}
+    assert set(shuttle.variables.Knowledge.variable) == {"OccupiedBy", "PackMLState", "UnitMode", "Occupancy", "Location", "X", "Y"}
+    assert set(shuttle.capability_description.CapabilitySet) == {"ModuleControl"}
+    lab = Station(id_short="Lab", **mqtt_contract())
+    assert set(lab.skills.Skill) == {"Halt", "Occupy", "Release"}
     assert set(lab.variables.State.value) == {"Station"}
-    assert isinstance(RESOURCE_FACTORIES["planarShuttle1"](), PhysicalResource)
+    assert isinstance(FACTORIES["PlanarShuttle1"](), Shuttle)
+    assert "Location" not in SoftwareResource(id_short="Planner").parameters.parameter
 
 
-def test_dispensing_type_declares_capability_but_not_vendor_skill_or_weight():
-    from aas_model.resource_template.resources import DispensingStation
+def test_filling_type_declares_capability_but_not_skill_or_measurements():
+    from aas_model.resource_template.resources import FillingModule
 
-    station = DispensingStation(id_short="GenericDispensing")
-    assert set(station.capability_description.CapabilitySet["OfferedCapabilities"].CapabilityContainer) == {"Dispensing"}
+    station = FillingModule(id_short="GenericFilling")
+    assert set(station.capability_description.CapabilitySet["OfferedCapabilities"].CapabilityContainer) == {"Filling"}
     assert station.variables.Measurements is None
-    assert "Dispensing" not in station.skills.Skill
+    assert "Filling" not in station.skills.Skill
     assert _interfaces(station) == {}
-    concrete = RESOURCE_FACTORIES["dispensingStation"]()
-    assert "Dispensing" in concrete.skills.Skill
-    action = _interfaces(concrete)["interface_opcua"].InteractionMetadata.actions.property_name["Dispensing"]
-    assert set(action.input.properties.property_name) == {"Uuid", "Volume"}
-    assert f"{SCHEMA_BASE}/commandResponse.schema.json" in action.output.supplemental_semantic_ids
+    assert "Filling" in FACTORIES["fillingModule"]().skills.Skill       # the lab's filling module has it, as a skill of its own
 
 
 def test_no_protocol_is_a_default_interface():
@@ -314,10 +315,10 @@ def test_no_protocol_is_a_default_interface():
 
 @pytest.mark.parametrize("name,interface", [
     ("stopperingStation", "interface_mqtt"),
-    ("dispensingStation", "interface_opcua"),
+    ("PlanarShuttle1", "interface_opcua"),
 ])
 def test_station_bindings_use_one_protocol_only(name, interface):
-    resource = RESOURCE_FACTORIES[name]()
+    resource = FACTORIES[name]()
     assert set(_interfaces(resource)) == {interface}
     aid_keys = [
         reference.key for reference in _references(resource)
@@ -326,40 +327,26 @@ def test_station_bindings_use_one_protocol_only(name, interface):
     assert aid_keys and {keys[1].value for keys in aid_keys} == {interface}
 
 
-def test_dispensing_observes_the_weight_at_a_fast_sampling_interval():
-    resource = RESOURCE_FACTORIES["dispensingStation"]()
-    weight = next(
-        m for m in resource.asset_interfaces_mapping_configuration.MappingConfigurations.value
-        if m.id_short == "Weight"
-    )
-    assert weight.Sources.value[0].PollingInterval.value == "0.1"
-    prop = _interfaces(resource)["interface_opcua"].InteractionMetadata.properties.property_name["Weight"]
-    assert prop.forms.href.value == "/?id=ns=2;s=Station.Weight"
-    assert prop.observable.value == "true"
-
-
 def test_direct_typed_defaults_are_independent_across_resources():
-    from aas_model.resource_template.resources import MqttOperationalStation, StopperingStation
+    from aas_model.resource_template.resources import StopperingModule
 
-    assert MqttOperationalStation.model_fields["variables"].default_factory is None
-    assert MqttOperationalStation.model_fields["skills"].default_factory is None
-    assert StopperingStation.model_fields["capability_description"].default_factory is None
+    assert StopperingModule.model_fields["capability_description"].default_factory is None
 
-    first = MqttOperationalStation(id_short="First")
-    second = MqttOperationalStation(id_short="Second")
+    first = Station(id_short="First", **mqtt_contract())
+    second = Station(id_short="Second", **mqtt_contract())
     first.variables.State.value.clear()
     first.skills.Skill.clear()
     assert set(second.variables.State.value) == {"Station"}
     assert "Halt" in second.skills.Skill
 
-    first_capability = StopperingStation(id_short="First")
-    second_capability = StopperingStation(id_short="Second")
+    first_capability = StopperingModule(id_short="First")
+    second_capability = StopperingModule(id_short="Second")
     first_capability.capability_description.CapabilitySet["OfferedCapabilities"].CapabilityContainer.clear()
     assert "Stoppering" in second_capability.capability_description.CapabilitySet["OfferedCapabilities"].CapabilityContainer
 
 
 def test_graph_validation_rejects_invalid_direct_dict_insertions_before_aas_export():
-    resource = RESOURCE_FACTORIES["dispensingStation"]()
+    resource = FACTORIES["fillingModule"]()
     resource.skills.Skill["Invalid"] = 42
     with pytest.warns(UserWarning, match="Pydantic serializer warnings"):
         with pytest.raises(ValidationError):
@@ -367,22 +354,22 @@ def test_graph_validation_rejects_invalid_direct_dict_insertions_before_aas_expo
 
 
 def test_shuttle_instances_use_the_shared_shuttle_type():
-    for name in ("planarShuttle1", "planarShuttle2", "planarShuttle3"):
-        assert type(RESOURCE_FACTORIES[name]()) is PlanarShuttle
+    for name in (f"PlanarShuttle{number}" for number in range(1, 7)):
+        assert type(FACTORIES[name]()) is PlanarShuttle
 
 
 def test_orchestrator_http_interface_is_not_inherited_by_other_software():
-    orchestrator = RESOURCE_FACTORIES["orchestrator"]()
+    orchestrator = FACTORIES["orchestrator"]()
     http = orchestrator.asset_interfaces_description.InterfaceTemplateForHTTP["interface_http"]
     assert set(http.InteractionMetadata.actions.property_name) == {"Start", "Stop", "Reset"}
     assert "Health" in http.InteractionMetadata.properties.property_name
     assert SoftwareResource(id_short="Generic").asset_interfaces_description.InterfaceTemplateForHTTP == {}
-    assert RESOURCE_FACTORIES["productionPlanner"]().asset_interfaces_description.InterfaceTemplateForHTTP == {}
+    assert FACTORIES["productionPlanner"]().asset_interfaces_description.InterfaceTemplateForHTTP == {}
 
 
 @pytest.mark.parametrize("name", sorted(CATALOG_NAMES))
 def test_factory_authored_skills_resolve_their_invocations_and_empty_imports_stay_empty(name):
-    resource = RESOURCE_FACTORIES[name]()
+    resource = FACTORIES[name]()
     resolved = resource.model_copy(deep=True)
     inject_ids(resolved)
     for skill_name, skill in resolved.skills.Skill.items():
@@ -401,27 +388,27 @@ def test_factory_authored_skills_resolve_their_invocations_and_empty_imports_sta
 
 
 @pytest.mark.parametrize("names, template, group", [
-    (("stopperingStation", "cappingStation", "dispensingStation"), ProcessingStation, "OfferedCapabilities"),
-    (("loadingStation", "unloadingStation"), HandlingStation, "OfferedCapabilities"),
+    (("stopperingStation", "cappingStation"), Station, "OfferedCapabilities"),
+    (("loadingStation", "unloadingStation"), Station, "OfferedCapabilities"),
 ])
 def test_related_stations_share_their_type_and_capability_group(names, template, group):
     for name in names:
-        resource = RESOURCE_FACTORIES[name]()
+        resource = FACTORIES[name]()
         assert isinstance(resource, template)
         assert set(resource.capability_description.CapabilitySet) == {group, "ModuleControl"}
 
 
 def test_capability_realization_is_explicit_and_not_a_skill_naming_rule():
-    resource = RESOURCE_FACTORIES["dispensingStation"]()
+    resource = FACTORIES["stopperingStation"]()
     relations = resource.capability_description.CapabilitySet[
         "OfferedCapabilities"
-    ].CapabilityContainer["Dispensing"].CapabilityRelations.CapabilityRealizedBy
-    assert relations["RealizedBy_Dispensing"].first.key[-1].value == "Capability"
+    ].CapabilityContainer["Stoppering"].CapabilityRelations.CapabilityRealizedBy
+    assert relations["RealizedBy_Stoppering"].first.key[-1].value == "Capability"
     # The realizing skill is an element of this AAS: a ModelReference into its Skills.
-    assert relations["RealizedBy_Dispensing"].second == skill_ref("Dispensing")
+    assert relations["RealizedBy_Stoppering"].second == skill_ref("Stoppering")
     relations["RealizedBy_AlternativeImplementation"] = CapabilityRealizedBy(
         id_short="RealizedBy_AlternativeImplementation",
-        first=relations["RealizedBy_Dispensing"].first.model_copy(deep=True),
+        first=relations["RealizedBy_Stoppering"].first.model_copy(deep=True),
         second=ExternalReference(key=(Key(
             type_="GlobalReference",
             value="{aas_id}/submodels/Skills/AlternativeImplementation",
@@ -433,17 +420,16 @@ def test_capability_realization_is_explicit_and_not_a_skill_naming_rule():
 @pytest.mark.parametrize("name, group, capability, skill", [
     ("stopperingStation", "OfferedCapabilities", "Stoppering", "Stoppering"),
     ("cappingStation", "OfferedCapabilities", "Capping", "Capping"),
-    ("dispensingStation", "OfferedCapabilities", "Dispensing", "Dispensing"),
     ("loadingStation", "OfferedCapabilities", "Loading", "Loading"),
     ("unloadingStation", "OfferedCapabilities", "Unloading", "Unloading"),
-    ("unloadingStation", "OfferedCapabilities", "Scrap", "Scrap"),
-    ("inspectionStation", "OfferedCapabilities", "Capture", "Capture"),
-    ("planarShuttle1", "AuxiliaryCapabilities", "MoveToPosition", "MoveToPosition"),
+    ("unloadingStation", "OfferedCapabilities", "Rejecting", "Rejecting"),
+    ("inspectionStation", "OfferedCapabilities", "Inspection", "Inspection"),
+    ("PlanarShuttle1", "AuxiliaryCapabilities", "MoveToPosition", "MoveToPosition"),
     ("orchestrator", "AuxiliaryCapabilities", "Orchestrate", "Start"),
     ("productionPlanner", "AuxiliaryCapabilities", "Plan", "Plan"),
 ])
 def test_capabilities_explicitly_link_to_the_selected_implementation(name, group, capability, skill):
-    resource = RESOURCE_FACTORIES[name]()
+    resource = FACTORIES[name]()
     container = resource.capability_description.CapabilitySet[group].CapabilityContainer[capability]
     assert skill in resource.skills.Skill
     assert container.CapabilityRelations is not None
@@ -466,9 +452,9 @@ def test_optional_operation_outputs_carry_the_dmp_qualifier_through_export():
     from aas_model.builder import build_from_model
     from aas_model.submodel_templates.control_component_instance import OPERATION_VARIABLE_OPTIONAL
 
-    doc = json.loads(json_serialization.object_store_to_json(build_from_model(RESOURCE_FACTORIES["dispensingStation"]())))
+    doc = json.loads(json_serialization.object_store_to_json(build_from_model(FACTORIES["stopperingStation"]())))
     skills = next(s for s in doc["submodels"] if s["idShort"] == "Skills")
-    skill = next(s for s in skills["submodelElements"] if s["idShort"] == "Dispensing")
+    skill = next(s for s in skills["submodelElements"] if s["idShort"] == "Stoppering")
     start = next(e for e in skill["value"] if e["idShort"] == "Start")
     operation = next(e for e in start["value"] if e["modelType"] == "Operation")
     qualifiers = {v["value"]["idShort"]: v["value"].get("qualifiers", [])
@@ -479,3 +465,96 @@ def test_optional_operation_outputs_carry_the_dmp_qualifier_through_export():
     assert optional["semanticId"]["keys"][0]["value"] == OPERATION_VARIABLE_OPTIONAL
     assert (optional["type"], optional["value"], optional["valueType"], optional["kind"]) == (
         "Optional", "true", "xs:boolean", "ConceptQualifier")
+
+
+def test_a_shuttle_holds_its_unit_on_its_mount_above_its_mover_on_its_table():
+    """D39: a condition reaches a unit's floor through the shuttle that holds it, so the shuttle's type has a mount; its
+    mover follows the reported position, relative to the base of the table that owns it."""
+    table = FACTORIES["PlanarTable"]()
+    points = set(table.variables.Measurements.value["Coordinates"].coordinate)
+    assert {name for name in points if not name.startswith("Flyway_")} == {"TableBase"}
+    shuttle = FACTORIES["PlanarShuttle1"]()
+    points = shuttle.variables.Measurements.value["Coordinates"].coordinate
+    assert set(points) == {"Mover", "Mount"}
+    assert points["Mount"].supplemental_semantic_ids == [f"{BASE_URL}/semantics/Mount"]
+    assert points["Mount"].RelativeTo.value.key[-1].value == "Mover"
+    assert points["Mover"].RelativeTo.value.key[0].value == f"{table.id}/submodels/Variables"
+    assert points["Mover"].RelativeTo.value.key[-1].value == "TableBase"
+    assert {source.value.key[-1].value for source in points["Mover"].source.values()} == {"X", "Y"}
+    assert "Location" in shuttle.variables.Measurements.value
+
+
+def test_the_vial_states_the_geometry_its_liquid_product_type_declares():
+    from aas_model.product_instances import vial_2ml
+    from aas_model.product_template import LiquidProduct
+
+    known = vial_2ml().variables.Knowledge.variable
+    assert set(LiquidProduct.knowledge()) <= set(known)
+    assert {name: known[name].Initial.value for name in ("InnerDiameter", "InnerBottomHeight", "RimHeight")} == {
+        "InnerDiameter": "14.0", "InnerBottomHeight": "0.7", "RimHeight": "35.0"}
+    assert all(known[name].Initial is None for name in ("HeldBy",))
+
+
+def test_the_modules_stand_around_the_table_and_their_points_are_where_a_shuttle_stops():
+    """Each module's base is relative to the planar table's base; the robots (Loading, Unloading) stand in the bottom
+    corners and reach the corner flyway beside them, the other modules stand on an edge with their point where a
+    shuttle stands against it (its centre 60 mm in), their bases as the web UI's Configurator places them: one loop from
+    Loading to Unloading (17 Dec 2026)."""
+    import math
+    from aas_model.resource_instances.modules.filling_module import filling_module
+    from aas_model.resource_instances.stations.capping_station import capping_station
+    from aas_model.resource_instances.stations.inspection_station import inspection_station
+    from aas_model.resource_instances.stations.loading_station import loading_station
+    from aas_model.resource_instances.stations.stoppering_station import stoppering_station
+    from aas_model.resource_instances.stations.unloading_station import unloading_station
+    from aas_model.resource_template.resources import TABLE
+
+    def value(coordinate, axis):
+        found = getattr(coordinate, axis, None)
+        return float(found.value) if found is not None else 0.0
+
+    expected = {loading_station: ("Process", (120, 120)), filling_module: ("Fill", (60, 600)),
+                stoppering_station: ("Process", (120, 900)), capping_station: ("Process", (600, 900)),
+                inspection_station: ("Process", (660, 600)), unloading_station: ("Process", (600, 120))}
+    # The web UI's Configurator's convention (its moduleBase): a module one flyway wide and deep outside the edge, its
+    # base its back right corner, X towards the table; Loading and Unloading in the
+    # corners' squares, facing up along the table.
+    bases = {loading_station: (0.0, -240.0, 90.0), filling_module: (-240.0, 480.0, 0.0),
+             stoppering_station: (0.0, 1200.0, -90.0), capping_station: (480.0, 1200.0, -90.0),
+             inspection_station: (960.0, 720.0, 180.0), unloading_station: (960.0, -240.0, 90.0)}
+    for factory, (name, (x, y)) in expected.items():
+        coordinates = factory().variables.Measurements.value["Coordinates"].coordinate
+        base, point = coordinates["ModuleBase"], coordinates[name]
+        assert base.RelativeTo.value.key[0].value == f"{TABLE}/submodels/Variables", factory.__name__
+        assert [k.value for k in base.RelativeTo.value.key[1:]] == ["Measurements", "Coordinates", "TableBase"]
+        yaw = math.radians(value(base, "Yaw"))
+        px, py = value(point, "X"), value(point, "Y")
+        at = (value(base, "X") + px * math.cos(yaw) - py * math.sin(yaw),
+              value(base, "Y") + px * math.sin(yaw) + py * math.cos(yaw))
+        assert at == pytest.approx((x, y), abs=1e-6), factory.__name__
+        assert (value(base, "X"), value(base, "Y"), value(base, "Yaw")) == bases[factory], factory.__name__
+
+
+def test_the_loading_and_unloading_modules_are_built_around_their_robots():
+    """KUKA1 and KUKA4 are Robot components of the loading and unloading modules (their HierarchicalStructures have
+    them as parts, beside the line they are part of), each standing where it did before the modules' bases became their
+    squares' corners, as every module's (22 Dec 2026)."""
+    from aas_model.resource_instances.stations.loading_station import loading_station
+    from aas_model.resource_instances.stations.robots import KUKA1, KUKA4, ROBOT_TYPE, kuka1, kuka4
+    from aas_model.resource_instances.stations.unloading_station import unloading_station
+
+    for station, robot, robot_id in ((loading_station(), kuka1(), KUKA1), (unloading_station(), kuka4(), KUKA4)):
+        entry = station.hierarchical_structures.EntryNode
+        assert station.hierarchical_structures.ArcheType.value == "Full"
+        assert {node.global_asset_id for node in entry.Node.values()} == {
+            robot_id, "https://smartproductionlab.aau.dk/aas/AAUFillingLine"}
+        assert [r.second.key[-1].value for r in entry.HasPart.values()] == [robot_id.rsplit("/", 1)[-1]]
+        assert [r.second.key[-1].value for r in entry.IsPartOf.values()] == ["AAUFillingLine"]
+        assert robot.id == robot_id and robot.asset_type == ROBOT_TYPE
+        base = robot.variables.Measurements.value["Coordinates"].coordinate["RobotBase"]
+        assert base.RelativeTo.value.key[0].value == f"{station.id}/submodels/Variables"
+        assert [k.value for k in base.RelativeTo.value.key[1:]] == ["Measurements", "Coordinates", "ModuleBase"]
+        module = station.variables.Measurements.value["Coordinates"].coordinate["ModuleBase"]
+        assert float(module.Yaw.value) == 90.0          # so the module's X is the table's Y, its Y the table's -X
+        at = (float(module.X.value) - float(base.Y.value), float(module.Y.value) + float(base.X.value))
+        assert at == {KUKA1: (-125.0, -125.0), KUKA4: (845.0, -125.0)}[robot_id]

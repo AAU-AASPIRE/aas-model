@@ -1,0 +1,31 @@
+{
+  "capabilities": {},
+  "goal": {
+    "aas": "https://smartproductionlab.aau.dk/aas/fixtures/c07-goal-metric/batch",
+    "subjects": [{"name": "The unit", "standsFor": "https://smartproductionlab.aau.dk/aas/types/LiquidProduct"}],
+    "condition": [{"condition": {"op": "eq", "args": [{"fluent": {"subject": {"subject": 0}, "property": "lab:Weighed"}}, {"boolean": true}]}}],
+    "preferences": [
+      {
+        "id": "InTolerance",
+        "condition": [
+          {
+            "condition": {
+              "op": "eq",
+              "args": [{"fluent": {"subject": {"subject": 0}, "property": "lab:FillResult"}}, {"iri": "lab:InTolerance"}]
+            }
+          }
+        ]
+      }
+    ],
+    "metric": {
+      "direction": "minimize",
+      "operand": {
+        "formula": {"+": [{"+": [{"argument": 0}, {"*": [{"number": 2.0}, {"argument": 1}]}]}, {"*": [{"number": 5.0}, {"argument": 2}]}]},
+        "arguments": [{"metric": "total-time"}, {"metric": "total-cost"}, {"violations": "InTolerance"}]
+      }
+    },
+    "features": ["metric", "preferences"]
+  },
+  "knowledge": [],
+  "findings": []
+}
