@@ -1,0 +1,9 @@
+{
+  "findings": [
+    {
+      "code": "graph.join",
+      "severity": "error",
+      "path": "ProcessStructure/Processes/Unload"
+    }
+  ]
+}

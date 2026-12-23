@@ -1547,6 +1547,27 @@ def g05(name):
                      {"Move_Unload": g_edge(name, "Move", "Unload")})
 
 
+def g_inspected(name, unload=None, reject=None, rejecting=True):
+    """A unit inspected from the top and from the side at once: unloaded if it passed both, rejected if it failed one.
+    ``unload`` and ``reject``: the Join each states."""
+    def joined(meaning, join):
+        return g_leaf(lab(meaning), **({"Join": ps.Join(value=join)} if join else {}))
+    processes = {"InspectSide": g_leaf(lab("Inspection")), "InspectTop": g_leaf(lab("Inspection")),
+                 "Unload": joined("Unloading", unload)}
+    ends = {"Unload": "Passed"}
+    if rejecting:
+        processes["Reject"], ends["Reject"] = joined("Rejecting", reject), "Failed"
+    return g_process(name, processes, {p: "Station" for p in processes}, {"Station": (g_type(name, "Station"), ())},
+                     {f"{first}_{second}": g_edge(name, first, second, when=lab(outcome))
+                      for first in ("InspectSide", "InspectTop") for second, outcome in ends.items()})
+
+
+@fixture("g06-join")
+def g06(name):
+    """Two inspections in parallel (17.2 (3)): Unload needs both passed (Join All), Reject one failed (Join Any)."""
+    return g_inspected(name, unload="All", reject="Any")
+
+
 def g_two(name, a=None, b=None, bound=True, edges=None, guards=None):
     """Two processes a and b at one station (the base of the invalid graphs)."""
     station = "Station"
@@ -1604,6 +1625,12 @@ def g18(name):
     """B runs on a role Roles does not have (17.5)."""
     return g_process(name, {"A": g_leaf(lab("Filling")), "B": g_leaf(lab("Unloading"))},
                      {"A": "Station", "B": "Elsewhere"}, {"Station": (g_type(name, "Station"), ())})
+
+
+@fixture("g19-graph-join")
+def g19(name):
+    """Whether a unit that passed only one of two inspections is unloaded is not said: Unload states no Join."""
+    return g_inspected(name, rejecting=False)
 
 
 PATCHES: dict = {}          # a fixture's name -> what changes its JSON after it is built (what the templates refuse)

@@ -1,5 +1,9 @@
 # The execution model: specification
 
+> **Draft 23, 23 Dec 2026** (with Tristan): a process that several Precedes lead to may state its **`Join`**, Any or All (17.1, 17.2).
+> Any stays the rule where none is stated, so every graph of before means what it did; where the outcomes before a process
+> can make some of its edges true and others false, it must be stated (new code `graph.join`, 17.8).
+
 > **Draft 22, 23 Dec 2026** (plan D75): a capability's **subjects have names**: a `SubjectSet` beside its PropertySet, a term
 > naming one by reference (`…/Filling/SubjectSet/Shuttle`) instead of by a number in `CapabilityRelations/Subjects` (4). `Call` is
 > now **`SkillInvocation`** (9), its Inputs the one place that says what the skill is sent: draft 21's trial of
@@ -1287,6 +1291,8 @@ aas-model's (`submodel_templates/process_structure.py`); the names here are the 
   OneOf's Outcome, 5.6; e.g. Filling's `InTolerance`), or a **Condition** naming one of the submodel's `Guards`: a
   ConditionSet in the grammar of section 5, its Subjects the unit and the processes' bound resources
   [`graph.guard`, `graph.guard-outcome`, `graph.guard-condition`].
+- **A Join** on a process with several incoming edges says what it needs of them: **Any** (one true edge) or **All** (every
+  one, 17.2) [`graph.join`].
 - **Occupying and Releasing** are processes like any other (17.4): the plan puts them where the unit takes and gives up a
   resource, and the graph orders them by Precedes as it orders every other process.
 - **Where a process comes from.** A process that realises a step of the product's Bill of Process says so by `Refines`
@@ -1311,9 +1317,13 @@ Per unit, every process is **waiting**, **running**, **succeeded**, **failed** o
    decides no edge (17.6).
 2. **A process is ready** when the task has started and every incoming edge is decided; one with no incoming edge is ready
    when the task starts.
-3. **A ready process runs** if at least one incoming edge is true (or it has none); **otherwise it is skipped**, and so all
-   its outgoing edges are false (dead-path elimination, as WS-BPEL has it). So no join type is needed: after processes
-   that ran in parallel every edge is true, after a choice by guards exactly one is.
+3. **A ready process runs** if it has no incoming edge, or at least one is true, or, where its `Join` is **All**, every one is;
+   **otherwise it is skipped**, and so all its outgoing edges are false (dead-path elimination, as WS-BPEL has it). A Join
+   decides whether the process runs, never when: with either, all its incoming edges are decided first. Most joins need
+   none stated: after processes that ran in parallel every edge is true, after a choice by guards exactly one is. It
+   matters where choices made in parallel meet: after two inspections of one unit, unloading needs both passed (All),
+   rejecting one failed (Any); without a Join a unit that passed one and failed the other would be unloaded and rejected.
+   There it must be stated (17.8).
 4. **A process** runs its capability's call cycle on its bound resource (Pre, Start effects, SkillInvocation, End effects or failure,
    the awaited observed effects, Post; sections 5.6 and 9), with its Invariant checked while it runs.
 5. **The unit succeeds** when every process has succeeded or been skipped and the Batch's Goal (section 8) holds for it
@@ -1462,13 +1472,21 @@ The validator of the graph (4.14 step 5) reports these with section 11's codes, 
 | `graph.guard-outcome` | error | an Outcome guard names an Outcome of the capability of the edge's first process | 17.1 |
 | `graph.guard-condition` | error | a Condition names one of the Guards, a valid ConditionSet (section 11's rules) whose Subjects are the unit or processes' resources | 17.1 |
 | `graph.binding` | error | every process has a Binding whose Resource, and every Subject's Role, is one of the Roles | 17.5 |
+| `graph.join` | error | a Join is Any or All; a process states one where the outcomes before it can make more than one, but not all, of its incoming edges true, or one in one run and all in another | 17.2 |
 | `graph.version` | error | the ProcessStructure is 2.0 (flat); a nested one (1.0, before D54) is not read | 17 |
 
 The graph's reader reports the rules the graph alone decides: `graph.leaf`, `graph.precedes`, `graph.cycle`,
-`graph.guard`, `graph.guard-condition` (the Guard is one of the Guards, its terms valid), `graph.binding` and
-`graph.version`. `graph.guard-outcome` needs the resources' capabilities and is checked beside the reader: an Outcome
+`graph.guard`, `graph.guard-condition` (the Guard is one of the Guards, its terms valid), `graph.binding`,
+`graph.join` and `graph.version`. `graph.guard-outcome` needs the resources' capabilities and is checked beside the reader: an Outcome
 guard's Outcome must be one of a OneOf of first's capability on every resource that may run it (each candidate of its
 role). A process whose resource or capability is not read is not judged.
+
+`graph.join` is decided by running the graph up to the process with every combination of what may be decided before it: for
+each process with Outcome guards one of the Outcomes they name or another (the graph does not say whether it names them
+all), for each Condition guard of a process true or false. A process with no Join is in order where, in every run that
+makes an edge into it true, all of them are (processes in parallel), or in every such run exactly one is (alternatives).
+With more than 4096 combinations it is not judged by running, and the Join must be stated. A graph with another error
+of its edges or a cycle is not judged.
 
 ### 17.9 The canonical reading of the graph (fixtures, group G)
 
@@ -1502,7 +1520,7 @@ them.
 - **processes** keyed by path, sorted: `capability` the meaning of its required capability; `binding` `{"role": name}`,
   with `subjects` (the subject's index in the capability, as text, to `{"role": name}` and its `path` where it is an
   element) and `inputs` (`name`, `variable` the path of the Operation's variable, and `value` or `source`, an identity)
-  where the binding has them; `refines` an identity.
+  where the binding has them; `refines` an identity; `join` `Any` or `All`, where stated.
 - **precedes** sorted by first, second and path: `first` and `second` (paths) and, guarded, `outcome` (the meaning, an
   IRI) or `condition` (the path of the Guard).
 - **guards** keyed by path, each `{"subjects": […], "terms": […]}` read as a capability's subjects and condition terms

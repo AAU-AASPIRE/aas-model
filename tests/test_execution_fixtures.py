@@ -47,7 +47,7 @@ def _graph_codes() -> dict[str, str]:
 
 # The graph's codes the reader reports; the others need the resources (17.8).
 READER_GRAPH_CODES = {"graph.leaf", "graph.precedes", "graph.cycle", "graph.guard", "graph.guard-condition",
-                      "graph.binding"}
+                      "graph.binding", "graph.join"}
 
 
 def _features() -> set[str]:
@@ -489,7 +489,7 @@ def test_every_expected_json_is_well_formed(name):
     check_reading(_load(name, "expected.json"), valid=not name.startswith("d"))
 
 
-PROCESS_KEYS = {"capability", "binding", "refines"}
+PROCESS_KEYS = {"capability", "binding", "refines", "join"}
 
 
 def check_graph_reading(reading: dict, valid: bool):
@@ -529,6 +529,7 @@ def check_graph_reading(reading: dict, valid: bool):
             _check(set(process) <= PROCESS_KEYS, f"{where}: keys {sorted(process)}")
             if "capability" in process:
                 _iri(process["capability"], where)
+            _check(process.get("join", "Any") in ("Any", "All"), f"{where}: join")
             if "binding" in process:
                 binding = process["binding"]
                 _check("role" in binding and set(binding) <= {"role", "subjects", "inputs"}, f"{where}: binding")
