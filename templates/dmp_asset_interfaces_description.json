@@ -2280,6 +2280,34 @@
                           "valueType": "xs:boolean"
                         },
                         {
+                          "idShort": "const",
+                          "description": [
+                            {
+                              "language": "en",
+                              "text": "Provides a constant value for defined datapoint. The data type should be identical to the one provided by the Property type."
+                            }
+                          ],
+                          "modelType": "Property",
+                          "semanticId": {
+                            "type": "ExternalReference",
+                            "keys": [
+                              {
+                                "type": "GlobalReference",
+                                "value": "https://www.w3.org/2019/wot/json-schema#const"
+                              }
+                            ]
+                          },
+                          "qualifiers": [
+                            {
+                              "value": "ZeroToOne",
+                              "kind": "TemplateQualifier",
+                              "valueType": "xs:string",
+                              "type": "SMT/Cardinality"
+                            }
+                          ],
+                          "valueType": "xs:string"
+                        },
+                        {
                           "idShort": "enum",
                           "displayName": [
                             {
@@ -2314,34 +2342,6 @@
                           "orderRelevant": true,
                           "typeValueListElement": "Property",
                           "valueTypeListElement": "xs:string"
-                        },
-                        {
-                          "idShort": "const",
-                          "description": [
-                            {
-                              "language": "en",
-                              "text": "Provides a constant value for defined datapoint. The data type should be identical to the one provided by the Property type."
-                            }
-                          ],
-                          "modelType": "Property",
-                          "semanticId": {
-                            "type": "ExternalReference",
-                            "keys": [
-                              {
-                                "type": "GlobalReference",
-                                "value": "https://www.w3.org/2019/wot/json-schema#const"
-                              }
-                            ]
-                          },
-                          "qualifiers": [
-                            {
-                              "value": "ZeroToOne",
-                              "kind": "TemplateQualifier",
-                              "valueType": "xs:string",
-                              "type": "SMT/Cardinality"
-                            }
-                          ],
-                          "valueType": "xs:string"
                         },
                         {
                           "idShort": "default",
@@ -3626,6 +3626,34 @@
                               "valueType": "xs:string"
                             },
                             {
+                              "idShort": "const",
+                              "description": [
+                                {
+                                  "language": "en",
+                                  "text": "Provides a constant value for defined datapoint. The data type should be identical to the one provided by the Property type."
+                                }
+                              ],
+                              "modelType": "Property",
+                              "semanticId": {
+                                "type": "ExternalReference",
+                                "keys": [
+                                  {
+                                    "type": "GlobalReference",
+                                    "value": "https://www.w3.org/2019/wot/json-schema#const"
+                                  }
+                                ]
+                              },
+                              "qualifiers": [
+                                {
+                                  "value": "ZeroToOne",
+                                  "kind": "TemplateQualifier",
+                                  "valueType": "xs:string",
+                                  "type": "SMT/Cardinality"
+                                }
+                              ],
+                              "valueType": "xs:string"
+                            },
+                            {
                               "idShort": "enum",
                               "displayName": [
                                 {
@@ -3660,34 +3688,6 @@
                               "orderRelevant": true,
                               "typeValueListElement": "Property",
                               "valueTypeListElement": "xs:string"
-                            },
-                            {
-                              "idShort": "const",
-                              "description": [
-                                {
-                                  "language": "en",
-                                  "text": "Provides a constant value for defined datapoint. The data type should be identical to the one provided by the Property type."
-                                }
-                              ],
-                              "modelType": "Property",
-                              "semanticId": {
-                                "type": "ExternalReference",
-                                "keys": [
-                                  {
-                                    "type": "GlobalReference",
-                                    "value": "https://www.w3.org/2019/wot/json-schema#const"
-                                  }
-                                ]
-                              },
-                              "qualifiers": [
-                                {
-                                  "value": "ZeroToOne",
-                                  "kind": "TemplateQualifier",
-                                  "valueType": "xs:string",
-                                  "type": "SMT/Cardinality"
-                                }
-                              ],
-                              "valueType": "xs:string"
                             },
                             {
                               "idShort": "default",
@@ -4433,6 +4433,34 @@
                               "valueType": "xs:string"
                             },
                             {
+                              "idShort": "const",
+                              "description": [
+                                {
+                                  "language": "en",
+                                  "text": "Provides a constant value for defined datapoint. The data type should be identical to the one provided by the Property type."
+                                }
+                              ],
+                              "modelType": "Property",
+                              "semanticId": {
+                                "type": "ExternalReference",
+                                "keys": [
+                                  {
+                                    "type": "GlobalReference",
+                                    "value": "https://www.w3.org/2019/wot/json-schema#const"
+                                  }
+                                ]
+                              },
+                              "qualifiers": [
+                                {
+                                  "value": "ZeroToOne",
+                                  "kind": "TemplateQualifier",
+                                  "valueType": "xs:string",
+                                  "type": "SMT/Cardinality"
+                                }
+                              ],
+                              "valueType": "xs:string"
+                            },
+                            {
                               "idShort": "enum",
                               "displayName": [
                                 {
@@ -4467,34 +4495,6 @@
                               "orderRelevant": true,
                               "typeValueListElement": "Property",
                               "valueTypeListElement": "xs:string"
-                            },
-                            {
-                              "idShort": "const",
-                              "description": [
-                                {
-                                  "language": "en",
-                                  "text": "Provides a constant value for defined datapoint. The data type should be identical to the one provided by the Property type."
-                                }
-                              ],
-                              "modelType": "Property",
-                              "semanticId": {
-                                "type": "ExternalReference",
-                                "keys": [
-                                  {
-                                    "type": "GlobalReference",
-                                    "value": "https://www.w3.org/2019/wot/json-schema#const"
-                                  }
-                                ]
-                              },
-                              "qualifiers": [
-                                {
-                                  "value": "ZeroToOne",
-                                  "kind": "TemplateQualifier",
-                                  "valueType": "xs:string",
-                                  "type": "SMT/Cardinality"
-                                }
-                              ],
-                              "valueType": "xs:string"
                             },
                             {
                               "idShort": "default",
@@ -4947,6 +4947,34 @@
                                   "valueType": "xs:string"
                                 },
                                 {
+                                  "idShort": "const",
+                                  "description": [
+                                    {
+                                      "language": "en",
+                                      "text": "Provides a constant value for defined datapoint. The data type should be identical to the one provided by the Property type."
+                                    }
+                                  ],
+                                  "modelType": "Property",
+                                  "semanticId": {
+                                    "type": "ExternalReference",
+                                    "keys": [
+                                      {
+                                        "type": "GlobalReference",
+                                        "value": "https://www.w3.org/2019/wot/json-schema#const"
+                                      }
+                                    ]
+                                  },
+                                  "qualifiers": [
+                                    {
+                                      "value": "ZeroToOne",
+                                      "kind": "TemplateQualifier",
+                                      "valueType": "xs:string",
+                                      "type": "SMT/Cardinality"
+                                    }
+                                  ],
+                                  "valueType": "xs:string"
+                                },
+                                {
                                   "idShort": "enum",
                                   "displayName": [
                                     {
@@ -4981,34 +5009,6 @@
                                   "orderRelevant": true,
                                   "typeValueListElement": "Property",
                                   "valueTypeListElement": "xs:string"
-                                },
-                                {
-                                  "idShort": "const",
-                                  "description": [
-                                    {
-                                      "language": "en",
-                                      "text": "Provides a constant value for defined datapoint. The data type should be identical to the one provided by the Property type."
-                                    }
-                                  ],
-                                  "modelType": "Property",
-                                  "semanticId": {
-                                    "type": "ExternalReference",
-                                    "keys": [
-                                      {
-                                        "type": "GlobalReference",
-                                        "value": "https://www.w3.org/2019/wot/json-schema#const"
-                                      }
-                                    ]
-                                  },
-                                  "qualifiers": [
-                                    {
-                                      "value": "ZeroToOne",
-                                      "kind": "TemplateQualifier",
-                                      "valueType": "xs:string",
-                                      "type": "SMT/Cardinality"
-                                    }
-                                  ],
-                                  "valueType": "xs:string"
                                 },
                                 {
                                   "idShort": "default",
@@ -5274,6 +5274,34 @@
                                       "valueType": "xs:string"
                                     },
                                     {
+                                      "idShort": "const",
+                                      "description": [
+                                        {
+                                          "language": "en",
+                                          "text": "Provides a constant value for defined datapoint. The data type should be identical to the one provided by the Property type."
+                                        }
+                                      ],
+                                      "modelType": "Property",
+                                      "semanticId": {
+                                        "type": "ExternalReference",
+                                        "keys": [
+                                          {
+                                            "type": "GlobalReference",
+                                            "value": "https://www.w3.org/2019/wot/json-schema#const"
+                                          }
+                                        ]
+                                      },
+                                      "qualifiers": [
+                                        {
+                                          "value": "ZeroToOne",
+                                          "kind": "TemplateQualifier",
+                                          "valueType": "xs:string",
+                                          "type": "SMT/Cardinality"
+                                        }
+                                      ],
+                                      "valueType": "xs:string"
+                                    },
+                                    {
                                       "idShort": "enum",
                                       "displayName": [
                                         {
@@ -5308,34 +5336,6 @@
                                       "orderRelevant": true,
                                       "typeValueListElement": "Property",
                                       "valueTypeListElement": "xs:string"
-                                    },
-                                    {
-                                      "idShort": "const",
-                                      "description": [
-                                        {
-                                          "language": "en",
-                                          "text": "Provides a constant value for defined datapoint. The data type should be identical to the one provided by the Property type."
-                                        }
-                                      ],
-                                      "modelType": "Property",
-                                      "semanticId": {
-                                        "type": "ExternalReference",
-                                        "keys": [
-                                          {
-                                            "type": "GlobalReference",
-                                            "value": "https://www.w3.org/2019/wot/json-schema#const"
-                                          }
-                                        ]
-                                      },
-                                      "qualifiers": [
-                                        {
-                                          "value": "ZeroToOne",
-                                          "kind": "TemplateQualifier",
-                                          "valueType": "xs:string",
-                                          "type": "SMT/Cardinality"
-                                        }
-                                      ],
-                                      "valueType": "xs:string"
                                     },
                                     {
                                       "idShort": "observable",
@@ -6440,6 +6440,34 @@
                                           "valueType": "xs:string"
                                         },
                                         {
+                                          "idShort": "const",
+                                          "description": [
+                                            {
+                                              "language": "en",
+                                              "text": "Provides a constant value for defined datapoint. The data type should be identical to the one provided by the Property type."
+                                            }
+                                          ],
+                                          "modelType": "Property",
+                                          "semanticId": {
+                                            "type": "ExternalReference",
+                                            "keys": [
+                                              {
+                                                "type": "GlobalReference",
+                                                "value": "https://www.w3.org/2019/wot/json-schema#const"
+                                              }
+                                            ]
+                                          },
+                                          "qualifiers": [
+                                            {
+                                              "value": "ZeroToOne",
+                                              "kind": "TemplateQualifier",
+                                              "valueType": "xs:string",
+                                              "type": "SMT/Cardinality"
+                                            }
+                                          ],
+                                          "valueType": "xs:string"
+                                        },
+                                        {
                                           "idShort": "enum",
                                           "displayName": [
                                             {
@@ -6474,34 +6502,6 @@
                                           "orderRelevant": true,
                                           "typeValueListElement": "Property",
                                           "valueTypeListElement": "xs:string"
-                                        },
-                                        {
-                                          "idShort": "const",
-                                          "description": [
-                                            {
-                                              "language": "en",
-                                              "text": "Provides a constant value for defined datapoint. The data type should be identical to the one provided by the Property type."
-                                            }
-                                          ],
-                                          "modelType": "Property",
-                                          "semanticId": {
-                                            "type": "ExternalReference",
-                                            "keys": [
-                                              {
-                                                "type": "GlobalReference",
-                                                "value": "https://www.w3.org/2019/wot/json-schema#const"
-                                              }
-                                            ]
-                                          },
-                                          "qualifiers": [
-                                            {
-                                              "value": "ZeroToOne",
-                                              "kind": "TemplateQualifier",
-                                              "valueType": "xs:string",
-                                              "type": "SMT/Cardinality"
-                                            }
-                                          ],
-                                          "valueType": "xs:string"
                                         },
                                         {
                                           "idShort": "default",
@@ -7407,6 +7407,34 @@
                               "valueType": "xs:string"
                             },
                             {
+                              "idShort": "const",
+                              "description": [
+                                {
+                                  "language": "en",
+                                  "text": "Provides a constant value for defined datapoint. The data type should be identical to the one provided by the Property type."
+                                }
+                              ],
+                              "modelType": "Property",
+                              "semanticId": {
+                                "type": "ExternalReference",
+                                "keys": [
+                                  {
+                                    "type": "GlobalReference",
+                                    "value": "https://www.w3.org/2019/wot/json-schema#const"
+                                  }
+                                ]
+                              },
+                              "qualifiers": [
+                                {
+                                  "value": "ZeroToOne",
+                                  "kind": "TemplateQualifier",
+                                  "valueType": "xs:string",
+                                  "type": "SMT/Cardinality"
+                                }
+                              ],
+                              "valueType": "xs:string"
+                            },
+                            {
                               "idShort": "enum",
                               "displayName": [
                                 {
@@ -7441,34 +7469,6 @@
                               "orderRelevant": true,
                               "typeValueListElement": "Property",
                               "valueTypeListElement": "xs:string"
-                            },
-                            {
-                              "idShort": "const",
-                              "description": [
-                                {
-                                  "language": "en",
-                                  "text": "Provides a constant value for defined datapoint. The data type should be identical to the one provided by the Property type."
-                                }
-                              ],
-                              "modelType": "Property",
-                              "semanticId": {
-                                "type": "ExternalReference",
-                                "keys": [
-                                  {
-                                    "type": "GlobalReference",
-                                    "value": "https://www.w3.org/2019/wot/json-schema#const"
-                                  }
-                                ]
-                              },
-                              "qualifiers": [
-                                {
-                                  "value": "ZeroToOne",
-                                  "kind": "TemplateQualifier",
-                                  "valueType": "xs:string",
-                                  "type": "SMT/Cardinality"
-                                }
-                              ],
-                              "valueType": "xs:string"
                             },
                             {
                               "idShort": "default",
@@ -8214,6 +8214,34 @@
                               "valueType": "xs:string"
                             },
                             {
+                              "idShort": "const",
+                              "description": [
+                                {
+                                  "language": "en",
+                                  "text": "Provides a constant value for defined datapoint. The data type should be identical to the one provided by the Property type."
+                                }
+                              ],
+                              "modelType": "Property",
+                              "semanticId": {
+                                "type": "ExternalReference",
+                                "keys": [
+                                  {
+                                    "type": "GlobalReference",
+                                    "value": "https://www.w3.org/2019/wot/json-schema#const"
+                                  }
+                                ]
+                              },
+                              "qualifiers": [
+                                {
+                                  "value": "ZeroToOne",
+                                  "kind": "TemplateQualifier",
+                                  "valueType": "xs:string",
+                                  "type": "SMT/Cardinality"
+                                }
+                              ],
+                              "valueType": "xs:string"
+                            },
+                            {
                               "idShort": "enum",
                               "displayName": [
                                 {
@@ -8248,34 +8276,6 @@
                               "orderRelevant": true,
                               "typeValueListElement": "Property",
                               "valueTypeListElement": "xs:string"
-                            },
-                            {
-                              "idShort": "const",
-                              "description": [
-                                {
-                                  "language": "en",
-                                  "text": "Provides a constant value for defined datapoint. The data type should be identical to the one provided by the Property type."
-                                }
-                              ],
-                              "modelType": "Property",
-                              "semanticId": {
-                                "type": "ExternalReference",
-                                "keys": [
-                                  {
-                                    "type": "GlobalReference",
-                                    "value": "https://www.w3.org/2019/wot/json-schema#const"
-                                  }
-                                ]
-                              },
-                              "qualifiers": [
-                                {
-                                  "value": "ZeroToOne",
-                                  "kind": "TemplateQualifier",
-                                  "valueType": "xs:string",
-                                  "type": "SMT/Cardinality"
-                                }
-                              ],
-                              "valueType": "xs:string"
                             },
                             {
                               "idShort": "default",
@@ -9021,6 +9021,34 @@
                               "valueType": "xs:string"
                             },
                             {
+                              "idShort": "const",
+                              "description": [
+                                {
+                                  "language": "en",
+                                  "text": "Provides a constant value for defined datapoint. The data type should be identical to the one provided by the Property type."
+                                }
+                              ],
+                              "modelType": "Property",
+                              "semanticId": {
+                                "type": "ExternalReference",
+                                "keys": [
+                                  {
+                                    "type": "GlobalReference",
+                                    "value": "https://www.w3.org/2019/wot/json-schema#const"
+                                  }
+                                ]
+                              },
+                              "qualifiers": [
+                                {
+                                  "value": "ZeroToOne",
+                                  "kind": "TemplateQualifier",
+                                  "valueType": "xs:string",
+                                  "type": "SMT/Cardinality"
+                                }
+                              ],
+                              "valueType": "xs:string"
+                            },
+                            {
                               "idShort": "enum",
                               "displayName": [
                                 {
@@ -9055,34 +9083,6 @@
                               "orderRelevant": true,
                               "typeValueListElement": "Property",
                               "valueTypeListElement": "xs:string"
-                            },
-                            {
-                              "idShort": "const",
-                              "description": [
-                                {
-                                  "language": "en",
-                                  "text": "Provides a constant value for defined datapoint. The data type should be identical to the one provided by the Property type."
-                                }
-                              ],
-                              "modelType": "Property",
-                              "semanticId": {
-                                "type": "ExternalReference",
-                                "keys": [
-                                  {
-                                    "type": "GlobalReference",
-                                    "value": "https://www.w3.org/2019/wot/json-schema#const"
-                                  }
-                                ]
-                              },
-                              "qualifiers": [
-                                {
-                                  "value": "ZeroToOne",
-                                  "kind": "TemplateQualifier",
-                                  "valueType": "xs:string",
-                                  "type": "SMT/Cardinality"
-                                }
-                              ],
-                              "valueType": "xs:string"
                             },
                             {
                               "idShort": "default",
@@ -9828,6 +9828,34 @@
                               "valueType": "xs:string"
                             },
                             {
+                              "idShort": "const",
+                              "description": [
+                                {
+                                  "language": "en",
+                                  "text": "Provides a constant value for defined datapoint. The data type should be identical to the one provided by the Property type."
+                                }
+                              ],
+                              "modelType": "Property",
+                              "semanticId": {
+                                "type": "ExternalReference",
+                                "keys": [
+                                  {
+                                    "type": "GlobalReference",
+                                    "value": "https://www.w3.org/2019/wot/json-schema#const"
+                                  }
+                                ]
+                              },
+                              "qualifiers": [
+                                {
+                                  "value": "ZeroToOne",
+                                  "kind": "TemplateQualifier",
+                                  "valueType": "xs:string",
+                                  "type": "SMT/Cardinality"
+                                }
+                              ],
+                              "valueType": "xs:string"
+                            },
+                            {
                               "idShort": "enum",
                               "displayName": [
                                 {
@@ -9862,34 +9890,6 @@
                               "orderRelevant": true,
                               "typeValueListElement": "Property",
                               "valueTypeListElement": "xs:string"
-                            },
-                            {
-                              "idShort": "const",
-                              "description": [
-                                {
-                                  "language": "en",
-                                  "text": "Provides a constant value for defined datapoint. The data type should be identical to the one provided by the Property type."
-                                }
-                              ],
-                              "modelType": "Property",
-                              "semanticId": {
-                                "type": "ExternalReference",
-                                "keys": [
-                                  {
-                                    "type": "GlobalReference",
-                                    "value": "https://www.w3.org/2019/wot/json-schema#const"
-                                  }
-                                ]
-                              },
-                              "qualifiers": [
-                                {
-                                  "value": "ZeroToOne",
-                                  "kind": "TemplateQualifier",
-                                  "valueType": "xs:string",
-                                  "type": "SMT/Cardinality"
-                                }
-                              ],
-                              "valueType": "xs:string"
                             },
                             {
                               "idShort": "default",
@@ -10342,6 +10342,34 @@
                                   "valueType": "xs:string"
                                 },
                                 {
+                                  "idShort": "const",
+                                  "description": [
+                                    {
+                                      "language": "en",
+                                      "text": "Provides a constant value for defined datapoint. The data type should be identical to the one provided by the Property type."
+                                    }
+                                  ],
+                                  "modelType": "Property",
+                                  "semanticId": {
+                                    "type": "ExternalReference",
+                                    "keys": [
+                                      {
+                                        "type": "GlobalReference",
+                                        "value": "https://www.w3.org/2019/wot/json-schema#const"
+                                      }
+                                    ]
+                                  },
+                                  "qualifiers": [
+                                    {
+                                      "value": "ZeroToOne",
+                                      "kind": "TemplateQualifier",
+                                      "valueType": "xs:string",
+                                      "type": "SMT/Cardinality"
+                                    }
+                                  ],
+                                  "valueType": "xs:string"
+                                },
+                                {
                                   "idShort": "enum",
                                   "displayName": [
                                     {
@@ -10376,34 +10404,6 @@
                                   "orderRelevant": true,
                                   "typeValueListElement": "Property",
                                   "valueTypeListElement": "xs:string"
-                                },
-                                {
-                                  "idShort": "const",
-                                  "description": [
-                                    {
-                                      "language": "en",
-                                      "text": "Provides a constant value for defined datapoint. The data type should be identical to the one provided by the Property type."
-                                    }
-                                  ],
-                                  "modelType": "Property",
-                                  "semanticId": {
-                                    "type": "ExternalReference",
-                                    "keys": [
-                                      {
-                                        "type": "GlobalReference",
-                                        "value": "https://www.w3.org/2019/wot/json-schema#const"
-                                      }
-                                    ]
-                                  },
-                                  "qualifiers": [
-                                    {
-                                      "value": "ZeroToOne",
-                                      "kind": "TemplateQualifier",
-                                      "valueType": "xs:string",
-                                      "type": "SMT/Cardinality"
-                                    }
-                                  ],
-                                  "valueType": "xs:string"
                                 },
                                 {
                                   "idShort": "default",
@@ -10669,6 +10669,34 @@
                                       "valueType": "xs:string"
                                     },
                                     {
+                                      "idShort": "const",
+                                      "description": [
+                                        {
+                                          "language": "en",
+                                          "text": "Provides a constant value for defined datapoint. The data type should be identical to the one provided by the Property type."
+                                        }
+                                      ],
+                                      "modelType": "Property",
+                                      "semanticId": {
+                                        "type": "ExternalReference",
+                                        "keys": [
+                                          {
+                                            "type": "GlobalReference",
+                                            "value": "https://www.w3.org/2019/wot/json-schema#const"
+                                          }
+                                        ]
+                                      },
+                                      "qualifiers": [
+                                        {
+                                          "value": "ZeroToOne",
+                                          "kind": "TemplateQualifier",
+                                          "valueType": "xs:string",
+                                          "type": "SMT/Cardinality"
+                                        }
+                                      ],
+                                      "valueType": "xs:string"
+                                    },
+                                    {
                                       "idShort": "enum",
                                       "displayName": [
                                         {
@@ -10703,34 +10731,6 @@
                                       "orderRelevant": true,
                                       "typeValueListElement": "Property",
                                       "valueTypeListElement": "xs:string"
-                                    },
-                                    {
-                                      "idShort": "const",
-                                      "description": [
-                                        {
-                                          "language": "en",
-                                          "text": "Provides a constant value for defined datapoint. The data type should be identical to the one provided by the Property type."
-                                        }
-                                      ],
-                                      "modelType": "Property",
-                                      "semanticId": {
-                                        "type": "ExternalReference",
-                                        "keys": [
-                                          {
-                                            "type": "GlobalReference",
-                                            "value": "https://www.w3.org/2019/wot/json-schema#const"
-                                          }
-                                        ]
-                                      },
-                                      "qualifiers": [
-                                        {
-                                          "value": "ZeroToOne",
-                                          "kind": "TemplateQualifier",
-                                          "valueType": "xs:string",
-                                          "type": "SMT/Cardinality"
-                                        }
-                                      ],
-                                      "valueType": "xs:string"
                                     },
                                     {
                                       "idShort": "observable",
@@ -11835,6 +11835,34 @@
                                           "valueType": "xs:string"
                                         },
                                         {
+                                          "idShort": "const",
+                                          "description": [
+                                            {
+                                              "language": "en",
+                                              "text": "Provides a constant value for defined datapoint. The data type should be identical to the one provided by the Property type."
+                                            }
+                                          ],
+                                          "modelType": "Property",
+                                          "semanticId": {
+                                            "type": "ExternalReference",
+                                            "keys": [
+                                              {
+                                                "type": "GlobalReference",
+                                                "value": "https://www.w3.org/2019/wot/json-schema#const"
+                                              }
+                                            ]
+                                          },
+                                          "qualifiers": [
+                                            {
+                                              "value": "ZeroToOne",
+                                              "kind": "TemplateQualifier",
+                                              "valueType": "xs:string",
+                                              "type": "SMT/Cardinality"
+                                            }
+                                          ],
+                                          "valueType": "xs:string"
+                                        },
+                                        {
                                           "idShort": "enum",
                                           "displayName": [
                                             {
@@ -11869,34 +11897,6 @@
                                           "orderRelevant": true,
                                           "typeValueListElement": "Property",
                                           "valueTypeListElement": "xs:string"
-                                        },
-                                        {
-                                          "idShort": "const",
-                                          "description": [
-                                            {
-                                              "language": "en",
-                                              "text": "Provides a constant value for defined datapoint. The data type should be identical to the one provided by the Property type."
-                                            }
-                                          ],
-                                          "modelType": "Property",
-                                          "semanticId": {
-                                            "type": "ExternalReference",
-                                            "keys": [
-                                              {
-                                                "type": "GlobalReference",
-                                                "value": "https://www.w3.org/2019/wot/json-schema#const"
-                                              }
-                                            ]
-                                          },
-                                          "qualifiers": [
-                                            {
-                                              "value": "ZeroToOne",
-                                              "kind": "TemplateQualifier",
-                                              "valueType": "xs:string",
-                                              "type": "SMT/Cardinality"
-                                            }
-                                          ],
-                                          "valueType": "xs:string"
                                         },
                                         {
                                           "idShort": "default",
@@ -14564,6 +14564,34 @@
                           "valueType": "xs:boolean"
                         },
                         {
+                          "idShort": "const",
+                          "description": [
+                            {
+                              "language": "en",
+                              "text": "Provides a constant value for defined datapoint. The data type should be identical to the one provided by the Property type."
+                            }
+                          ],
+                          "modelType": "Property",
+                          "semanticId": {
+                            "type": "ExternalReference",
+                            "keys": [
+                              {
+                                "type": "GlobalReference",
+                                "value": "https://www.w3.org/2019/wot/json-schema#const"
+                              }
+                            ]
+                          },
+                          "qualifiers": [
+                            {
+                              "value": "ZeroToOne",
+                              "kind": "TemplateQualifier",
+                              "valueType": "xs:string",
+                              "type": "SMT/Cardinality"
+                            }
+                          ],
+                          "valueType": "xs:string"
+                        },
+                        {
                           "idShort": "enum",
                           "displayName": [
                             {
@@ -14598,34 +14626,6 @@
                           "orderRelevant": true,
                           "typeValueListElement": "Property",
                           "valueTypeListElement": "xs:string"
-                        },
-                        {
-                          "idShort": "const",
-                          "description": [
-                            {
-                              "language": "en",
-                              "text": "Provides a constant value for defined datapoint. The data type should be identical to the one provided by the Property type."
-                            }
-                          ],
-                          "modelType": "Property",
-                          "semanticId": {
-                            "type": "ExternalReference",
-                            "keys": [
-                              {
-                                "type": "GlobalReference",
-                                "value": "https://www.w3.org/2019/wot/json-schema#const"
-                              }
-                            ]
-                          },
-                          "qualifiers": [
-                            {
-                              "value": "ZeroToOne",
-                              "kind": "TemplateQualifier",
-                              "valueType": "xs:string",
-                              "type": "SMT/Cardinality"
-                            }
-                          ],
-                          "valueType": "xs:string"
                         },
                         {
                           "idShort": "default",
@@ -17589,6 +17589,34 @@
                           "valueType": "xs:boolean"
                         },
                         {
+                          "idShort": "const",
+                          "description": [
+                            {
+                              "language": "en",
+                              "text": "Provides a constant value for defined datapoint. The data type should be identical to the one provided by the Property type."
+                            }
+                          ],
+                          "modelType": "Property",
+                          "semanticId": {
+                            "type": "ExternalReference",
+                            "keys": [
+                              {
+                                "type": "GlobalReference",
+                                "value": "https://www.w3.org/2019/wot/json-schema#const"
+                              }
+                            ]
+                          },
+                          "qualifiers": [
+                            {
+                              "value": "ZeroToOne",
+                              "kind": "TemplateQualifier",
+                              "valueType": "xs:string",
+                              "type": "SMT/Cardinality"
+                            }
+                          ],
+                          "valueType": "xs:string"
+                        },
+                        {
                           "idShort": "enum",
                           "displayName": [
                             {
@@ -17623,34 +17651,6 @@
                           "orderRelevant": true,
                           "typeValueListElement": "Property",
                           "valueTypeListElement": "xs:string"
-                        },
-                        {
-                          "idShort": "const",
-                          "description": [
-                            {
-                              "language": "en",
-                              "text": "Provides a constant value for defined datapoint. The data type should be identical to the one provided by the Property type."
-                            }
-                          ],
-                          "modelType": "Property",
-                          "semanticId": {
-                            "type": "ExternalReference",
-                            "keys": [
-                              {
-                                "type": "GlobalReference",
-                                "value": "https://www.w3.org/2019/wot/json-schema#const"
-                              }
-                            ]
-                          },
-                          "qualifiers": [
-                            {
-                              "value": "ZeroToOne",
-                              "kind": "TemplateQualifier",
-                              "valueType": "xs:string",
-                              "type": "SMT/Cardinality"
-                            }
-                          ],
-                          "valueType": "xs:string"
                         },
                         {
                           "idShort": "default",
@@ -18935,6 +18935,34 @@
                               "valueType": "xs:string"
                             },
                             {
+                              "idShort": "const",
+                              "description": [
+                                {
+                                  "language": "en",
+                                  "text": "Provides a constant value for defined datapoint. The data type should be identical to the one provided by the Property type."
+                                }
+                              ],
+                              "modelType": "Property",
+                              "semanticId": {
+                                "type": "ExternalReference",
+                                "keys": [
+                                  {
+                                    "type": "GlobalReference",
+                                    "value": "https://www.w3.org/2019/wot/json-schema#const"
+                                  }
+                                ]
+                              },
+                              "qualifiers": [
+                                {
+                                  "value": "ZeroToOne",
+                                  "kind": "TemplateQualifier",
+                                  "valueType": "xs:string",
+                                  "type": "SMT/Cardinality"
+                                }
+                              ],
+                              "valueType": "xs:string"
+                            },
+                            {
                               "idShort": "enum",
                               "displayName": [
                                 {
@@ -18969,34 +18997,6 @@
                               "orderRelevant": true,
                               "typeValueListElement": "Property",
                               "valueTypeListElement": "xs:string"
-                            },
-                            {
-                              "idShort": "const",
-                              "description": [
-                                {
-                                  "language": "en",
-                                  "text": "Provides a constant value for defined datapoint. The data type should be identical to the one provided by the Property type."
-                                }
-                              ],
-                              "modelType": "Property",
-                              "semanticId": {
-                                "type": "ExternalReference",
-                                "keys": [
-                                  {
-                                    "type": "GlobalReference",
-                                    "value": "https://www.w3.org/2019/wot/json-schema#const"
-                                  }
-                                ]
-                              },
-                              "qualifiers": [
-                                {
-                                  "value": "ZeroToOne",
-                                  "kind": "TemplateQualifier",
-                                  "valueType": "xs:string",
-                                  "type": "SMT/Cardinality"
-                                }
-                              ],
-                              "valueType": "xs:string"
                             },
                             {
                               "idShort": "default",
@@ -19742,6 +19742,34 @@
                               "valueType": "xs:string"
                             },
                             {
+                              "idShort": "const",
+                              "description": [
+                                {
+                                  "language": "en",
+                                  "text": "Provides a constant value for defined datapoint. The data type should be identical to the one provided by the Property type."
+                                }
+                              ],
+                              "modelType": "Property",
+                              "semanticId": {
+                                "type": "ExternalReference",
+                                "keys": [
+                                  {
+                                    "type": "GlobalReference",
+                                    "value": "https://www.w3.org/2019/wot/json-schema#const"
+                                  }
+                                ]
+                              },
+                              "qualifiers": [
+                                {
+                                  "value": "ZeroToOne",
+                                  "kind": "TemplateQualifier",
+                                  "valueType": "xs:string",
+                                  "type": "SMT/Cardinality"
+                                }
+                              ],
+                              "valueType": "xs:string"
+                            },
+                            {
                               "idShort": "enum",
                               "displayName": [
                                 {
@@ -19776,34 +19804,6 @@
                               "orderRelevant": true,
                               "typeValueListElement": "Property",
                               "valueTypeListElement": "xs:string"
-                            },
-                            {
-                              "idShort": "const",
-                              "description": [
-                                {
-                                  "language": "en",
-                                  "text": "Provides a constant value for defined datapoint. The data type should be identical to the one provided by the Property type."
-                                }
-                              ],
-                              "modelType": "Property",
-                              "semanticId": {
-                                "type": "ExternalReference",
-                                "keys": [
-                                  {
-                                    "type": "GlobalReference",
-                                    "value": "https://www.w3.org/2019/wot/json-schema#const"
-                                  }
-                                ]
-                              },
-                              "qualifiers": [
-                                {
-                                  "value": "ZeroToOne",
-                                  "kind": "TemplateQualifier",
-                                  "valueType": "xs:string",
-                                  "type": "SMT/Cardinality"
-                                }
-                              ],
-                              "valueType": "xs:string"
                             },
                             {
                               "idShort": "default",
@@ -20256,6 +20256,34 @@
                                   "valueType": "xs:string"
                                 },
                                 {
+                                  "idShort": "const",
+                                  "description": [
+                                    {
+                                      "language": "en",
+                                      "text": "Provides a constant value for defined datapoint. The data type should be identical to the one provided by the Property type."
+                                    }
+                                  ],
+                                  "modelType": "Property",
+                                  "semanticId": {
+                                    "type": "ExternalReference",
+                                    "keys": [
+                                      {
+                                        "type": "GlobalReference",
+                                        "value": "https://www.w3.org/2019/wot/json-schema#const"
+                                      }
+                                    ]
+                                  },
+                                  "qualifiers": [
+                                    {
+                                      "value": "ZeroToOne",
+                                      "kind": "TemplateQualifier",
+                                      "valueType": "xs:string",
+                                      "type": "SMT/Cardinality"
+                                    }
+                                  ],
+                                  "valueType": "xs:string"
+                                },
+                                {
                                   "idShort": "enum",
                                   "displayName": [
                                     {
@@ -20290,34 +20318,6 @@
                                   "orderRelevant": true,
                                   "typeValueListElement": "Property",
                                   "valueTypeListElement": "xs:string"
-                                },
-                                {
-                                  "idShort": "const",
-                                  "description": [
-                                    {
-                                      "language": "en",
-                                      "text": "Provides a constant value for defined datapoint. The data type should be identical to the one provided by the Property type."
-                                    }
-                                  ],
-                                  "modelType": "Property",
-                                  "semanticId": {
-                                    "type": "ExternalReference",
-                                    "keys": [
-                                      {
-                                        "type": "GlobalReference",
-                                        "value": "https://www.w3.org/2019/wot/json-schema#const"
-                                      }
-                                    ]
-                                  },
-                                  "qualifiers": [
-                                    {
-                                      "value": "ZeroToOne",
-                                      "kind": "TemplateQualifier",
-                                      "valueType": "xs:string",
-                                      "type": "SMT/Cardinality"
-                                    }
-                                  ],
-                                  "valueType": "xs:string"
                                 },
                                 {
                                   "idShort": "default",
@@ -20583,6 +20583,34 @@
                                       "valueType": "xs:string"
                                     },
                                     {
+                                      "idShort": "const",
+                                      "description": [
+                                        {
+                                          "language": "en",
+                                          "text": "Provides a constant value for defined datapoint. The data type should be identical to the one provided by the Property type."
+                                        }
+                                      ],
+                                      "modelType": "Property",
+                                      "semanticId": {
+                                        "type": "ExternalReference",
+                                        "keys": [
+                                          {
+                                            "type": "GlobalReference",
+                                            "value": "https://www.w3.org/2019/wot/json-schema#const"
+                                          }
+                                        ]
+                                      },
+                                      "qualifiers": [
+                                        {
+                                          "value": "ZeroToOne",
+                                          "kind": "TemplateQualifier",
+                                          "valueType": "xs:string",
+                                          "type": "SMT/Cardinality"
+                                        }
+                                      ],
+                                      "valueType": "xs:string"
+                                    },
+                                    {
                                       "idShort": "enum",
                                       "displayName": [
                                         {
@@ -20617,34 +20645,6 @@
                                       "orderRelevant": true,
                                       "typeValueListElement": "Property",
                                       "valueTypeListElement": "xs:string"
-                                    },
-                                    {
-                                      "idShort": "const",
-                                      "description": [
-                                        {
-                                          "language": "en",
-                                          "text": "Provides a constant value for defined datapoint. The data type should be identical to the one provided by the Property type."
-                                        }
-                                      ],
-                                      "modelType": "Property",
-                                      "semanticId": {
-                                        "type": "ExternalReference",
-                                        "keys": [
-                                          {
-                                            "type": "GlobalReference",
-                                            "value": "https://www.w3.org/2019/wot/json-schema#const"
-                                          }
-                                        ]
-                                      },
-                                      "qualifiers": [
-                                        {
-                                          "value": "ZeroToOne",
-                                          "kind": "TemplateQualifier",
-                                          "valueType": "xs:string",
-                                          "type": "SMT/Cardinality"
-                                        }
-                                      ],
-                                      "valueType": "xs:string"
                                     },
                                     {
                                       "idShort": "observable",
@@ -21833,6 +21833,34 @@
                                           "valueType": "xs:string"
                                         },
                                         {
+                                          "idShort": "const",
+                                          "description": [
+                                            {
+                                              "language": "en",
+                                              "text": "Provides a constant value for defined datapoint. The data type should be identical to the one provided by the Property type."
+                                            }
+                                          ],
+                                          "modelType": "Property",
+                                          "semanticId": {
+                                            "type": "ExternalReference",
+                                            "keys": [
+                                              {
+                                                "type": "GlobalReference",
+                                                "value": "https://www.w3.org/2019/wot/json-schema#const"
+                                              }
+                                            ]
+                                          },
+                                          "qualifiers": [
+                                            {
+                                              "value": "ZeroToOne",
+                                              "kind": "TemplateQualifier",
+                                              "valueType": "xs:string",
+                                              "type": "SMT/Cardinality"
+                                            }
+                                          ],
+                                          "valueType": "xs:string"
+                                        },
+                                        {
                                           "idShort": "enum",
                                           "displayName": [
                                             {
@@ -21867,34 +21895,6 @@
                                           "orderRelevant": true,
                                           "typeValueListElement": "Property",
                                           "valueTypeListElement": "xs:string"
-                                        },
-                                        {
-                                          "idShort": "const",
-                                          "description": [
-                                            {
-                                              "language": "en",
-                                              "text": "Provides a constant value for defined datapoint. The data type should be identical to the one provided by the Property type."
-                                            }
-                                          ],
-                                          "modelType": "Property",
-                                          "semanticId": {
-                                            "type": "ExternalReference",
-                                            "keys": [
-                                              {
-                                                "type": "GlobalReference",
-                                                "value": "https://www.w3.org/2019/wot/json-schema#const"
-                                              }
-                                            ]
-                                          },
-                                          "qualifiers": [
-                                            {
-                                              "value": "ZeroToOne",
-                                              "kind": "TemplateQualifier",
-                                              "valueType": "xs:string",
-                                              "type": "SMT/Cardinality"
-                                            }
-                                          ],
-                                          "valueType": "xs:string"
                                         },
                                         {
                                           "idShort": "default",
@@ -22828,6 +22828,34 @@
                               "valueType": "xs:string"
                             },
                             {
+                              "idShort": "const",
+                              "description": [
+                                {
+                                  "language": "en",
+                                  "text": "Provides a constant value for defined datapoint. The data type should be identical to the one provided by the Property type."
+                                }
+                              ],
+                              "modelType": "Property",
+                              "semanticId": {
+                                "type": "ExternalReference",
+                                "keys": [
+                                  {
+                                    "type": "GlobalReference",
+                                    "value": "https://www.w3.org/2019/wot/json-schema#const"
+                                  }
+                                ]
+                              },
+                              "qualifiers": [
+                                {
+                                  "value": "ZeroToOne",
+                                  "kind": "TemplateQualifier",
+                                  "valueType": "xs:string",
+                                  "type": "SMT/Cardinality"
+                                }
+                              ],
+                              "valueType": "xs:string"
+                            },
+                            {
                               "idShort": "enum",
                               "displayName": [
                                 {
@@ -22862,34 +22890,6 @@
                               "orderRelevant": true,
                               "typeValueListElement": "Property",
                               "valueTypeListElement": "xs:string"
-                            },
-                            {
-                              "idShort": "const",
-                              "description": [
-                                {
-                                  "language": "en",
-                                  "text": "Provides a constant value for defined datapoint. The data type should be identical to the one provided by the Property type."
-                                }
-                              ],
-                              "modelType": "Property",
-                              "semanticId": {
-                                "type": "ExternalReference",
-                                "keys": [
-                                  {
-                                    "type": "GlobalReference",
-                                    "value": "https://www.w3.org/2019/wot/json-schema#const"
-                                  }
-                                ]
-                              },
-                              "qualifiers": [
-                                {
-                                  "value": "ZeroToOne",
-                                  "kind": "TemplateQualifier",
-                                  "valueType": "xs:string",
-                                  "type": "SMT/Cardinality"
-                                }
-                              ],
-                              "valueType": "xs:string"
                             },
                             {
                               "idShort": "default",
@@ -23635,6 +23635,34 @@
                               "valueType": "xs:string"
                             },
                             {
+                              "idShort": "const",
+                              "description": [
+                                {
+                                  "language": "en",
+                                  "text": "Provides a constant value for defined datapoint. The data type should be identical to the one provided by the Property type."
+                                }
+                              ],
+                              "modelType": "Property",
+                              "semanticId": {
+                                "type": "ExternalReference",
+                                "keys": [
+                                  {
+                                    "type": "GlobalReference",
+                                    "value": "https://www.w3.org/2019/wot/json-schema#const"
+                                  }
+                                ]
+                              },
+                              "qualifiers": [
+                                {
+                                  "value": "ZeroToOne",
+                                  "kind": "TemplateQualifier",
+                                  "valueType": "xs:string",
+                                  "type": "SMT/Cardinality"
+                                }
+                              ],
+                              "valueType": "xs:string"
+                            },
+                            {
                               "idShort": "enum",
                               "displayName": [
                                 {
@@ -23669,34 +23697,6 @@
                               "orderRelevant": true,
                               "typeValueListElement": "Property",
                               "valueTypeListElement": "xs:string"
-                            },
-                            {
-                              "idShort": "const",
-                              "description": [
-                                {
-                                  "language": "en",
-                                  "text": "Provides a constant value for defined datapoint. The data type should be identical to the one provided by the Property type."
-                                }
-                              ],
-                              "modelType": "Property",
-                              "semanticId": {
-                                "type": "ExternalReference",
-                                "keys": [
-                                  {
-                                    "type": "GlobalReference",
-                                    "value": "https://www.w3.org/2019/wot/json-schema#const"
-                                  }
-                                ]
-                              },
-                              "qualifiers": [
-                                {
-                                  "value": "ZeroToOne",
-                                  "kind": "TemplateQualifier",
-                                  "valueType": "xs:string",
-                                  "type": "SMT/Cardinality"
-                                }
-                              ],
-                              "valueType": "xs:string"
                             },
                             {
                               "idShort": "default",
@@ -24442,6 +24442,34 @@
                               "valueType": "xs:string"
                             },
                             {
+                              "idShort": "const",
+                              "description": [
+                                {
+                                  "language": "en",
+                                  "text": "Provides a constant value for defined datapoint. The data type should be identical to the one provided by the Property type."
+                                }
+                              ],
+                              "modelType": "Property",
+                              "semanticId": {
+                                "type": "ExternalReference",
+                                "keys": [
+                                  {
+                                    "type": "GlobalReference",
+                                    "value": "https://www.w3.org/2019/wot/json-schema#const"
+                                  }
+                                ]
+                              },
+                              "qualifiers": [
+                                {
+                                  "value": "ZeroToOne",
+                                  "kind": "TemplateQualifier",
+                                  "valueType": "xs:string",
+                                  "type": "SMT/Cardinality"
+                                }
+                              ],
+                              "valueType": "xs:string"
+                            },
+                            {
                               "idShort": "enum",
                               "displayName": [
                                 {
@@ -24476,34 +24504,6 @@
                               "orderRelevant": true,
                               "typeValueListElement": "Property",
                               "valueTypeListElement": "xs:string"
-                            },
-                            {
-                              "idShort": "const",
-                              "description": [
-                                {
-                                  "language": "en",
-                                  "text": "Provides a constant value for defined datapoint. The data type should be identical to the one provided by the Property type."
-                                }
-                              ],
-                              "modelType": "Property",
-                              "semanticId": {
-                                "type": "ExternalReference",
-                                "keys": [
-                                  {
-                                    "type": "GlobalReference",
-                                    "value": "https://www.w3.org/2019/wot/json-schema#const"
-                                  }
-                                ]
-                              },
-                              "qualifiers": [
-                                {
-                                  "value": "ZeroToOne",
-                                  "kind": "TemplateQualifier",
-                                  "valueType": "xs:string",
-                                  "type": "SMT/Cardinality"
-                                }
-                              ],
-                              "valueType": "xs:string"
                             },
                             {
                               "idShort": "default",
@@ -25249,6 +25249,34 @@
                               "valueType": "xs:string"
                             },
                             {
+                              "idShort": "const",
+                              "description": [
+                                {
+                                  "language": "en",
+                                  "text": "Provides a constant value for defined datapoint. The data type should be identical to the one provided by the Property type."
+                                }
+                              ],
+                              "modelType": "Property",
+                              "semanticId": {
+                                "type": "ExternalReference",
+                                "keys": [
+                                  {
+                                    "type": "GlobalReference",
+                                    "value": "https://www.w3.org/2019/wot/json-schema#const"
+                                  }
+                                ]
+                              },
+                              "qualifiers": [
+                                {
+                                  "value": "ZeroToOne",
+                                  "kind": "TemplateQualifier",
+                                  "valueType": "xs:string",
+                                  "type": "SMT/Cardinality"
+                                }
+                              ],
+                              "valueType": "xs:string"
+                            },
+                            {
                               "idShort": "enum",
                               "displayName": [
                                 {
@@ -25283,34 +25311,6 @@
                               "orderRelevant": true,
                               "typeValueListElement": "Property",
                               "valueTypeListElement": "xs:string"
-                            },
-                            {
-                              "idShort": "const",
-                              "description": [
-                                {
-                                  "language": "en",
-                                  "text": "Provides a constant value for defined datapoint. The data type should be identical to the one provided by the Property type."
-                                }
-                              ],
-                              "modelType": "Property",
-                              "semanticId": {
-                                "type": "ExternalReference",
-                                "keys": [
-                                  {
-                                    "type": "GlobalReference",
-                                    "value": "https://www.w3.org/2019/wot/json-schema#const"
-                                  }
-                                ]
-                              },
-                              "qualifiers": [
-                                {
-                                  "value": "ZeroToOne",
-                                  "kind": "TemplateQualifier",
-                                  "valueType": "xs:string",
-                                  "type": "SMT/Cardinality"
-                                }
-                              ],
-                              "valueType": "xs:string"
                             },
                             {
                               "idShort": "default",
@@ -25763,6 +25763,34 @@
                                   "valueType": "xs:string"
                                 },
                                 {
+                                  "idShort": "const",
+                                  "description": [
+                                    {
+                                      "language": "en",
+                                      "text": "Provides a constant value for defined datapoint. The data type should be identical to the one provided by the Property type."
+                                    }
+                                  ],
+                                  "modelType": "Property",
+                                  "semanticId": {
+                                    "type": "ExternalReference",
+                                    "keys": [
+                                      {
+                                        "type": "GlobalReference",
+                                        "value": "https://www.w3.org/2019/wot/json-schema#const"
+                                      }
+                                    ]
+                                  },
+                                  "qualifiers": [
+                                    {
+                                      "value": "ZeroToOne",
+                                      "kind": "TemplateQualifier",
+                                      "valueType": "xs:string",
+                                      "type": "SMT/Cardinality"
+                                    }
+                                  ],
+                                  "valueType": "xs:string"
+                                },
+                                {
                                   "idShort": "enum",
                                   "displayName": [
                                     {
@@ -25797,34 +25825,6 @@
                                   "orderRelevant": true,
                                   "typeValueListElement": "Property",
                                   "valueTypeListElement": "xs:string"
-                                },
-                                {
-                                  "idShort": "const",
-                                  "description": [
-                                    {
-                                      "language": "en",
-                                      "text": "Provides a constant value for defined datapoint. The data type should be identical to the one provided by the Property type."
-                                    }
-                                  ],
-                                  "modelType": "Property",
-                                  "semanticId": {
-                                    "type": "ExternalReference",
-                                    "keys": [
-                                      {
-                                        "type": "GlobalReference",
-                                        "value": "https://www.w3.org/2019/wot/json-schema#const"
-                                      }
-                                    ]
-                                  },
-                                  "qualifiers": [
-                                    {
-                                      "value": "ZeroToOne",
-                                      "kind": "TemplateQualifier",
-                                      "valueType": "xs:string",
-                                      "type": "SMT/Cardinality"
-                                    }
-                                  ],
-                                  "valueType": "xs:string"
                                 },
                                 {
                                   "idShort": "default",
@@ -26090,6 +26090,34 @@
                                       "valueType": "xs:string"
                                     },
                                     {
+                                      "idShort": "const",
+                                      "description": [
+                                        {
+                                          "language": "en",
+                                          "text": "Provides a constant value for defined datapoint. The data type should be identical to the one provided by the Property type."
+                                        }
+                                      ],
+                                      "modelType": "Property",
+                                      "semanticId": {
+                                        "type": "ExternalReference",
+                                        "keys": [
+                                          {
+                                            "type": "GlobalReference",
+                                            "value": "https://www.w3.org/2019/wot/json-schema#const"
+                                          }
+                                        ]
+                                      },
+                                      "qualifiers": [
+                                        {
+                                          "value": "ZeroToOne",
+                                          "kind": "TemplateQualifier",
+                                          "valueType": "xs:string",
+                                          "type": "SMT/Cardinality"
+                                        }
+                                      ],
+                                      "valueType": "xs:string"
+                                    },
+                                    {
                                       "idShort": "enum",
                                       "displayName": [
                                         {
@@ -26124,34 +26152,6 @@
                                       "orderRelevant": true,
                                       "typeValueListElement": "Property",
                                       "valueTypeListElement": "xs:string"
-                                    },
-                                    {
-                                      "idShort": "const",
-                                      "description": [
-                                        {
-                                          "language": "en",
-                                          "text": "Provides a constant value for defined datapoint. The data type should be identical to the one provided by the Property type."
-                                        }
-                                      ],
-                                      "modelType": "Property",
-                                      "semanticId": {
-                                        "type": "ExternalReference",
-                                        "keys": [
-                                          {
-                                            "type": "GlobalReference",
-                                            "value": "https://www.w3.org/2019/wot/json-schema#const"
-                                          }
-                                        ]
-                                      },
-                                      "qualifiers": [
-                                        {
-                                          "value": "ZeroToOne",
-                                          "kind": "TemplateQualifier",
-                                          "valueType": "xs:string",
-                                          "type": "SMT/Cardinality"
-                                        }
-                                      ],
-                                      "valueType": "xs:string"
                                     },
                                     {
                                       "idShort": "observable",
@@ -27256,6 +27256,34 @@
                                           "valueType": "xs:string"
                                         },
                                         {
+                                          "idShort": "const",
+                                          "description": [
+                                            {
+                                              "language": "en",
+                                              "text": "Provides a constant value for defined datapoint. The data type should be identical to the one provided by the Property type."
+                                            }
+                                          ],
+                                          "modelType": "Property",
+                                          "semanticId": {
+                                            "type": "ExternalReference",
+                                            "keys": [
+                                              {
+                                                "type": "GlobalReference",
+                                                "value": "https://www.w3.org/2019/wot/json-schema#const"
+                                              }
+                                            ]
+                                          },
+                                          "qualifiers": [
+                                            {
+                                              "value": "ZeroToOne",
+                                              "kind": "TemplateQualifier",
+                                              "valueType": "xs:string",
+                                              "type": "SMT/Cardinality"
+                                            }
+                                          ],
+                                          "valueType": "xs:string"
+                                        },
+                                        {
                                           "idShort": "enum",
                                           "displayName": [
                                             {
@@ -27290,34 +27318,6 @@
                                           "orderRelevant": true,
                                           "typeValueListElement": "Property",
                                           "valueTypeListElement": "xs:string"
-                                        },
-                                        {
-                                          "idShort": "const",
-                                          "description": [
-                                            {
-                                              "language": "en",
-                                              "text": "Provides a constant value for defined datapoint. The data type should be identical to the one provided by the Property type."
-                                            }
-                                          ],
-                                          "modelType": "Property",
-                                          "semanticId": {
-                                            "type": "ExternalReference",
-                                            "keys": [
-                                              {
-                                                "type": "GlobalReference",
-                                                "value": "https://www.w3.org/2019/wot/json-schema#const"
-                                              }
-                                            ]
-                                          },
-                                          "qualifiers": [
-                                            {
-                                              "value": "ZeroToOne",
-                                              "kind": "TemplateQualifier",
-                                              "valueType": "xs:string",
-                                              "type": "SMT/Cardinality"
-                                            }
-                                          ],
-                                          "valueType": "xs:string"
                                         },
                                         {
                                           "idShort": "default",
@@ -30174,6 +30174,34 @@
                           "valueType": "xs:boolean"
                         },
                         {
+                          "idShort": "const",
+                          "description": [
+                            {
+                              "language": "en",
+                              "text": "Provides a constant value for defined datapoint. The data type should be identical to the one provided by the Property type."
+                            }
+                          ],
+                          "modelType": "Property",
+                          "semanticId": {
+                            "type": "ExternalReference",
+                            "keys": [
+                              {
+                                "type": "GlobalReference",
+                                "value": "https://www.w3.org/2019/wot/json-schema#const"
+                              }
+                            ]
+                          },
+                          "qualifiers": [
+                            {
+                              "value": "ZeroToOne",
+                              "kind": "TemplateQualifier",
+                              "valueType": "xs:string",
+                              "type": "SMT/Cardinality"
+                            }
+                          ],
+                          "valueType": "xs:string"
+                        },
+                        {
                           "idShort": "enum",
                           "displayName": [
                             {
@@ -30208,34 +30236,6 @@
                           "orderRelevant": true,
                           "typeValueListElement": "Property",
                           "valueTypeListElement": "xs:string"
-                        },
-                        {
-                          "idShort": "const",
-                          "description": [
-                            {
-                              "language": "en",
-                              "text": "Provides a constant value for defined datapoint. The data type should be identical to the one provided by the Property type."
-                            }
-                          ],
-                          "modelType": "Property",
-                          "semanticId": {
-                            "type": "ExternalReference",
-                            "keys": [
-                              {
-                                "type": "GlobalReference",
-                                "value": "https://www.w3.org/2019/wot/json-schema#const"
-                              }
-                            ]
-                          },
-                          "qualifiers": [
-                            {
-                              "value": "ZeroToOne",
-                              "kind": "TemplateQualifier",
-                              "valueType": "xs:string",
-                              "type": "SMT/Cardinality"
-                            }
-                          ],
-                          "valueType": "xs:string"
                         },
                         {
                           "idShort": "default",
@@ -31520,6 +31520,34 @@
                               "valueType": "xs:string"
                             },
                             {
+                              "idShort": "const",
+                              "description": [
+                                {
+                                  "language": "en",
+                                  "text": "Provides a constant value for defined datapoint. The data type should be identical to the one provided by the Property type."
+                                }
+                              ],
+                              "modelType": "Property",
+                              "semanticId": {
+                                "type": "ExternalReference",
+                                "keys": [
+                                  {
+                                    "type": "GlobalReference",
+                                    "value": "https://www.w3.org/2019/wot/json-schema#const"
+                                  }
+                                ]
+                              },
+                              "qualifiers": [
+                                {
+                                  "value": "ZeroToOne",
+                                  "kind": "TemplateQualifier",
+                                  "valueType": "xs:string",
+                                  "type": "SMT/Cardinality"
+                                }
+                              ],
+                              "valueType": "xs:string"
+                            },
+                            {
                               "idShort": "enum",
                               "displayName": [
                                 {
@@ -31554,34 +31582,6 @@
                               "orderRelevant": true,
                               "typeValueListElement": "Property",
                               "valueTypeListElement": "xs:string"
-                            },
-                            {
-                              "idShort": "const",
-                              "description": [
-                                {
-                                  "language": "en",
-                                  "text": "Provides a constant value for defined datapoint. The data type should be identical to the one provided by the Property type."
-                                }
-                              ],
-                              "modelType": "Property",
-                              "semanticId": {
-                                "type": "ExternalReference",
-                                "keys": [
-                                  {
-                                    "type": "GlobalReference",
-                                    "value": "https://www.w3.org/2019/wot/json-schema#const"
-                                  }
-                                ]
-                              },
-                              "qualifiers": [
-                                {
-                                  "value": "ZeroToOne",
-                                  "kind": "TemplateQualifier",
-                                  "valueType": "xs:string",
-                                  "type": "SMT/Cardinality"
-                                }
-                              ],
-                              "valueType": "xs:string"
                             },
                             {
                               "idShort": "default",
@@ -32327,6 +32327,34 @@
                               "valueType": "xs:string"
                             },
                             {
+                              "idShort": "const",
+                              "description": [
+                                {
+                                  "language": "en",
+                                  "text": "Provides a constant value for defined datapoint. The data type should be identical to the one provided by the Property type."
+                                }
+                              ],
+                              "modelType": "Property",
+                              "semanticId": {
+                                "type": "ExternalReference",
+                                "keys": [
+                                  {
+                                    "type": "GlobalReference",
+                                    "value": "https://www.w3.org/2019/wot/json-schema#const"
+                                  }
+                                ]
+                              },
+                              "qualifiers": [
+                                {
+                                  "value": "ZeroToOne",
+                                  "kind": "TemplateQualifier",
+                                  "valueType": "xs:string",
+                                  "type": "SMT/Cardinality"
+                                }
+                              ],
+                              "valueType": "xs:string"
+                            },
+                            {
                               "idShort": "enum",
                               "displayName": [
                                 {
@@ -32361,34 +32389,6 @@
                               "orderRelevant": true,
                               "typeValueListElement": "Property",
                               "valueTypeListElement": "xs:string"
-                            },
-                            {
-                              "idShort": "const",
-                              "description": [
-                                {
-                                  "language": "en",
-                                  "text": "Provides a constant value for defined datapoint. The data type should be identical to the one provided by the Property type."
-                                }
-                              ],
-                              "modelType": "Property",
-                              "semanticId": {
-                                "type": "ExternalReference",
-                                "keys": [
-                                  {
-                                    "type": "GlobalReference",
-                                    "value": "https://www.w3.org/2019/wot/json-schema#const"
-                                  }
-                                ]
-                              },
-                              "qualifiers": [
-                                {
-                                  "value": "ZeroToOne",
-                                  "kind": "TemplateQualifier",
-                                  "valueType": "xs:string",
-                                  "type": "SMT/Cardinality"
-                                }
-                              ],
-                              "valueType": "xs:string"
                             },
                             {
                               "idShort": "default",
@@ -32841,6 +32841,34 @@
                                   "valueType": "xs:string"
                                 },
                                 {
+                                  "idShort": "const",
+                                  "description": [
+                                    {
+                                      "language": "en",
+                                      "text": "Provides a constant value for defined datapoint. The data type should be identical to the one provided by the Property type."
+                                    }
+                                  ],
+                                  "modelType": "Property",
+                                  "semanticId": {
+                                    "type": "ExternalReference",
+                                    "keys": [
+                                      {
+                                        "type": "GlobalReference",
+                                        "value": "https://www.w3.org/2019/wot/json-schema#const"
+                                      }
+                                    ]
+                                  },
+                                  "qualifiers": [
+                                    {
+                                      "value": "ZeroToOne",
+                                      "kind": "TemplateQualifier",
+                                      "valueType": "xs:string",
+                                      "type": "SMT/Cardinality"
+                                    }
+                                  ],
+                                  "valueType": "xs:string"
+                                },
+                                {
                                   "idShort": "enum",
                                   "displayName": [
                                     {
@@ -32875,34 +32903,6 @@
                                   "orderRelevant": true,
                                   "typeValueListElement": "Property",
                                   "valueTypeListElement": "xs:string"
-                                },
-                                {
-                                  "idShort": "const",
-                                  "description": [
-                                    {
-                                      "language": "en",
-                                      "text": "Provides a constant value for defined datapoint. The data type should be identical to the one provided by the Property type."
-                                    }
-                                  ],
-                                  "modelType": "Property",
-                                  "semanticId": {
-                                    "type": "ExternalReference",
-                                    "keys": [
-                                      {
-                                        "type": "GlobalReference",
-                                        "value": "https://www.w3.org/2019/wot/json-schema#const"
-                                      }
-                                    ]
-                                  },
-                                  "qualifiers": [
-                                    {
-                                      "value": "ZeroToOne",
-                                      "kind": "TemplateQualifier",
-                                      "valueType": "xs:string",
-                                      "type": "SMT/Cardinality"
-                                    }
-                                  ],
-                                  "valueType": "xs:string"
                                 },
                                 {
                                   "idShort": "default",
@@ -33168,6 +33168,34 @@
                                       "valueType": "xs:string"
                                     },
                                     {
+                                      "idShort": "const",
+                                      "description": [
+                                        {
+                                          "language": "en",
+                                          "text": "Provides a constant value for defined datapoint. The data type should be identical to the one provided by the Property type."
+                                        }
+                                      ],
+                                      "modelType": "Property",
+                                      "semanticId": {
+                                        "type": "ExternalReference",
+                                        "keys": [
+                                          {
+                                            "type": "GlobalReference",
+                                            "value": "https://www.w3.org/2019/wot/json-schema#const"
+                                          }
+                                        ]
+                                      },
+                                      "qualifiers": [
+                                        {
+                                          "value": "ZeroToOne",
+                                          "kind": "TemplateQualifier",
+                                          "valueType": "xs:string",
+                                          "type": "SMT/Cardinality"
+                                        }
+                                      ],
+                                      "valueType": "xs:string"
+                                    },
+                                    {
                                       "idShort": "enum",
                                       "displayName": [
                                         {
@@ -33202,34 +33230,6 @@
                                       "orderRelevant": true,
                                       "typeValueListElement": "Property",
                                       "valueTypeListElement": "xs:string"
-                                    },
-                                    {
-                                      "idShort": "const",
-                                      "description": [
-                                        {
-                                          "language": "en",
-                                          "text": "Provides a constant value for defined datapoint. The data type should be identical to the one provided by the Property type."
-                                        }
-                                      ],
-                                      "modelType": "Property",
-                                      "semanticId": {
-                                        "type": "ExternalReference",
-                                        "keys": [
-                                          {
-                                            "type": "GlobalReference",
-                                            "value": "https://www.w3.org/2019/wot/json-schema#const"
-                                          }
-                                        ]
-                                      },
-                                      "qualifiers": [
-                                        {
-                                          "value": "ZeroToOne",
-                                          "kind": "TemplateQualifier",
-                                          "valueType": "xs:string",
-                                          "type": "SMT/Cardinality"
-                                        }
-                                      ],
-                                      "valueType": "xs:string"
                                     },
                                     {
                                       "idShort": "observable",
@@ -34362,6 +34362,34 @@
                                           "valueType": "xs:string"
                                         },
                                         {
+                                          "idShort": "const",
+                                          "description": [
+                                            {
+                                              "language": "en",
+                                              "text": "Provides a constant value for defined datapoint. The data type should be identical to the one provided by the Property type."
+                                            }
+                                          ],
+                                          "modelType": "Property",
+                                          "semanticId": {
+                                            "type": "ExternalReference",
+                                            "keys": [
+                                              {
+                                                "type": "GlobalReference",
+                                                "value": "https://www.w3.org/2019/wot/json-schema#const"
+                                              }
+                                            ]
+                                          },
+                                          "qualifiers": [
+                                            {
+                                              "value": "ZeroToOne",
+                                              "kind": "TemplateQualifier",
+                                              "valueType": "xs:string",
+                                              "type": "SMT/Cardinality"
+                                            }
+                                          ],
+                                          "valueType": "xs:string"
+                                        },
+                                        {
                                           "idShort": "enum",
                                           "displayName": [
                                             {
@@ -34396,34 +34424,6 @@
                                           "orderRelevant": true,
                                           "typeValueListElement": "Property",
                                           "valueTypeListElement": "xs:string"
-                                        },
-                                        {
-                                          "idShort": "const",
-                                          "description": [
-                                            {
-                                              "language": "en",
-                                              "text": "Provides a constant value for defined datapoint. The data type should be identical to the one provided by the Property type."
-                                            }
-                                          ],
-                                          "modelType": "Property",
-                                          "semanticId": {
-                                            "type": "ExternalReference",
-                                            "keys": [
-                                              {
-                                                "type": "GlobalReference",
-                                                "value": "https://www.w3.org/2019/wot/json-schema#const"
-                                              }
-                                            ]
-                                          },
-                                          "qualifiers": [
-                                            {
-                                              "value": "ZeroToOne",
-                                              "kind": "TemplateQualifier",
-                                              "valueType": "xs:string",
-                                              "type": "SMT/Cardinality"
-                                            }
-                                          ],
-                                          "valueType": "xs:string"
                                         },
                                         {
                                           "idShort": "default",
@@ -35357,6 +35357,34 @@
                               "valueType": "xs:string"
                             },
                             {
+                              "idShort": "const",
+                              "description": [
+                                {
+                                  "language": "en",
+                                  "text": "Provides a constant value for defined datapoint. The data type should be identical to the one provided by the Property type."
+                                }
+                              ],
+                              "modelType": "Property",
+                              "semanticId": {
+                                "type": "ExternalReference",
+                                "keys": [
+                                  {
+                                    "type": "GlobalReference",
+                                    "value": "https://www.w3.org/2019/wot/json-schema#const"
+                                  }
+                                ]
+                              },
+                              "qualifiers": [
+                                {
+                                  "value": "ZeroToOne",
+                                  "kind": "TemplateQualifier",
+                                  "valueType": "xs:string",
+                                  "type": "SMT/Cardinality"
+                                }
+                              ],
+                              "valueType": "xs:string"
+                            },
+                            {
                               "idShort": "enum",
                               "displayName": [
                                 {
@@ -35391,34 +35419,6 @@
                               "orderRelevant": true,
                               "typeValueListElement": "Property",
                               "valueTypeListElement": "xs:string"
-                            },
-                            {
-                              "idShort": "const",
-                              "description": [
-                                {
-                                  "language": "en",
-                                  "text": "Provides a constant value for defined datapoint. The data type should be identical to the one provided by the Property type."
-                                }
-                              ],
-                              "modelType": "Property",
-                              "semanticId": {
-                                "type": "ExternalReference",
-                                "keys": [
-                                  {
-                                    "type": "GlobalReference",
-                                    "value": "https://www.w3.org/2019/wot/json-schema#const"
-                                  }
-                                ]
-                              },
-                              "qualifiers": [
-                                {
-                                  "value": "ZeroToOne",
-                                  "kind": "TemplateQualifier",
-                                  "valueType": "xs:string",
-                                  "type": "SMT/Cardinality"
-                                }
-                              ],
-                              "valueType": "xs:string"
                             },
                             {
                               "idShort": "default",
@@ -36164,6 +36164,34 @@
                               "valueType": "xs:string"
                             },
                             {
+                              "idShort": "const",
+                              "description": [
+                                {
+                                  "language": "en",
+                                  "text": "Provides a constant value for defined datapoint. The data type should be identical to the one provided by the Property type."
+                                }
+                              ],
+                              "modelType": "Property",
+                              "semanticId": {
+                                "type": "ExternalReference",
+                                "keys": [
+                                  {
+                                    "type": "GlobalReference",
+                                    "value": "https://www.w3.org/2019/wot/json-schema#const"
+                                  }
+                                ]
+                              },
+                              "qualifiers": [
+                                {
+                                  "value": "ZeroToOne",
+                                  "kind": "TemplateQualifier",
+                                  "valueType": "xs:string",
+                                  "type": "SMT/Cardinality"
+                                }
+                              ],
+                              "valueType": "xs:string"
+                            },
+                            {
                               "idShort": "enum",
                               "displayName": [
                                 {
@@ -36198,34 +36226,6 @@
                               "orderRelevant": true,
                               "typeValueListElement": "Property",
                               "valueTypeListElement": "xs:string"
-                            },
-                            {
-                              "idShort": "const",
-                              "description": [
-                                {
-                                  "language": "en",
-                                  "text": "Provides a constant value for defined datapoint. The data type should be identical to the one provided by the Property type."
-                                }
-                              ],
-                              "modelType": "Property",
-                              "semanticId": {
-                                "type": "ExternalReference",
-                                "keys": [
-                                  {
-                                    "type": "GlobalReference",
-                                    "value": "https://www.w3.org/2019/wot/json-schema#const"
-                                  }
-                                ]
-                              },
-                              "qualifiers": [
-                                {
-                                  "value": "ZeroToOne",
-                                  "kind": "TemplateQualifier",
-                                  "valueType": "xs:string",
-                                  "type": "SMT/Cardinality"
-                                }
-                              ],
-                              "valueType": "xs:string"
                             },
                             {
                               "idShort": "default",
@@ -36971,6 +36971,34 @@
                               "valueType": "xs:string"
                             },
                             {
+                              "idShort": "const",
+                              "description": [
+                                {
+                                  "language": "en",
+                                  "text": "Provides a constant value for defined datapoint. The data type should be identical to the one provided by the Property type."
+                                }
+                              ],
+                              "modelType": "Property",
+                              "semanticId": {
+                                "type": "ExternalReference",
+                                "keys": [
+                                  {
+                                    "type": "GlobalReference",
+                                    "value": "https://www.w3.org/2019/wot/json-schema#const"
+                                  }
+                                ]
+                              },
+                              "qualifiers": [
+                                {
+                                  "value": "ZeroToOne",
+                                  "kind": "TemplateQualifier",
+                                  "valueType": "xs:string",
+                                  "type": "SMT/Cardinality"
+                                }
+                              ],
+                              "valueType": "xs:string"
+                            },
+                            {
                               "idShort": "enum",
                               "displayName": [
                                 {
@@ -37005,34 +37033,6 @@
                               "orderRelevant": true,
                               "typeValueListElement": "Property",
                               "valueTypeListElement": "xs:string"
-                            },
-                            {
-                              "idShort": "const",
-                              "description": [
-                                {
-                                  "language": "en",
-                                  "text": "Provides a constant value for defined datapoint. The data type should be identical to the one provided by the Property type."
-                                }
-                              ],
-                              "modelType": "Property",
-                              "semanticId": {
-                                "type": "ExternalReference",
-                                "keys": [
-                                  {
-                                    "type": "GlobalReference",
-                                    "value": "https://www.w3.org/2019/wot/json-schema#const"
-                                  }
-                                ]
-                              },
-                              "qualifiers": [
-                                {
-                                  "value": "ZeroToOne",
-                                  "kind": "TemplateQualifier",
-                                  "valueType": "xs:string",
-                                  "type": "SMT/Cardinality"
-                                }
-                              ],
-                              "valueType": "xs:string"
                             },
                             {
                               "idShort": "default",
@@ -37778,6 +37778,34 @@
                               "valueType": "xs:string"
                             },
                             {
+                              "idShort": "const",
+                              "description": [
+                                {
+                                  "language": "en",
+                                  "text": "Provides a constant value for defined datapoint. The data type should be identical to the one provided by the Property type."
+                                }
+                              ],
+                              "modelType": "Property",
+                              "semanticId": {
+                                "type": "ExternalReference",
+                                "keys": [
+                                  {
+                                    "type": "GlobalReference",
+                                    "value": "https://www.w3.org/2019/wot/json-schema#const"
+                                  }
+                                ]
+                              },
+                              "qualifiers": [
+                                {
+                                  "value": "ZeroToOne",
+                                  "kind": "TemplateQualifier",
+                                  "valueType": "xs:string",
+                                  "type": "SMT/Cardinality"
+                                }
+                              ],
+                              "valueType": "xs:string"
+                            },
+                            {
                               "idShort": "enum",
                               "displayName": [
                                 {
@@ -37812,34 +37840,6 @@
                               "orderRelevant": true,
                               "typeValueListElement": "Property",
                               "valueTypeListElement": "xs:string"
-                            },
-                            {
-                              "idShort": "const",
-                              "description": [
-                                {
-                                  "language": "en",
-                                  "text": "Provides a constant value for defined datapoint. The data type should be identical to the one provided by the Property type."
-                                }
-                              ],
-                              "modelType": "Property",
-                              "semanticId": {
-                                "type": "ExternalReference",
-                                "keys": [
-                                  {
-                                    "type": "GlobalReference",
-                                    "value": "https://www.w3.org/2019/wot/json-schema#const"
-                                  }
-                                ]
-                              },
-                              "qualifiers": [
-                                {
-                                  "value": "ZeroToOne",
-                                  "kind": "TemplateQualifier",
-                                  "valueType": "xs:string",
-                                  "type": "SMT/Cardinality"
-                                }
-                              ],
-                              "valueType": "xs:string"
                             },
                             {
                               "idShort": "default",
@@ -38292,6 +38292,34 @@
                                   "valueType": "xs:string"
                                 },
                                 {
+                                  "idShort": "const",
+                                  "description": [
+                                    {
+                                      "language": "en",
+                                      "text": "Provides a constant value for defined datapoint. The data type should be identical to the one provided by the Property type."
+                                    }
+                                  ],
+                                  "modelType": "Property",
+                                  "semanticId": {
+                                    "type": "ExternalReference",
+                                    "keys": [
+                                      {
+                                        "type": "GlobalReference",
+                                        "value": "https://www.w3.org/2019/wot/json-schema#const"
+                                      }
+                                    ]
+                                  },
+                                  "qualifiers": [
+                                    {
+                                      "value": "ZeroToOne",
+                                      "kind": "TemplateQualifier",
+                                      "valueType": "xs:string",
+                                      "type": "SMT/Cardinality"
+                                    }
+                                  ],
+                                  "valueType": "xs:string"
+                                },
+                                {
                                   "idShort": "enum",
                                   "displayName": [
                                     {
@@ -38326,34 +38354,6 @@
                                   "orderRelevant": true,
                                   "typeValueListElement": "Property",
                                   "valueTypeListElement": "xs:string"
-                                },
-                                {
-                                  "idShort": "const",
-                                  "description": [
-                                    {
-                                      "language": "en",
-                                      "text": "Provides a constant value for defined datapoint. The data type should be identical to the one provided by the Property type."
-                                    }
-                                  ],
-                                  "modelType": "Property",
-                                  "semanticId": {
-                                    "type": "ExternalReference",
-                                    "keys": [
-                                      {
-                                        "type": "GlobalReference",
-                                        "value": "https://www.w3.org/2019/wot/json-schema#const"
-                                      }
-                                    ]
-                                  },
-                                  "qualifiers": [
-                                    {
-                                      "value": "ZeroToOne",
-                                      "kind": "TemplateQualifier",
-                                      "valueType": "xs:string",
-                                      "type": "SMT/Cardinality"
-                                    }
-                                  ],
-                                  "valueType": "xs:string"
                                 },
                                 {
                                   "idShort": "default",
@@ -38619,6 +38619,34 @@
                                       "valueType": "xs:string"
                                     },
                                     {
+                                      "idShort": "const",
+                                      "description": [
+                                        {
+                                          "language": "en",
+                                          "text": "Provides a constant value for defined datapoint. The data type should be identical to the one provided by the Property type."
+                                        }
+                                      ],
+                                      "modelType": "Property",
+                                      "semanticId": {
+                                        "type": "ExternalReference",
+                                        "keys": [
+                                          {
+                                            "type": "GlobalReference",
+                                            "value": "https://www.w3.org/2019/wot/json-schema#const"
+                                          }
+                                        ]
+                                      },
+                                      "qualifiers": [
+                                        {
+                                          "value": "ZeroToOne",
+                                          "kind": "TemplateQualifier",
+                                          "valueType": "xs:string",
+                                          "type": "SMT/Cardinality"
+                                        }
+                                      ],
+                                      "valueType": "xs:string"
+                                    },
+                                    {
                                       "idShort": "enum",
                                       "displayName": [
                                         {
@@ -38653,34 +38681,6 @@
                                       "orderRelevant": true,
                                       "typeValueListElement": "Property",
                                       "valueTypeListElement": "xs:string"
-                                    },
-                                    {
-                                      "idShort": "const",
-                                      "description": [
-                                        {
-                                          "language": "en",
-                                          "text": "Provides a constant value for defined datapoint. The data type should be identical to the one provided by the Property type."
-                                        }
-                                      ],
-                                      "modelType": "Property",
-                                      "semanticId": {
-                                        "type": "ExternalReference",
-                                        "keys": [
-                                          {
-                                            "type": "GlobalReference",
-                                            "value": "https://www.w3.org/2019/wot/json-schema#const"
-                                          }
-                                        ]
-                                      },
-                                      "qualifiers": [
-                                        {
-                                          "value": "ZeroToOne",
-                                          "kind": "TemplateQualifier",
-                                          "valueType": "xs:string",
-                                          "type": "SMT/Cardinality"
-                                        }
-                                      ],
-                                      "valueType": "xs:string"
                                     },
                                     {
                                       "idShort": "observable",
@@ -39785,6 +39785,34 @@
                                           "valueType": "xs:string"
                                         },
                                         {
+                                          "idShort": "const",
+                                          "description": [
+                                            {
+                                              "language": "en",
+                                              "text": "Provides a constant value for defined datapoint. The data type should be identical to the one provided by the Property type."
+                                            }
+                                          ],
+                                          "modelType": "Property",
+                                          "semanticId": {
+                                            "type": "ExternalReference",
+                                            "keys": [
+                                              {
+                                                "type": "GlobalReference",
+                                                "value": "https://www.w3.org/2019/wot/json-schema#const"
+                                              }
+                                            ]
+                                          },
+                                          "qualifiers": [
+                                            {
+                                              "value": "ZeroToOne",
+                                              "kind": "TemplateQualifier",
+                                              "valueType": "xs:string",
+                                              "type": "SMT/Cardinality"
+                                            }
+                                          ],
+                                          "valueType": "xs:string"
+                                        },
+                                        {
                                           "idShort": "enum",
                                           "displayName": [
                                             {
@@ -39819,34 +39847,6 @@
                                           "orderRelevant": true,
                                           "typeValueListElement": "Property",
                                           "valueTypeListElement": "xs:string"
-                                        },
-                                        {
-                                          "idShort": "const",
-                                          "description": [
-                                            {
-                                              "language": "en",
-                                              "text": "Provides a constant value for defined datapoint. The data type should be identical to the one provided by the Property type."
-                                            }
-                                          ],
-                                          "modelType": "Property",
-                                          "semanticId": {
-                                            "type": "ExternalReference",
-                                            "keys": [
-                                              {
-                                                "type": "GlobalReference",
-                                                "value": "https://www.w3.org/2019/wot/json-schema#const"
-                                              }
-                                            ]
-                                          },
-                                          "qualifiers": [
-                                            {
-                                              "value": "ZeroToOne",
-                                              "kind": "TemplateQualifier",
-                                              "valueType": "xs:string",
-                                              "type": "SMT/Cardinality"
-                                            }
-                                          ],
-                                          "valueType": "xs:string"
                                         },
                                         {
                                           "idShort": "default",
@@ -42486,6 +42486,34 @@
                           "valueType": "xs:boolean"
                         },
                         {
+                          "idShort": "const",
+                          "description": [
+                            {
+                              "language": "en",
+                              "text": "Provides a constant value for defined datapoint. The data type should be identical to the one provided by the Property type."
+                            }
+                          ],
+                          "modelType": "Property",
+                          "semanticId": {
+                            "type": "ExternalReference",
+                            "keys": [
+                              {
+                                "type": "GlobalReference",
+                                "value": "https://www.w3.org/2019/wot/json-schema#const"
+                              }
+                            ]
+                          },
+                          "qualifiers": [
+                            {
+                              "value": "ZeroToOne",
+                              "kind": "TemplateQualifier",
+                              "valueType": "xs:string",
+                              "type": "SMT/Cardinality"
+                            }
+                          ],
+                          "valueType": "xs:string"
+                        },
+                        {
                           "idShort": "enum",
                           "displayName": [
                             {
@@ -42520,34 +42548,6 @@
                           "orderRelevant": true,
                           "typeValueListElement": "Property",
                           "valueTypeListElement": "xs:string"
-                        },
-                        {
-                          "idShort": "const",
-                          "description": [
-                            {
-                              "language": "en",
-                              "text": "Provides a constant value for defined datapoint. The data type should be identical to the one provided by the Property type."
-                            }
-                          ],
-                          "modelType": "Property",
-                          "semanticId": {
-                            "type": "ExternalReference",
-                            "keys": [
-                              {
-                                "type": "GlobalReference",
-                                "value": "https://www.w3.org/2019/wot/json-schema#const"
-                              }
-                            ]
-                          },
-                          "qualifiers": [
-                            {
-                              "value": "ZeroToOne",
-                              "kind": "TemplateQualifier",
-                              "valueType": "xs:string",
-                              "type": "SMT/Cardinality"
-                            }
-                          ],
-                          "valueType": "xs:string"
                         },
                         {
                           "idShort": "default",
@@ -45511,6 +45511,34 @@
                           "valueType": "xs:boolean"
                         },
                         {
+                          "idShort": "const",
+                          "description": [
+                            {
+                              "language": "en",
+                              "text": "Provides a constant value for defined datapoint. The data type should be identical to the one provided by the Property type."
+                            }
+                          ],
+                          "modelType": "Property",
+                          "semanticId": {
+                            "type": "ExternalReference",
+                            "keys": [
+                              {
+                                "type": "GlobalReference",
+                                "value": "https://www.w3.org/2019/wot/json-schema#const"
+                              }
+                            ]
+                          },
+                          "qualifiers": [
+                            {
+                              "value": "ZeroToOne",
+                              "kind": "TemplateQualifier",
+                              "valueType": "xs:string",
+                              "type": "SMT/Cardinality"
+                            }
+                          ],
+                          "valueType": "xs:string"
+                        },
+                        {
                           "idShort": "enum",
                           "displayName": [
                             {
@@ -45545,34 +45573,6 @@
                           "orderRelevant": true,
                           "typeValueListElement": "Property",
                           "valueTypeListElement": "xs:string"
-                        },
-                        {
-                          "idShort": "const",
-                          "description": [
-                            {
-                              "language": "en",
-                              "text": "Provides a constant value for defined datapoint. The data type should be identical to the one provided by the Property type."
-                            }
-                          ],
-                          "modelType": "Property",
-                          "semanticId": {
-                            "type": "ExternalReference",
-                            "keys": [
-                              {
-                                "type": "GlobalReference",
-                                "value": "https://www.w3.org/2019/wot/json-schema#const"
-                              }
-                            ]
-                          },
-                          "qualifiers": [
-                            {
-                              "value": "ZeroToOne",
-                              "kind": "TemplateQualifier",
-                              "valueType": "xs:string",
-                              "type": "SMT/Cardinality"
-                            }
-                          ],
-                          "valueType": "xs:string"
                         },
                         {
                           "idShort": "default",
@@ -48536,6 +48536,34 @@
                           "valueType": "xs:boolean"
                         },
                         {
+                          "idShort": "const",
+                          "description": [
+                            {
+                              "language": "en",
+                              "text": "Provides a constant value for defined datapoint. The data type should be identical to the one provided by the Property type."
+                            }
+                          ],
+                          "modelType": "Property",
+                          "semanticId": {
+                            "type": "ExternalReference",
+                            "keys": [
+                              {
+                                "type": "GlobalReference",
+                                "value": "https://www.w3.org/2019/wot/json-schema#const"
+                              }
+                            ]
+                          },
+                          "qualifiers": [
+                            {
+                              "value": "ZeroToOne",
+                              "kind": "TemplateQualifier",
+                              "valueType": "xs:string",
+                              "type": "SMT/Cardinality"
+                            }
+                          ],
+                          "valueType": "xs:string"
+                        },
+                        {
                           "idShort": "enum",
                           "displayName": [
                             {
@@ -48570,34 +48598,6 @@
                           "orderRelevant": true,
                           "typeValueListElement": "Property",
                           "valueTypeListElement": "xs:string"
-                        },
-                        {
-                          "idShort": "const",
-                          "description": [
-                            {
-                              "language": "en",
-                              "text": "Provides a constant value for defined datapoint. The data type should be identical to the one provided by the Property type."
-                            }
-                          ],
-                          "modelType": "Property",
-                          "semanticId": {
-                            "type": "ExternalReference",
-                            "keys": [
-                              {
-                                "type": "GlobalReference",
-                                "value": "https://www.w3.org/2019/wot/json-schema#const"
-                              }
-                            ]
-                          },
-                          "qualifiers": [
-                            {
-                              "value": "ZeroToOne",
-                              "kind": "TemplateQualifier",
-                              "valueType": "xs:string",
-                              "type": "SMT/Cardinality"
-                            }
-                          ],
-                          "valueType": "xs:string"
                         },
                         {
                           "idShort": "default",
@@ -51617,6 +51617,34 @@
                           "valueType": "xs:boolean"
                         },
                         {
+                          "idShort": "const",
+                          "description": [
+                            {
+                              "language": "en",
+                              "text": "Provides a constant value for defined datapoint. The data type should be identical to the one provided by the Property type."
+                            }
+                          ],
+                          "modelType": "Property",
+                          "semanticId": {
+                            "type": "ExternalReference",
+                            "keys": [
+                              {
+                                "type": "GlobalReference",
+                                "value": "https://www.w3.org/2019/wot/json-schema#const"
+                              }
+                            ]
+                          },
+                          "qualifiers": [
+                            {
+                              "value": "ZeroToOne",
+                              "kind": "TemplateQualifier",
+                              "valueType": "xs:string",
+                              "type": "SMT/Cardinality"
+                            }
+                          ],
+                          "valueType": "xs:string"
+                        },
+                        {
                           "idShort": "enum",
                           "displayName": [
                             {
@@ -51651,34 +51679,6 @@
                           "orderRelevant": true,
                           "typeValueListElement": "Property",
                           "valueTypeListElement": "xs:string"
-                        },
-                        {
-                          "idShort": "const",
-                          "description": [
-                            {
-                              "language": "en",
-                              "text": "Provides a constant value for defined datapoint. The data type should be identical to the one provided by the Property type."
-                            }
-                          ],
-                          "modelType": "Property",
-                          "semanticId": {
-                            "type": "ExternalReference",
-                            "keys": [
-                              {
-                                "type": "GlobalReference",
-                                "value": "https://www.w3.org/2019/wot/json-schema#const"
-                              }
-                            ]
-                          },
-                          "qualifiers": [
-                            {
-                              "value": "ZeroToOne",
-                              "kind": "TemplateQualifier",
-                              "valueType": "xs:string",
-                              "type": "SMT/Cardinality"
-                            }
-                          ],
-                          "valueType": "xs:string"
                         },
                         {
                           "idShort": "default",

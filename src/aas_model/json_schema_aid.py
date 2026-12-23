@@ -255,7 +255,9 @@ def _fill_enum(enum_sml: Any, values: list) -> None:
         while short in seen:
             short = f"{short}_{i}"
         seen.add(short)
-        items.append(item_cls(id_short=short, value=_to_str(v)))
+        items.append(item_cls(id_short=short, value=_to_str(v), value_type="xs:string"))
+    # AID 1.2.2 leaves the items' value type open; a list of Properties has to state it (AASd-109).
+    enum_sml.value_type_list_element = "xs:string"
     enum_sml.value = items
 
 
