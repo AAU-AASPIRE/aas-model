@@ -96,6 +96,7 @@ from aas_model.constants import (
     EXECUTION_END, EXECUTION_EXISTS, EXECUTION_FLUENT, EXECUTION_FOR_ALL, EXECUTION_RELATION, EXECUTION_FORMULA_ARGUMENT, EXECUTION_FORMULA_ARGUMENTS, EXECUTION_INVARIANT,
     EXECUTION_NOT, EXECUTION_ONE_OF, EXECUTION_OR, EXECUTION_OUTCOME, EXECUTION_POST, EXECUTION_PRE,
     EXECUTION_QUANTIFIED_VARIABLE, EXECUTION_RATE, EXECUTION_START, EXECUTION_SUBJECT, EXECUTION_SUBJECTS,
+    EXECUTION_SUBJECT_CONTAINER, EXECUTION_SUBJECT_SET,
     EXECUTION_TERM_FORMULA, EXECUTION_FORMULA_TEXT, EXECUTION_TERM_SUBJECT, EXECUTION_TERM_VALUE,
     EXECUTION_TERM_VALUE_REFERENCE, EXECUTION_WHEN, EXECUTION_WHEN_CONDITION, EXECUTION_WHEN_THEN, LAB,
     TYPE_AAS, EXECUTION_DURATION, EXECUTION_SUBJECT_REQUIREMENT, EXECUTION_SKILL_INVOCATION, EXECUTION_SKILL_INVOCATION_ERROR_CODE,
@@ -198,6 +199,35 @@ class Subjects(SubmodelElementList):
                       ExecutionSubject]] = []
 
 Subjects_t: TypeAlias = Subjects  # a field may share the class's id_short
+
+ExecutionSubject_t: TypeAlias = Union[SelfSubject, UnitSubject, OccupantSubject, CarrierSubject, PlaceSubject,
+                                      ServicePointSubject, RequirementSubject, ExecutionSubject]
+
+
+class SubjectContainer(SubmodelElementCollection):
+    """One subject of a capability, as 02020's PropertyContainer is one property: who takes part. A term names it by a reference to
+    this container; its display name says who it is ("Shuttle holding it")."""
+    semantic_id: str = EXECUTION_SUBJECT_CONTAINER
+    description: str = "One subject of the capability."
+    Subject: ExecutionSubject_t
+
+SubjectContainer_t: TypeAlias = SubjectContainer  # a field may share the class's id_short
+
+
+class SubjectSet(SubmodelElementCollection):
+    """Who takes part in a capability, each by name, beside its PropertySet (D75)."""
+    id_short: str = "SubjectSet"
+    semantic_id: str = EXECUTION_SUBJECT_SET
+    description: str = "Who takes part in the capability."
+    SubjectContainer: Dict[str, SubjectContainer_t] = {}
+
+    @classmethod
+    def of(cls, **subjects: ExecutionSubject) -> "SubjectSet":
+        """The subjects by name; a subject's display name becomes its container's."""
+        return cls(SubjectContainer={name: SubjectContainer(
+            display_name=subject.display_name,
+            Subject=subject.model_copy(update={"id_short": "Subject", "display_name": None}))
+            for name, subject in subjects.items()})
 
 
 # ── Terms: Fluent, relation, effect ──────────────────────────────────────────
@@ -845,7 +875,7 @@ EffectSet_t: TypeAlias = EffectSet  # a field may share the class's id_short
 
 
 # ── Resolve forward references (the term tree is recursive) ──
-for _model in (CallInput, SkillInvocation, Subjects, TermFormula, Fluent, StateRelation, StateEffect, And, Or, Not, Body, Exists, ForAll, EffectAnd, EffectBody,
+for _model in (CallInput, SkillInvocation, Subjects, SubjectContainer, SubjectSet, TermFormula, Fluent, StateRelation, StateEffect, And, Or, Not, Body, Exists, ForAll, EffectAnd, EffectBody,
                EffectForAll, WhenCondition, WhenThen, When, OutcomeCondition, Outcome, OneOfEffects, PreTerms, InvariantTerms, PostTerms,
                ConditionSet, StartTerms, DuringTerms, EndTerms, EffectSet):
     _model.model_rebuild()
@@ -952,7 +982,10 @@ class _Namer:
         for path in sorted(self.variables, key=len, reverse=True):
             if tuple(keys[-len(path):]) == path:
                 return self.variables[path]
-        if len(keys) >= 2 and keys[-2] == "Subjects" and keys[-1].isdigit() and self.subjects is not None:
+        if len(keys) >= 2 and keys[-2] == "SubjectSet" and isinstance(self.subjects, SubjectSet):
+            held = self.subjects.SubjectContainer.get(keys[-1])
+            return ((held.display_name or {}).get("en") if held else None) or keys[-1]
+        if len(keys) >= 2 and keys[-2] == "Subjects" and not isinstance(self.subjects, SubjectSet) and keys[-1].isdigit() and self.subjects is not None:
             index = int(keys[-1])
             if index < len(self.subjects.value):
                 item = self.subjects.value[index]
@@ -1037,8 +1070,9 @@ def capability_term_groups(relations) -> Dict[tuple, Dict[str, object]]:
     return groups
 
 
-def name_capability_terms(relations) -> None:
-    """Generate the display names of a capability's terms, Duration and Cost (called when its CapabilityRelations is built)."""
-    generate_display_names(relations.Subjects, capability_term_groups(relations))
+def name_capability_terms(relations, subjects: Optional["SubjectSet"] = None) -> None:
+    """Generate the display names of a capability's terms, Duration and Cost (called when its CapabilityRelations is built,
+    and again with the ``subjects`` beside it when its container is)."""
+    generate_display_names(subjects or relations.Subjects, capability_term_groups(relations))
     name_operands(relations.Duration)
     name_operands(relations.Cost)

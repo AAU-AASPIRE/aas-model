@@ -49,8 +49,9 @@ def test_the_table_has_the_layout_a_line_is_drawn_on():
 def test_a_shuttle_goes_there_in_maintenance_only_by_the_skill_it_moves_with():
     capabilities = planar_shuttle_1().capability_description.CapabilitySet["AuxiliaryCapabilities"].CapabilityContainer
     move, service = (capabilities[n].CapabilityRelations for n in ("MoveToPosition", "MoveToServicePoint"))
-    assert service.Subjects.value[1].value.key[0].value == f"{LAB}ServicePoint"
-    assert move.Subjects.value[1].value.key[0].value == f"{LAB}ProcessingPoint"
+    place = lambda n: capabilities[n].SubjectSet.SubjectContainer["Place"].Subject             # noqa: E731
+    assert place("MoveToServicePoint").value.key[0].value == f"{LAB}ServicePoint"
+    assert place("MoveToPosition").value.key[0].value == f"{LAB}ProcessingPoint"
     assert "MaintenanceMode" in service.ConditionSet.Pre.model_dump_json()
     assert "MaintenanceMode" not in move.ConditionSet.Pre.model_dump_json()
     assert "ProductionMode" in move.ConditionSet.Pre.model_dump_json()

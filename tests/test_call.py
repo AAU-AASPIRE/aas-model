@@ -13,7 +13,7 @@ from aas_model.product_instances import PRODUCT_FACTORIES
 from aas_model.resource_instances import RESOURCE_FACTORIES
 
 from aas_model.resource_instances.modules import MODULE_FACTORIES
-from call_reference import Evaluation, Unknown
+from call_reference import Evaluation, Unknown, subject_references
 
 UNIT = "urn:uuid:7f3a9c2e-5b1d-4e8a-9f60-2d4c8b1a0e57"
 TASK = "https://smartproductionlab.aau.dk/aas/Vial2mLProcess/tasks/0b6f2e1c-9d4a-4c3e-8f1b-5a7d2c9e4b10"
@@ -90,7 +90,7 @@ def _subjects(relations) -> list[dict]:
     """The subjects as the behaviour tree hands them to a script: the unit, its requirements, a shuttle serving it, a
     place in the line's frame."""
     subjects = []
-    for subject in relations.get_referable("Subjects").value:
+    for subject in subject_references(relations.parent):
         reference = subject.value
         meaning = reference.key[0].value
         entry = {"id": meaning, "state": {f"{LAB}OccupiedBy": TASK, f"{LAB}AbsoluteX": PLACE_X,

@@ -95,5 +95,5 @@ def stoppering_station() -> StopperingModule:
     # Session: the task the station serves (D50).
     container.CapabilityRelations.CapabilityRealizedBy[f"RealizedBy_{name}"] = RealizedBySkill(
         id_short=f"RealizedBy_{name}", first=capability_ref(OFFERED_CAPABILITIES, name), second=skill_ref(name))
-    container.CapabilityRelations.SkillInvocation = packml_call(name, {"Uuid": subject_ref(OFFERED_CAPABILITIES, name, 2)}, uuid=())
+    container.CapabilityRelations.SkillInvocation = packml_call(name, {"Uuid": subject_ref(OFFERED_CAPABILITIES, name, "Task")}, uuid=())
     return reach(locate(resource), *point)

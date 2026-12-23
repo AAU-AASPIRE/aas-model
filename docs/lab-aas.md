@@ -41,8 +41,9 @@ too (`cell/examples/example_line.py`).
   syringe, cartridge). The ConstraintSet is otherwise as IDTA has it; the lab does not use it to say what a
   capability needs and changes. That is in the CapabilityRelations (`submodel_templates.execution`), which the
   planners and the behaviour tree read and the DMP does not:
-  - **Subjects:** who takes part, an ordered list (SML) of ReferenceElements, each with a display name
-    ("Container in the nest"); a term references a subject by its index. Its value is the AAS it is (Self, a component), or an external reference to the semantic id of what it stands
+  - **SubjectSet** (beside the PropertySet): who takes part, each by name (`Resource`, `Unit`, `Shuttle`, `Task`, ...), a
+    SubjectContainer with a display name ("Container in the nest") and a ReferenceElement `Subject`; a term references a
+    subject by its name. The Subject's value is the AAS it is (Self, a component), or an external reference to the semantic id of what it stands
     for where it is only known at run time (a unit: the products' asset type; a place: a coordinate; a requirement
     of the unit's product, `RequirementSubject`: the meaning of the required property). Who a run-time subject is,
     the behaviour tree binds: a unit is the IRI its tree instance minted (`urn:uuid:<uuid>`), a requirement the

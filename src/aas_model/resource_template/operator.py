@@ -52,7 +52,7 @@ from aas_model.submodel_templates.capability_description import (
 from aas_model.submodel_templates.control_component_instance import OptionalVariable, ParameterVariable, SkillOperation
 from aas_model.submodel_templates.execution import (
     CarrierSubject, ConditionSet, EffectSet, EndTerms, ExecutionDuration, ExecutionSubject, OccupantSubject, OneOfEffects,
-    Or, Outcome, OutcomeCondition, PreTerms, SelfSubject, ServicePointSubject, Subjects, TermValue, UnitSubject, condition,
+    Or, Outcome, OutcomeCondition, PreTerms, SelfSubject, ServicePointSubject, SubjectSet, TermValue, UnitSubject, condition,
     effect, individual, type_reference,
 )
 from aas_model.submodel_templates.knowledge import StateVariable, StateVariableInitial
@@ -77,19 +77,19 @@ CONTROL = ("Occupy", "Release")
 
 # ── Capabilities ─────────────────────────────────────────────────────────────────────────────────────────────────────
 
-def _at(capability: str, index: int, capability_set: str = OFFERED_CAPABILITIES):
-    return subject_ref(capability_set, capability, index)
+def _at(capability: str, subject: str, capability_set: str = OFFERED_CAPABILITIES):
+    return subject_ref(capability_set, capability, subject)
 
 
-def _capability(name: str, meaning: str, skill: str, subjects: list, pre: list, end: list, seconds: float, inputs: dict,
+def _capability(name: str, meaning: str, skill: str, subjects: dict, pre: list, end: list, seconds: float, inputs: dict,
                 capability_set: str = OFFERED_CAPABILITIES) -> ModuleCapabilityContainer:
     """A capability the person carries out, by its SkillInvocation to ``skill``; ``seconds``: how long it nominally takes."""
     return ModuleCapabilityContainer(
         Capability=Capability(supplemental_semantic_ids=[f"{LAB}{meaning}"]),
+        SubjectSet=SubjectSet.of(**subjects),
         CapabilityRelations=ModuleCapabilityRelations(
             CapabilityRealizedBy={f"RealizedBy_{skill}": RealizedBySkill(
                 first=capability_ref(capability_set, name), second=skill_ref(skill))},
-            Subjects=Subjects(value=subjects),
             ConditionSet=ConditionSet(Pre=PreTerms(term={f"Term_{i:02d}": t for i, t in enumerate(pre)})),
             EffectSet=EffectSet(End=EndTerms(term={f"Term_{i:02d}": t for i, t in enumerate(end)})),
             Duration=ExecutionDuration(Value=TermValue(value=str(seconds), value_type="xs:double")),
@@ -100,24 +100,24 @@ def _capability(name: str, meaning: str, skill: str, subjects: list, pre: list, 
 
 def occupying() -> ModuleCapabilityContainer:
     """Occupying: the person accepts the task. Pre: they take tasks now. End: they serve it."""
-    at = lambda i: _at("Occupying", i, MODULE_CONTROL)                                               # noqa: E731
+    at = lambda s: _at("Occupying", s, MODULE_CONTROL)                                               # noqa: E731
     return _capability(
         "Occupying", "Occupying", "Occupy",
-        [SelfSubject(display_name={"en": "This operator"}), OccupantSubject(display_name={"en": "Task accepted"})],
-        [condition(f"{LAB}Available", at(0), "eq", TRUE, description="Takes tasks")],
-        [effect(f"{LAB}OccupiedBy", at(0), "assign", at(1), description="Serves the task")],
-        30.0, {"Uuid": at(1)}, MODULE_CONTROL)
+        {"Resource": SelfSubject(display_name={"en": "This operator"}), "Task": OccupantSubject(display_name={"en": "Task accepted"})},
+        [condition(f"{LAB}Available", at("Resource"), "eq", TRUE, description="Takes tasks")],
+        [effect(f"{LAB}OccupiedBy", at("Resource"), "assign", at("Task"), description="Serves the task")],
+        30.0, {"Uuid": at("Task")}, MODULE_CONTROL)
 
 
 def releasing() -> ModuleCapabilityContainer:
     """Releasing: the person is done with the task. It says nothing of a unit: a person keeps none."""
-    at = lambda i: _at("Releasing", i, MODULE_CONTROL)                                               # noqa: E731
+    at = lambda s: _at("Releasing", s, MODULE_CONTROL)                                               # noqa: E731
     return _capability(
         "Releasing", "Releasing", "Release",
-        [SelfSubject(display_name={"en": "This operator"}), OccupantSubject(display_name={"en": "Task served"})],
-        [condition(f"{LAB}OccupiedBy", at(0), "eq", at(1), description="Serves the task")],
-        [effect(f"{LAB}OccupiedBy", at(0), "clear", description="Free again")],
-        2.0, {"Uuid": at(1)}, MODULE_CONTROL)
+        {"Resource": SelfSubject(display_name={"en": "This operator"}), "Task": OccupantSubject(display_name={"en": "Task served"})},
+        [condition(f"{LAB}OccupiedBy", at("Resource"), "eq", at("Task"), description="Serves the task")],
+        [effect(f"{LAB}OccupiedBy", at("Resource"), "clear", description="Free again")],
+        2.0, {"Uuid": at("Task")}, MODULE_CONTROL)
 
 
 def at_rest(resource, what: str) -> Or:
@@ -133,58 +133,59 @@ def remove_unit(in_place: bool = False) -> ModuleCapabilityContainer:
     Aborted) and at the line's service point. Where it cannot get there, ``in_place`` (RemoveUnitInPlace, the same skill): where it stands, the table then at rest, Stopped
     or Aborted. End: nobody on the line holds the unit, the carrier one fewer."""
     name = "RemoveUnitInPlace" if in_place else "RemoveUnit"
-    at = lambda i: _at(name, i)                                                                      # noqa: E731
+    at = lambda s: _at(name, s)                                                                      # noqa: E731
     if in_place:
-        where = ExecutionSubject(display_name={"en": "The table it is on"}, value=type_reference("PlanarTable"))
-        reach = at_rest(at(4), "Table")
+        where = {"Table": ExecutionSubject(display_name={"en": "The table it is on"}, value=type_reference("PlanarTable"))}
+        reach = at_rest(at("Table"), "Table")
     else:
-        where = ServicePointSubject(display_name={"en": "Service point"})
-        reach = condition(f"{LAB}Location", at(3), "eq", at(4), description="Carrier at the service point")
+        where = {"ServicePoint": ServicePointSubject(display_name={"en": "Service point"})}
+        reach = condition(f"{LAB}Location", at("Carrier"), "eq", at("ServicePoint"), description="Carrier at the service point")
     return _capability(
         name, "RemoveUnit", "RemoveUnit",
-        [SelfSubject(display_name={"en": "This operator"}), UnitSubject(display_name={"en": "Unit removed"}),
-         OccupantSubject(display_name={"en": "Task served"}), CarrierSubject(display_name={"en": "Carrier it is on"}), where],
-        [condition(f"{LAB}HeldBy", at(1), "eq", at(3), description="Unit on the carrier"),
-         in_maintenance(at(3), "Carrier in Maintenance"), at_rest(at(3), "Carrier"), reach],
-        [effect(f"{LAB}HeldBy", at(1), "clear", description="Unit off the line"),
-         effect(f"{LAB}Occupancy", at(3), "decrease", TermValue(value="1", value_type="xs:double"),
+        {"Resource": SelfSubject(display_name={"en": "This operator"}), "Unit": UnitSubject(display_name={"en": "Unit removed"}),
+         "Task": OccupantSubject(display_name={"en": "Task served"}), "Carrier": CarrierSubject(display_name={"en": "Carrier it is on"}),
+         **where},
+        [condition(f"{LAB}HeldBy", at("Unit"), "eq", at("Carrier"), description="Unit on the carrier"),
+         in_maintenance(at("Carrier"), "Carrier in Maintenance"), at_rest(at("Carrier"), "Carrier"), reach],
+        [effect(f"{LAB}HeldBy", at("Unit"), "clear", description="Unit off the line"),
+         effect(f"{LAB}Occupancy", at("Carrier"), "decrease", TermValue(value="1", value_type="xs:double"),
                 description="One fewer on the carrier"),
-         effect(f"{LAB}Rejected", at(1), "assign", TRUE, description="Unit rejected")],
-        60.0, {"Uuid": at(2), "Unit": at(1), "Carrier": at(3)})
+         effect(f"{LAB}Rejected", at("Unit"), "assign", TRUE, description="Unit rejected")],
+        60.0, {"Uuid": at("Task"), "Unit": at("Unit"), "Carrier": at("Carrier")})
 
 
 def clear_fault() -> ModuleCapabilityContainer:
     """ClearFault: what made a resource abort is put right, and the resource cleared at the machine. Pre: it is Aborted,
     in Maintenance. End: Stopped (observed: the device says so), its own Reset and Start after."""
-    at = lambda i: _at("ClearFault", i)                                                              # noqa: E731
+    at = lambda s: _at("ClearFault", s)                                                              # noqa: E731
     return _capability(
         "ClearFault", "ClearFault", "ClearFault",
-        [SelfSubject(display_name={"en": "This operator"}), OccupantSubject(display_name={"en": "Task served"}),
-         ExecutionSubject(display_name={"en": "Resource cleared"}, value=type_reference("Resource"))],
-        [condition(f"{LAB}PackMLState", at(2), "eq", individual(f"{LAB}PackMLAborted"), description="Aborted"),
-         in_maintenance(at(2), "Resource in Maintenance")],
-        [effect(f"{LAB}PackMLState", at(2), "assign", individual(f"{LAB}PackMLStopped"), description="Stopped")],
-        300.0, {"Uuid": at(1), "Resource": at(2)})
+        {"Resource": SelfSubject(display_name={"en": "This operator"}), "Task": OccupantSubject(display_name={"en": "Task served"}),
+         "ClearedResource": ExecutionSubject(display_name={"en": "Resource cleared"}, value=type_reference("Resource"))},
+        [condition(f"{LAB}PackMLState", at("ClearedResource"), "eq", individual(f"{LAB}PackMLAborted"), description="Aborted"),
+         in_maintenance(at("ClearedResource"), "Resource in Maintenance")],
+        [effect(f"{LAB}PackMLState", at("ClearedResource"), "assign", individual(f"{LAB}PackMLStopped"), description="Stopped")],
+        300.0, {"Uuid": at("Task"), "Resource": at("ClearedResource")})
 
 
 def inspect_unit() -> ModuleCapabilityContainer:
     """InspectUnit: a unit whose state is in question is looked at. End: what the person answers (UnitCondition); its two
     outcomes, told apart by it, as an inspection station's verdict."""
-    at = lambda i: _at("InspectUnit", i)                                                             # noqa: E731
+    at = lambda s: _at("InspectUnit", s)                                                             # noqa: E731
     prop = f"{LAB}UnitCondition"
     return _capability(
         "InspectUnit", "InspectUnit", "InspectUnit",
-        [SelfSubject(display_name={"en": "This operator"}), UnitSubject(display_name={"en": "Unit looked at"}),
-         OccupantSubject(display_name={"en": "Task served"})],
+        {"Resource": SelfSubject(display_name={"en": "This operator"}), "Unit": UnitSubject(display_name={"en": "Unit looked at"}),
+         "Task": OccupantSubject(display_name={"en": "Task served"})},
         [],
-        [effect(prop, at(1), "assign", operation_variable_ref("InspectUnit", "Result"), description="What it was found to be"),
+        [effect(prop, at("Unit"), "assign", operation_variable_ref("InspectUnit", "Result"), description="What it was found to be"),
          OneOfEffects(description="Unit looked at", outcome={
              name: Outcome(supplemental_semantic_ids=[f"{LAB}{name}"],
                            Condition=OutcomeCondition(term={"Term_00": condition(
-                               prop, at(1), "eq", individual(f"{LAB}{name}"), description=text)}),
-                           term={"Term_00": effect(prop, at(1), "assign", individual(f"{LAB}{name}"), description=text)})
+                               prop, at("Unit"), "eq", individual(f"{LAB}{name}"), description=text)}),
+                           term={"Term_00": effect(prop, at("Unit"), "assign", individual(f"{LAB}{name}"), description=text)})
              for name, text in CONDITIONS.items()})],
-        60.0, {"Uuid": at(2), "Unit": at(1)})
+        60.0, {"Uuid": at("Task"), "Unit": at("Unit")})
 
 
 OFFERED = {"RemoveUnit": remove_unit, "ClearFault": clear_fault, "InspectUnit": inspect_unit}

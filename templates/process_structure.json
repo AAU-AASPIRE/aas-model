@@ -3214,6 +3214,100 @@
                           ]
                         }
                       ]
+                    },
+                    {
+                      "idShort": "SubjectSet",
+                      "description": [
+                        {
+                          "language": "en",
+                          "text": "Who takes part in the capability."
+                        }
+                      ],
+                      "modelType": "SubmodelElementCollection",
+                      "semanticId": {
+                        "type": "ExternalReference",
+                        "keys": [
+                          {
+                            "type": "GlobalReference",
+                            "value": "https://smartproductionlab.aau.dk/execution/SubjectSet/1/0"
+                          }
+                        ]
+                      },
+                      "qualifiers": [
+                        {
+                          "value": "ZeroToOne",
+                          "kind": "TemplateQualifier",
+                          "valueType": "xs:string",
+                          "type": "SMT/Cardinality"
+                        }
+                      ],
+                      "value": [
+                        {
+                          "idShort": "SubjectContainer__00__",
+                          "description": [
+                            {
+                              "language": "en",
+                              "text": "One subject of the capability."
+                            }
+                          ],
+                          "modelType": "SubmodelElementCollection",
+                          "semanticId": {
+                            "type": "ExternalReference",
+                            "keys": [
+                              {
+                                "type": "GlobalReference",
+                                "value": "https://smartproductionlab.aau.dk/execution/SubjectContainer/1/0"
+                              }
+                            ]
+                          },
+                          "qualifiers": [
+                            {
+                              "value": "ZeroToMany",
+                              "kind": "TemplateQualifier",
+                              "valueType": "xs:string",
+                              "type": "SMT/Cardinality"
+                            }
+                          ],
+                          "value": [
+                            {
+                              "idShort": "Subject",
+                              "description": [
+                                {
+                                  "language": "en",
+                                  "text": "The resource offering the capability."
+                                }
+                              ],
+                              "modelType": "ReferenceElement",
+                              "semanticId": {
+                                "type": "ExternalReference",
+                                "keys": [
+                                  {
+                                    "type": "GlobalReference",
+                                    "value": "https://smartproductionlab.aau.dk/execution/Subject/1/0"
+                                  }
+                                ]
+                              },
+                              "qualifiers": [
+                                {
+                                  "value": "One",
+                                  "kind": "TemplateQualifier",
+                                  "valueType": "xs:string",
+                                  "type": "SMT/Cardinality"
+                                }
+                              ],
+                              "value": {
+                                "type": "ModelReference",
+                                "keys": [
+                                  {
+                                    "type": "AssetAdministrationShell",
+                                    "value": "{aas_id}"
+                                  }
+                                ]
+                              }
+                            }
+                          ]
+                        }
+                      ]
                     }
                   ]
                 },

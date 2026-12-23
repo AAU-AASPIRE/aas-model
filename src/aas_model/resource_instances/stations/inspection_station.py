@@ -112,10 +112,10 @@ def inspection_station() -> InspectionModule:
     relations.CapabilityRealizedBy[f"RealizedBy_{name}"] = RealizedBySkill(
         id_short=f"RealizedBy_{name}", first=capability_ref(OFFERED_CAPABILITIES, name), second=skill_ref(name))
     relations.EffectSet.End = EndTerms(term={**relations.EffectSet.End.term, "Term_02": effect(
-        f"{LAB}InspectionResult", subject_ref(OFFERED_CAPABILITIES, name, 1), "assign",
+        f"{LAB}InspectionResult", subject_ref(OFFERED_CAPABILITIES, name, "Unit"), "assign",
         operation_variable_ref(name, "Result"), description="The station's verdict")})
-    name_capability_terms(relations)                    # the added effect's display names, as when the relations were built
-    relations.SkillInvocation = packml_call(name, {"Uuid": subject_ref(OFFERED_CAPABILITIES, name, 2)}, uuid=())
+    name_capability_terms(relations, container.SubjectSet)                    # the added effect's display names, as when the relations were built
+    relations.SkillInvocation = packml_call(name, {"Uuid": subject_ref(OFFERED_CAPABILITIES, name, "Task")}, uuid=())
 
     for observation in ("Image", "QualityResult"):
         url = f"{SCHEMA_BASE}/{observation[0].lower() + observation[1:]}.schema.json"

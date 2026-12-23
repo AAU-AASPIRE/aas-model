@@ -10,7 +10,8 @@ resource states differently, the stations and the modules (ARSO) alike:
   state;
 - a property constraint is a ``BasicConstraint`` expression; the ConstraintSet is otherwise as IDTA has it, and
   the lab does not use it to say what a capability needs and changes;
-- the CapabilityRelations also hold who takes part (``Subjects``), what must hold of them (``ConditionSet``: Pre,
+- who takes part is in a ``SubjectSet`` beside the PropertySet, each by name (D75);
+- the CapabilityRelations also hold what must hold of them (``ConditionSet``: Pre,
   Invariant, Post), what the capability changes (``EffectSet``: Start, During, End), as trees of terms, and how
   long it takes (``Duration``) where no Rate says it, what it costs (``Cost``), and how the behaviour tree calls the realizing skill and reads
   its answer (``SkillInvocation``) (``execution``): what the planners and the behaviour tree read. The DMP does not.
@@ -32,12 +33,13 @@ from aas_pydantic.submodel_templates import capability_description as cd
 from pydantic import model_validator
 
 from aas_model.submodel_templates.execution import (
-    ConditionSet, EffectSet, ExecutionCost, ExecutionDuration, Subjects, SkillInvocation, name_capability_terms,
+    ConditionSet, EffectSet, ExecutionCost, ExecutionDuration, Subjects, SubjectSet, SkillInvocation, name_capability_terms,
 )
 
 ConditionSet_t: TypeAlias = ConditionSet  # the field shares the class's id_short
 EffectSet_t: TypeAlias = EffectSet  # the field shares the class's id_short
 Subjects_t: TypeAlias = Subjects  # the field shares the class's id_short
+SubjectSet_t: TypeAlias = SubjectSet  # the field shares the class's id_short
 Duration_t: TypeAlias = ExecutionDuration  # the field shares the class's id_short
 SkillInvocation_t: TypeAlias = SkillInvocation  # the field shares the class's id_short
 Cost_t: TypeAlias = ExecutionCost  # the field shares the class's id_short
@@ -115,9 +117,19 @@ MODULE_CONTROL_CAPABILITIES = "ModuleControl"
 
 
 class ModuleCapabilityContainer(cd.CapabilityContainer):
-    """One capability: its properties and its relations, with who takes part and what it needs and changes."""
+    """One capability: who takes part (SubjectSet, D75), its properties and its relations, with what it needs and changes."""
+    SubjectSet: Optional[SubjectSet_t] = None
     PropertySet: Dict[str, StatedPropertySet] = {}
     CapabilityRelations: Optional[ModuleCapabilityRelations] = None
+
+    @model_validator(mode="after")
+    def name_terms_by_subject(self):
+        """The terms' display names, with the names of the subjects beside the relations."""
+        if self.SubjectSet is not None and self.CapabilityRelations is not None:
+            if self.CapabilityRelations.Subjects is not None:
+                raise ValueError("a capability states its subjects once: in its SubjectSet, or in its relations' Subjects")
+            name_capability_terms(self.CapabilityRelations, self.SubjectSet)
+        return self
 
 
 class ModuleCapabilitySet(cd.CapabilitySet):

@@ -63,7 +63,7 @@ from aas_model.submodel_templates.execution import (  # noqa: E402
     And, Body, CarrierSubject, ConditionSet, DuringTerms, EffectBody, EffectForAll, EffectSet, EndTerms, ExecutionCost,
     ExecutionDuration, ExecutionSubject, Exists, ForAll, Fluent, FormulaOperand,
     InvariantTerms, Not, OneOfEffects, Or, Outcome, PlaceSubject, PostTerms, PreTerms, QuantifiedVariable,
-    RequirementSubject, SelfSubject, StartTerms, StateRelation, Subjects, TermFormula, TermValue, TermValueReference,
+    RequirementSubject, SelfSubject, StartTerms, StateRelation, Subjects, SubjectSet, TermFormula, TermValue, TermValueReference,
     SkillInvocation, OccupantSubject, OutcomeCondition, UnitSubject, When, WhenCondition, WhenThen, IndexedFormula, formula_fields, individual,
     SubjectElement, THIS_AAS, type_element,
 )
@@ -157,7 +157,10 @@ class Cap:
     def key(self) -> tuple:
         return sm_key(self.aas, "CapabilityDescription"), smc(self.set), smc(self.name)
 
-    def subject(self, index: int) -> ModelReference:
+    def subject(self, index: int | str) -> ModelReference:
+        """A subject by its index in Subjects, or by its name in the SubjectSet (D75)."""
+        if isinstance(index, str):
+            return ModelReference(key=(*self.key, smc("SubjectSet"), smc(index)))
         return ModelReference(key=(*self.key, smc("CapabilityRelations"), Key(type_=SML, value="Subjects"),
                                    Key(type_="ReferenceElement", value=str(index))))
 
@@ -178,7 +181,7 @@ class Cap:
     def build(self, subjects=(), *, pre=(), invariant=(), post=(), start=(), during=(), end=(), duration=None,
               properties=None, skill=None, general=None, call=None, constraints=None,
               relations=True, cost=None) -> "Cap":
-        """The container: ``subjects`` and the terms of each phase (lists), ``properties`` (name -> value, meaning),
+        """The container: ``subjects`` (a list, or by name: the SubjectSet of D75) and the terms of each phase (lists), ``properties`` (name -> value, meaning),
         the ``skill`` that realizes it, the capability it is ``general``ized by."""
         conditions = ConditionSet(
             Pre=PreTerms(term=terms(pre)) if pre else None,
@@ -195,10 +198,11 @@ class Cap:
             GeneralizedBySet={"GeneralizedBySet": GeneralizedBySet(CapabilityGeneralizedBy={
                 "GeneralizedBy": CapabilityGeneralizedBy(first=self.capability_key, second=general.capability_key)})}
             if general else {},
-            ConstraintSet=constraints or {}, Subjects=Subjects(value=list(subjects)) if subjects else None,
+            ConstraintSet=constraints or {}, Subjects=Subjects(value=list(subjects)) if subjects and not isinstance(subjects, dict) else None,
             ConditionSet=conditions, EffectSet=effects, Duration=duration, Cost=cost, SkillInvocation=call)
         self.container = ModuleCapabilityContainer(
             Capability=Capability(semantic_id=IDTA_CAPABILITY, supplemental_semantic_ids=[self.meaning]),
+            SubjectSet=SubjectSet.of(**subjects) if isinstance(subjects, dict) else None,
             PropertySet={"PropertySet": StatedPropertySet(PropertyContainer={
                 name: number_property(value, meaning) for name, (value, meaning) in properties.items()})}
             if properties else {},
@@ -533,6 +537,19 @@ def a06(name):
     cap = Cap(aas_id(name), "Dosing", lab("Dosing"))
     axis, container = cap.subject(0), cap.subject(1)
     cap.build([this("This axis"), liquid("Container in the nest")], properties={"NestPosition": (70.0, lab("NestPosition"))},
+              invariant=[condition("Needle inside the rim", POSITION, axis, "geq", Formula(
+                  "NestPosition - RimHeight + 2 * pi",
+                  {"NestPosition": cap.prop("NestPosition"), "RimHeight": of_unit(container, "RimHeight")}))])
+    return one(name, cap, variables=knowledge(POSITION))
+
+
+@fixture("a20-subject-set")
+def a20(name):
+    """a06 with its subjects by name (D75): the same reading, each subject its place in the SubjectSet."""
+    cap = Cap(aas_id(name), "Dosing", lab("Dosing"))
+    axis, container = cap.subject("Axis"), cap.subject("Unit")
+    cap.build({"Axis": this("This axis"), "Unit": liquid("Container in the nest")},
+              properties={"NestPosition": (70.0, lab("NestPosition"))},
               invariant=[condition("Needle inside the rim", POSITION, axis, "geq", Formula(
                   "NestPosition - RimHeight + 2 * pi",
                   {"NestPosition": cap.prop("NestPosition"), "RimHeight": of_unit(container, "RimHeight")}))])

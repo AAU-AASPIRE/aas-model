@@ -15,7 +15,8 @@ other readers later are tested against the same files. The contract is section 1
 - **A, relations and effects** (a01 to a17; since draft 6 a relation or effect applies its operator to a Fluent and an operand): every operand and operator form of one condition or effect: literals, parameters,
   capability properties, subjects, formulas and their positional Arguments (`$i`), sets, unchanged, increase and decrease, measured and clear, Rate,
   During, Duration; since draft 2 `min`/`max` in formulas (a15) and a Cost, as a value and as a formula (a16, a17); since draft 10 a formula
-  that reads its subjects' elements through their types and says what its result is (a18).
+  that reads its subjects' elements through their types and says what its result is (a18); since draft 22 a capability's subjects by
+  name, in its SubjectSet (a20: a06's capability, read the same). The other fixtures keep the Subjects by index, which readers still take.
 - **B, connectives** (b01 to b07): implicit and explicit And, Or, Not, Exists, ForAll (condition and effect), When, OneOf.
 - **C**: every kind of subject (c01), Knowledge of the three kinds (c02), a batch's Goal (c03), a specialization that
   is a complete superset (c04); since draft 2 a Goal's trajectory constraints, preferences and metrics (c05 to c08, and c12, since draft 9 a metric of one reference), a

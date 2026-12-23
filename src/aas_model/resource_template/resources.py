@@ -5,7 +5,7 @@ submodels that apply to it.
 subtypes add what holds for their kind: a station and a shuttle are under module control and state where they are,
 and a station declares its capabilities (``capability_description``):
 what each means (the lab vocabulary, as a supplemental semantic id) and, where its type alone says it, what it
-needs and changes (its Subjects, ConditionSet and EffectSet). An
+needs and changes (its SubjectSet, ConditionSet and EffectSet). An
 instance (``aas_model.resource_instances``) binds its own skills and observations. A full JSON export restores
 through ``Resource.model_validate_json()``.
 """
@@ -38,7 +38,7 @@ from aas_model.submodel_templates.execution import (
     CarrierSubject, condition, ConditionSet, effect, EffectSet, EndTerms, ExecutionDuration, ExecutionSubject, individual,
     FormulaOperand, formula_fields, SubjectElement, type_element,
     InvariantTerms, OccupantSubject, PlaceSubject, PreTerms, ServicePointSubject, type_reference,
-    RequirementSubject, SelfSubject, Subjects, TermValue, UnitSubject, fluent, OneOfEffects, Outcome, OutcomeCondition,
+    RequirementSubject, SelfSubject, SubjectSet, TermValue, UnitSubject, fluent, OneOfEffects, Outcome, OutcomeCondition,
 )
 from aas_model.submodel_templates.knowledge import Knowledge, StateVariable, StateVariableInitial
 from aas_model.resource_template.calls import packml_call
@@ -338,12 +338,12 @@ def locate(station: AtAProcessingPoint) -> AtAProcessingPoint:
     return station
 
 
-def at_the_point(capability: str, unit: int, carrier: int, capability_set: str = OFFERED_CAPABILITIES) -> dict:
+def at_the_point(capability: str, capability_set: str = OFFERED_CAPABILITIES) -> dict:
     """The unit on the shuttle, and the shuttle at this station's processing point."""
     return {
-        "unit": condition(f"{LAB}HeldBy", subject_ref(capability_set, capability, unit), "eq",
-                          subject_ref(capability_set, capability, carrier), description="Unit on the shuttle"),
-        "point": condition(f"{LAB}Location", subject_ref(capability_set, capability, carrier), "eq",
+        "unit": condition(f"{LAB}HeldBy", subject_ref(capability_set, capability, "Unit"), "eq",
+                          subject_ref(capability_set, capability, "Shuttle"), description="Unit on the shuttle"),
+        "point": condition(f"{LAB}Location", subject_ref(capability_set, capability, "Shuttle"), "eq",
                            coordinate_ref("Process"), description="Shuttle at the processing point"),
     }
 
@@ -355,21 +355,23 @@ def _closing(name: str, meaning: str, unit_text: str, pre: list, done: str, done
     then ``done`` true of the unit; a nominal duration in seconds. While it runs the unit is on the shuttle at the point
     and the station serves the task (the Invariant, as the filling module's Filling). Subjects: the station, the unit (a
     liquid product: what is read of it, LiquidProduct declares), the task it serves (D50), the shuttle holding the unit."""
-    unit = subject_ref(OFFERED_CAPABILITIES, name, 1)
+    unit = subject_ref(OFFERED_CAPABILITIES, name, "Unit")
     terms = {}
     for i, (prop, op, value, text) in enumerate(pre):
         terms[f"Term_{i:02d}"] = condition(f"{LAB}{prop}", unit, op, value, description=text)
-    there = at_the_point(name, 1, 3)
+    there = at_the_point(name)
     invariant = {"Term_00": there["unit"], "Term_01": there["point"],
-                 "Term_02": condition(f"{LAB}OccupiedBy", subject_ref(OFFERED_CAPABILITIES, name, 0), "eq",
-                                      subject_ref(OFFERED_CAPABILITIES, name, 2), description="Serves the task")}
+                 "Term_02": condition(f"{LAB}OccupiedBy", subject_ref(OFFERED_CAPABILITIES, name, "Resource"), "eq",
+                                      subject_ref(OFFERED_CAPABILITIES, name, "Task"), description="Serves the task")}
     return ModuleCapabilityContainer(
         Capability=Capability(semantic_id=f"{CSSX}#{name}", supplemental_semantic_ids=[meaning]),
+        SubjectSet=SubjectSet.of(
+            Resource=SelfSubject(display_name={"en": "This station"}),
+            Unit=UnitSubject.of_type("LiquidProduct", display_name={"en": unit_text}),
+            Task=OccupantSubject(display_name={"en": "Task served"}),
+            Shuttle=CarrierSubject(display_name={"en": "Shuttle holding it"}),
+        ),
         CapabilityRelations=ModuleCapabilityRelations(
-            Subjects=Subjects(value=[SelfSubject(display_name={"en": "This station"}),
-                                     UnitSubject.of_type("LiquidProduct", display_name={"en": unit_text}),
-                                     OccupantSubject(display_name={"en": "Task served"}),
-                                     CarrierSubject(display_name={"en": "Shuttle holding it"})]),
             ConditionSet=ConditionSet(Pre=PreTerms(term=terms) if terms else None,
                                       Invariant=InvariantTerms(term=invariant)),
             EffectSet=EffectSet(End=EndTerms(term={
@@ -438,15 +440,15 @@ class FillingModule(Station):
                     Capability=Capability(
                         semantic_id=f"{CSSX}#Filling", supplemental_semantic_ids=[f"{LAB}Filling"],
                     ),
+                    SubjectSet=SubjectSet.of(
+                        Resource=SelfSubject(display_name={"en": "This station"}),
+                        Unit=UnitSubject.of_type("LiquidProduct", display_name={"en": "Unit being filled"}),
+                        RequiredFillVolume=RequirementSubject.of(f"{LAB}FillVolume", display_name={"en": "Required fill volume"}),
+                        Task=OccupantSubject(display_name={"en": "Task served"}),
+                    ),
                     CapabilityRelations=ModuleCapabilityRelations(
-                        Subjects=Subjects(value=[
-                            SelfSubject(display_name={"en": "This station"}),
-                            UnitSubject.of_type("LiquidProduct", display_name={"en": "Unit being filled"}),
-                            RequirementSubject.of(f"{LAB}FillVolume", display_name={"en": "Required fill volume"}),
-                            OccupantSubject(display_name={"en": "Task served"}),
-                        ]),
                         ConditionSet=ConditionSet(Pre=PreTerms(term={"Term_00": condition(
-                            f"{LAB}ContentVolume", subject_ref(OFFERED_CAPABILITIES, "Filling", 1), "eq",
+                            f"{LAB}ContentVolume", subject_ref(OFFERED_CAPABILITIES, "Filling", "Unit"), "eq",
                             TermValue(value="0.0", value_type="xs:double"), description="Unit empty")})),
                     ),
                 ),
@@ -460,15 +462,15 @@ def nest_subject(text: str) -> ExecutionSubject:
     return ExecutionSubject(value=type_reference("Nest"), display_name={"en": text})
 
 
-def _mounted_here(capability: str, nest: int, capability_set: str = OFFERED_CAPABILITIES) -> dict:
-    return condition(f"{LAB}MountedAt", subject_ref(capability_set, capability, nest), "eq",
-                     subject_ref(capability_set, capability, 0), description="Nest mounted here")
+def _mounted_here(capability: str, capability_set: str = OFFERED_CAPABILITIES) -> dict:
+    return condition(f"{LAB}MountedAt", subject_ref(capability_set, capability, "Nest"), "eq",
+                     subject_ref(capability_set, capability, "Resource"), description="Nest mounted here")
 
 
-def _nest_for(capability: str, nest: int, purpose: str, text: str, capability_set: str = OFFERED_CAPABILITIES) -> dict:
+def _nest_for(capability: str, purpose: str, text: str, capability_set: str = OFFERED_CAPABILITIES) -> dict:
     """The nest is for ``purpose`` (lab:Supply, lab:Delivery, lab:Rejection; vocabulary 0.24): a station takes units from
     and puts them into the nests mounted at it, each for its purpose; no order names a nest (plan D57)."""
-    return condition(f"{LAB}NestPurpose", subject_ref(capability_set, capability, nest), "eq", individual(f"{LAB}{purpose}"),
+    return condition(f"{LAB}NestPurpose", subject_ref(capability_set, capability, "Nest"), "eq", individual(f"{LAB}{purpose}"),
                      description=text)
 
 
@@ -491,27 +493,29 @@ class LoadingModule(AtAProcessingPoint):
             OFFERED_CAPABILITIES: ModuleCapabilitySet(CapabilityContainer={
                 "Loading": ModuleCapabilityContainer(
                     Capability=Capability(semantic_id=f"{CSSX}#Loading", supplemental_semantic_ids=[f"{LAB}Loading"]),
+                    SubjectSet=SubjectSet.of(
+                        Resource=SelfSubject(display_name={"en": "This station"}),
+                        Unit=UnitSubject(display_name={"en": "Unit loaded"}),
+                        Task=OccupantSubject(display_name={"en": "Task served"}),
+                        Shuttle=CarrierSubject(display_name={"en": "Receiving shuttle"}),
+                        Nest=nest_subject("Nest it is taken from"),
+                    ),
                     CapabilityRelations=ModuleCapabilityRelations(
-                        Subjects=Subjects(value=[SelfSubject(display_name={"en": "This station"}),
-                                                 UnitSubject(display_name={"en": "Unit loaded"}),
-                                                 OccupantSubject(display_name={"en": "Task served"}),
-                                                 CarrierSubject(display_name={"en": "Receiving shuttle"}),
-                                                 nest_subject("Nest it is taken from")]),
                         ConditionSet=ConditionSet(Pre=PreTerms(term={
-                            "Term_00": condition(f"{LAB}HeldBy", subject_ref(OFFERED_CAPABILITIES, "Loading", 1), "eq",
-                                                 subject_ref(OFFERED_CAPABILITIES, "Loading", 4), description="Unit in the nest"),
-                            "Term_01": _mounted_here("Loading", 4),
-                            "Term_02": _nest_for("Loading", 4, "Supply", "A supply nest"),
-                            "Term_03": condition(f"{LAB}OccupiedBy", subject_ref(OFFERED_CAPABILITIES, "Loading", 3), "eq",
-                                                 subject_ref(OFFERED_CAPABILITIES, "Loading", 2),
+                            "Term_00": condition(f"{LAB}HeldBy", subject_ref(OFFERED_CAPABILITIES, "Loading", "Unit"), "eq",
+                                                 subject_ref(OFFERED_CAPABILITIES, "Loading", "Nest"), description="Unit in the nest"),
+                            "Term_01": _mounted_here("Loading"),
+                            "Term_02": _nest_for("Loading", "Supply", "A supply nest"),
+                            "Term_03": condition(f"{LAB}OccupiedBy", subject_ref(OFFERED_CAPABILITIES, "Loading", "Shuttle"), "eq",
+                                                 subject_ref(OFFERED_CAPABILITIES, "Loading", "Task"),
                                                  description="The shuttle serves the task"),
-                            "Term_04": condition(f"{LAB}Location", subject_ref(OFFERED_CAPABILITIES, "Loading", 3), "eq",
+                            "Term_04": condition(f"{LAB}Location", subject_ref(OFFERED_CAPABILITIES, "Loading", "Shuttle"), "eq",
                                                  coordinate_ref("Process"), description="Shuttle at the processing point"),
                         })),
                         EffectSet=EffectSet(End=EndTerms(term={
-                            "Term_00": effect(f"{LAB}HeldBy", subject_ref(OFFERED_CAPABILITIES, "Loading", 1), "assign",
-                                              subject_ref(OFFERED_CAPABILITIES, "Loading", 3), description="Unit on the shuttle"),
-                            "Term_01": effect(f"{LAB}Occupancy", subject_ref(OFFERED_CAPABILITIES, "Loading", 3), "increase",
+                            "Term_00": effect(f"{LAB}HeldBy", subject_ref(OFFERED_CAPABILITIES, "Loading", "Unit"), "assign",
+                                              subject_ref(OFFERED_CAPABILITIES, "Loading", "Shuttle"), description="Unit on the shuttle"),
+                            "Term_01": effect(f"{LAB}Occupancy", subject_ref(OFFERED_CAPABILITIES, "Loading", "Shuttle"), "increase",
                                               TermValue(value="1", value_type="xs:double"), description="One more on the shuttle"),
                         })),
                         Duration=ExecutionDuration(Value=TermValue(value="5.0", value_type="xs:double")),  # nominal, s
@@ -544,23 +548,25 @@ class UnloadingModule(AtAProcessingPoint):
                     Capability=Capability(
                         semantic_id=f"{CSSX}#Unloading", supplemental_semantic_ids=[f"{LAB}Unloading"],
                     ),
+                    SubjectSet=SubjectSet.of(
+                        Resource=SelfSubject(display_name={"en": "This station"}),
+                        Unit=UnitSubject(display_name={"en": "Unit unloaded"}),
+                        Task=OccupantSubject(display_name={"en": "Task served"}),
+                        Nest=nest_subject("Nest it is put into"),
+                        Shuttle=CarrierSubject(display_name={"en": "Delivering shuttle"}),
+                    ),
                     CapabilityRelations=ModuleCapabilityRelations(
-                        Subjects=Subjects(value=[SelfSubject(display_name={"en": "This station"}),
-                                                 UnitSubject(display_name={"en": "Unit unloaded"}),
-                                                 OccupantSubject(display_name={"en": "Task served"}),
-                                                 nest_subject("Nest it is put into"),
-                                                 CarrierSubject(display_name={"en": "Delivering shuttle"})]),
                         ConditionSet=ConditionSet(Pre=PreTerms(term={
-                            "Term_00": at_the_point("Unloading", 1, 4)["unit"],
-                            "Term_01": at_the_point("Unloading", 1, 4)["point"],
-                            "Term_02": _mounted_here("Unloading", 3),
-                            "Term_03": _nest_for("Unloading", 3, "Delivery", "A delivery nest")})),
+                            "Term_00": at_the_point("Unloading")["unit"],
+                            "Term_01": at_the_point("Unloading")["point"],
+                            "Term_02": _mounted_here("Unloading"),
+                            "Term_03": _nest_for("Unloading", "Delivery", "A delivery nest")})),
                         EffectSet=EffectSet(End=EndTerms(term={
-                            "Term_00": effect(f"{LAB}HeldBy", subject_ref(OFFERED_CAPABILITIES, "Unloading", 1), "assign",
-                                              subject_ref(OFFERED_CAPABILITIES, "Unloading", 3), description="Unit in the nest"),
-                            "Term_02": effect(f"{LAB}Occupancy", subject_ref(OFFERED_CAPABILITIES, "Unloading", 4), "decrease",
+                            "Term_00": effect(f"{LAB}HeldBy", subject_ref(OFFERED_CAPABILITIES, "Unloading", "Unit"), "assign",
+                                              subject_ref(OFFERED_CAPABILITIES, "Unloading", "Nest"), description="Unit in the nest"),
+                            "Term_02": effect(f"{LAB}Occupancy", subject_ref(OFFERED_CAPABILITIES, "Unloading", "Shuttle"), "decrease",
                                               TermValue(value="1", value_type="xs:double"), description="One fewer on the shuttle"),
-                            "Term_01": effect(f"{LAB}Delivered", subject_ref(OFFERED_CAPABILITIES, "Unloading", 1), "assign",
+                            "Term_01": effect(f"{LAB}Delivered", subject_ref(OFFERED_CAPABILITIES, "Unloading", "Unit"), "assign",
                                               TermValue(value="true", value_type="xs:boolean"), description="Unit delivered"),
                         })),
                         Duration=ExecutionDuration(Value=TermValue(value="2.0", value_type="xs:double")),  # nominal, s
@@ -571,24 +577,26 @@ class UnloadingModule(AtAProcessingPoint):
                 # D49 (4)), and the planner adds it.
                 "Rejecting": ModuleCapabilityContainer(
                     Capability=Capability(semantic_id=f"{CSSX}#Rejecting", supplemental_semantic_ids=[f"{LAB}Rejecting"]),
+                    SubjectSet=SubjectSet.of(
+                        Resource=SelfSubject(display_name={"en": "This station"}),
+                        Unit=UnitSubject(display_name={"en": "Unit rejected"}),
+                        Task=OccupantSubject(display_name={"en": "Task served"}),
+                        Nest=nest_subject("Nest it is put into"),
+                        Shuttle=CarrierSubject(display_name={"en": "Delivering shuttle"}),
+                    ),
                     CapabilityRelations=ModuleCapabilityRelations(
-                        Subjects=Subjects(value=[SelfSubject(display_name={"en": "This station"}),
-                                                 UnitSubject(display_name={"en": "Unit rejected"}),
-                                                 OccupantSubject(display_name={"en": "Task served"}),
-                                                 nest_subject("Nest it is put into"),
-                                                 CarrierSubject(display_name={"en": "Delivering shuttle"})]),
                         ConditionSet=ConditionSet(Pre=PreTerms(term={
-                            "Term_00": at_the_point("Rejecting", 1, 4)["unit"],
-                            "Term_01": at_the_point("Rejecting", 1, 4)["point"],
-                            "Term_02": _mounted_here("Rejecting", 3),
-                            "Term_03": _nest_for("Rejecting", 3, "Rejection", "A rejection nest"),
+                            "Term_00": at_the_point("Rejecting")["unit"],
+                            "Term_01": at_the_point("Rejecting")["point"],
+                            "Term_02": _mounted_here("Rejecting"),
+                            "Term_03": _nest_for("Rejecting", "Rejection", "A rejection nest"),
                         })),
                         EffectSet=EffectSet(End=EndTerms(term={
-                            "Term_00": effect(f"{LAB}HeldBy", subject_ref(OFFERED_CAPABILITIES, "Rejecting", 1), "assign",
-                                              subject_ref(OFFERED_CAPABILITIES, "Rejecting", 3), description="Unit in the nest"),
-                            "Term_02": effect(f"{LAB}Occupancy", subject_ref(OFFERED_CAPABILITIES, "Rejecting", 4), "decrease",
+                            "Term_00": effect(f"{LAB}HeldBy", subject_ref(OFFERED_CAPABILITIES, "Rejecting", "Unit"), "assign",
+                                              subject_ref(OFFERED_CAPABILITIES, "Rejecting", "Nest"), description="Unit in the nest"),
+                            "Term_02": effect(f"{LAB}Occupancy", subject_ref(OFFERED_CAPABILITIES, "Rejecting", "Shuttle"), "decrease",
                                               TermValue(value="1", value_type="xs:double"), description="One fewer on the shuttle"),
-                            "Term_01": effect(f"{LAB}Rejected", subject_ref(OFFERED_CAPABILITIES, "Rejecting", 1), "assign",
+                            "Term_01": effect(f"{LAB}Rejected", subject_ref(OFFERED_CAPABILITIES, "Rejecting", "Unit"), "assign",
                                               TermValue(value="true", value_type="xs:boolean"), description="Unit rejected"),
                         })),
                         Duration=ExecutionDuration(Value=TermValue(value="2.0", value_type="xs:double")),  # nominal, s
@@ -603,7 +611,7 @@ def _verdict(name: str) -> OneOfEffects:
     """The inspection's two outcomes, told apart by the verdict the station answers, which the instance's End effect writes
     to the unit's InspectionResult (its DMP mapping translates the station's answer: Ok is Passed, anything else Failed).
     Each outcome restates its value, so the planner, which cannot know the answer, has an effect per branch."""
-    unit = subject_ref(OFFERED_CAPABILITIES, name, 1)
+    unit = subject_ref(OFFERED_CAPABILITIES, name, "Unit")
     return OneOfEffects(description="Unit judged", outcome={
         result: Outcome(supplemental_semantic_ids=[f"{LAB}{result}"],
                         Condition=OutcomeCondition(term={"Term_00": condition(
@@ -702,7 +710,7 @@ class Shuttle(Resource):
 # shuttle serves (the head of its queue, whose IRI every command it runs for the task carries, D50). The table's frame is
 # the line's; the heading stays 0 until places state one.
 def _move_to_place_call(capability: str):
-    shuttle, place = (subject_ref(AUXILIARY_CAPABILITIES, capability, i) for i in (0, 1))
+    shuttle, place = (subject_ref(AUXILIARY_CAPABILITIES, capability, s) for s in ("Resource", "Place"))
     return packml_call("MoveToPosition", {
         "Uuid": fluent(f"{LAB}OccupiedBy", shuttle), "ProductID": fluent(f"{LAB}OccupiedBy", shuttle),
         "X": fluent(f"{LAB}AbsoluteX", place), "Y": fluent(f"{LAB}AbsoluteY", place),
@@ -730,29 +738,33 @@ def _move_property(name: str) -> ModelReference:
 # and before braking (d / v + v / a, exact for a move longer than v² / a, 125 mm, as every move between stations is),
 # and the call's own time. The scheduler evaluates it per move, from the place the move before it left the shuttle at.
 def _move_duration(capability: str) -> dict:
-    def subject(i: int, element: Optional[ModelReference], axis: str) -> SubjectElement:
-        place = subject_ref(AUXILIARY_CAPABILITIES, capability, i)
+    def subject(name: str, element: Optional[ModelReference], axis: str) -> SubjectElement:
+        place = subject_ref(AUXILIARY_CAPABILITIES, capability, name)
         return SubjectElement(place, element or place, f"{LAB}Absolute{axis}")
-    shuttle = lambda axis: subject(0, type_element("Shuttle", "Variables", "Knowledge", axis), axis)
+    shuttle = lambda axis: subject("Resource", type_element("Shuttle", "Variables", "Knowledge", axis), axis)
     return formula_fields(FormulaOperand.of(
         "sqrt((X1 - X0) * (X1 - X0) + (Y1 - Y0) * (Y1 - Y0)) / Speed + Speed / Acceleration + CallOverhead",
-        X0=shuttle("X"), Y0=shuttle("Y"), X1=subject(1, None, "X"), Y1=subject(1, None, "Y"),
+        X0=shuttle("X"), Y0=shuttle("Y"), X1=subject("Place", None, "X"), Y1=subject("Place", None, "Y"),
         Speed=_move_property("Speed"), Acceleration=_move_property("Acceleration"),
         CallOverhead=_move_property("CallOverhead"),
     ).typed(name="Travel time"))
 
 
-def _move(capability: str, target: ExecutionSubject, pre: tuple = ()) -> ModuleCapabilityRelations:
-    """A move of the shuttle to the place ``target`` stands for, by MoveToPosition, for the task it serves; ``pre``: what
+def _move_subjects(target: ExecutionSubject) -> SubjectSet:
+    """Who takes part in a move: the shuttle, the place ``target`` stands for, the task it is made for."""
+    return SubjectSet.of(Resource=SelfSubject(display_name={"en": "This shuttle"}), Place=target,
+                         Task=OccupantSubject(display_name={"en": "Task served"}))
+
+
+def _move(capability: str, pre: tuple = ()) -> ModuleCapabilityRelations:
+    """A move of the shuttle to its Place (``_move_subjects``), by MoveToPosition, for the task it serves; ``pre``: what
     more it needs of the shuttle. Its duration from the distance (D60); learned durations replace it (D11)."""
-    at = lambda i: subject_ref(AUXILIARY_CAPABILITIES, capability, i)                                # noqa: E731
-    terms = (condition(f"{LAB}OccupiedBy", at(0), "eq", at(2), description="Serves the task"), *pre)
+    at = lambda s: subject_ref(AUXILIARY_CAPABILITIES, capability, s)                                # noqa: E731
+    terms = (condition(f"{LAB}OccupiedBy", at("Resource"), "eq", at("Task"), description="Serves the task"), *pre)
     return ModuleCapabilityRelations(
-        Subjects=Subjects(value=[SelfSubject(display_name={"en": "This shuttle"}), target,
-                                 OccupantSubject(display_name={"en": "Task served"})]),
         ConditionSet=ConditionSet(Pre=PreTerms(term={f"Term_{i:02d}": t for i, t in enumerate(terms)})),
         EffectSet=EffectSet(End=EndTerms(term={"Term_00": effect(
-            f"{LAB}Location", at(0), "assign", at(1), description="Shuttle at the target place")})),
+            f"{LAB}Location", at("Resource"), "assign", at("Place"), description="Shuttle at the target place")})),
         Duration=ExecutionDuration(**_move_duration(capability)),
         SkillInvocation=_move_to_place_call(capability),
     )
@@ -784,8 +796,9 @@ class PlanarShuttle(Shuttle):
                             value=value, value_type="xs:double", supplemental_semantic_ids=[f"{LAB}{name}"],
                             qualifiers=[learnable()] if name in LEARNABLE_MOTION else [])})
                         for name, value in SHUTTLE_MOTION.items()})},
-                    CapabilityRelations=_move("MoveToPosition", PlaceSubject(display_name={"en": "Target place"}), (
-                        condition(f"{LAB}UnitMode", subject_ref(AUXILIARY_CAPABILITIES, "MoveToPosition", 0), "eq",
+                    SubjectSet=_move_subjects(PlaceSubject(display_name={"en": "Target place"})),
+                    CapabilityRelations=_move("MoveToPosition", (
+                        condition(f"{LAB}UnitMode", subject_ref(AUXILIARY_CAPABILITIES, "MoveToPosition", "Resource"), "eq",
                                   individual(f"{LAB}ProductionMode"), description="In Production"),)),
                 ),
                 # What a task that failed stops it by before it takes it to Maintenance (D66 (5)); no plan stops it in
@@ -795,10 +808,11 @@ class PlanarShuttle(Shuttle):
                 # a shuttle there, and running: it was stopped or aborted when it failed. How fast it moves is MoveToPosition's.
                 "MoveToServicePoint": ModuleCapabilityContainer(
                     Capability=Capability(supplemental_semantic_ids=[f"{LAB}Transporting"]),
-                    CapabilityRelations=_move("MoveToServicePoint", ServicePointSubject(display_name={"en": "Service point"}), (
-                        condition(f"{LAB}UnitMode", subject_ref(AUXILIARY_CAPABILITIES, "MoveToServicePoint", 0), "eq",
+                    SubjectSet=_move_subjects(ServicePointSubject(display_name={"en": "Service point"})),
+                    CapabilityRelations=_move("MoveToServicePoint", (
+                        condition(f"{LAB}UnitMode", subject_ref(AUXILIARY_CAPABILITIES, "MoveToServicePoint", "Resource"), "eq",
                                   individual(f"{LAB}MaintenanceMode"), description="In Maintenance"),
-                        condition(f"{LAB}PackMLState", subject_ref(AUXILIARY_CAPABILITIES, "MoveToServicePoint", 0), "eq",
+                        condition(f"{LAB}PackMLState", subject_ref(AUXILIARY_CAPABILITIES, "MoveToServicePoint", "Resource"), "eq",
                                   individual(f"{LAB}PackMLExecute"), description="Running"))),
                 ),
             }),

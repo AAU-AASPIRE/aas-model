@@ -1,5 +1,11 @@
 # The execution model: specification
 
+> **Draft 22, 23 Dec 2026** (plan D75): a capability's **subjects have names**: a `SubjectSet` beside its PropertySet, a term
+> naming one by reference (`…/Filling/SubjectSet/Shuttle`) instead of by a number in `CapabilityRelations/Subjects` (4). `Call` is
+> now **`SkillInvocation`** (9), its Inputs the one place that says what the skill is sent: draft 21's trial of
+> `PropertyRealizedBy` and `PropertyCalculatedBy` (plan D74) and its code `call.link` are taken back. Goals, Knowledge and a
+> skill's Conditions keep their `Subjects`.
+
 > **Draft 19, 21 Dec 2026**: **Occupying and Releasing never move a unit** (17.4, plan D61). They only let a task use a
 > resource, at every station; custody changes only in the capabilities that work on the unit. The loading station's
 > Loading takes the unit from its supply nest onto the shuttle, the unloading station's Unloading and Rejecting take it off the
@@ -206,10 +212,10 @@ matching only), and how the tree is built (Phases 6 and 7).
 ```
 CapabilityContainer
 ├─ Capability · PropertySet                    02020 (PropertySet: the capability's properties)
+├─ SubjectSet                                  who takes part, each by name (section 4)
 └─ CapabilityRelations
    ├─ RealizedBy · ComposedOfSet · GeneralizedBySet          02020
    ├─ ConstraintSet                            02020, as IDTA has it; not part of this model (D5)
-   ├─ Subjects                                 SML of ReferenceElements (section 4)
    ├─ ConditionSet   Pre · Invariant · Post    terms (section 5)
    ├─ EffectSet      Start · During · End      terms
    ├─ Duration       Value | Formula + Arguments    seconds (section 5.7)
@@ -231,15 +237,24 @@ conditions: no planner reads them, and they say nothing the capability the primi
 comparison of a signal within a tolerance of a target, `ABS(ActualPosition - Position) < 0.001` in the program, is two linear
 relations (`Position > $0 - 0.001`, `Position < $0 + 0.001`), so the grammar of formulas (5.5) needs no `abs`.
 
-A capability is read **on its own**: everything it means is in its own CapabilityRelations (D32). GeneralizedBy and
+A capability is read **on its own**: everything it means is in its own container (D32). GeneralizedBy and
 the class semanticId record where its terms come from; no consumer merges across them (section 10).
 
 ## 4. Subjects
 
-`Subjects` is an ordered SML (`semanticIdListElement` `exec:Subject`) of ReferenceElements. Its items have no
-idShort (AASd-120); terms and scripts refer to a subject by its **index**. Each item must have an English
-displayName [`structure.subject-name`] saying who it is ("Unit being filled"); a planner names its parameters after
-them.
+A capability has its subjects in a **`SubjectSet`** (`exec:SubjectSet`, an SMC beside the PropertySet; draft 22, plan D75), one
+**SubjectContainer** (`exec:SubjectContainer`, an SMC) each. The container's idShort is the subject's **name**, by which terms and
+the SkillInvocation refer to it: a ModelReference ending in `<capability>/SubjectSet/<name>`. It holds one ReferenceElement,
+`Subject` (`exec:Subject`), and must have an English displayName [`structure.subject-name`] saying who it is ("Unit being filled").
+The lab uses the same name for the same part in every capability: `Resource` (whose capability it is), `Unit`, `Shuttle` (`Carrier`
+where it may be another), `Task`, `Nest`, `Place`, `Required<Property>` for a requirement. The order in the set has no meaning to
+the model; a plan binds a run-time subject as `Subject_<nn>`, nn its place in the set (17.5), so a plan holds for the capability it was made with.
+
+A Goal, a Knowledge element and a primitive skill's Conditions have theirs in **`Subjects`**, an ordered SML
+(`semanticIdListElement` `exec:Subject`) of ReferenceElements. Its items have no idShort (AASd-120); terms refer to one by its
+**index** (`Subjects/<i>`), and each has the displayName. A reader takes a capability with `Subjects` in its CapabilityRelations
+too (until draft 22 the only form); aas-model refuses one with both. In the rest of this document, "the Subjects" of a capability are
+those of its SubjectSet, and an example's index is the place in it.
 
 | Kind | Value | Bound by | Example |
 |---|---|---|---|
@@ -296,7 +311,7 @@ id would move that rule into the symbol's prefix.
 |---|---|---|
 | `Value` | Property; its valueType matches the Fluent's property's value type (`xs:double` for number, `xs:boolean`, `xs:string`); a reference-valued property has no literal, so an `xs:anyURI` Value is a finding (draft 9) [`operand.type`] | a literal: a number, a boolean or a string |
 | `ValueReference` to an individual | ExternalReference with one `GlobalReference` key, the IRI of a vocabulary individual (`lab:InTolerance`); its display name the individual's local name (`InTolerance`); the Fluent's property is reference-valued [`operand.type`] | the individual, an IRI (draft 9: it was an `xs:anyURI` Property) |
-| `ValueReference` to a Subjects item | ModelReference ending in `Subjects/<i>` | the subject's bound identity (`HeldBy := This module`) |
+| `ValueReference` to a Subjects item | ModelReference ending in `SubjectSet/<name>` (or `Subjects/<i>`) | the subject's bound identity (`HeldBy := This module`) |
 | `ValueReference` to an Operation variable | ModelReference passing through an Operation (`Skills/Filling/Start/Start/Volume`) | the value the call sent (input) or the device answered (output); known when the call is made or answered |
 | `ValueReference` to another element | ModelReference to a Property or Range of an AAS: a PropertySet `Value`, a step binding of a composite skill, another capability's `Duration/Value` | a constant, read with the model |
 | `Formula` | an SMC holding its `Text` and its `Arguments` (draft 10; section 5.5) | a number |
@@ -841,9 +856,9 @@ path of the element. Fixture group D holds one invalid model per code.
 | `structure.rate` | error | Rate only on End effects and on a Process's effects | 5.1, 7.1 |
 | `structure.not-arity` | error | Not has exactly one term | 5.2 |
 | `structure.placement` | error | condition kinds (relation) in conditions, effect kinds in effects; a Fluent only as the child of a relation or effect; OneOf at End, not nested | 5.2 |
-| `structure.subject-name` | error | every Subjects item has an English displayName | 4 |
+| `structure.subject-name` | error | every subject (a SubjectContainer, a Subjects item) has an English displayName | 4 |
 | `reference.unresolved` | error | every reference resolves | 5.1 |
-| `reference.subject` | error | a Fluent's Subject is an item of Subjects or an enclosing quantifier's Variable | 5.1 |
+| `reference.subject` | error | a Fluent's Subject is a subject of its capability (SubjectSet, Subjects) or goal, or an enclosing quantifier's Variable | 5.1 |
 | `reference.scope` | error | a quantifier's Variable is used only inside it | 5.3 |
 | `reference.type-element` | error | an Argument that reads a run-time subject's element names an element of the subject's Type AAS that the type makes mandatory (`SMT/Cardinality` One or OneToMany, as everything above it) | 4, 5.1 |
 | `reference.meaning` | error | an Argument that reads a subject's element carries that element's meaning (a coordinate: a component of its absolute pose, `lab:AbsoluteX`, `Y` or `Z`) | 5.1 |

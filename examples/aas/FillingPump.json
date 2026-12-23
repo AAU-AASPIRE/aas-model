@@ -319,104 +319,6 @@
                       "description": [
                         {
                           "language": "en",
-                          "text": "Who takes part, in order."
-                        }
-                      ],
-                      "idShort": "Subjects",
-                      "modelType": "SubmodelElementList",
-                      "orderRelevant": true,
-                      "semanticId": {
-                        "keys": [
-                          {
-                            "type": "GlobalReference",
-                            "value": "https://smartproductionlab.aau.dk/execution/Subjects/1/0"
-                          }
-                        ],
-                        "type": "ExternalReference"
-                      },
-                      "semanticIdListElement": {
-                        "keys": [
-                          {
-                            "type": "GlobalReference",
-                            "value": "https://smartproductionlab.aau.dk/execution/Subject/1/0"
-                          }
-                        ],
-                        "type": "ExternalReference"
-                      },
-                      "typeValueListElement": "ReferenceElement",
-                      "value": [
-                        {
-                          "description": [
-                            {
-                              "language": "en",
-                              "text": "The resource offering the capability."
-                            }
-                          ],
-                          "displayName": [
-                            {
-                              "language": "en",
-                              "text": "This pump"
-                            }
-                          ],
-                          "modelType": "ReferenceElement",
-                          "semanticId": {
-                            "keys": [
-                              {
-                                "type": "GlobalReference",
-                                "value": "https://smartproductionlab.aau.dk/execution/Subject/1/0"
-                              }
-                            ],
-                            "type": "ExternalReference"
-                          },
-                          "value": {
-                            "keys": [
-                              {
-                                "type": "AssetAdministrationShell",
-                                "value": "https://smartproductionlab.aau.dk/aas/FillingPump"
-                              }
-                            ],
-                            "type": "ModelReference"
-                          }
-                        },
-                        {
-                          "description": [
-                            {
-                              "language": "en",
-                              "text": "A unit of a product."
-                            }
-                          ],
-                          "displayName": [
-                            {
-                              "language": "en",
-                              "text": "Unit dosed into"
-                            }
-                          ],
-                          "modelType": "ReferenceElement",
-                          "semanticId": {
-                            "keys": [
-                              {
-                                "type": "GlobalReference",
-                                "value": "https://smartproductionlab.aau.dk/execution/Subject/1/0"
-                              }
-                            ],
-                            "type": "ExternalReference"
-                          },
-                          "value": {
-                            "keys": [
-                              {
-                                "type": "GlobalReference",
-                                "value": "https://smartproductionlab.aau.dk/aas/types/LiquidProduct"
-                              }
-                            ],
-                            "type": "ExternalReference"
-                          }
-                        }
-                      ]
-                    },
-                    {
-                      "description": [
-                        {
-                          "language": "en",
                           "text": "What the action changes: as it starts, while it runs, as it ends."
                         }
                       ],
@@ -557,15 +459,11 @@
                                           },
                                           {
                                             "type": "SubmodelElementCollection",
-                                            "value": "CapabilityRelations"
+                                            "value": "SubjectSet"
                                           },
                                           {
-                                            "type": "SubmodelElementList",
-                                            "value": "Subjects"
-                                          },
-                                          {
-                                            "type": "ReferenceElement",
-                                            "value": "1"
+                                            "type": "SubmodelElementCollection",
+                                            "value": "Unit"
                                           }
                                         ],
                                         "type": "ModelReference"
@@ -769,15 +667,11 @@
                                           },
                                           {
                                             "type": "SubmodelElementCollection",
-                                            "value": "CapabilityRelations"
+                                            "value": "SubjectSet"
                                           },
                                           {
-                                            "type": "SubmodelElementList",
-                                            "value": "Subjects"
-                                          },
-                                          {
-                                            "type": "ReferenceElement",
-                                            "value": "1"
+                                            "type": "SubmodelElementCollection",
+                                            "value": "Unit"
                                           }
                                         ],
                                         "type": "ModelReference"
@@ -809,6 +703,137 @@
                               ]
                             }
                           ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "description": [
+                    {
+                      "language": "en",
+                      "text": "Who takes part in the capability."
+                    }
+                  ],
+                  "idShort": "SubjectSet",
+                  "modelType": "SubmodelElementCollection",
+                  "semanticId": {
+                    "keys": [
+                      {
+                        "type": "GlobalReference",
+                        "value": "https://smartproductionlab.aau.dk/execution/SubjectSet/1/0"
+                      }
+                    ],
+                    "type": "ExternalReference"
+                  },
+                  "value": [
+                    {
+                      "description": [
+                        {
+                          "language": "en",
+                          "text": "One subject of the capability."
+                        }
+                      ],
+                      "displayName": [
+                        {
+                          "language": "en",
+                          "text": "This pump"
+                        }
+                      ],
+                      "idShort": "Resource",
+                      "modelType": "SubmodelElementCollection",
+                      "semanticId": {
+                        "keys": [
+                          {
+                            "type": "GlobalReference",
+                            "value": "https://smartproductionlab.aau.dk/execution/SubjectContainer/1/0"
+                          }
+                        ],
+                        "type": "ExternalReference"
+                      },
+                      "value": [
+                        {
+                          "description": [
+                            {
+                              "language": "en",
+                              "text": "The resource offering the capability."
+                            }
+                          ],
+                          "idShort": "Subject",
+                          "modelType": "ReferenceElement",
+                          "semanticId": {
+                            "keys": [
+                              {
+                                "type": "GlobalReference",
+                                "value": "https://smartproductionlab.aau.dk/execution/Subject/1/0"
+                              }
+                            ],
+                            "type": "ExternalReference"
+                          },
+                          "value": {
+                            "keys": [
+                              {
+                                "type": "AssetAdministrationShell",
+                                "value": "https://smartproductionlab.aau.dk/aas/FillingPump"
+                              }
+                            ],
+                            "type": "ModelReference"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "description": [
+                        {
+                          "language": "en",
+                          "text": "One subject of the capability."
+                        }
+                      ],
+                      "displayName": [
+                        {
+                          "language": "en",
+                          "text": "Unit dosed into"
+                        }
+                      ],
+                      "idShort": "Unit",
+                      "modelType": "SubmodelElementCollection",
+                      "semanticId": {
+                        "keys": [
+                          {
+                            "type": "GlobalReference",
+                            "value": "https://smartproductionlab.aau.dk/execution/SubjectContainer/1/0"
+                          }
+                        ],
+                        "type": "ExternalReference"
+                      },
+                      "value": [
+                        {
+                          "description": [
+                            {
+                              "language": "en",
+                              "text": "A unit of a product."
+                            }
+                          ],
+                          "idShort": "Subject",
+                          "modelType": "ReferenceElement",
+                          "semanticId": {
+                            "keys": [
+                              {
+                                "type": "GlobalReference",
+                                "value": "https://smartproductionlab.aau.dk/execution/Subject/1/0"
+                              }
+                            ],
+                            "type": "ExternalReference"
+                          },
+                          "value": {
+                            "keys": [
+                              {
+                                "type": "GlobalReference",
+                                "value": "https://smartproductionlab.aau.dk/aas/types/LiquidProduct"
+                              }
+                            ],
+                            "type": "ExternalReference"
+                          }
                         }
                       ]
                     }

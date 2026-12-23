@@ -39,8 +39,8 @@ def test_each_step_of_the_vial_leaves_its_capabilitys_post_on_the_unit():
     assert _post(required["Capping"]) == [(f"{LAB}Capped", True)]
     assert _post(required["Inspection"]) == [(f"{LAB}Inspected", True), (f"{LAB}InspectionResult", f"{LAB}Passed")]
     for container in required.values():
-        (unit,) = container.CapabilityRelations.Subjects.value
-        assert unit.display_name["en"] == "The unit" and unit.value.key[0].value.endswith("LiquidProduct")
+        ((name, unit),) = container.SubjectSet.SubjectContainer.items()
+        assert name == "Unit" and unit.display_name["en"] == "The unit" and unit.Subject.value.key[0].value.endswith("LiquidProduct")
 
 
 def test_the_vial_with_its_posts_builds():

@@ -48,11 +48,15 @@ LAB = f"{BASE_URL}/semantics/"
 # Execution semantics — what a capability needs and changes (plans/kg-planning-execution-PLAN.md, 4.2)
 # ═══════════════════════════════════════════════════════════════════════════════
 # In a capability's CapabilityRelations, beside 02020's relations and ConstraintSet (which the lab leaves as IDTA
-# has it): Subjects (who takes part), ConditionSet (Pre, Invariant, Post) and EffectSet (Start, During, End), each
-# a tree of terms. A term's kind is its semantic id; the property it is about rides as a supplemental semantic id.
+# has it): ConditionSet (Pre, Invariant, Post) and EffectSet (Start, During, End), each
+# a tree of terms; who takes part is in the SubjectSet beside the PropertySet (a Goal's, a Knowledge element's and a skill's
+# Conditions' in their Subjects). A term's kind is its semantic id; the property it is about rides as a supplemental semantic id.
 
 EXECUTION_SUBJECTS = f"{BASE_URL}/execution/Subjects/1/0"
 EXECUTION_SUBJECT = f"{BASE_URL}/execution/Subject/1/0"
+# A capability's subjects by name, beside its PropertySet (D75): a SubjectContainer each.
+EXECUTION_SUBJECT_SET = f"{BASE_URL}/execution/SubjectSet/1/0"
+EXECUTION_SUBJECT_CONTAINER = f"{BASE_URL}/execution/SubjectContainer/1/0"
 # A subject that is what the unit's product requires (a property of one of its required capabilities, found by its
 # meaning): bound when the behaviour tree is built, from the batch's product type.
 EXECUTION_SUBJECT_REQUIREMENT = f"{BASE_URL}/execution/Subject/Requirement/1/0"

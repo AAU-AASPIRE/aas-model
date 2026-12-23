@@ -1,4 +1,4 @@
-"""The execution semantics of capabilities: Subjects, ConditionSet and EffectSet in the CapabilityRelations; their
+"""The execution semantics of capabilities: SubjectSet, and ConditionSet and EffectSet in the CapabilityRelations; their
 structure, references and how they serialize."""
 
 from __future__ import annotations
@@ -136,9 +136,9 @@ def test_module_control_states_what_it_needs_and_changes_in_its_relations():
 
 def test_dispensing_binds_the_unit_and_the_volume_of_its_operation():
     resource = FACTORIES["fillingModule"]()
-    relations = resource.capability_description.CapabilitySet["OfferedCapabilities"].CapabilityContainer[
-        "Filling"].CapabilityRelations
-    unit = relations.Subjects.value[1]
+    filling = resource.capability_description.CapabilitySet["OfferedCapabilities"].CapabilityContainer["Filling"]
+    relations, subjects = filling.CapabilityRelations, filling.SubjectSet.SubjectContainer
+    unit = subjects["Unit"].Subject
     # Draft 10: a run-time subject stands for the Type AAS of its kind; the unit's content is LiquidProduct's.
     assert unit.value.type_ == "ExternalReference" and unit.value.key[0].value == f"{TYPE_AAS}LiquidProduct"
     (pre,) = relations.ConditionSet.Pre.term.values()
@@ -151,7 +151,7 @@ def test_dispensing_binds_the_unit_and_the_volume_of_its_operation():
     assert [key.value for key in end.Term_01.value.key[-2:]] == ["Start", "Volume"]
     assert relations.CapabilityRealizedBy                              # the instance added its skill
 
-    required = relations.Subjects.value[2]                                # the volume the product requires
+    required = subjects["RequiredFillVolume"].Subject                    # the volume the product requires
     assert EXECUTION_SUBJECT_REQUIREMENT in required.supplemental_semantic_ids
     assert required.value.type_ == "ExternalReference" and required.value.key[0].value == f"{LAB}FillVolume"
     # The module's SkillInvocation is the behaviour tree's to evaluate (tests/test_call.py checks what it sends): no Inputs listed.
@@ -164,6 +164,15 @@ def test_dispensing_binds_the_unit_and_the_volume_of_its_operation():
     assert any(q.semantic_id == OPERATION_VARIABLE_ACCEPTS_REFERENCE for q in variables["Volume"].qualifiers)
 
 
+def test_a_capability_states_its_subjects_once():
+    from aas_model.submodel_templates.execution import SelfSubject, Subjects
+
+    container = FACTORIES["fillingModule"]().capability_description.CapabilitySet["OfferedCapabilities"].CapabilityContainer["Filling"]
+    relations = container.CapabilityRelations.model_copy(update={"Subjects": Subjects(value=[SelfSubject(display_name={"en": "This"})])})
+    with pytest.raises(ValueError, match="states its subjects once"):
+        type(container)(Capability=container.Capability, SubjectSet=container.SubjectSet, CapabilityRelations=relations)
+
+
 def test_a_shuttle_move_takes_the_shuttle_to_a_place_the_call_names():
     """MoveToPosition's subjects are the shuttle, the target place and the unit it serves; the shuttle must be occupied
     by that unit, and it ends at that place. The place is the call's: the SkillInvocation sends the device the place's pose."""
@@ -173,18 +182,20 @@ def test_a_shuttle_move_takes_the_shuttle_to_a_place_the_call_names():
     container = resource.capability_description.CapabilitySet["AuxiliaryCapabilities"].CapabilityContainer["MoveToPosition"]
     assert container.Capability.supplemental_semantic_ids == [f"{LAB}Transporting"]
     relations = container.CapabilityRelations
-    shuttle, place, task = relations.Subjects.value
-    assert [s.display_name["en"] for s in (shuttle, place, task)] == ["This shuttle", "Target place", "Task served"]
+    subjects = container.SubjectSet.SubjectContainer
+    assert list(subjects) == ["Resource", "Place", "Task"]
+    place = subjects["Place"].Subject
+    assert [s.display_name["en"] for s in subjects.values()] == ["This shuttle", "Target place", "Task served"]
     pre, mode = relations.ConditionSet.Pre.term.values()
     assert mode.Term_00.supplemental_semantic_ids == [f"{LAB}UnitMode"]    # to a station in Production only (D66 (5))
     assert (operator_name(pre), pre.Term_00.supplemental_semantic_ids) == ("eq", [f"{LAB}OccupiedBy"])
-    assert [k.value for k in pre.Term_00.Subject.value.key[-2:]] == ["Subjects", "0"]
-    assert [k.value for k in pre.Term_01.value.key[-2:]] == ["Subjects", "2"]
+    assert [k.value for k in pre.Term_00.Subject.value.key[-2:]] == ["SubjectSet", "Resource"]
+    assert [k.value for k in pre.Term_01.value.key[-2:]] == ["SubjectSet", "Task"]
     assert place.value.type_ == "ExternalReference" and place.value.key[0].value == f"{LAB}ProcessingPoint"
     (end,) = relations.EffectSet.End.term.values()
     assert (operator_name(end), end.Term_00.supplemental_semantic_ids) == ("assign", [f"{LAB}Location"])
-    assert [k.value for k in end.Term_00.Subject.value.key[-2:]] == ["Subjects", "0"]
-    assert [k.value for k in end.Term_01.value.key[-2:]] == ["Subjects", "1"]
+    assert [k.value for k in end.Term_00.Subject.value.key[-2:]] == ["SubjectSet", "Resource"]
+    assert [k.value for k in end.Term_01.value.key[-2:]] == ["SubjectSet", "Place"]
     assert end.display_name == {"en": "Assign"} and end.Term_00.display_name == {"en": "Location"}
     assert end.Term_00.Subject.display_name == {"en": "This shuttle"} and end.Term_01.display_name == {"en": "Target place"}
 
@@ -192,7 +203,7 @@ def test_a_shuttle_move_takes_the_shuttle_to_a_place_the_call_names():
     assert [v.id_short for v in operation.input_variable] == ["X", "Y", "Theta"]
     sent = {i.Variable.value.key[-1].value: i for i in relations.SkillInvocation.Inputs.value}
     assert sent["X"].Fluent.supplemental_semantic_ids == [f"{LAB}AbsoluteX"]                 # the place's pose
-    assert [k.value for k in sent["X"].Fluent.Subject.value.key[-2:]] == ["Subjects", "1"]
+    assert [k.value for k in sent["X"].Fluent.Subject.value.key[-2:]] == ["SubjectSet", "Place"]
 
 
 def test_the_filling_modules_fill_point_is_a_place_a_shuttle_can_be_sent_to():

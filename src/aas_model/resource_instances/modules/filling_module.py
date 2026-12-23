@@ -31,7 +31,7 @@ Who says what:
   preconditions what no step provides. modplan's compose is to write it; here it is written out by hand.
 
 Who takes part, what must hold of them and what changes sit in each capability's CapabilityRelations
-(Subjects, ConditionSet, EffectSet). The subjects are the axis (its AAS) and the container, the unit in the
+(SubjectSet, ConditionSet, EffectSet). The subjects are the axis (its AAS) and the container, the unit in the
 module, known only at run time: what it holds and how it is shaped is declared by its product
 (``aas_model.product_instances.vial_2ml``, Variables/Knowledge). Where the needle is, is observed: the linear axis
 declares its position, and the module's Variables record it.
@@ -68,7 +68,7 @@ from aas_model.submodel_templates.skills import SkillConditions, SkillTimeout, s
 from aas_model.submodel_templates.execution import (
     CarrierSubject, condition, ConditionSet, DuringTerms, effect, EffectSet, EndTerms, ExecutionDuration,
     ExecutionSubject, FormulaOperand, formula_fields, InvariantTerms, OneOfEffects, Outcome, PostTerms, PreTerms,
-    RequirementSubject, SelfSubject, SubjectElement, Subjects, TermValue, THIS_AAS, SkillInvocation, OutcomeCondition,
+    RequirementSubject, SelfSubject, SubjectElement, Subjects, SubjectSet, TermValue, THIS_AAS, SkillInvocation, OutcomeCondition,
     OccupantSubject, UnitSubject, formula_term, individual, type_element,
 )
 from aas_model.submodel_templates import Aimc, AimcMappingConfiguration, AimcMappingConfigurations
@@ -183,9 +183,9 @@ def start(name: str) -> ModelReference:
     return ModelReference(key=(*DISPENSING_START, Key(type_="Property", value=name)))
 
 
-def _subject(capability: tuple, index: int) -> ModelReference:
-    """A capability's subject, by its place in Subjects."""
-    return ModelReference(key=(*capability, *SUBJECTS, Key(type_="ReferenceElement", value=str(index))))
+def _subject(capability: tuple, name: str) -> ModelReference:
+    """A capability's subject, by its name in its SubjectSet (D75)."""
+    return ModelReference(key=(*capability, Key(type_=SMC, value="SubjectSet"), Key(type_=SMC, value=name)))
 
 
 def _this_axis() -> Subjects:
@@ -275,13 +275,13 @@ def filling_linear_axis() -> Component:
                     "Speed": StatedProperty(PropertyProperty={"Value": PropertyProperty(
                         value="12.5", value_type="xs:double", supplemental_semantic_ids=[f"{LAB}Speed"])}),
                 })},
+                SubjectSet=SubjectSet.of(Resource=SelfSubject(display_name={"en": "This axis"})),
                 CapabilityRelations=ModuleCapabilityRelations(
                     CapabilityRealizedBy={"RealizedBy": RealizedBySkill(
                         first=ModelReference(key=(*AXIS_POSITIONING, CAPABILITY)),
                         second=ModelReference(key=MOVE_AXIS))},
-                    Subjects=Subjects(value=[SelfSubject(display_name={"en": "This axis"})]),
                     EffectSet=EffectSet(End=EndTerms(term={"Term_00": effect(
-                        f"{LAB}Position", _subject(AXIS_POSITIONING, 0), "assign",
+                        f"{LAB}Position", _subject(AXIS_POSITIONING, "Resource"), "assign",
                         ModelReference(key=(*MOVE_AXIS_START, Key(type_="Property", value="Position"))),
                         description="Axis ends at the target", rate=_property(AXIS_POSITIONING, "Speed"))})),
                 ),
@@ -327,18 +327,18 @@ def filling_pump() -> Component:
                     "FlowRate": StatedProperty(PropertyRange={"Value": PropertyRange(
                         min="0.1", max="5.0", value_type="xs:double", supplemental_semantic_ids=[f"{LAB}FlowRate"])}),
                 })},
+                SubjectSet=SubjectSet.of(Resource=SelfSubject(display_name={"en": "This pump"}),
+                                         Unit=UnitSubject.of_type("LiquidProduct", display_name={"en": "Unit dosed into"})),
                 CapabilityRelations=ModuleCapabilityRelations(
                     CapabilityRealizedBy={"RealizedBy": RealizedBySkill(
                         first=ModelReference(key=(*PUMP_DOSING, CAPABILITY)), second=ModelReference(key=DISPENSE))},
-                    Subjects=Subjects(value=[SelfSubject(display_name={"en": "This pump"}),
-                                             UnitSubject.of_type("LiquidProduct", display_name={"en": "Unit dosed into"})]),
                     EffectSet=EffectSet(End=EndTerms(term={
                         "Term_00": effect(
-                            f"{LAB}ContentVolume", _subject(PUMP_DOSING, 1), "increase",
+                            f"{LAB}ContentVolume", _subject(PUMP_DOSING, "Unit"), "increase",
                             ModelReference(key=(*DISPENSE_START, Key(type_="Property", value="Volume"))),
                             description="Unit holds the dosed volume",
                             rate=ModelReference(key=(*DISPENSE_START, Key(type_="Property", value="FlowRate")))),
-                        "Term_01": effect(f"{LAB}Weighed", _subject(PUMP_DOSING, 1), "assign",
+                        "Term_01": effect(f"{LAB}Weighed", _subject(PUMP_DOSING, "Unit"), "assign",
                                           TermValue(value="false", value_type="xs:boolean"),
                                           description="Unit no longer weighed"),
                     })),
@@ -375,16 +375,16 @@ def filling_scale() -> Component:
         capability_description=ModuleCapabilityDescription(id_short="CapabilityDescription", CapabilitySet={
             AUXILIARY: ModuleCapabilitySet(CapabilityContainer={"Weighing": ModuleCapabilityContainer(
                 Capability=Capability(supplemental_semantic_ids=[f"{LAB}Weighing"]),
+                SubjectSet=SubjectSet.of(Resource=SelfSubject(display_name={"en": "This scale"}),
+                                         Unit=UnitSubject.of_type("LiquidProduct", display_name={"en": "Unit on the scale"})),
                 CapabilityRelations=ModuleCapabilityRelations(
                     CapabilityRealizedBy={"RealizedBy": RealizedBySkill(
                         first=ModelReference(key=(*SCALE_WEIGHING, CAPABILITY)), second=ModelReference(key=WEIGH))},
-                    Subjects=Subjects(value=[SelfSubject(display_name={"en": "This scale"}),
-                                             UnitSubject.of_type("LiquidProduct", display_name={"en": "Unit on the scale"})]),
                     EffectSet=EffectSet(End=EndTerms(term={
-                        "Term_00": effect(f"{LAB}Weighed", _subject(SCALE_WEIGHING, 1), "assign",
+                        "Term_00": effect(f"{LAB}Weighed", _subject(SCALE_WEIGHING, "Unit"), "assign",
                                           TermValue(value="true", value_type="xs:boolean"),
                                           description="Unit weighed"),
-                        "Term_01": effect(f"{LAB}FillWeight", _subject(SCALE_WEIGHING, 1), "measured",
+                        "Term_01": effect(f"{LAB}FillWeight", _subject(SCALE_WEIGHING, "Unit"), "measured",
                                           description="Unit's weight known"),
                     })),
                     # The weighing itself: the skill's open-loop time (its Duration).
@@ -414,19 +414,19 @@ def filling_module() -> Module:
     def origin_z() -> SubjectElement:
         return SubjectElement(THIS_AAS, ModelReference(key=AXIS_ORIGIN), f"{LAB}AbsoluteZ")
 
-    def mount_z(capability: tuple, carrier: int = 2) -> SubjectElement:
+    def mount_z(capability: tuple, carrier: str = "Shuttle") -> SubjectElement:
         return SubjectElement(_subject(capability, carrier), type_element(
             "Shuttle", "Variables", "Measurements", "Coordinates", "Mount"), f"{LAB}AbsoluteZ")
 
-    def vial(capability: tuple, name: str) -> SubjectElement:
-        return SubjectElement(_subject(capability, 1), type_element(
+    def vial(capability: tuple, name: str, unit: str = "Unit") -> SubjectElement:
+        return SubjectElement(_subject(capability, unit), type_element(
             "LiquidProduct", "Variables", "Knowledge", name), f"{LAB}{name}")
 
     def on_the_shuttle(capability: tuple) -> dict:
         return {
-            "Term_01": condition(f"{LAB}HeldBy", _subject(capability, 1), "eq", _subject(capability, 2),
+            "Term_01": condition(f"{LAB}HeldBy", _subject(capability, "Unit"), "eq", _subject(capability, "Shuttle"),
                                  description="Container on the shuttle"),
-            "Term_02": condition(f"{LAB}Location", _subject(capability, 2), "eq", ModelReference(key=FILL_POINT),
+            "Term_02": condition(f"{LAB}Location", _subject(capability, "Shuttle"), "eq", ModelReference(key=FILL_POINT),
                                  description="Shuttle under the needle"),
         }
 
@@ -437,16 +437,18 @@ def filling_module() -> Module:
         PropertySet={"PropertySet": StatedPropertySet(PropertyContainer={
             "BottomClearance": _station_value("1.0", f"{LAB}BottomClearance"),
         })},
+        SubjectSet=SubjectSet.of(Axis=axis,
+                                 Unit=container,
+                                 Shuttle=shuttle),
         CapabilityRelations=ModuleCapabilityRelations(
             CapabilityRealizedBy={"RealizedBy": RealizedBySkill(first=ModelReference(key=(*POSITIONING, CAPABILITY)),
                                                                 second=ModelReference(key=MOVE_AXIS))},
             GeneralizedBySet={"GeneralizedBySet": GeneralizedBySet(CapabilityGeneralizedBy={
                 "GeneralizedBy": CapabilityGeneralizedBy(first=ModelReference(key=(*POSITIONING, CAPABILITY)),
                                                          second=ModelReference(key=(*AXIS_POSITIONING, CAPABILITY)))})},
-            Subjects=Subjects(value=[axis, container, shuttle]),
             ConditionSet=ConditionSet(Invariant=InvariantTerms(term={
                 "Term_00": condition(
-                    f"{LAB}Position", _subject(POSITIONING, 0), "leq",
+                    f"{LAB}Position", _subject(POSITIONING, "Axis"), "leq",
                     FormulaOperand.of(
                         "AxisOrigin - Mount - InnerBottomHeight - BottomClearance",
                         AxisOrigin=origin_z(), Mount=mount_z(POSITIONING),
@@ -462,20 +464,22 @@ def filling_module() -> Module:
     # Dosing: the pump doses through the needle on the axis, so a dose starts with the needle at the fill position
     # or deeper, and the needle stays InsertDepth below the rim meanwhile. While it doses, how deep the needle's tip
     # is in the liquid (OutletImmersion) follows from where the axis is, the container's geometry and its content.
-    dose_axis, dose_unit = _subject(DOSING, 0), _subject(DOSING, 1)
+    dose_axis, dose_unit = _subject(DOSING, "Axis"), _subject(DOSING, "Unit")
     dosing = ModuleCapabilityContainer(
         Capability=Capability(supplemental_semantic_ids=[f"{LAB}Dosing"]),
         PropertySet={"PropertySet": StatedPropertySet(PropertyContainer={
             "FillPosition": _station_value("40.0", f"{LAB}FillPosition"),
             "InsertDepth": _station_value("5.0", f"{LAB}InsertDepth"),
         })},
+        SubjectSet=SubjectSet.of(Axis=axis,
+                                 Unit=container,
+                                 Shuttle=shuttle),
         CapabilityRelations=ModuleCapabilityRelations(
             CapabilityRealizedBy={"RealizedBy": RealizedBySkill(first=ModelReference(key=(*DOSING, CAPABILITY)),
                                                                 second=ModelReference(key=DISPENSE))},
             GeneralizedBySet={"GeneralizedBySet": GeneralizedBySet(CapabilityGeneralizedBy={
                 "GeneralizedBy": CapabilityGeneralizedBy(first=ModelReference(key=(*DOSING, CAPABILITY)),
                                                          second=ModelReference(key=(*PUMP_DOSING, CAPABILITY)))})},
-            Subjects=Subjects(value=[axis, container, shuttle]),
             ConditionSet=ConditionSet(
                 Pre=PreTerms(term={"Term_00": condition(f"{LAB}Position", dose_axis, "geq",
                                                         _property(DOSING, "FillPosition"),
@@ -506,16 +510,16 @@ def filling_module() -> Module:
 
     # Weighing: the scale weighs the container under the needle with the needle out of it, and nothing may move
     # the needle meanwhile (the lock).
-    weigh_axis = _subject(WEIGHING, 0)
+    weigh_axis = _subject(WEIGHING, "Axis")
     weighing = ModuleCapabilityContainer(
         Capability=Capability(supplemental_semantic_ids=[f"{LAB}Weighing"]),
+        SubjectSet=SubjectSet.of(Axis=axis),
         CapabilityRelations=ModuleCapabilityRelations(
             CapabilityRealizedBy={"RealizedBy": RealizedBySkill(first=ModelReference(key=(*WEIGHING, CAPABILITY)),
                                                                 second=ModelReference(key=WEIGH))},
             GeneralizedBySet={"GeneralizedBySet": GeneralizedBySet(CapabilityGeneralizedBy={
                 "GeneralizedBy": CapabilityGeneralizedBy(first=ModelReference(key=(*WEIGHING, CAPABILITY)),
                                                          second=ModelReference(key=(*SCALE_WEIGHING, CAPABILITY)))})},
-            Subjects=Subjects(value=[axis]),
             ConditionSet=ConditionSet(
                 Pre=PreTerms(term={"Term_00": condition(f"{LAB}Position", weigh_axis, "eq",
                                                         TermValue(value="0.0", value_type="xs:double"),
@@ -534,9 +538,18 @@ def filling_module() -> Module:
     # (the outcomes: in or out of tolerance, each with the Condition that selects it). Written by hand until modplan's
     # compose derives it; the validator re-derives it from the parts (ComposedOf) and the steps (RealizedBy) and
     # compares. The volume and the weight the product requires are subjects, bound when the behaviour tree is built.
-    fill_unit = _subject(FILLING, 1)
+    fill_unit = _subject(FILLING, "Unit")
     filling = ModuleCapabilityContainer(
         Capability=Capability(supplemental_semantic_ids=[f"{LAB}Filling"]),
+        SubjectSet=SubjectSet.of(
+            Resource=SelfSubject(display_name={"en": "This module"}),
+            Unit=UnitSubject.of_type("LiquidProduct", display_name={"en": "Unit being filled"}),
+            # What the product requires of FillVolume and FillWeight: subjects of their own (D19).
+            RequiredFillVolume=RequirementSubject.of(f"{LAB}FillVolume", display_name={"en": "Required fill volume"}),
+            RequiredFillWeight=RequirementSubject.of(f"{LAB}FillWeight", display_name={"en": "Required fill weight"}),
+            Shuttle=CarrierSubject(display_name={"en": "Shuttle holding it"}),
+            Task=OccupantSubject(display_name={"en": "Task served"}),
+        ),
         PropertySet={"PropertySet": StatedPropertySet(PropertyContainer={
             "FillVolume": StatedProperty(PropertyRange={"Value": PropertyRange(
                 min="0.5", max="10.0", value_type="xs:double", supplemental_semantic_ids=[f"{LAB}FillVolume"])}),
@@ -558,25 +571,17 @@ def filling_module() -> Module:
                                            second=ModelReference(key=(*path, CAPABILITY)))
                 for part, path in (("Positioning", POSITIONING), ("Dosing", DOSING), ("Weighing", WEIGHING))
             })}),
-            Subjects=Subjects(value=[
-                SelfSubject(display_name={"en": "This module"}),
-                UnitSubject.of_type("LiquidProduct", display_name={"en": "Unit being filled"}),
-                RequirementSubject.of(f"{LAB}FillVolume", display_name={"en": "Required fill volume"}),
-                RequirementSubject.of(f"{LAB}FillWeight", display_name={"en": "Required fill weight"}),
-                CarrierSubject(display_name={"en": "Shuttle holding it"}),
-                OccupantSubject(display_name={"en": "Task served"}),
-            ]),
             ConditionSet=ConditionSet(
                 Pre=PreTerms(term={"Term_00": condition(f"{LAB}ContentVolume", fill_unit, "eq",
                                                         TermValue(value="0.0", value_type="xs:double"),
                                                         description="Unit empty")}),
                 # The unit stays on the shuttle under the needle, and the module serves it (D39: custody at the carrier).
                 Invariant=InvariantTerms(term={
-                    "Term_00": condition(f"{LAB}HeldBy", fill_unit, "eq", _subject(FILLING, 4),
+                    "Term_00": condition(f"{LAB}HeldBy", fill_unit, "eq", _subject(FILLING, "Shuttle"),
                                          description="Unit on the shuttle"),
-                    "Term_01": condition(f"{LAB}Location", _subject(FILLING, 4), "eq",
+                    "Term_01": condition(f"{LAB}Location", _subject(FILLING, "Shuttle"), "eq",
                                          ModelReference(key=FILL_POINT), description="Shuttle under the needle"),
-                    "Term_02": condition(f"{LAB}OccupiedBy", _subject(FILLING, 0), "eq", _subject(FILLING, 5),
+                    "Term_02": condition(f"{LAB}OccupiedBy", _subject(FILLING, "Resource"), "eq", _subject(FILLING, "Task"),
                                          description="Serves the task"),
                 }),
             ),
@@ -598,7 +603,7 @@ def filling_module() -> Module:
                 "Term_03": OneOfEffects(description="Fill classified", outcome={
                     result: Outcome(supplemental_semantic_ids=[f"{LAB}{result}"],
                                     Condition=OutcomeCondition(term={"Term_00": condition(
-                                        f"{LAB}FillWeight", fill_unit, op, _subject(FILLING, 3), description=text)}),
+                                        f"{LAB}FillWeight", fill_unit, op, _subject(FILLING, "RequiredFillWeight"), description=text)}),
                                     term={"Term_00": effect(
                         f"{LAB}FillResult", fill_unit, "assign",
                         individual(f"{LAB}{result}"), description=text)})
@@ -610,7 +615,7 @@ def filling_module() -> Module:
             # speed, the dose at the station's flow rate, the weighing.
             Duration=ExecutionDuration(**formula_fields(FormulaOperand.of(
                 "2 * (AxisOrigin - Mount - RimHeight + InsertDepth) / Speed + Volume / FlowRate + Weighing",
-                AxisOrigin=origin_z(), Mount=mount_z(FILLING, 4), RimHeight=vial(FILLING, "RimHeight"),
+                AxisOrigin=origin_z(), Mount=mount_z(FILLING), RimHeight=vial(FILLING, "RimHeight"),
                 InsertDepth=_property(DOSING, "InsertDepth"),
                 Speed=_property(AXIS_POSITIONING, "Speed"),
                 Volume=ModelReference(key=(*DISPENSING_START, Key(type_="Property", value="Volume"))),
@@ -625,10 +630,10 @@ def filling_module() -> Module:
             # the unit's rim, the axis's zero less the Mount of the shuttle that holds it, less the rim, plus the
             # station's insert depth (D40; vocabulary 0.23). The planner resolves it, read through the frames; the module
             # knows neither shuttles nor vials (12-15). It fails where it answers an error code.
-            SkillInvocation=SkillInvocation.of([(start("Volume"), _subject(FILLING, 2)),
+            SkillInvocation=SkillInvocation.of([(start("Volume"), _subject(FILLING, "RequiredFillVolume")),
                           (start("InsertPosition"), FormulaOperand.of(
                               "AxisOrigin - Mount - RimHeight + InsertDepth", AxisOrigin=origin_z(),
-                              Mount=mount_z(FILLING, 4), RimHeight=vial(FILLING, "RimHeight"),
+                              Mount=mount_z(FILLING), RimHeight=vial(FILLING, "RimHeight"),
                               InsertDepth=_property(DOSING, "InsertDepth")))],
                          error_code=start("ErrorID")),
         ),
@@ -644,13 +649,13 @@ def filling_module() -> Module:
                  meaning: str) -> ModuleCapabilityContainer:
         return ModuleCapabilityContainer(
             Capability=Capability(supplemental_semantic_ids=[meaning]),
+            SubjectSet=SubjectSet.of(Resource=SelfSubject(display_name={"en": "This module"}),
+                                     Shuttle=CarrierSubject(display_name={"en": carrier}),
+                                     Unit=UnitSubject(display_name={"en": unit}),
+                                     Task=OccupantSubject(display_name={"en": "Task served"})),
             CapabilityRelations=ModuleCapabilityRelations(
                 CapabilityRealizedBy={"RealizedBy": RealizedBySkill(first=ModelReference(key=(*capability, CAPABILITY)),
                                                                     second=ModelReference(key=skill))},
-                Subjects=Subjects(value=[SelfSubject(display_name={"en": "This module"}),
-                                         CarrierSubject(display_name={"en": carrier}),
-                                         UnitSubject(display_name={"en": unit}),
-                                         OccupantSubject(display_name={"en": "Task served"})]),
                 ConditionSet=ConditionSet(Pre=PreTerms(term=pre)),
                 EffectSet=EffectSet(End=EndTerms(term=end)),
                 Duration=ExecutionDuration(Value=TermValue(value="2.0", value_type="xs:double")),   # nominal, s
@@ -661,24 +666,24 @@ def filling_module() -> Module:
     occupying = handover(
         OCCUPYING, OCCUPY, "Delivering shuttle", "Unit received", meaning=f"{LAB}Occupying",
         pre={
-            "Term_00": condition(f"{LAB}HeldBy", _subject(OCCUPYING, 2), "eq", _subject(OCCUPYING, 1),
+            "Term_00": condition(f"{LAB}HeldBy", _subject(OCCUPYING, "Unit"), "eq", _subject(OCCUPYING, "Shuttle"),
                                  description="Unit on the shuttle"),
         },
         end={
-            "Term_00": effect(f"{LAB}OccupiedBy", _subject(OCCUPYING, 0), "assign", _subject(OCCUPYING, 3),
+            "Term_00": effect(f"{LAB}OccupiedBy", _subject(OCCUPYING, "Resource"), "assign", _subject(OCCUPYING, "Task"),
                               description="Serves the task"),
         },
     )
     releasing = handover(
         RELEASING, RELEASE, "Collecting shuttle", "Unit released", meaning=f"{LAB}Releasing",
         pre={
-            "Term_00": condition(f"{LAB}HeldBy", _subject(RELEASING, 2), "eq", _subject(RELEASING, 1),
+            "Term_00": condition(f"{LAB}HeldBy", _subject(RELEASING, "Unit"), "eq", _subject(RELEASING, "Shuttle"),
                                  description="Unit on the shuttle"),
-            "Term_01": condition(f"{LAB}OccupiedBy", _subject(RELEASING, 0), "eq", _subject(RELEASING, 3),
+            "Term_01": condition(f"{LAB}OccupiedBy", _subject(RELEASING, "Resource"), "eq", _subject(RELEASING, "Task"),
                                  description="Serves the task"),
         },
         end={
-            "Term_00": effect(f"{LAB}OccupiedBy", _subject(RELEASING, 0), "clear", description="Free again"),
+            "Term_00": effect(f"{LAB}OccupiedBy", _subject(RELEASING, "Resource"), "clear", description="Free again"),
         },
     )
 

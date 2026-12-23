@@ -103,10 +103,8 @@ def capability_property_ref(capability_set: str, name: str, prop: str) -> ModelR
                                Key(type_="Property", value=prop)))
 
 
-def subject_ref(capability_set: str, name: str, index: int) -> ModelReference:
-    """A Subject of a capability, by its place in the list (``.../<name>/CapabilityRelations/Subjects/<index>``):
-    what a condition or effect is about, or the value it compares with."""
+def subject_ref(capability_set: str, name: str, subject: str) -> ModelReference:
+    """A subject of a capability, by its name in the SubjectSet (``.../<name>/SubjectSet/<subject>``, D75): what a condition or
+    effect is about, or the value it compares with."""
     return ModelReference(key=(Key(type_="Submodel", value=CAPABILITIES_SUBMODEL_ID),
-                               *_collections(capability_set, name, "CapabilityRelations"),
-                               Key(type_="SubmodelElementList", value="Subjects"),
-                               Key(type_="ReferenceElement", value=str(index))))
+                               *_collections(capability_set, name, "SubjectSet", subject)))

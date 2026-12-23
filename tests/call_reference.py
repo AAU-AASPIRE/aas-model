@@ -32,11 +32,21 @@ def _typed(prop: model.Property):
     return float(value) if isinstance(value, (int, float)) and not isinstance(value, bool) else value
 
 
-def _subject_index(reference) -> int | None:
+def _subject_index(reference, store) -> int | None:
     keys = reference.key
     if len(keys) >= 2 and keys[-2].value == "Subjects" and keys[-1].value.isdigit():
         return int(keys[-1].value)
+    if len(keys) >= 2 and keys[-2].value == "SubjectSet":                   # by name (D75): its place in the set
+        return [s.id_short for s in reference.resolve(store).parent.value].index(keys[-1].value)
     return None
+
+
+def subject_references(container) -> list:
+    """The ReferenceElements of a capability's subjects, in order: of its SubjectSet (D75), or its relations' Subjects."""
+    named = _child(container, "SubjectSet")
+    if named is not None:
+        return [s.get_referable("Subject") for s in named.value]
+    return list(container.get_referable(["CapabilityRelations", "Subjects"]).value)
 
 
 class Evaluation:
@@ -51,7 +61,7 @@ class Evaluation:
     def reference(self, reference):
         if isinstance(reference, model.ExternalReference):
             return reference.key[0].value                                   # an individual's IRI
-        index = _subject_index(reference)
+        index = _subject_index(reference, self.store)
         if index is not None:
             subject = self.subjects[index]
             return subject["value"] if "value" in subject else subject["id"]
@@ -66,7 +76,7 @@ class Evaluation:
         return _typed(element)
 
     def fluent(self, fluent):
-        index = _subject_index(_child(fluent, "Subject").value)
+        index = _subject_index(_child(fluent, "Subject").value, self.store)
         meaning = _sids(fluent)[0]
         if meaning not in self.state[index]:
             raise Unknown(f"subject {index} has no {meaning}")
@@ -76,7 +86,7 @@ class Evaluation:
         arguments = _child(formula, "Arguments")
         values = []
         for argument in (arguments.value if arguments is not None else []):
-            index = _subject_index(argument.first) if isinstance(argument.first, model.ModelReference) else None
+            index = _subject_index(argument.first, self.store) if isinstance(argument.first, model.ModelReference) else None
             if index is not None:                                        # a subject's element, by its meaning
                 meaning = (_sids(argument) or [None])[0]
                 if meaning not in self.state[index]:
@@ -150,7 +160,7 @@ class Evaluation:
                 continue
             if _sids(term)[0] == EXEC_ASSIGN and _child(term, "Term_01") is not None:
                 fluent = _child(term, "Term_00")
-                index = _subject_index(_child(fluent, "Subject").value)
+                index = _subject_index(_child(fluent, "Subject").value, self.store)
                 try:
                     self.state[index][_sids(fluent)[0]] = self.operand(term, ("Term_01",))
                 except Unknown:

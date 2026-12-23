@@ -592,71 +592,6 @@
                       "description": [
                         {
                           "language": "en",
-                          "text": "Who takes part, in order."
-                        }
-                      ],
-                      "idShort": "Subjects",
-                      "modelType": "SubmodelElementList",
-                      "orderRelevant": true,
-                      "semanticId": {
-                        "keys": [
-                          {
-                            "type": "GlobalReference",
-                            "value": "https://smartproductionlab.aau.dk/execution/Subjects/1/0"
-                          }
-                        ],
-                        "type": "ExternalReference"
-                      },
-                      "semanticIdListElement": {
-                        "keys": [
-                          {
-                            "type": "GlobalReference",
-                            "value": "https://smartproductionlab.aau.dk/execution/Subject/1/0"
-                          }
-                        ],
-                        "type": "ExternalReference"
-                      },
-                      "typeValueListElement": "ReferenceElement",
-                      "value": [
-                        {
-                          "description": [
-                            {
-                              "language": "en",
-                              "text": "A unit of a product."
-                            }
-                          ],
-                          "displayName": [
-                            {
-                              "language": "en",
-                              "text": "The unit"
-                            }
-                          ],
-                          "modelType": "ReferenceElement",
-                          "semanticId": {
-                            "keys": [
-                              {
-                                "type": "GlobalReference",
-                                "value": "https://smartproductionlab.aau.dk/execution/Subject/1/0"
-                              }
-                            ],
-                            "type": "ExternalReference"
-                          },
-                          "value": {
-                            "keys": [
-                              {
-                                "type": "GlobalReference",
-                                "value": "https://smartproductionlab.aau.dk/aas/types/LiquidProduct"
-                              }
-                            ],
-                            "type": "ExternalReference"
-                          }
-                        }
-                      ]
-                    },
-                    {
-                      "description": [
-                        {
-                          "language": "en",
                           "text": "What must hold of the subjects: at the start, throughout, at the end."
                         }
                       ],
@@ -797,15 +732,11 @@
                                           },
                                           {
                                             "type": "SubmodelElementCollection",
-                                            "value": "CapabilityRelations"
+                                            "value": "SubjectSet"
                                           },
                                           {
-                                            "type": "SubmodelElementList",
-                                            "value": "Subjects"
-                                          },
-                                          {
-                                            "type": "ReferenceElement",
-                                            "value": "0"
+                                            "type": "SubmodelElementCollection",
+                                            "value": "Unit"
                                           }
                                         ],
                                         "type": "ModelReference"
@@ -969,15 +900,11 @@
                                           },
                                           {
                                             "type": "SubmodelElementCollection",
-                                            "value": "CapabilityRelations"
+                                            "value": "SubjectSet"
                                           },
                                           {
-                                            "type": "SubmodelElementList",
-                                            "value": "Subjects"
-                                          },
-                                          {
-                                            "type": "ReferenceElement",
-                                            "value": "0"
+                                            "type": "SubmodelElementCollection",
+                                            "value": "Unit"
                                           }
                                         ],
                                         "type": "ModelReference"
@@ -1016,6 +943,82 @@
                               ]
                             }
                           ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "description": [
+                    {
+                      "language": "en",
+                      "text": "Who takes part in the capability."
+                    }
+                  ],
+                  "idShort": "SubjectSet",
+                  "modelType": "SubmodelElementCollection",
+                  "semanticId": {
+                    "keys": [
+                      {
+                        "type": "GlobalReference",
+                        "value": "https://smartproductionlab.aau.dk/execution/SubjectSet/1/0"
+                      }
+                    ],
+                    "type": "ExternalReference"
+                  },
+                  "value": [
+                    {
+                      "description": [
+                        {
+                          "language": "en",
+                          "text": "One subject of the capability."
+                        }
+                      ],
+                      "displayName": [
+                        {
+                          "language": "en",
+                          "text": "The unit"
+                        }
+                      ],
+                      "idShort": "Unit",
+                      "modelType": "SubmodelElementCollection",
+                      "semanticId": {
+                        "keys": [
+                          {
+                            "type": "GlobalReference",
+                            "value": "https://smartproductionlab.aau.dk/execution/SubjectContainer/1/0"
+                          }
+                        ],
+                        "type": "ExternalReference"
+                      },
+                      "value": [
+                        {
+                          "description": [
+                            {
+                              "language": "en",
+                              "text": "A unit of a product."
+                            }
+                          ],
+                          "idShort": "Subject",
+                          "modelType": "ReferenceElement",
+                          "semanticId": {
+                            "keys": [
+                              {
+                                "type": "GlobalReference",
+                                "value": "https://smartproductionlab.aau.dk/execution/Subject/1/0"
+                              }
+                            ],
+                            "type": "ExternalReference"
+                          },
+                          "value": {
+                            "keys": [
+                              {
+                                "type": "GlobalReference",
+                                "value": "https://smartproductionlab.aau.dk/aas/types/LiquidProduct"
+                              }
+                            ],
+                            "type": "ExternalReference"
+                          }
                         }
                       ]
                     }
@@ -1302,71 +1305,6 @@
                       "description": [
                         {
                           "language": "en",
-                          "text": "Who takes part, in order."
-                        }
-                      ],
-                      "idShort": "Subjects",
-                      "modelType": "SubmodelElementList",
-                      "orderRelevant": true,
-                      "semanticId": {
-                        "keys": [
-                          {
-                            "type": "GlobalReference",
-                            "value": "https://smartproductionlab.aau.dk/execution/Subjects/1/0"
-                          }
-                        ],
-                        "type": "ExternalReference"
-                      },
-                      "semanticIdListElement": {
-                        "keys": [
-                          {
-                            "type": "GlobalReference",
-                            "value": "https://smartproductionlab.aau.dk/execution/Subject/1/0"
-                          }
-                        ],
-                        "type": "ExternalReference"
-                      },
-                      "typeValueListElement": "ReferenceElement",
-                      "value": [
-                        {
-                          "description": [
-                            {
-                              "language": "en",
-                              "text": "A unit of a product."
-                            }
-                          ],
-                          "displayName": [
-                            {
-                              "language": "en",
-                              "text": "The unit"
-                            }
-                          ],
-                          "modelType": "ReferenceElement",
-                          "semanticId": {
-                            "keys": [
-                              {
-                                "type": "GlobalReference",
-                                "value": "https://smartproductionlab.aau.dk/execution/Subject/1/0"
-                              }
-                            ],
-                            "type": "ExternalReference"
-                          },
-                          "value": {
-                            "keys": [
-                              {
-                                "type": "GlobalReference",
-                                "value": "https://smartproductionlab.aau.dk/aas/types/LiquidProduct"
-                              }
-                            ],
-                            "type": "ExternalReference"
-                          }
-                        }
-                      ]
-                    },
-                    {
-                      "description": [
-                        {
-                          "language": "en",
                           "text": "What must hold of the subjects: at the start, throughout, at the end."
                         }
                       ],
@@ -1507,15 +1445,11 @@
                                           },
                                           {
                                             "type": "SubmodelElementCollection",
-                                            "value": "CapabilityRelations"
+                                            "value": "SubjectSet"
                                           },
                                           {
-                                            "type": "SubmodelElementList",
-                                            "value": "Subjects"
-                                          },
-                                          {
-                                            "type": "ReferenceElement",
-                                            "value": "0"
+                                            "type": "SubmodelElementCollection",
+                                            "value": "Unit"
                                           }
                                         ],
                                         "type": "ModelReference"
@@ -1547,6 +1481,82 @@
                               ]
                             }
                           ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "description": [
+                    {
+                      "language": "en",
+                      "text": "Who takes part in the capability."
+                    }
+                  ],
+                  "idShort": "SubjectSet",
+                  "modelType": "SubmodelElementCollection",
+                  "semanticId": {
+                    "keys": [
+                      {
+                        "type": "GlobalReference",
+                        "value": "https://smartproductionlab.aau.dk/execution/SubjectSet/1/0"
+                      }
+                    ],
+                    "type": "ExternalReference"
+                  },
+                  "value": [
+                    {
+                      "description": [
+                        {
+                          "language": "en",
+                          "text": "One subject of the capability."
+                        }
+                      ],
+                      "displayName": [
+                        {
+                          "language": "en",
+                          "text": "The unit"
+                        }
+                      ],
+                      "idShort": "Unit",
+                      "modelType": "SubmodelElementCollection",
+                      "semanticId": {
+                        "keys": [
+                          {
+                            "type": "GlobalReference",
+                            "value": "https://smartproductionlab.aau.dk/execution/SubjectContainer/1/0"
+                          }
+                        ],
+                        "type": "ExternalReference"
+                      },
+                      "value": [
+                        {
+                          "description": [
+                            {
+                              "language": "en",
+                              "text": "A unit of a product."
+                            }
+                          ],
+                          "idShort": "Subject",
+                          "modelType": "ReferenceElement",
+                          "semanticId": {
+                            "keys": [
+                              {
+                                "type": "GlobalReference",
+                                "value": "https://smartproductionlab.aau.dk/execution/Subject/1/0"
+                              }
+                            ],
+                            "type": "ExternalReference"
+                          },
+                          "value": {
+                            "keys": [
+                              {
+                                "type": "GlobalReference",
+                                "value": "https://smartproductionlab.aau.dk/aas/types/LiquidProduct"
+                              }
+                            ],
+                            "type": "ExternalReference"
+                          }
                         }
                       ]
                     }
@@ -1833,71 +1843,6 @@
                       "description": [
                         {
                           "language": "en",
-                          "text": "Who takes part, in order."
-                        }
-                      ],
-                      "idShort": "Subjects",
-                      "modelType": "SubmodelElementList",
-                      "orderRelevant": true,
-                      "semanticId": {
-                        "keys": [
-                          {
-                            "type": "GlobalReference",
-                            "value": "https://smartproductionlab.aau.dk/execution/Subjects/1/0"
-                          }
-                        ],
-                        "type": "ExternalReference"
-                      },
-                      "semanticIdListElement": {
-                        "keys": [
-                          {
-                            "type": "GlobalReference",
-                            "value": "https://smartproductionlab.aau.dk/execution/Subject/1/0"
-                          }
-                        ],
-                        "type": "ExternalReference"
-                      },
-                      "typeValueListElement": "ReferenceElement",
-                      "value": [
-                        {
-                          "description": [
-                            {
-                              "language": "en",
-                              "text": "A unit of a product."
-                            }
-                          ],
-                          "displayName": [
-                            {
-                              "language": "en",
-                              "text": "The unit"
-                            }
-                          ],
-                          "modelType": "ReferenceElement",
-                          "semanticId": {
-                            "keys": [
-                              {
-                                "type": "GlobalReference",
-                                "value": "https://smartproductionlab.aau.dk/execution/Subject/1/0"
-                              }
-                            ],
-                            "type": "ExternalReference"
-                          },
-                          "value": {
-                            "keys": [
-                              {
-                                "type": "GlobalReference",
-                                "value": "https://smartproductionlab.aau.dk/aas/types/LiquidProduct"
-                              }
-                            ],
-                            "type": "ExternalReference"
-                          }
-                        }
-                      ]
-                    },
-                    {
-                      "description": [
-                        {
-                          "language": "en",
                           "text": "What must hold of the subjects: at the start, throughout, at the end."
                         }
                       ],
@@ -2038,15 +1983,11 @@
                                           },
                                           {
                                             "type": "SubmodelElementCollection",
-                                            "value": "CapabilityRelations"
+                                            "value": "SubjectSet"
                                           },
                                           {
-                                            "type": "SubmodelElementList",
-                                            "value": "Subjects"
-                                          },
-                                          {
-                                            "type": "ReferenceElement",
-                                            "value": "0"
+                                            "type": "SubmodelElementCollection",
+                                            "value": "Unit"
                                           }
                                         ],
                                         "type": "ModelReference"
@@ -2078,6 +2019,82 @@
                               ]
                             }
                           ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "description": [
+                    {
+                      "language": "en",
+                      "text": "Who takes part in the capability."
+                    }
+                  ],
+                  "idShort": "SubjectSet",
+                  "modelType": "SubmodelElementCollection",
+                  "semanticId": {
+                    "keys": [
+                      {
+                        "type": "GlobalReference",
+                        "value": "https://smartproductionlab.aau.dk/execution/SubjectSet/1/0"
+                      }
+                    ],
+                    "type": "ExternalReference"
+                  },
+                  "value": [
+                    {
+                      "description": [
+                        {
+                          "language": "en",
+                          "text": "One subject of the capability."
+                        }
+                      ],
+                      "displayName": [
+                        {
+                          "language": "en",
+                          "text": "The unit"
+                        }
+                      ],
+                      "idShort": "Unit",
+                      "modelType": "SubmodelElementCollection",
+                      "semanticId": {
+                        "keys": [
+                          {
+                            "type": "GlobalReference",
+                            "value": "https://smartproductionlab.aau.dk/execution/SubjectContainer/1/0"
+                          }
+                        ],
+                        "type": "ExternalReference"
+                      },
+                      "value": [
+                        {
+                          "description": [
+                            {
+                              "language": "en",
+                              "text": "A unit of a product."
+                            }
+                          ],
+                          "idShort": "Subject",
+                          "modelType": "ReferenceElement",
+                          "semanticId": {
+                            "keys": [
+                              {
+                                "type": "GlobalReference",
+                                "value": "https://smartproductionlab.aau.dk/execution/Subject/1/0"
+                              }
+                            ],
+                            "type": "ExternalReference"
+                          },
+                          "value": {
+                            "keys": [
+                              {
+                                "type": "GlobalReference",
+                                "value": "https://smartproductionlab.aau.dk/aas/types/LiquidProduct"
+                              }
+                            ],
+                            "type": "ExternalReference"
+                          }
                         }
                       ]
                     }
@@ -2356,71 +2373,6 @@
                       "description": [
                         {
                           "language": "en",
-                          "text": "Who takes part, in order."
-                        }
-                      ],
-                      "idShort": "Subjects",
-                      "modelType": "SubmodelElementList",
-                      "orderRelevant": true,
-                      "semanticId": {
-                        "keys": [
-                          {
-                            "type": "GlobalReference",
-                            "value": "https://smartproductionlab.aau.dk/execution/Subjects/1/0"
-                          }
-                        ],
-                        "type": "ExternalReference"
-                      },
-                      "semanticIdListElement": {
-                        "keys": [
-                          {
-                            "type": "GlobalReference",
-                            "value": "https://smartproductionlab.aau.dk/execution/Subject/1/0"
-                          }
-                        ],
-                        "type": "ExternalReference"
-                      },
-                      "typeValueListElement": "ReferenceElement",
-                      "value": [
-                        {
-                          "description": [
-                            {
-                              "language": "en",
-                              "text": "A unit of a product."
-                            }
-                          ],
-                          "displayName": [
-                            {
-                              "language": "en",
-                              "text": "The unit"
-                            }
-                          ],
-                          "modelType": "ReferenceElement",
-                          "semanticId": {
-                            "keys": [
-                              {
-                                "type": "GlobalReference",
-                                "value": "https://smartproductionlab.aau.dk/execution/Subject/1/0"
-                              }
-                            ],
-                            "type": "ExternalReference"
-                          },
-                          "value": {
-                            "keys": [
-                              {
-                                "type": "GlobalReference",
-                                "value": "https://smartproductionlab.aau.dk/aas/types/LiquidProduct"
-                              }
-                            ],
-                            "type": "ExternalReference"
-                          }
-                        }
-                      ]
-                    },
-                    {
-                      "description": [
-                        {
-                          "language": "en",
                           "text": "What must hold of the subjects: at the start, throughout, at the end."
                         }
                       ],
@@ -2561,15 +2513,11 @@
                                           },
                                           {
                                             "type": "SubmodelElementCollection",
-                                            "value": "CapabilityRelations"
+                                            "value": "SubjectSet"
                                           },
                                           {
-                                            "type": "SubmodelElementList",
-                                            "value": "Subjects"
-                                          },
-                                          {
-                                            "type": "ReferenceElement",
-                                            "value": "0"
+                                            "type": "SubmodelElementCollection",
+                                            "value": "Unit"
                                           }
                                         ],
                                         "type": "ModelReference"
@@ -2706,15 +2654,11 @@
                                           },
                                           {
                                             "type": "SubmodelElementCollection",
-                                            "value": "CapabilityRelations"
+                                            "value": "SubjectSet"
                                           },
                                           {
-                                            "type": "SubmodelElementList",
-                                            "value": "Subjects"
-                                          },
-                                          {
-                                            "type": "ReferenceElement",
-                                            "value": "0"
+                                            "type": "SubmodelElementCollection",
+                                            "value": "Unit"
                                           }
                                         ],
                                         "type": "ModelReference"
@@ -2753,6 +2697,82 @@
                               ]
                             }
                           ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "description": [
+                    {
+                      "language": "en",
+                      "text": "Who takes part in the capability."
+                    }
+                  ],
+                  "idShort": "SubjectSet",
+                  "modelType": "SubmodelElementCollection",
+                  "semanticId": {
+                    "keys": [
+                      {
+                        "type": "GlobalReference",
+                        "value": "https://smartproductionlab.aau.dk/execution/SubjectSet/1/0"
+                      }
+                    ],
+                    "type": "ExternalReference"
+                  },
+                  "value": [
+                    {
+                      "description": [
+                        {
+                          "language": "en",
+                          "text": "One subject of the capability."
+                        }
+                      ],
+                      "displayName": [
+                        {
+                          "language": "en",
+                          "text": "The unit"
+                        }
+                      ],
+                      "idShort": "Unit",
+                      "modelType": "SubmodelElementCollection",
+                      "semanticId": {
+                        "keys": [
+                          {
+                            "type": "GlobalReference",
+                            "value": "https://smartproductionlab.aau.dk/execution/SubjectContainer/1/0"
+                          }
+                        ],
+                        "type": "ExternalReference"
+                      },
+                      "value": [
+                        {
+                          "description": [
+                            {
+                              "language": "en",
+                              "text": "A unit of a product."
+                            }
+                          ],
+                          "idShort": "Subject",
+                          "modelType": "ReferenceElement",
+                          "semanticId": {
+                            "keys": [
+                              {
+                                "type": "GlobalReference",
+                                "value": "https://smartproductionlab.aau.dk/execution/Subject/1/0"
+                              }
+                            ],
+                            "type": "ExternalReference"
+                          },
+                          "value": {
+                            "keys": [
+                              {
+                                "type": "GlobalReference",
+                                "value": "https://smartproductionlab.aau.dk/aas/types/LiquidProduct"
+                              }
+                            ],
+                            "type": "ExternalReference"
+                          }
                         }
                       ]
                     }

@@ -25,7 +25,7 @@ from aas_model.submodel_templates.capability_description import (
     ModuleCapabilityContainer, ModuleCapabilityRelations, StatedPropertySet,
 )
 from aas_model.submodel_templates.execution import (
-    ConditionSet, PostTerms, Subjects, TermValue, UnitSubject, condition, individual,
+    ConditionSet, PostTerms, SubjectSet, TermValue, UnitSubject, condition, individual, name_capability_terms,
 )
 
 # The `=` posts of each process capability: (state property, value). A value is True/False, or the local name of a property
@@ -112,7 +112,7 @@ def post_terms(meaning: str, property_sets: Mapping[str, StatedPropertySet], uni
 def with_posts(aas_id: str, set_name: str, containers: dict[str, ModuleCapabilityContainer], unit_type: str = "Product",
                submodel: str = "CapabilityDescription") -> dict[str, ModuleCapabilityContainer]:
     """``containers`` (the required capabilities of the product ``aas_id``, in the set ``set_name``), each with the
-    CapabilityRelations of its step: the unit as its one Subject (a unit of the type ``unit_type``, the kind whose Knowledge
+    CapabilityRelations of its step: the unit as its one subject (a unit of the type ``unit_type``, the kind whose Knowledge
     declares what the Post reads: ``LiquidProduct``), and the Post of its capability; a container whose capability has no post
     is left as it is."""
     sm = Key(type_="Submodel", value=f"{aas_id}/submodels/{submodel}")
@@ -120,9 +120,7 @@ def with_posts(aas_id: str, set_name: str, containers: dict[str, ModuleCapabilit
     for name, container in containers.items():
         meaning = (container.Capability.supplemental_semantic_ids or [None])[0]
         here = (sm, Key(type_=smc, value=set_name), Key(type_=smc, value=name))
-        unit = ModelReference(key=(*here, Key(type_=smc, value="CapabilityRelations"),
-                                   Key(type_="SubmodelElementList", value="Subjects"),
-                                   Key(type_="ReferenceElement", value="0")))
+        unit = ModelReference(key=(*here, Key(type_=smc, value="SubjectSet"), Key(type_=smc, value="Unit")))
 
         def requirement(set_id: str, prop: str, held: str, here=here) -> ModelReference:
             return ModelReference(key=(*here, Key(type_=smc, value=set_id), Key(type_=smc, value=prop),
@@ -130,7 +128,7 @@ def with_posts(aas_id: str, set_name: str, containers: dict[str, ModuleCapabilit
 
         terms = post_terms(meaning, container.PropertySet, unit, requirement) if meaning else {}
         if terms:
-            container.CapabilityRelations = ModuleCapabilityRelations(
-                Subjects=Subjects(value=[UnitSubject.of_type(unit_type, display_name={"en": "The unit"})]),
-                ConditionSet=ConditionSet(Post=PostTerms(term=terms)))
+            container.SubjectSet = SubjectSet.of(Unit=UnitSubject.of_type(unit_type, display_name={"en": "The unit"}))
+            container.CapabilityRelations = ModuleCapabilityRelations(ConditionSet=ConditionSet(Post=PostTerms(term=terms)))
+            name_capability_terms(container.CapabilityRelations, container.SubjectSet)     # set after the container was built
     return containers

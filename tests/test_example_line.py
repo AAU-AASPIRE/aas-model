@@ -8,6 +8,8 @@ import math
 import pytest
 from basyx.aas import model
 
+from call_reference import _subject_index, subject_references
+
 from aas_model import build_from_model
 from aas_model.submodel_templates.execution import SYMBOL_NAMES
 from aas_model.constants import (
@@ -114,8 +116,11 @@ PRODUCT_TYPES = {f"{TYPE_AAS}Product", f"{TYPE_AAS}LiquidProduct"}
 
 
 def _is_unit(subject) -> bool:
-    """A subject that stands for a unit of a product: an external reference to a product type (draft 10)."""
-    return isinstance(subject.value, model.ExternalReference) and subject.value.key[0].value in PRODUCT_TYPES
+    """A subject that stands for a unit of a product: an external reference to a product type (draft 10); a subject by name
+    is its container (D75)."""
+    if isinstance(subject, model.SubmodelElementCollection) and subject.parent.id_short == "SubjectSet":
+        subject = subject.get_referable("Subject")
+    return isinstance(subject, model.ReferenceElement) and isinstance(subject.value, model.ExternalReference) and subject.value.key[0].value in PRODUCT_TYPES
 
 
 def _absolute_z(store, coordinate) -> float:
@@ -143,6 +148,8 @@ def _formula(term):
 
 def _asset(store, subject):
     """The AAS a subject is (Self, a component), or None for one only known at run time."""
+    if isinstance(subject, model.SubmodelElementCollection):                                  # a subject by name (D75)
+        subject = subject.get_referable("Subject")
     return subject.value.resolve(store) if isinstance(subject.value, model.ModelReference) else None
 
 
@@ -181,7 +188,7 @@ def test_each_component_offers_its_capability_and_the_module_specializes_it():
 
 
 def test_conditions_and_effects_are_term_trees_in_the_capability_relations():
-    """Subjects, ConditionSet (Pre, Invariant, Post) and EffectSet (Start, During, End) beside 02020's relations;
+    """ConditionSet (Pre, Invariant, Post) and EffectSet (Start, During, End) beside 02020's relations, the SubjectSet beside them;
     02020's ConstraintSet is left as IDTA has it, unused."""
     from aas_model.resource_instances.modules.filling_module import MODULE
 
@@ -189,7 +196,8 @@ def test_conditions_and_effects_are_term_trees_in_the_capability_relations():
     description = _submodel(store, MODULE, "CapabilityDescription")
     dosing = description.get_referable(["AuxiliaryCapabilities", "Dosing"])
     relations = dosing.get_referable("CapabilityRelations")
-    assert {e.id_short for e in relations.value} >= {"Subjects", "ConditionSet", "EffectSet", "RealizedBy"}
+    assert dosing.get_referable("SubjectSet")
+    assert {e.id_short for e in relations.value} >= {"ConditionSet", "EffectSet", "RealizedBy"}
     assert not _has(relations, "ConstraintSet")
     rim = relations.get_referable(["ConditionSet", "Invariant", "Term_00"])
     assert _semantic_id(rim) == EXECUTION_RELATION and _term_meaning(rim) == f"{LAB}Position"
@@ -254,18 +262,17 @@ def test_subjects_are_an_aas_or_the_semantic_id_of_what_they_stand_for():
 
     store = _store()
     subjects = _submodel(store, MODULE, "CapabilityDescription").get_referable(
-        ["AuxiliaryCapabilities", "Dosing", "CapabilityRelations", "Subjects"])
-    assert isinstance(subjects, model.SubmodelElementList)
-    assert subjects.semantic_id_list_element.key[0].value == EXECUTION_SUBJECT
-    axis, unit, shuttle = subjects.value
-    assert [s.display_name["en"] for s in subjects.value] == ["Needle axis", "Container under the needle",
+        ["AuxiliaryCapabilities", "Dosing", "SubjectSet"])
+    axis, unit, shuttle = (subjects.get_referable([name, "Subject"]) for name in ("Axis", "Unit", "Shuttle"))
+    assert {_semantic_id(s) for s in (axis, unit, shuttle)} == {EXECUTION_SUBJECT}
+    assert [subjects.get_referable(name).display_name["en"] for name in ("Axis", "Unit", "Shuttle")] == ["Needle axis", "Container under the needle",
                                                               "Shuttle holding it"]
     assert _asset(store, axis).id == LINEAR_AXIS                                       # one particular asset
     assert _is_unit(unit) and _asset(store, unit) is None                              # known only at run time
     assert unit.value.key[0].value == f"{TYPE_AAS}LiquidProduct"                       # draft 10: the Type AAS of its kind
     assert shuttle.value.key[0].value == f"{TYPE_AAS}Shuttle" and _asset(store, shuttle) is None
     own = _submodel(store, LINEAR_AXIS, "CapabilityDescription").get_referable(
-        ["AuxiliaryCapabilities", "Positioning", "CapabilityRelations", "Subjects"]).value[0]
+        ["AuxiliaryCapabilities", "Positioning", "SubjectSet", "Resource", "Subject"])
     assert _asset(store, own).id == LINEAR_AXIS                                        # Self: its own AAS
 
 
@@ -408,8 +415,7 @@ def test_the_offered_filling_is_derived_and_bound_to_its_skill():
 
     store = _store()
     filling = _submodel(store, MODULE, "CapabilityDescription").get_referable(["OfferedCapabilities", "Filling"])
-    relations = filling.get_referable("CapabilityRelations")
-    assert _is_unit(relations.get_referable("Subjects").value[1])
+    assert _is_unit(filling.get_referable(["SubjectSet", "Unit", "Subject"]))
     effects = {_term_meaning(term): (when, term) for when, term in _terms(filling, "EffectSet")
                if _semantic_id(term) == EXECUTION_EFFECT}
     assert {when for when, _ in effects.values()} == {"End"}
@@ -417,7 +423,7 @@ def test_the_offered_filling_is_derived_and_bound_to_its_skill():
     assert rate.value == "1.0"                                        # the step's constant flow rate
     # Pre: empty; Invariant: on the shuttle under the needle, served by the module (draft 10: custody at the shuttle).
     assert sorted(when for when, _ in _terms(filling, "ConditionSet")) == ["Invariant", "Invariant", "Invariant", "Pre"]
-    parts = relations.get_referable(["ComposedOfSet", "ComposedOf"])
+    parts = filling.get_referable(["CapabilityRelations", "ComposedOfSet", "ComposedOf"])
     assert {part.second.resolve(store).parent.id_short for part in parts.value
             if isinstance(part, model.RelationshipElement)} == {"Positioning", "Dosing", "Weighing"}
 
@@ -427,7 +433,7 @@ def _unit_properties(store, element) -> set:
     found = set()
     if isinstance(element, model.SubmodelElementCollection):
         subject = next((e for e in element.value if e.id_short == "Subject"), None)
-        if subject is not None and _is_unit(subject.value.resolve(store)):
+        if subject is not None and isinstance(subject.value, model.ModelReference) and _is_unit(subject.value.resolve(store)):
             found.add(_meaning(element))
         for child in element.value:
             found |= _unit_properties(store, child)
@@ -631,15 +637,15 @@ class _Ground:
 
     def _identity(self, subjects, grounding: list, reference) -> str:
         """Who a term's subject reference names: the call's grounding at the subject's place."""
-        return grounding[int(reference.key[-1].value)]
+        return grounding[_subject_index(reference, self.store)]
 
     @staticmethod
     def _check_grounding(subjects, grounding: list) -> None:
         """One entry per subject, in order; a subject the capability fixes is given as it states it."""
-        assert len(grounding) == len(subjects.value)
-        for subject, given in zip(subjects.value, grounding):
+        assert len(grounding) == len(subjects)
+        for subject, given in zip(subjects, grounding):
             if isinstance(subject.value, model.ModelReference):
-                assert given == _reference_key(subject.value), (subject.display_name["en"], given)
+                assert given == _reference_key(subject.value)
 
     @staticmethod
     def _literal(prop):
@@ -652,7 +658,7 @@ class _Ground:
 
     def holds(self, goal, grounding: list) -> bool:
         """Whether a goal's condition holds for the subjects it is grounded on."""
-        subjects = goal.get_referable("Subjects")
+        subjects = goal.get_referable("Subjects").value
         return all(self._holds(subjects, grounding, term, {}) for term in goal.get_referable("Condition").value)
 
     def _key(self, subjects, grounding: list, term) -> tuple:
@@ -685,7 +691,7 @@ class _Ground:
         target = operand.value
         if isinstance(target, model.ExternalReference):                           # a vocabulary individual (draft 9): its IRI
             return target.key[-1].value
-        if target.key[-2].value == "Subjects":
+        if target.key[-2].value in ("Subjects", "SubjectSet"):
             return self._identity(subjects, grounding, target)
         resolved = target.resolve(self.store)
         if resolved.id_short in parameters:
@@ -699,8 +705,7 @@ class _Ground:
         the SkillInvocation's answer selected). Observed variables (OccupiedBy) are applied here as the DMP's mapping's next
         observation would show them."""
         parameters = parameters or {}
-        relations = container.get_referable("CapabilityRelations")
-        subjects = relations.get_referable("Subjects")
+        subjects = subject_references(container)
         self._check_grounding(subjects, grounding)
         for when, term in _terms(container, "ConditionSet"):
             if when != "Pre" and when != "Invariant":
@@ -923,8 +928,8 @@ def test_a_fond_planner_finds_the_outcomes_a_filling_can_have():
     (one_of,) = [t for _, t in _terms(filling, "EffectSet") if _semantic_id(t) == EXECUTION_ONE_OF]
     results = {o.id_short: o.get_referable("Term_00").get_referable("Term_01").value.key[-1].value for o in one_of.value}   # draft 9: an ExternalReference
     assert results == {"InTolerance": f"{LAB}InTolerance", "OutOfTolerance": f"{LAB}OutOfTolerance"}
-    subjects = filling.get_referable(["CapabilityRelations", "Subjects"]).value
-    assert {s.value.key[0].value for s in subjects[2:4]} == {f"{LAB}FillVolume", f"{LAB}FillWeight"}
+    required = [filling.get_referable(["SubjectSet", name, "Subject"]) for name in ("RequiredFillVolume", "RequiredFillWeight")]
+    assert {s.value.key[0].value for s in required} == {f"{LAB}FillVolume", f"{LAB}FillWeight"}
     required = _submodel(store, VIAL, "CapabilityDescription").get_referable(["RequiredCapabilities", "Filling"])
     assert _meaning(required.get_referable("Capability")) == _meaning(filling.get_referable("Capability"))
     bounds = {_meaning(entry.get_referable("Value")): entry.get_referable("Value")

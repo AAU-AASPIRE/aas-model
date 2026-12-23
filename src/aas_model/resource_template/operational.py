@@ -67,7 +67,7 @@ from aas_model.submodel_templates.execution import (
     CarrierSubject, condition, ConditionSet, effect, EffectSet, EndTerms, ExecutionDuration, ExecutionSubject, individual,
     Not, Or, PreTerms, type_reference,
     StateRelation,
-    OccupantSubject, SelfSubject, Subjects, TermValue, UnitSubject,
+    OccupantSubject, SelfSubject, SubjectSet, TermValue, UnitSubject,
 )
 from aas_model.resource_template.calls import packml_call
 from aas_pydantic.submodel_templates.time_series import Name
@@ -207,55 +207,55 @@ class ModuleControlCapabilities(ModuleCapabilitySet):
     CapabilityContainer: Dict[str, ModuleCapabilityContainer] = {
         "Occupying": ModuleCapabilityContainer(
             Capability=Capability(supplemental_semantic_ids=[f"{LAB}Occupying"]),
+            SubjectSet=SubjectSet.of(
+                Resource=SelfSubject(display_name={"en": "This device"}),
+                Shuttle=CarrierSubject(display_name={"en": "Delivering shuttle"}),
+                Unit=UnitSubject(display_name={"en": "Unit served"}),
+                Task=OccupantSubject(display_name={"en": "Task served"}),
+            ),
             CapabilityRelations=ModuleCapabilityRelations(
                 CapabilityRealizedBy={"RealizedBy_Occupy": RealizedBySkill(
                     first=capability_ref(MODULE_CONTROL, "Occupying"), second=skill_ref("Occupy"),
                 )},
-                Subjects=Subjects(value=[
-                    SelfSubject(display_name={"en": "This device"}),
-                    CarrierSubject(display_name={"en": "Delivering shuttle"}),
-                    UnitSubject(display_name={"en": "Unit served"}),
-                    OccupantSubject(display_name={"en": "Task served"}),
-                ]),
                 ConditionSet=ConditionSet(Pre=PreTerms(term={
-                    "Term_00": condition(f"{LAB}HeldBy", subject_ref(MODULE_CONTROL, "Occupying", 2), "eq",
-                                         subject_ref(MODULE_CONTROL, "Occupying", 1),
+                    "Term_00": condition(f"{LAB}HeldBy", subject_ref(MODULE_CONTROL, "Occupying", "Unit"), "eq",
+                                         subject_ref(MODULE_CONTROL, "Occupying", "Shuttle"),
                                          description="Unit on the shuttle"),
                     **dict(zip(("Term_01", "Term_02"),
-                               ready_for_production(subject_ref(MODULE_CONTROL, "Occupying", 0)).values())),
+                               ready_for_production(subject_ref(MODULE_CONTROL, "Occupying", "Resource")).values())),
                 })),
                 EffectSet=EffectSet(End=EndTerms(term={
-                    "Term_00": effect(f"{LAB}OccupiedBy", subject_ref(MODULE_CONTROL, "Occupying", 0), "assign",
-                                      subject_ref(MODULE_CONTROL, "Occupying", 3), description="Serves the task"),
+                    "Term_00": effect(f"{LAB}OccupiedBy", subject_ref(MODULE_CONTROL, "Occupying", "Resource"), "assign",
+                                      subject_ref(MODULE_CONTROL, "Occupying", "Task"), description="Serves the task"),
                 })),
                 Duration=ExecutionDuration(Value=TermValue(value="2.0", value_type="xs:double")),   # nominal, s
-                SkillInvocation=packml_call("Occupy", {"Uuid": subject_ref(MODULE_CONTROL, "Occupying", 3)}, uuid=()),
+                SkillInvocation=packml_call("Occupy", {"Uuid": subject_ref(MODULE_CONTROL, "Occupying", "Task")}, uuid=()),
             ),
         ),
         "Releasing": ModuleCapabilityContainer(
             Capability=Capability(supplemental_semantic_ids=[f"{LAB}Releasing"]),
+            SubjectSet=SubjectSet.of(
+                Resource=SelfSubject(display_name={"en": "This device"}),
+                Shuttle=CarrierSubject(display_name={"en": "Collecting shuttle"}),
+                Unit=UnitSubject(display_name={"en": "Unit released"}),
+                Task=OccupantSubject(display_name={"en": "Task served"}),
+            ),
             CapabilityRelations=ModuleCapabilityRelations(
                 CapabilityRealizedBy={"RealizedBy_Release": RealizedBySkill(
                     first=capability_ref(MODULE_CONTROL, "Releasing"), second=skill_ref("Release"),
                 )},
-                Subjects=Subjects(value=[
-                    SelfSubject(display_name={"en": "This device"}),
-                    CarrierSubject(display_name={"en": "Collecting shuttle"}),
-                    UnitSubject(display_name={"en": "Unit released"}),
-                    OccupantSubject(display_name={"en": "Task served"}),
-                ]),
                 ConditionSet=ConditionSet(Pre=PreTerms(term={
-                    "Term_00": condition(f"{LAB}HeldBy", subject_ref(MODULE_CONTROL, "Releasing", 2), "eq",
-                                         subject_ref(MODULE_CONTROL, "Releasing", 1), description="Unit on the shuttle"),
-                    "Term_01": condition(f"{LAB}OccupiedBy", subject_ref(MODULE_CONTROL, "Releasing", 0), "eq",
-                                         subject_ref(MODULE_CONTROL, "Releasing", 3), description="Serves the task"),
+                    "Term_00": condition(f"{LAB}HeldBy", subject_ref(MODULE_CONTROL, "Releasing", "Unit"), "eq",
+                                         subject_ref(MODULE_CONTROL, "Releasing", "Shuttle"), description="Unit on the shuttle"),
+                    "Term_01": condition(f"{LAB}OccupiedBy", subject_ref(MODULE_CONTROL, "Releasing", "Resource"), "eq",
+                                         subject_ref(MODULE_CONTROL, "Releasing", "Task"), description="Serves the task"),
                 })),
                 EffectSet=EffectSet(End=EndTerms(term={
-                    "Term_00": effect(f"{LAB}OccupiedBy", subject_ref(MODULE_CONTROL, "Releasing", 0), "clear",
+                    "Term_00": effect(f"{LAB}OccupiedBy", subject_ref(MODULE_CONTROL, "Releasing", "Resource"), "clear",
                                       description="Free again"),
                 })),
                 Duration=ExecutionDuration(Value=TermValue(value="2.0", value_type="xs:double")),   # nominal, s
-                SkillInvocation=packml_call("Release", {"Uuid": subject_ref(MODULE_CONTROL, "Releasing", 3)}, uuid=()),
+                SkillInvocation=packml_call("Release", {"Uuid": subject_ref(MODULE_CONTROL, "Releasing", "Task")}, uuid=()),
             ),
         ),
     }
@@ -268,23 +268,23 @@ def occupying_without_handover(this: str, carrier: bool = False, maintenance: bo
     (D64). End: it serves the task. ``maintenance``: the claim of a maintenance task instead (OccupyingInMaintenance, D66
     (5)), of a device in Maintenance, whatever its state and whatever is on it."""
     name = "OccupyingInMaintenance" if maintenance else "Occupying"
-    at = lambda i: subject_ref(MODULE_CONTROL, name, i)                                              # noqa: E731
-    pre = ([in_maintenance(at(0))] if maintenance else
-           list(ready_for_production(at(0)).values()) + ([empty(at(0))] if carrier else []))
+    at = lambda s: subject_ref(MODULE_CONTROL, name, s)                                              # noqa: E731
+    pre = ([in_maintenance(at("Resource"))] if maintenance else
+           list(ready_for_production(at("Resource")).values()) + ([empty(at("Resource"))] if carrier else []))
     return ModuleCapabilityContainer(
         Capability=Capability(supplemental_semantic_ids=[f"{LAB}Occupying"]),
+        SubjectSet=SubjectSet.of(Resource=SelfSubject(display_name={"en": this}),
+                                 Task=OccupantSubject(display_name={"en": "Task served"})),
         CapabilityRelations=ModuleCapabilityRelations(
             CapabilityRealizedBy={"RealizedBy_Occupy": RealizedBySkill(
                 first=capability_ref(MODULE_CONTROL, name), second=skill_ref("Occupy"),
             )},
-            Subjects=Subjects(value=[SelfSubject(display_name={"en": this}),
-                                     OccupantSubject(display_name={"en": "Task served"})]),
             ConditionSet=ConditionSet(Pre=PreTerms(term={f"Term_{i:02d}": t for i, t in enumerate(pre)})),
             EffectSet=EffectSet(End=EndTerms(term={
-                "Term_00": effect(f"{LAB}OccupiedBy", at(0), "assign", at(1), description="Serves the task"),
+                "Term_00": effect(f"{LAB}OccupiedBy", at("Resource"), "assign", at("Task"), description="Serves the task"),
             })),
             Duration=ExecutionDuration(Value=TermValue(value="2.0", value_type="xs:double")),   # nominal, s
-            SkillInvocation=packml_call("Occupy", {"Uuid": at(1)}, uuid=()),
+            SkillInvocation=packml_call("Occupy", {"Uuid": at("Task")}, uuid=()),
         ),
     )
 
@@ -294,26 +294,26 @@ def releasing_without_handover(this: str, unit: str) -> ModuleCapabilityContaine
     is released once the unit has left it (the unloading station's Unloading or Rejecting took it off), a robot cell once its
     work on the unit is done. Pre: it serves the task, and the unit is not known to be held here (`Not(Equals(HeldBy,
     this))`, true also where custody was cleared, 5.6); End: it is free again."""
-    at = lambda i: subject_ref(MODULE_CONTROL, "Releasing", i)                                       # noqa: E731
+    at = lambda s: subject_ref(MODULE_CONTROL, "Releasing", s)                                       # noqa: E731
     return ModuleCapabilityContainer(
         Capability=Capability(supplemental_semantic_ids=[f"{LAB}Releasing"]),
+        SubjectSet=SubjectSet.of(Resource=SelfSubject(display_name={"en": this}),
+                                 Unit=UnitSubject(display_name={"en": "Unit released"}),
+                                 Task=OccupantSubject(display_name={"en": "Task served"})),
         CapabilityRelations=ModuleCapabilityRelations(
             CapabilityRealizedBy={"RealizedBy_Release": RealizedBySkill(
                 first=capability_ref(MODULE_CONTROL, "Releasing"), second=skill_ref("Release"),
             )},
-            Subjects=Subjects(value=[SelfSubject(display_name={"en": this}),
-                                     UnitSubject(display_name={"en": "Unit released"}),
-                                     OccupantSubject(display_name={"en": "Task served"})]),
             ConditionSet=ConditionSet(Pre=PreTerms(term={
-                "Term_00": condition(f"{LAB}OccupiedBy", at(0), "eq", at(2), description="Serves the task"),
+                "Term_00": condition(f"{LAB}OccupiedBy", at("Resource"), "eq", at("Task"), description="Serves the task"),
                 "Term_01": Not(description="Unit no longer held here", term={
-                    "Term_00": condition(f"{LAB}HeldBy", at(1), "eq", at(0), description="Unit held here")}),
+                    "Term_00": condition(f"{LAB}HeldBy", at("Unit"), "eq", at("Resource"), description="Unit held here")}),
             })),
             EffectSet=EffectSet(End=EndTerms(term={
-                "Term_00": effect(f"{LAB}OccupiedBy", at(0), "clear", description="Free again"),
+                "Term_00": effect(f"{LAB}OccupiedBy", at("Resource"), "clear", description="Free again"),
             })),
             Duration=ExecutionDuration(Value=TermValue(value="2.0", value_type="xs:double")),   # nominal, s
-            SkillInvocation=packml_call("Release", {"Uuid": at(2)}, uuid=()),
+            SkillInvocation=packml_call("Release", {"Uuid": at("Task")}, uuid=()),
         ),
     )
 
@@ -367,36 +367,37 @@ def module_command(skill: str, this: str = "This device", carrier: bool = False,
     in, where not ModuleControl."""
     name, meaning, states, (prop, value) = MODULE_COMMANDS[skill]
     name = f"{name}InMaintenance" if maintenance else name
-    at = lambda i: subject_ref(capability_set, name, i)                                             # noqa: E731
-    taken = [condition(f"{LAB}PackMLState", at(0), "eq", individual(f"{LAB}PackML{s}"), description=s) for s in states]
+    at = lambda s: subject_ref(capability_set, name, s)                                             # noqa: E731
+    taken = [condition(f"{LAB}PackMLState", at("Resource"), "eq", individual(f"{LAB}PackML{s}"), description=s) for s in states]
     pre = [taken[0] if len(taken) == 1 else Or(description=f"In {', '.join(states)}",
                                                term={f"Term_{i:02d}": t for i, t in enumerate(taken)})]
     if maintenance:
-        pre.append(in_maintenance(at(0)))
+        pre.append(in_maintenance(at("Resource")))
     if carrier and skill == "Reset":
         pre.append(Or(description="Holds no unit, or in Maintenance", term={
-            "Term_00": empty(at(0)), "Term_01": in_maintenance(at(0))}))
+            "Term_00": empty(at("Resource")), "Term_01": in_maintenance(at("Resource"))}))
     if carrier and skill == "ToProduction":
-        pre.append(empty(at(0)))
-    subjects = [SelfSubject(display_name={"en": this}), OccupantSubject(display_name={"en": "Task it is done for"})]
+        pre.append(empty(at("Resource")))
+    subjects = {"Resource": SelfSubject(display_name={"en": this}),
+                "Task": OccupantSubject(display_name={"en": "Task it is done for"})}
     if parent and skill in PARENT_STATES:
-        subjects.append(ExecutionSubject(display_name={"en": "The system it is part of"}, value=type_reference(parent)))
-        up = [condition(f"{LAB}PackMLState", at(2), "eq", individual(f"{LAB}PackML{s}"), description=f"System {s}")
+        subjects["System"] = ExecutionSubject(display_name={"en": "The system it is part of"}, value=type_reference(parent))
+        up = [condition(f"{LAB}PackMLState", at("System"), "eq", individual(f"{LAB}PackML{s}"), description=f"System {s}")
               for s in PARENT_STATES[skill]]
         pre.append(up[0] if len(up) == 1 else Or(description=f"System in {' or '.join(PARENT_STATES[skill])}",
                                                  term={f"Term_{i:02d}": t for i, t in enumerate(up)}))
-    end = {"Term_00": effect(f"{LAB}{prop}", at(0), "assign", individual(f"{LAB}{value}"),
+    end = {"Term_00": effect(f"{LAB}{prop}", at("Resource"), "assign", individual(f"{LAB}{value}"),
                              description=value.removeprefix("PackML"))}
     return ModuleCapabilityContainer(
         Capability=Capability(supplemental_semantic_ids=[f"{LAB}{meaning}"]),
+        SubjectSet=SubjectSet.of(**subjects),
         CapabilityRelations=ModuleCapabilityRelations(
             CapabilityRealizedBy={f"RealizedBy_{skill}": RealizedBySkill(
                 first=capability_ref(capability_set, name), second=skill_ref(skill))},
-            Subjects=Subjects(value=subjects),
             ConditionSet=ConditionSet(Pre=PreTerms(term={f"Term_{i:02d}": t for i, t in enumerate(pre)})),
             EffectSet=EffectSet(End=EndTerms(term=end)),
             Duration=ExecutionDuration(Value=TermValue(value="2.0", value_type="xs:double")),   # nominal, s
-            SkillInvocation=packml_call(skill, {"Uuid": at(1)}, uuid=()),
+            SkillInvocation=packml_call(skill, {"Uuid": at("Task")}, uuid=()),
         ),
     )
 
