@@ -93,6 +93,23 @@
                 {
                   "idShort": "Capability",
                   "modelType": "Capability",
+                  "qualifiers": [
+                    {
+                      "kind": "ConceptQualifier",
+                      "semanticId": {
+                        "keys": [
+                          {
+                            "type": "GlobalReference",
+                            "value": "https://admin-shell.io/idta/CapabilityDescription/CapabilityRoleQualifier/Offered/1/0"
+                          }
+                        ],
+                        "type": "ExternalReference"
+                      },
+                      "type": "CapabilityRoleQualifier/Offered",
+                      "value": "true",
+                      "valueType": "xs:boolean"
+                    }
+                  ],
                   "semanticId": {
                     "keys": [
                       {

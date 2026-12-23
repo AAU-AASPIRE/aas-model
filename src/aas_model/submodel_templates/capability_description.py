@@ -27,7 +27,7 @@ from __future__ import annotations
 
 from typing import Dict, Optional, TypeAlias
 
-from aas_pydantic import ModelReference
+from aas_pydantic import ModelReference, Qualifier
 from aas_pydantic.submodel_templates import capability_description as cd
 from pydantic import model_validator
 
@@ -41,6 +41,16 @@ Subjects_t: TypeAlias = Subjects  # the field shares the class's id_short
 Duration_t: TypeAlias = ExecutionDuration  # the field shares the class's id_short
 Call_t: TypeAlias = Call  # the field shares the class's id_short
 Cost_t: TypeAlias = ExecutionCost  # the field shares the class's id_short
+
+
+def role(name: str) -> Qualifier:
+    """The role of a capability (IDTA 02020: Required, Offered or NotAssigned, a boolean each, exactly one of them true;
+    a capability without one is NotAssigned), a qualifier of its Capability element."""
+    return Qualifier(type_=f"{ROLE}/{name}", value="true", value_type="xs:boolean", kind="ConceptQualifier",
+                     semantic_id=f"https://admin-shell.io/idta/CapabilityDescription/{ROLE}/{name}/1/0")
+
+
+ROLE = "CapabilityRoleQualifier"
 
 
 class RealizedBySkill(cd.CapabilityRealizedBy):
@@ -118,6 +128,16 @@ class ModuleCapabilityDescription(cd.CapabilityDescription):
     """The capabilities a resource offers, each realized by one of its skills, and in a set per
     component the capabilities of its components, each realized by a primitive (ARSO 0.11)."""
     CapabilitySet: Dict[str, ModuleCapabilitySet] = {}
+
+    @model_validator(mode="after")
+    def offer_the_offered(self):
+        """A capability among the OfferedCapabilities has the role Offered, unless its author gave it one."""
+        offered = self.CapabilitySet.get(OFFERED_CAPABILITIES)
+        for container in (offered.CapabilityContainer if offered else {}).values():
+            capability = container.Capability
+            if not any(q.type_.startswith(ROLE) for q in capability.qualifiers):
+                capability.qualifiers = [*capability.qualifiers, role("Offered")]
+        return self
 
 
 for _model in (ModuleConstraintSet, ModuleCapabilityRelations,

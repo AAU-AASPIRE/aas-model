@@ -164,7 +164,7 @@
                       },
                       "type": "CapabilityRoleQualifier/Required",
                       "value": "true",
-                      "valueType": "xs:string"
+                      "valueType": "xs:boolean"
                     }
                   ],
                   "semanticId": {
@@ -1059,7 +1059,7 @@
                       },
                       "type": "CapabilityRoleQualifier/Required",
                       "value": "true",
-                      "valueType": "xs:string"
+                      "valueType": "xs:boolean"
                     }
                   ],
                   "semanticId": {
@@ -1590,7 +1590,7 @@
                       },
                       "type": "CapabilityRoleQualifier/Required",
                       "value": "true",
-                      "valueType": "xs:string"
+                      "valueType": "xs:boolean"
                     }
                   ],
                   "semanticId": {
@@ -2121,7 +2121,7 @@
                       },
                       "type": "CapabilityRoleQualifier/Required",
                       "value": "true",
-                      "valueType": "xs:string"
+                      "valueType": "xs:boolean"
                     }
                   ],
                   "semanticId": {

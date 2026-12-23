@@ -27,6 +27,7 @@ from aas_model.product_template import (
 )
 from aas_model.submodel_templates.capability_description import (
     ModuleCapabilityContainer, ModuleCapabilityDescription, ModuleCapabilitySet, StatedProperty, StatedPropertySet,
+    role,
 )
 from aas_model.submodel_templates.product import process_parameters as pp, production_sequence as ps
 from aas_model.required_posts import with_posts
@@ -37,7 +38,6 @@ SMC = "SubmodelElementCollection"
 AAS_ID = f"{BASE_URL}/aas/Vial2mL"
 ASSET_ID = f"{BASE_URL}/assets/Vial2mL"
 IDTA_CAPABILITY = "https://admin-shell.io/idta/CapabilityDescription/Capability/1/0"
-REQUIRED = "https://admin-shell.io/idta/CapabilityDescription/CapabilityRoleQualifier/Required/1/0"
 # The unit a value is in (a qualifier, as the planner writes it).
 MM = "mm"
 ML = "mL"
@@ -213,8 +213,7 @@ def vial_2ml() -> LiquidProduct:
                 "Filling": ModuleCapabilityContainer(
                     Capability=Capability(
                         semantic_id=IDTA_CAPABILITY, supplemental_semantic_ids=[f"{LAB}Filling"],
-                        qualifiers=[Qualifier(type_="CapabilityRoleQualifier/Required", value="true",
-                                              semantic_id=REQUIRED, kind="ConceptQualifier")]),
+                        qualifiers=[role("Required")]),
                     PropertySet={"PropertySet": StatedPropertySet(PropertyContainer={
                         "ContainerType": StatedProperty(PropertyProperty={"Value": PropertyProperty(
                             value="vial", supplemental_semantic_ids=[f"{LAB}ContainerType"])}),
@@ -244,8 +243,7 @@ def vial_2ml() -> LiquidProduct:
                 "Stoppering": ModuleCapabilityContainer(
                     Capability=Capability(
                         semantic_id=IDTA_CAPABILITY, supplemental_semantic_ids=[f"{LAB}Stoppering"],
-                        qualifiers=[Qualifier(type_="CapabilityRoleQualifier/Required", value="true",
-                                              semantic_id=REQUIRED, kind="ConceptQualifier")]),
+                        qualifiers=[role("Required")]),
                     PropertySet={"PropertySet": StatedPropertySet(PropertyContainer={
                         "ContainerType": StatedProperty(PropertyProperty={"Value": PropertyProperty(
                             value="vial", supplemental_semantic_ids=[f"{LAB}ContainerType"])}),
@@ -260,8 +258,7 @@ def vial_2ml() -> LiquidProduct:
                 "Capping": ModuleCapabilityContainer(
                     Capability=Capability(
                         semantic_id=IDTA_CAPABILITY, supplemental_semantic_ids=[f"{LAB}Capping"],
-                        qualifiers=[Qualifier(type_="CapabilityRoleQualifier/Required", value="true",
-                                              semantic_id=REQUIRED, kind="ConceptQualifier")]),
+                        qualifiers=[role("Required")]),
                     PropertySet={"PropertySet": StatedPropertySet(PropertyContainer={
                         "ContainerType": StatedProperty(PropertyProperty={"Value": PropertyProperty(
                             value="vial", supplemental_semantic_ids=[f"{LAB}ContainerType"])}),
@@ -276,8 +273,7 @@ def vial_2ml() -> LiquidProduct:
                 "Inspection": ModuleCapabilityContainer(
                     Capability=Capability(
                         semantic_id=IDTA_CAPABILITY, supplemental_semantic_ids=[f"{LAB}Inspection"],
-                        qualifiers=[Qualifier(type_="CapabilityRoleQualifier/Required", value="true",
-                                              semantic_id=REQUIRED, kind="ConceptQualifier")]),
+                        qualifiers=[role("Required")]),
                     PropertySet={"PropertySet": StatedPropertySet(PropertyContainer={
                         "ContainerType": StatedProperty(PropertyProperty={"Value": PropertyProperty(
                             value="vial", supplemental_semantic_ids=[f"{LAB}ContainerType"])}),

@@ -4,11 +4,10 @@ from aas_pydantic import Capability, Qualifier
 from aas_pydantic.submodel_templates.capability_description import PropertyProperty
 
 from aas_model.submodel_templates.capability_description import (
-    ModuleCapabilityContainer, StatedProperty, StatedPropertySet,
+    ModuleCapabilityContainer, StatedProperty, StatedPropertySet, role,
 )
 
 IDTA_CAPABILITY = "https://admin-shell.io/idta/CapabilityDescription/Capability/1/0"
-REQUIRED = "https://admin-shell.io/idta/CapabilityDescription/CapabilityRoleQualifier/Required/1/0"
 
 
 def required_capability(meaning: str, **properties) -> ModuleCapabilityContainer:
@@ -16,8 +15,7 @@ def required_capability(meaning: str, **properties) -> ModuleCapabilityContainer
     return ModuleCapabilityContainer(
         Capability=Capability(
             semantic_id=IDTA_CAPABILITY, supplemental_semantic_ids=[meaning],
-            qualifiers=[Qualifier(type_="CapabilityRoleQualifier/Required", value="true", semantic_id=REQUIRED,
-                                  kind="ConceptQualifier")]),
+            qualifiers=[role("Required")]),
         PropertySet={"PropertySet": StatedPropertySet(PropertyContainer={
             key: StatedProperty(PropertyProperty={"Value": PropertyProperty(
                 value=repr(float(value)), value_type="xs:double", supplemental_semantic_ids=[prop],
