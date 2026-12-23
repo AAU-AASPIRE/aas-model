@@ -6,7 +6,8 @@ with its Binding (the role that runs it, what its subjects are bound to, what it
 a step of the product's Bill of Process, ``Refines``; ``Precedes``, the edges: first ends before second starts, a
 RelationshipElement where unguarded, an AnnotatedRelationshipElement where guarded by an Outcome of first's capability or
 a Condition naming one of ``Guards``. Processes with no Precedes path between them run in parallel. What groups the
-processes (by product step, by resource) a view draws; nothing is nested. Occupying and releasing a resource are processes
+processes (by product step, by resource) a view draws; nothing is nested. A process that several edges lead to may say
+whether one true edge is enough or every one is needed (``Join``, 17.2). Occupying and releasing a resource are processes
 like any other (17.4).
 
 Every element carries the template's semanticId and, as its supplemental semantic id, the concept of PPRL or CSS it
@@ -131,6 +132,14 @@ class Refines(ReferenceElement):
     semantic_id: str = f"{BASE}/Refines/1/0"
     supplemental_semantic_ids: List[str] = [f"{PPRL}refines"]
     description: str = "The process of the product's Bill of Process this process realises on the line."
+
+
+class Join(Property):
+    id_short: str = "Join"
+    semantic_id: str = f"{BASE}/Process/Join/1/0"
+    description: str = ("Of several Precedes into the process: Any, it runs if at least one is true (so without a Join); All, only if "
+                        "every one is. Either way it waits until all are decided.")
+    value_type: str = "xs:string"
 
 
 class NodeRequiredCapability(ModuleCapabilityContainer):
@@ -323,6 +332,8 @@ Precedes_t: TypeAlias = Precedes
 GuardedPrecedes_t: TypeAlias = GuardedPrecedes
 Guard_t: TypeAlias = Guard
 Refines_t: TypeAlias = Refines
+Join_t: TypeAlias = Join
+JOINS = ("Any", "All")
 
 
 # ── The structure ─────────────────────────────────────────────────────────────
@@ -337,6 +348,13 @@ class GraphProcess(SubmodelElementCollection):
     RequiredCapability: Optional[NodeRequiredCapability] = None
     Binding: Optional[NodeBinding] = None
     Refines: Optional[Refines_t] = None
+    Join: Optional[Join_t] = None
+
+    @model_validator(mode="after")
+    def _known_join(self):
+        if self.Join is not None and self.Join.value not in JOINS:
+            raise ValueError(f"process {self.id_short}: its Join is {' or '.join(JOINS)}, not {self.Join.value!r}")
+        return self
 
 
 Process_t: TypeAlias = GraphProcess

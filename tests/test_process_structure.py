@@ -7,7 +7,7 @@ from aas_pydantic import convert_model_to_submodel, convert_model_to_submodel_te
 from aas_model.process_instances import filling_slice
 from aas_model.process_instances.filling_slice import LAB
 from aas_model.submodel_templates.process_structure import (
-    CSS, PPRL, GuardCondition, GuardedPrecedes, ProcessStructure, guard_ref, outcome, precedes, process_ref,
+    CSS, PPRL, GraphProcess, GuardCondition, GuardedPrecedes, Join, ProcessStructure, guard_ref, outcome, precedes, process_ref,
 )
 
 
@@ -48,6 +48,12 @@ def test_precedes_is_guarded_only_when_given_a_guard():
     assert precedes("a", "b", condition="g").Condition.value.key[-1].value == "g"
 
 
+def test_a_process_joins_on_any_or_all():
+    assert GraphProcess(Join=Join(value="All")).Join.value == "All" and GraphProcess().Join is None
+    with pytest.raises(ValueError, match="Any or All"):
+        GraphProcess(Join=Join(value="Some"))
+
+
 def test_the_slice_survives_its_dump():
     made = filling_slice()
     again = type(made).model_validate_json(made.model_dump_json())
@@ -60,7 +66,7 @@ def test_the_template_declares_the_graphs_elements():
     template = convert_model_to_submodel_template(ProcessStructure, "urn:test:ProcessStructure")
     assert {e.id_short for e in template.submodel_element} >= {"Roles", "Processes", "Precedes", "Guards"}
     process = template.get_referable("Processes").get_referable("Process")
-    assert {e.id_short for e in process.value} >= {"RequiredCapability", "Binding", "Refines"}
+    assert {e.id_short for e in process.value} >= {"RequiredCapability", "Binding", "Refines", "Join"}
     edges = template.get_referable("Precedes")
     assert type(edges.get_referable("Precedes")) is model.RelationshipElement
     assert isinstance(edges.get_referable("GuardedPrecedes"), model.AnnotatedRelationshipElement)
