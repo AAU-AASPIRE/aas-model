@@ -1,9 +1,9 @@
 {
   "graphs": {
-    "ProcessStructure": {
+    "ProcessStructures/Main": {
       "aas": "https://smartproductionlab.aau.dk/aas/fixtures/g05-open-binding",
       "processes": {
-        "ProcessStructure/Processes/Move": {
+        "ProcessStructures/Main/Processes/Move": {
           "capability": "lab:Transporting",
           "binding": {
             "role": "Shuttle",
@@ -22,7 +22,7 @@
             ]
           }
         },
-        "ProcessStructure/Processes/Unload": {
+        "ProcessStructures/Main/Processes/Unload": {
           "capability": "lab:Unloading",
           "binding": {
             "role": "Station"
@@ -31,8 +31,8 @@
       },
       "precedes": [
         {
-          "first": "ProcessStructure/Processes/Move",
-          "second": "ProcessStructure/Processes/Unload"
+          "first": "ProcessStructures/Main/Processes/Move",
+          "second": "ProcessStructures/Main/Processes/Unload"
         }
       ],
       "roles": {

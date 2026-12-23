@@ -1,28 +1,28 @@
 {
   "graphs": {
-    "ProcessStructure": {
+    "ProcessStructures/Main": {
       "aas": "https://smartproductionlab.aau.dk/aas/fixtures/g06-join",
       "processes": {
-        "ProcessStructure/Processes/InspectSide": {
+        "ProcessStructures/Main/Processes/InspectSide": {
           "capability": "lab:Inspection",
           "binding": {
             "role": "Station"
           }
         },
-        "ProcessStructure/Processes/InspectTop": {
+        "ProcessStructures/Main/Processes/InspectTop": {
           "capability": "lab:Inspection",
           "binding": {
             "role": "Station"
           }
         },
-        "ProcessStructure/Processes/Reject": {
+        "ProcessStructures/Main/Processes/Reject": {
           "capability": "lab:Rejecting",
           "binding": {
             "role": "Station"
           },
           "join": "Any"
         },
-        "ProcessStructure/Processes/Unload": {
+        "ProcessStructures/Main/Processes/Unload": {
           "capability": "lab:Unloading",
           "binding": {
             "role": "Station"
@@ -32,23 +32,23 @@
       },
       "precedes": [
         {
-          "first": "ProcessStructure/Processes/InspectSide",
-          "second": "ProcessStructure/Processes/Reject",
+          "first": "ProcessStructures/Main/Processes/InspectSide",
+          "second": "ProcessStructures/Main/Processes/Reject",
           "outcome": "lab:Failed"
         },
         {
-          "first": "ProcessStructure/Processes/InspectSide",
-          "second": "ProcessStructure/Processes/Unload",
+          "first": "ProcessStructures/Main/Processes/InspectSide",
+          "second": "ProcessStructures/Main/Processes/Unload",
           "outcome": "lab:Passed"
         },
         {
-          "first": "ProcessStructure/Processes/InspectTop",
-          "second": "ProcessStructure/Processes/Reject",
+          "first": "ProcessStructures/Main/Processes/InspectTop",
+          "second": "ProcessStructures/Main/Processes/Reject",
           "outcome": "lab:Failed"
         },
         {
-          "first": "ProcessStructure/Processes/InspectTop",
-          "second": "ProcessStructure/Processes/Unload",
+          "first": "ProcessStructures/Main/Processes/InspectTop",
+          "second": "ProcessStructures/Main/Processes/Unload",
           "outcome": "lab:Passed"
         }
       ],

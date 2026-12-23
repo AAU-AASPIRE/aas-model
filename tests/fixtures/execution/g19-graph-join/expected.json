@@ -3,7 +3,7 @@
     {
       "code": "graph.join",
       "severity": "error",
-      "path": "ProcessStructure/Processes/Unload"
+      "path": "ProcessStructures/Main/Processes/Unload"
     }
   ]
 }

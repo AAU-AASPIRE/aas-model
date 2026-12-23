@@ -1435,10 +1435,10 @@ def d29(name):
 # ── The files ────────────────────────────────────────────────────────────────────────────────────────────────
 
 # Group G: process graphs (section 17, flat since D54) ---------------------------------------------------------------
-# A Process AAS with its ProcessStructure and the Bindings of its processes; the resources are named, not in the fixture.
+# A Process AAS with its ProcessStructures (one, Main) and the Bindings of its processes; the resources are named, not in the fixture.
 
 def g_structure_id(aas: str) -> str:
-    return f"{aas}/submodels/ProcessStructure"
+    return f"{aas}/submodels/ProcessStructures"
 
 
 def g_shell(aas_id_: str) -> ModelReference:
@@ -1455,7 +1455,7 @@ def g_leaf(meaning: str, **kwargs) -> ps.GraphProcess:
 
 def g_unit_in(aas: str, guard: str) -> ModelReference:
     """The first subject of the Guard ``guard``."""
-    return ModelReference(key=(Key(type_="Submodel", value=g_structure_id(aas)), smc("Guards"), smc(guard),
+    return ModelReference(key=(Key(type_="Submodel", value=g_structure_id(aas)), smc(ps.MAIN), smc("Guards"), smc(guard),
                                Key(type_=SML, value="Subjects"), Key(type_="ReferenceElement", value="0")))
 
 
@@ -1478,12 +1478,11 @@ def g_process(name: str, processes: dict, bound: dict, roles: dict, edges: dict 
             id_short="ProcessInformation", Product=ppi.Product(), Line=ppi.Line(), Recipe=ppi.Recipe(),
             RecipeRevision=ppi.RecipeRevision(value="0"), Status=ppi.Status(value="Draft")),
         validation=pv.Validation(id_short="Validation", Result=pv.Result(value=""), CheckedBy=pv.CheckedBy(value="")),
-        process_structure=ps.ProcessStructure(
-            id=sid,
+        process_structures=ps.ProcessStructures(id=sid, ProcessStructure={ps.MAIN: ps.ProcessStructure(
             Roles=ps.Roles(Role={r: ps.role(t, only, submodel_id=sid) for r, (t, only) in roles.items()}) if roles else None,
             Processes=ps.Processes(Process=processes),
             Precedes=ps.precedes_set(edges or {}),
-            Guards=ps.Guards(Guard=guards) if guards else None))]
+            Guards=ps.Guards(Guard=guards) if guards else None)}))]
 
 
 def g_edge(name: str, first: str, second: str, **guard):
@@ -1602,8 +1601,8 @@ def g14(name):
     condition_ = _json_element("Condition", ps.GuardCondition(value=ps.guard_ref("Heavy", sid)))
 
     def both(document):
-        structure = next(s for s in document["submodels"] if s["idShort"] == "ProcessStructure")
-        edges = next(e for e in structure["submodelElements"] if e["idShort"] == "Precedes")
+        structures = next(s for s in document["submodels"] if s["idShort"] == "ProcessStructures")
+        edges = next(e for e in structures["submodelElements"][0]["value"] if e["idShort"] == "Precedes")
         next(e for e in edges["value"] if e["idShort"] == "A_B")["annotations"].append(condition_)
 
     PATCHES[name] = both

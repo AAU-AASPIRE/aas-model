@@ -3,7 +3,7 @@
     {
       "code": "graph.precedes",
       "severity": "error",
-      "path": "ProcessStructure/Precedes/A_C"
+      "path": "ProcessStructures/Main/Precedes/A_C"
     }
   ]
 }

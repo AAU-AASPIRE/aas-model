@@ -26,7 +26,7 @@ other readers later are tested against the same files. The contract is section 1
   `declaration.type`; since D40 d26 `call.realized-by`, d27 `call.coverage` and d51 `call.range`; d42 is `structure.kind` for a relation whose operator symbol is none of its kind's; d43, draft 6's `fluent.not-boolean` (a bare Fluent on a number), is gone since draft 8, which has no bare Fluent; since draft 6 d44 is a second `structure.operand`, a unary operator with an operand, and d45 a second `operand.type`, a Fluent operand of another type; since draft 7 d17 is `formula.argument` and d46 `formula.argument-name`; since draft 9 d47 is a third `operand.type`, an `xs:anyURI` Value on a reference-valued property), each breaking that one rule; `expected.json` is `{"findings": [one finding]}`. `level.derived` has none: it is checked
   from Phase 5 (modplan's compose), and needs a derived capability and its parts.
 
-- **G, process graphs** (section 17; since draft 11, flat since draft 18): a Process AAS with its ProcessStructure 2.0,
+- **G, process graphs** (section 17; since draft 11, flat since draft 18, in ProcessStructures since draft 24): a Process AAS with one structure, Main,
   read as section 17.9 says: Occupying and Releasing as processes and outcome guards (g01), a condition guard (g02), a
   binding with subjects and inputs to roles restricted to instances (g05); and one invalid graph per code the graph's
   reader reports (g11 to g18, `g<nn>-graph-<code>[-<variant>]`, `{"findings": [one finding]}`; g14 has both an Outcome

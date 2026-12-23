@@ -1,21 +1,21 @@
 {
   "graphs": {
-    "ProcessStructure": {
+    "ProcessStructures/Main": {
       "aas": "https://smartproductionlab.aau.dk/aas/fixtures/g02-condition-guard",
       "processes": {
-        "ProcessStructure/Processes/Log": {
+        "ProcessStructures/Main/Processes/Log": {
           "capability": "lab:Unloading",
           "binding": {
             "role": "Station"
           }
         },
-        "ProcessStructure/Processes/Pass": {
+        "ProcessStructures/Main/Processes/Pass": {
           "capability": "lab:Unloading",
           "binding": {
             "role": "Station"
           }
         },
-        "ProcessStructure/Processes/Weigh": {
+        "ProcessStructures/Main/Processes/Weigh": {
           "capability": "lab:Weighing",
           "binding": {
             "role": "Station"
@@ -24,17 +24,17 @@
       },
       "precedes": [
         {
-          "first": "ProcessStructure/Processes/Weigh",
-          "second": "ProcessStructure/Processes/Log"
+          "first": "ProcessStructures/Main/Processes/Weigh",
+          "second": "ProcessStructures/Main/Processes/Log"
         },
         {
-          "first": "ProcessStructure/Processes/Weigh",
-          "second": "ProcessStructure/Processes/Pass",
-          "condition": "ProcessStructure/Guards/Heavy"
+          "first": "ProcessStructures/Main/Processes/Weigh",
+          "second": "ProcessStructures/Main/Processes/Pass",
+          "condition": "ProcessStructures/Main/Guards/Heavy"
         }
       ],
       "guards": {
-        "ProcessStructure/Guards/Heavy": {
+        "ProcessStructures/Main/Guards/Heavy": {
           "subjects": [
             {
               "name": "Unit",

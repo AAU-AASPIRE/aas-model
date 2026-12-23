@@ -1,45 +1,45 @@
 {
   "graphs": {
-    "ProcessStructure": {
+    "ProcessStructures/Main": {
       "aas": "https://smartproductionlab.aau.dk/aas/fixtures/g01-occupancy-and-outcome-guards",
       "processes": {
-        "ProcessStructure/Processes/Fill": {
+        "ProcessStructures/Main/Processes/Fill": {
           "capability": "lab:Filling",
           "binding": {
             "role": "Module"
           }
         },
-        "ProcessStructure/Processes/OccupyModule": {
+        "ProcessStructures/Main/Processes/OccupyModule": {
           "capability": "lab:Occupying",
           "binding": {
             "role": "Module"
           }
         },
-        "ProcessStructure/Processes/OccupyShuttle": {
+        "ProcessStructures/Main/Processes/OccupyShuttle": {
           "capability": "lab:Occupying",
           "binding": {
             "role": "Shuttle"
           }
         },
-        "ProcessStructure/Processes/ReleaseModule": {
+        "ProcessStructures/Main/Processes/ReleaseModule": {
           "capability": "lab:Releasing",
           "binding": {
             "role": "Module"
           }
         },
-        "ProcessStructure/Processes/ToBad": {
+        "ProcessStructures/Main/Processes/ToBad": {
           "capability": "lab:Transporting",
           "binding": {
             "role": "Shuttle"
           }
         },
-        "ProcessStructure/Processes/ToGood": {
+        "ProcessStructures/Main/Processes/ToGood": {
           "capability": "lab:Transporting",
           "binding": {
             "role": "Shuttle"
           }
         },
-        "ProcessStructure/Processes/ToModule": {
+        "ProcessStructures/Main/Processes/ToModule": {
           "capability": "lab:Transporting",
           "binding": {
             "role": "Shuttle"
@@ -48,30 +48,30 @@
       },
       "precedes": [
         {
-          "first": "ProcessStructure/Processes/Fill",
-          "second": "ProcessStructure/Processes/ReleaseModule"
+          "first": "ProcessStructures/Main/Processes/Fill",
+          "second": "ProcessStructures/Main/Processes/ReleaseModule"
         },
         {
-          "first": "ProcessStructure/Processes/Fill",
-          "second": "ProcessStructure/Processes/ToBad",
+          "first": "ProcessStructures/Main/Processes/Fill",
+          "second": "ProcessStructures/Main/Processes/ToBad",
           "outcome": "lab:OutOfTolerance"
         },
         {
-          "first": "ProcessStructure/Processes/Fill",
-          "second": "ProcessStructure/Processes/ToGood",
+          "first": "ProcessStructures/Main/Processes/Fill",
+          "second": "ProcessStructures/Main/Processes/ToGood",
           "outcome": "lab:InTolerance"
         },
         {
-          "first": "ProcessStructure/Processes/OccupyModule",
-          "second": "ProcessStructure/Processes/Fill"
+          "first": "ProcessStructures/Main/Processes/OccupyModule",
+          "second": "ProcessStructures/Main/Processes/Fill"
         },
         {
-          "first": "ProcessStructure/Processes/OccupyShuttle",
-          "second": "ProcessStructure/Processes/ToModule"
+          "first": "ProcessStructures/Main/Processes/OccupyShuttle",
+          "second": "ProcessStructures/Main/Processes/ToModule"
         },
         {
-          "first": "ProcessStructure/Processes/ToModule",
-          "second": "ProcessStructure/Processes/Fill"
+          "first": "ProcessStructures/Main/Processes/ToModule",
+          "second": "ProcessStructures/Main/Processes/Fill"
         }
       ],
       "roles": {

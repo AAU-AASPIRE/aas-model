@@ -16,8 +16,8 @@ from aas_model.required_capability import required_capability
 from aas_model.process_template import Process
 from aas_model.submodel_templates.process import process_information as pi, validation as v
 from aas_model.submodel_templates.process_structure import (
-    GraphProcess, NodeRequiredCapability, Processes, ProcessStructure, Roles, binding, precedes, precedes_set, role,
-    PROCESS_STRUCTURE_SUBMODEL_ID,
+    MAIN, GraphProcess, NodeRequiredCapability, Processes, ProcessStructure, ProcessStructures, Roles, binding, precedes,
+    precedes_set, role, PROCESS_STRUCTURES_SUBMODEL_ID,
 )
 
 LAB = "https://smartproductionlab.aau.dk/semantics/"
@@ -68,18 +68,17 @@ def leaf(meaning: str, **kwargs) -> GraphProcess:
     return GraphProcess(RequiredCapability=NodeRequiredCapability(Capability=required_capability(meaning).Capability), **kwargs)
 
 
-def _edge(first: str, second: str, outcome: str = "", submodel_id: str = PROCESS_STRUCTURE_SUBMODEL_ID):
+def _edge(first: str, second: str, outcome: str = "", submodel_id: str = PROCESS_STRUCTURES_SUBMODEL_ID):
     return precedes(first, second, when=f"{LAB}{outcome}" if outcome else None, submodel_id=submodel_id)
 
 
-def structure(aas_id: str = AAS_ID) -> ProcessStructure:
-    sid = PROCESS_STRUCTURE_SUBMODEL_ID.replace("{aas_id}", aas_id)
-    return ProcessStructure(
-        id=sid,
+def structures(aas_id: str = AAS_ID) -> ProcessStructures:
+    sid = PROCESS_STRUCTURES_SUBMODEL_ID.replace("{aas_id}", aas_id)
+    return ProcessStructures(id=sid, ProcessStructure={MAIN: ProcessStructure(
         Roles=Roles(Role={name: role(t, only, submodel_id=sid) for name, (t, only) in ROLES.items()}),
         Processes=Processes(Process={name: leaf(meaning, display_name={"en": shown}, Binding=binding(by, submodel_id=sid))
                                      for name, (meaning, shown, by) in LEAVES.items()}),
-        Precedes=precedes_set({f"{e[0]}_{e[1]}": _edge(*e, submodel_id=sid) for e in ORDER}))
+        Precedes=precedes_set({f"{e[0]}_{e[1]}": _edge(*e, submodel_id=sid) for e in ORDER}))})
 
 
 def filling_slice() -> Process:
@@ -91,4 +90,4 @@ def filling_slice() -> Process:
             Recipe=pi.Recipe(), RecipeRevision=pi.RecipeRevision(value="0"), Status=pi.Status(value="Draft")),
         validation=v.Validation(id_short="Validation", Result=v.Result(value=""),
                                                      CheckedBy=v.CheckedBy(value="")),
-        process_structure=structure())
+        process_structures=structures())

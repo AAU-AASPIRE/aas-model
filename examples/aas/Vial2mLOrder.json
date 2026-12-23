@@ -5272,7 +5272,7 @@
                           "description": [
                             {
                               "language": "en",
-                              "text": "The leaf's path in the ProcessStructure"
+                              "text": "The leaf's path in the ProcessStructures"
                             }
                           ],
                           "idShort": "path",

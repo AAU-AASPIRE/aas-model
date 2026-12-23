@@ -429,7 +429,7 @@
                           "description": [
                             {
                               "language": "en",
-                              "text": "A role of the Process AAS's ProcessStructure."
+                              "text": "A role of the Process AAS's process structure."
                             }
                           ],
                           "modelType": "ReferenceElement",

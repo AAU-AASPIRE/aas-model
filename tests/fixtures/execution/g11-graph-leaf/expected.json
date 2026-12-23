@@ -3,7 +3,7 @@
     {
       "code": "graph.leaf",
       "severity": "error",
-      "path": "ProcessStructure/Processes/B"
+      "path": "ProcessStructures/Main/Processes/B"
     }
   ]
 }

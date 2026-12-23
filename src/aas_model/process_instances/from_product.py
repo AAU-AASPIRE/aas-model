@@ -17,8 +17,8 @@ from aas_model.constants import BASE_URL
 from aas_model.process_template import Process
 from aas_model.submodel_templates.process import process_information as pi, validation as v
 from aas_model.submodel_templates.process_structure import (
-    GraphProcess, NodeRequiredCapability, Processes, ProcessStructure, Refines, precedes, precedes_set,
-    PROCESS_STRUCTURE_SUBMODEL_ID,
+    MAIN, GraphProcess, NodeRequiredCapability, Processes, ProcessStructure, ProcessStructures, Refines, precedes, precedes_set,
+    PROCESS_STRUCTURES_SUBMODEL_ID,
 )
 
 REQUIRED = "RequiredCapabilities"
@@ -103,15 +103,15 @@ def process_from_product(product, line_id: str) -> Process:
             id_short="ProcessInformation", Product=pi.Product(value=_shell(product.id)), Line=pi.Line(value=_shell(line_id)),
             Recipe=pi.Recipe(), RecipeRevision=pi.RecipeRevision(value="0"), Status=pi.Status(value="Draft")),
         validation=v.Validation(id_short="Validation", Result=v.Result(value=""), CheckedBy=v.CheckedBy(value="")),
-        process_structure=structure(PROCESS_STRUCTURE_SUBMODEL_ID.replace("{aas_id}", aas_id), nodes, order))
+        process_structures=structures(PROCESS_STRUCTURES_SUBMODEL_ID.replace("{aas_id}", aas_id), nodes, order))
 
 
-def structure(submodel_id: str, nodes: dict, order: list) -> ProcessStructure:
-    """The ProcessStructure of the steps ``nodes`` (name -> process) one after another in ``order``."""
-    return ProcessStructure(
-        id=submodel_id, Processes=Processes(Process=nodes),
+def structures(submodel_id: str, nodes: dict, order: list) -> ProcessStructures:
+    """The ProcessStructures with one structure: the steps ``nodes`` (name -> process) one after another in ``order``."""
+    return ProcessStructures(id=submodel_id, ProcessStructure={MAIN: ProcessStructure(
+        Processes=Processes(Process=nodes),
         Precedes=precedes_set({f"Precedes_{k:02d}": precedes(a, b_, submodel_id=submodel_id)
-                               for k, (a, b_) in enumerate(zip(order, order[1:]))}))
+                               for k, (a, b_) in enumerate(zip(order, order[1:]))}))})
 
 
 __all__ = ["NotPlannable", "process_from_product", "process_id"]

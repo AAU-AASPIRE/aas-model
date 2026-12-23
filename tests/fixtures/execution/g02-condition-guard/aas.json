@@ -32,7 +32,7 @@
           "keys": [
             {
               "type": "Submodel",
-              "value": "https://smartproductionlab.aau.dk/aas/fixtures/g02-condition-guard/submodels/ProcessStructure"
+              "value": "https://smartproductionlab.aau.dk/aas/fixtures/g02-condition-guard/submodels/ProcessStructures"
             }
           ],
           "type": "ModelReference"
@@ -118,17 +118,17 @@
       "description": [
         {
           "language": "en",
-          "text": "The graph a unit goes through: its roles, its processes, their order and their guards."
+          "text": "The ways the product can be made on the line, each a graph a unit may go through."
         }
       ],
-      "id": "https://smartproductionlab.aau.dk/aas/fixtures/g02-condition-guard/submodels/ProcessStructure",
-      "idShort": "ProcessStructure",
+      "id": "https://smartproductionlab.aau.dk/aas/fixtures/g02-condition-guard/submodels/ProcessStructures",
+      "idShort": "ProcessStructures",
       "modelType": "Submodel",
       "semanticId": {
         "keys": [
           {
             "type": "GlobalReference",
-            "value": "https://smartproductionlab.aau.dk/ProcessStructure/2/0/Submodel"
+            "value": "https://smartproductionlab.aau.dk/ProcessStructures/1/0/Submodel"
           }
         ],
         "type": "ExternalReference"
@@ -138,16 +138,16 @@
           "description": [
             {
               "language": "en",
-              "text": "The resources the process needs, one Role each."
+              "text": "A graph a unit may go through: its roles, its processes, their order and their guards."
             }
           ],
-          "idShort": "Roles",
+          "idShort": "Main",
           "modelType": "SubmodelElementCollection",
           "semanticId": {
             "keys": [
               {
                 "type": "GlobalReference",
-                "value": "https://smartproductionlab.aau.dk/ProcessStructure/Roles/1/0"
+                "value": "https://smartproductionlab.aau.dk/ProcessStructure/3/0"
               }
             ],
             "type": "ExternalReference"
@@ -157,46 +157,35 @@
               "description": [
                 {
                   "language": "en",
-                  "text": "A resource the process needs: its type; filled per unit by one instance, which every leaf referencing it runs on."
+                  "text": "The resources the process needs, one Role each."
                 }
               ],
-              "idShort": "Station",
+              "idShort": "Roles",
               "modelType": "SubmodelElementCollection",
               "semanticId": {
                 "keys": [
                   {
                     "type": "GlobalReference",
-                    "value": "https://smartproductionlab.aau.dk/ProcessStructure/Role/1/0"
+                    "value": "https://smartproductionlab.aau.dk/ProcessStructure/Roles/1/0"
                   }
                 ],
                 "type": "ExternalReference"
               },
-              "supplementalSemanticIds": [
-                {
-                  "keys": [
-                    {
-                      "type": "GlobalReference",
-                      "value": "https://w3id.org/2025/pprl#ResourceRole"
-                    }
-                  ],
-                  "type": "ExternalReference"
-                }
-              ],
               "value": [
                 {
                   "description": [
                     {
                       "language": "en",
-                      "text": "The type AAS the role's instances are derived from (derivedFrom); its candidates are the line's instances of it."
+                      "text": "A resource the process needs: its type; filled per unit by one instance, which every leaf referencing it runs on."
                     }
                   ],
-                  "idShort": "Type",
-                  "modelType": "ReferenceElement",
+                  "idShort": "Station",
+                  "modelType": "SubmodelElementCollection",
                   "semanticId": {
                     "keys": [
                       {
                         "type": "GlobalReference",
-                        "value": "https://smartproductionlab.aau.dk/ProcessStructure/Role/Type/1/0"
+                        "value": "https://smartproductionlab.aau.dk/ProcessStructure/Role/1/0"
                       }
                     ],
                     "type": "ExternalReference"
@@ -206,170 +195,27 @@
                       "keys": [
                         {
                           "type": "GlobalReference",
-                          "value": "https://w3id.org/2025/pprl#roleType"
+                          "value": "https://w3id.org/2025/pprl#ResourceRole"
                         }
                       ],
                       "type": "ExternalReference"
                     }
                   ],
-                  "value": {
-                    "keys": [
-                      {
-                        "type": "AssetAdministrationShell",
-                        "value": "https://smartproductionlab.aau.dk/aas/fixtures/g02-condition-guard/types/Station"
-                      }
-                    ],
-                    "type": "ModelReference"
-                  }
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "description": [
-            {
-              "language": "en",
-              "text": "The processes a unit goes through, every one a leaf."
-            }
-          ],
-          "idShort": "Processes",
-          "modelType": "SubmodelElementCollection",
-          "semanticId": {
-            "keys": [
-              {
-                "type": "GlobalReference",
-                "value": "https://smartproductionlab.aau.dk/ProcessStructure/Processes/1/0"
-              }
-            ],
-            "type": "ExternalReference"
-          },
-          "value": [
-            {
-              "description": [
-                {
-                  "language": "en",
-                  "text": "A process: requires one capability, run by a role; realises a product step where it refines one."
-                }
-              ],
-              "idShort": "Weigh",
-              "modelType": "SubmodelElementCollection",
-              "semanticId": {
-                "keys": [
-                  {
-                    "type": "GlobalReference",
-                    "value": "https://smartproductionlab.aau.dk/ProcessStructure/Process/1/0"
-                  }
-                ],
-                "type": "ExternalReference"
-              },
-              "supplementalSemanticIds": [
-                {
-                  "keys": [
-                    {
-                      "type": "GlobalReference",
-                      "value": "http://www.w3id.org/hsu-aut/css#Process"
-                    }
-                  ],
-                  "type": "ExternalReference"
-                }
-              ],
-              "value": [
-                {
-                  "description": [
-                    {
-                      "language": "en",
-                      "text": "A Container for one capability and all its additional descriptive elements."
-                    }
-                  ],
-                  "idShort": "RequiredCapability",
-                  "modelType": "SubmodelElementCollection",
-                  "semanticId": {
-                    "keys": [
-                      {
-                        "type": "GlobalReference",
-                        "value": "https://admin-shell.io/idta/CapabilityDescription/CapabilityContainer/1/0"
-                      }
-                    ],
-                    "type": "ExternalReference"
-                  },
-                  "value": [
-                    {
-                      "idShort": "Capability",
-                      "modelType": "Capability",
-                      "qualifiers": [
-                        {
-                          "kind": "ConceptQualifier",
-                          "semanticId": {
-                            "keys": [
-                              {
-                                "type": "GlobalReference",
-                                "value": "https://admin-shell.io/idta/CapabilityDescription/CapabilityRoleQualifier/Required/1/0"
-                              }
-                            ],
-                            "type": "ExternalReference"
-                          },
-                          "type": "CapabilityRoleQualifier/Required",
-                          "value": "true",
-                          "valueType": "xs:string"
-                        }
-                      ],
-                      "semanticId": {
-                        "keys": [
-                          {
-                            "type": "GlobalReference",
-                            "value": "https://admin-shell.io/idta/CapabilityDescription/Capability/1/0"
-                          }
-                        ],
-                        "type": "ExternalReference"
-                      },
-                      "supplementalSemanticIds": [
-                        {
-                          "keys": [
-                            {
-                              "type": "GlobalReference",
-                              "value": "https://smartproductionlab.aau.dk/semantics/Weighing"
-                            }
-                          ],
-                          "type": "ExternalReference"
-                        }
-                      ]
-                    }
-                  ]
-                },
-                {
-                  "description": [
-                    {
-                      "language": "en",
-                      "text": "Who runs the leaf (a role) and with what (its subjects, its inputs)."
-                    }
-                  ],
-                  "idShort": "Binding",
-                  "modelType": "SubmodelElementCollection",
-                  "semanticId": {
-                    "keys": [
-                      {
-                        "type": "GlobalReference",
-                        "value": "https://smartproductionlab.aau.dk/ProcessStructure/Binding/1/0"
-                      }
-                    ],
-                    "type": "ExternalReference"
-                  },
                   "value": [
                     {
                       "description": [
                         {
                           "language": "en",
-                          "text": "The role whose instance runs the leaf."
+                          "text": "The type AAS the role's instances are derived from (derivedFrom); its candidates are the line's instances of it."
                         }
                       ],
-                      "idShort": "Resource",
+                      "idShort": "Type",
                       "modelType": "ReferenceElement",
                       "semanticId": {
                         "keys": [
                           {
                             "type": "GlobalReference",
-                            "value": "https://smartproductionlab.aau.dk/ProcessStructure/Binding/Resource/1/0"
+                            "value": "https://smartproductionlab.aau.dk/ProcessStructure/Role/Type/1/0"
                           }
                         ],
                         "type": "ExternalReference"
@@ -379,7 +225,7 @@
                           "keys": [
                             {
                               "type": "GlobalReference",
-                              "value": "https://w3id.org/2025/pprl#executedByRole"
+                              "value": "https://w3id.org/2025/pprl#roleType"
                             }
                           ],
                           "type": "ExternalReference"
@@ -388,16 +234,8 @@
                       "value": {
                         "keys": [
                           {
-                            "type": "Submodel",
-                            "value": "https://smartproductionlab.aau.dk/aas/fixtures/g02-condition-guard/submodels/ProcessStructure"
-                          },
-                          {
-                            "type": "SubmodelElementCollection",
-                            "value": "Roles"
-                          },
-                          {
-                            "type": "SubmodelElementCollection",
-                            "value": "Station"
+                            "type": "AssetAdministrationShell",
+                            "value": "https://smartproductionlab.aau.dk/aas/fixtures/g02-condition-guard/types/Station"
                           }
                         ],
                         "type": "ModelReference"
@@ -411,427 +249,35 @@
               "description": [
                 {
                   "language": "en",
-                  "text": "A process: requires one capability, run by a role; realises a product step where it refines one."
+                  "text": "The processes a unit goes through, every one a leaf."
                 }
               ],
-              "idShort": "Pass",
+              "idShort": "Processes",
               "modelType": "SubmodelElementCollection",
               "semanticId": {
                 "keys": [
                   {
                     "type": "GlobalReference",
-                    "value": "https://smartproductionlab.aau.dk/ProcessStructure/Process/1/0"
+                    "value": "https://smartproductionlab.aau.dk/ProcessStructure/Processes/1/0"
                   }
                 ],
                 "type": "ExternalReference"
               },
-              "supplementalSemanticIds": [
-                {
-                  "keys": [
-                    {
-                      "type": "GlobalReference",
-                      "value": "http://www.w3id.org/hsu-aut/css#Process"
-                    }
-                  ],
-                  "type": "ExternalReference"
-                }
-              ],
               "value": [
                 {
                   "description": [
                     {
                       "language": "en",
-                      "text": "A Container for one capability and all its additional descriptive elements."
+                      "text": "A process: requires one capability, run by a role; realises a product step where it refines one."
                     }
                   ],
-                  "idShort": "RequiredCapability",
+                  "idShort": "Weigh",
                   "modelType": "SubmodelElementCollection",
                   "semanticId": {
                     "keys": [
                       {
                         "type": "GlobalReference",
-                        "value": "https://admin-shell.io/idta/CapabilityDescription/CapabilityContainer/1/0"
-                      }
-                    ],
-                    "type": "ExternalReference"
-                  },
-                  "value": [
-                    {
-                      "idShort": "Capability",
-                      "modelType": "Capability",
-                      "qualifiers": [
-                        {
-                          "kind": "ConceptQualifier",
-                          "semanticId": {
-                            "keys": [
-                              {
-                                "type": "GlobalReference",
-                                "value": "https://admin-shell.io/idta/CapabilityDescription/CapabilityRoleQualifier/Required/1/0"
-                              }
-                            ],
-                            "type": "ExternalReference"
-                          },
-                          "type": "CapabilityRoleQualifier/Required",
-                          "value": "true",
-                          "valueType": "xs:string"
-                        }
-                      ],
-                      "semanticId": {
-                        "keys": [
-                          {
-                            "type": "GlobalReference",
-                            "value": "https://admin-shell.io/idta/CapabilityDescription/Capability/1/0"
-                          }
-                        ],
-                        "type": "ExternalReference"
-                      },
-                      "supplementalSemanticIds": [
-                        {
-                          "keys": [
-                            {
-                              "type": "GlobalReference",
-                              "value": "https://smartproductionlab.aau.dk/semantics/Unloading"
-                            }
-                          ],
-                          "type": "ExternalReference"
-                        }
-                      ]
-                    }
-                  ]
-                },
-                {
-                  "description": [
-                    {
-                      "language": "en",
-                      "text": "Who runs the leaf (a role) and with what (its subjects, its inputs)."
-                    }
-                  ],
-                  "idShort": "Binding",
-                  "modelType": "SubmodelElementCollection",
-                  "semanticId": {
-                    "keys": [
-                      {
-                        "type": "GlobalReference",
-                        "value": "https://smartproductionlab.aau.dk/ProcessStructure/Binding/1/0"
-                      }
-                    ],
-                    "type": "ExternalReference"
-                  },
-                  "value": [
-                    {
-                      "description": [
-                        {
-                          "language": "en",
-                          "text": "The role whose instance runs the leaf."
-                        }
-                      ],
-                      "idShort": "Resource",
-                      "modelType": "ReferenceElement",
-                      "semanticId": {
-                        "keys": [
-                          {
-                            "type": "GlobalReference",
-                            "value": "https://smartproductionlab.aau.dk/ProcessStructure/Binding/Resource/1/0"
-                          }
-                        ],
-                        "type": "ExternalReference"
-                      },
-                      "supplementalSemanticIds": [
-                        {
-                          "keys": [
-                            {
-                              "type": "GlobalReference",
-                              "value": "https://w3id.org/2025/pprl#executedByRole"
-                            }
-                          ],
-                          "type": "ExternalReference"
-                        }
-                      ],
-                      "value": {
-                        "keys": [
-                          {
-                            "type": "Submodel",
-                            "value": "https://smartproductionlab.aau.dk/aas/fixtures/g02-condition-guard/submodels/ProcessStructure"
-                          },
-                          {
-                            "type": "SubmodelElementCollection",
-                            "value": "Roles"
-                          },
-                          {
-                            "type": "SubmodelElementCollection",
-                            "value": "Station"
-                          }
-                        ],
-                        "type": "ModelReference"
-                      }
-                    }
-                  ]
-                }
-              ]
-            },
-            {
-              "description": [
-                {
-                  "language": "en",
-                  "text": "A process: requires one capability, run by a role; realises a product step where it refines one."
-                }
-              ],
-              "idShort": "Log",
-              "modelType": "SubmodelElementCollection",
-              "semanticId": {
-                "keys": [
-                  {
-                    "type": "GlobalReference",
-                    "value": "https://smartproductionlab.aau.dk/ProcessStructure/Process/1/0"
-                  }
-                ],
-                "type": "ExternalReference"
-              },
-              "supplementalSemanticIds": [
-                {
-                  "keys": [
-                    {
-                      "type": "GlobalReference",
-                      "value": "http://www.w3id.org/hsu-aut/css#Process"
-                    }
-                  ],
-                  "type": "ExternalReference"
-                }
-              ],
-              "value": [
-                {
-                  "description": [
-                    {
-                      "language": "en",
-                      "text": "A Container for one capability and all its additional descriptive elements."
-                    }
-                  ],
-                  "idShort": "RequiredCapability",
-                  "modelType": "SubmodelElementCollection",
-                  "semanticId": {
-                    "keys": [
-                      {
-                        "type": "GlobalReference",
-                        "value": "https://admin-shell.io/idta/CapabilityDescription/CapabilityContainer/1/0"
-                      }
-                    ],
-                    "type": "ExternalReference"
-                  },
-                  "value": [
-                    {
-                      "idShort": "Capability",
-                      "modelType": "Capability",
-                      "qualifiers": [
-                        {
-                          "kind": "ConceptQualifier",
-                          "semanticId": {
-                            "keys": [
-                              {
-                                "type": "GlobalReference",
-                                "value": "https://admin-shell.io/idta/CapabilityDescription/CapabilityRoleQualifier/Required/1/0"
-                              }
-                            ],
-                            "type": "ExternalReference"
-                          },
-                          "type": "CapabilityRoleQualifier/Required",
-                          "value": "true",
-                          "valueType": "xs:string"
-                        }
-                      ],
-                      "semanticId": {
-                        "keys": [
-                          {
-                            "type": "GlobalReference",
-                            "value": "https://admin-shell.io/idta/CapabilityDescription/Capability/1/0"
-                          }
-                        ],
-                        "type": "ExternalReference"
-                      },
-                      "supplementalSemanticIds": [
-                        {
-                          "keys": [
-                            {
-                              "type": "GlobalReference",
-                              "value": "https://smartproductionlab.aau.dk/semantics/Unloading"
-                            }
-                          ],
-                          "type": "ExternalReference"
-                        }
-                      ]
-                    }
-                  ]
-                },
-                {
-                  "description": [
-                    {
-                      "language": "en",
-                      "text": "Who runs the leaf (a role) and with what (its subjects, its inputs)."
-                    }
-                  ],
-                  "idShort": "Binding",
-                  "modelType": "SubmodelElementCollection",
-                  "semanticId": {
-                    "keys": [
-                      {
-                        "type": "GlobalReference",
-                        "value": "https://smartproductionlab.aau.dk/ProcessStructure/Binding/1/0"
-                      }
-                    ],
-                    "type": "ExternalReference"
-                  },
-                  "value": [
-                    {
-                      "description": [
-                        {
-                          "language": "en",
-                          "text": "The role whose instance runs the leaf."
-                        }
-                      ],
-                      "idShort": "Resource",
-                      "modelType": "ReferenceElement",
-                      "semanticId": {
-                        "keys": [
-                          {
-                            "type": "GlobalReference",
-                            "value": "https://smartproductionlab.aau.dk/ProcessStructure/Binding/Resource/1/0"
-                          }
-                        ],
-                        "type": "ExternalReference"
-                      },
-                      "supplementalSemanticIds": [
-                        {
-                          "keys": [
-                            {
-                              "type": "GlobalReference",
-                              "value": "https://w3id.org/2025/pprl#executedByRole"
-                            }
-                          ],
-                          "type": "ExternalReference"
-                        }
-                      ],
-                      "value": {
-                        "keys": [
-                          {
-                            "type": "Submodel",
-                            "value": "https://smartproductionlab.aau.dk/aas/fixtures/g02-condition-guard/submodels/ProcessStructure"
-                          },
-                          {
-                            "type": "SubmodelElementCollection",
-                            "value": "Roles"
-                          },
-                          {
-                            "type": "SubmodelElementCollection",
-                            "value": "Station"
-                          }
-                        ],
-                        "type": "ModelReference"
-                      }
-                    }
-                  ]
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "description": [
-            {
-              "language": "en",
-              "text": "The order of the processes: plain edges, and guarded ones."
-            }
-          ],
-          "idShort": "Precedes",
-          "modelType": "SubmodelElementCollection",
-          "semanticId": {
-            "keys": [
-              {
-                "type": "GlobalReference",
-                "value": "https://smartproductionlab.aau.dk/ProcessStructure/PrecedesSet/1/0"
-              }
-            ],
-            "type": "ExternalReference"
-          },
-          "value": [
-            {
-              "description": [
-                {
-                  "language": "en",
-                  "text": "First ends before second starts."
-                }
-              ],
-              "first": {
-                "keys": [
-                  {
-                    "type": "Submodel",
-                    "value": "https://smartproductionlab.aau.dk/aas/fixtures/g02-condition-guard/submodels/ProcessStructure"
-                  },
-                  {
-                    "type": "SubmodelElementCollection",
-                    "value": "Processes"
-                  },
-                  {
-                    "type": "SubmodelElementCollection",
-                    "value": "Weigh"
-                  }
-                ],
-                "type": "ModelReference"
-              },
-              "idShort": "Weigh_Log",
-              "modelType": "RelationshipElement",
-              "second": {
-                "keys": [
-                  {
-                    "type": "Submodel",
-                    "value": "https://smartproductionlab.aau.dk/aas/fixtures/g02-condition-guard/submodels/ProcessStructure"
-                  },
-                  {
-                    "type": "SubmodelElementCollection",
-                    "value": "Processes"
-                  },
-                  {
-                    "type": "SubmodelElementCollection",
-                    "value": "Log"
-                  }
-                ],
-                "type": "ModelReference"
-              },
-              "semanticId": {
-                "keys": [
-                  {
-                    "type": "GlobalReference",
-                    "value": "https://smartproductionlab.aau.dk/ProcessStructure/Precedes/1/0"
-                  }
-                ],
-                "type": "ExternalReference"
-              },
-              "supplementalSemanticIds": [
-                {
-                  "keys": [
-                    {
-                      "type": "GlobalReference",
-                      "value": "https://w3id.org/2025/pprl#directlyPrecedes"
-                    }
-                  ],
-                  "type": "ExternalReference"
-                }
-              ]
-            },
-            {
-              "annotations": [
-                {
-                  "description": [
-                    {
-                      "language": "en",
-                      "text": "The guard: one of the Guards."
-                    }
-                  ],
-                  "idShort": "Condition",
-                  "modelType": "ReferenceElement",
-                  "semanticId": {
-                    "keys": [
-                      {
-                        "type": "GlobalReference",
-                        "value": "https://smartproductionlab.aau.dk/ProcessStructure/Precedes/Condition/1/0"
+                        "value": "https://smartproductionlab.aau.dk/ProcessStructure/Process/1/0"
                       }
                     ],
                     "type": "ExternalReference"
@@ -841,129 +287,715 @@
                       "keys": [
                         {
                           "type": "GlobalReference",
-                          "value": "https://w3id.org/2025/pprl#whenCondition"
+                          "value": "http://www.w3id.org/hsu-aut/css#Process"
                         }
                       ],
                       "type": "ExternalReference"
                     }
                   ],
-                  "value": {
+                  "value": [
+                    {
+                      "description": [
+                        {
+                          "language": "en",
+                          "text": "A Container for one capability and all its additional descriptive elements."
+                        }
+                      ],
+                      "idShort": "RequiredCapability",
+                      "modelType": "SubmodelElementCollection",
+                      "semanticId": {
+                        "keys": [
+                          {
+                            "type": "GlobalReference",
+                            "value": "https://admin-shell.io/idta/CapabilityDescription/CapabilityContainer/1/0"
+                          }
+                        ],
+                        "type": "ExternalReference"
+                      },
+                      "value": [
+                        {
+                          "idShort": "Capability",
+                          "modelType": "Capability",
+                          "qualifiers": [
+                            {
+                              "kind": "ConceptQualifier",
+                              "semanticId": {
+                                "keys": [
+                                  {
+                                    "type": "GlobalReference",
+                                    "value": "https://admin-shell.io/idta/CapabilityDescription/CapabilityRoleQualifier/Required/1/0"
+                                  }
+                                ],
+                                "type": "ExternalReference"
+                              },
+                              "type": "CapabilityRoleQualifier/Required",
+                              "value": "true",
+                              "valueType": "xs:string"
+                            }
+                          ],
+                          "semanticId": {
+                            "keys": [
+                              {
+                                "type": "GlobalReference",
+                                "value": "https://admin-shell.io/idta/CapabilityDescription/Capability/1/0"
+                              }
+                            ],
+                            "type": "ExternalReference"
+                          },
+                          "supplementalSemanticIds": [
+                            {
+                              "keys": [
+                                {
+                                  "type": "GlobalReference",
+                                  "value": "https://smartproductionlab.aau.dk/semantics/Weighing"
+                                }
+                              ],
+                              "type": "ExternalReference"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "description": [
+                        {
+                          "language": "en",
+                          "text": "Who runs the leaf (a role) and with what (its subjects, its inputs)."
+                        }
+                      ],
+                      "idShort": "Binding",
+                      "modelType": "SubmodelElementCollection",
+                      "semanticId": {
+                        "keys": [
+                          {
+                            "type": "GlobalReference",
+                            "value": "https://smartproductionlab.aau.dk/ProcessStructure/Binding/1/0"
+                          }
+                        ],
+                        "type": "ExternalReference"
+                      },
+                      "value": [
+                        {
+                          "description": [
+                            {
+                              "language": "en",
+                              "text": "The role whose instance runs the leaf."
+                            }
+                          ],
+                          "idShort": "Resource",
+                          "modelType": "ReferenceElement",
+                          "semanticId": {
+                            "keys": [
+                              {
+                                "type": "GlobalReference",
+                                "value": "https://smartproductionlab.aau.dk/ProcessStructure/Binding/Resource/1/0"
+                              }
+                            ],
+                            "type": "ExternalReference"
+                          },
+                          "supplementalSemanticIds": [
+                            {
+                              "keys": [
+                                {
+                                  "type": "GlobalReference",
+                                  "value": "https://w3id.org/2025/pprl#executedByRole"
+                                }
+                              ],
+                              "type": "ExternalReference"
+                            }
+                          ],
+                          "value": {
+                            "keys": [
+                              {
+                                "type": "Submodel",
+                                "value": "https://smartproductionlab.aau.dk/aas/fixtures/g02-condition-guard/submodels/ProcessStructures"
+                              },
+                              {
+                                "type": "SubmodelElementCollection",
+                                "value": "Main"
+                              },
+                              {
+                                "type": "SubmodelElementCollection",
+                                "value": "Roles"
+                              },
+                              {
+                                "type": "SubmodelElementCollection",
+                                "value": "Station"
+                              }
+                            ],
+                            "type": "ModelReference"
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "description": [
+                    {
+                      "language": "en",
+                      "text": "A process: requires one capability, run by a role; realises a product step where it refines one."
+                    }
+                  ],
+                  "idShort": "Pass",
+                  "modelType": "SubmodelElementCollection",
+                  "semanticId": {
+                    "keys": [
+                      {
+                        "type": "GlobalReference",
+                        "value": "https://smartproductionlab.aau.dk/ProcessStructure/Process/1/0"
+                      }
+                    ],
+                    "type": "ExternalReference"
+                  },
+                  "supplementalSemanticIds": [
+                    {
+                      "keys": [
+                        {
+                          "type": "GlobalReference",
+                          "value": "http://www.w3id.org/hsu-aut/css#Process"
+                        }
+                      ],
+                      "type": "ExternalReference"
+                    }
+                  ],
+                  "value": [
+                    {
+                      "description": [
+                        {
+                          "language": "en",
+                          "text": "A Container for one capability and all its additional descriptive elements."
+                        }
+                      ],
+                      "idShort": "RequiredCapability",
+                      "modelType": "SubmodelElementCollection",
+                      "semanticId": {
+                        "keys": [
+                          {
+                            "type": "GlobalReference",
+                            "value": "https://admin-shell.io/idta/CapabilityDescription/CapabilityContainer/1/0"
+                          }
+                        ],
+                        "type": "ExternalReference"
+                      },
+                      "value": [
+                        {
+                          "idShort": "Capability",
+                          "modelType": "Capability",
+                          "qualifiers": [
+                            {
+                              "kind": "ConceptQualifier",
+                              "semanticId": {
+                                "keys": [
+                                  {
+                                    "type": "GlobalReference",
+                                    "value": "https://admin-shell.io/idta/CapabilityDescription/CapabilityRoleQualifier/Required/1/0"
+                                  }
+                                ],
+                                "type": "ExternalReference"
+                              },
+                              "type": "CapabilityRoleQualifier/Required",
+                              "value": "true",
+                              "valueType": "xs:string"
+                            }
+                          ],
+                          "semanticId": {
+                            "keys": [
+                              {
+                                "type": "GlobalReference",
+                                "value": "https://admin-shell.io/idta/CapabilityDescription/Capability/1/0"
+                              }
+                            ],
+                            "type": "ExternalReference"
+                          },
+                          "supplementalSemanticIds": [
+                            {
+                              "keys": [
+                                {
+                                  "type": "GlobalReference",
+                                  "value": "https://smartproductionlab.aau.dk/semantics/Unloading"
+                                }
+                              ],
+                              "type": "ExternalReference"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "description": [
+                        {
+                          "language": "en",
+                          "text": "Who runs the leaf (a role) and with what (its subjects, its inputs)."
+                        }
+                      ],
+                      "idShort": "Binding",
+                      "modelType": "SubmodelElementCollection",
+                      "semanticId": {
+                        "keys": [
+                          {
+                            "type": "GlobalReference",
+                            "value": "https://smartproductionlab.aau.dk/ProcessStructure/Binding/1/0"
+                          }
+                        ],
+                        "type": "ExternalReference"
+                      },
+                      "value": [
+                        {
+                          "description": [
+                            {
+                              "language": "en",
+                              "text": "The role whose instance runs the leaf."
+                            }
+                          ],
+                          "idShort": "Resource",
+                          "modelType": "ReferenceElement",
+                          "semanticId": {
+                            "keys": [
+                              {
+                                "type": "GlobalReference",
+                                "value": "https://smartproductionlab.aau.dk/ProcessStructure/Binding/Resource/1/0"
+                              }
+                            ],
+                            "type": "ExternalReference"
+                          },
+                          "supplementalSemanticIds": [
+                            {
+                              "keys": [
+                                {
+                                  "type": "GlobalReference",
+                                  "value": "https://w3id.org/2025/pprl#executedByRole"
+                                }
+                              ],
+                              "type": "ExternalReference"
+                            }
+                          ],
+                          "value": {
+                            "keys": [
+                              {
+                                "type": "Submodel",
+                                "value": "https://smartproductionlab.aau.dk/aas/fixtures/g02-condition-guard/submodels/ProcessStructures"
+                              },
+                              {
+                                "type": "SubmodelElementCollection",
+                                "value": "Main"
+                              },
+                              {
+                                "type": "SubmodelElementCollection",
+                                "value": "Roles"
+                              },
+                              {
+                                "type": "SubmodelElementCollection",
+                                "value": "Station"
+                              }
+                            ],
+                            "type": "ModelReference"
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "description": [
+                    {
+                      "language": "en",
+                      "text": "A process: requires one capability, run by a role; realises a product step where it refines one."
+                    }
+                  ],
+                  "idShort": "Log",
+                  "modelType": "SubmodelElementCollection",
+                  "semanticId": {
+                    "keys": [
+                      {
+                        "type": "GlobalReference",
+                        "value": "https://smartproductionlab.aau.dk/ProcessStructure/Process/1/0"
+                      }
+                    ],
+                    "type": "ExternalReference"
+                  },
+                  "supplementalSemanticIds": [
+                    {
+                      "keys": [
+                        {
+                          "type": "GlobalReference",
+                          "value": "http://www.w3id.org/hsu-aut/css#Process"
+                        }
+                      ],
+                      "type": "ExternalReference"
+                    }
+                  ],
+                  "value": [
+                    {
+                      "description": [
+                        {
+                          "language": "en",
+                          "text": "A Container for one capability and all its additional descriptive elements."
+                        }
+                      ],
+                      "idShort": "RequiredCapability",
+                      "modelType": "SubmodelElementCollection",
+                      "semanticId": {
+                        "keys": [
+                          {
+                            "type": "GlobalReference",
+                            "value": "https://admin-shell.io/idta/CapabilityDescription/CapabilityContainer/1/0"
+                          }
+                        ],
+                        "type": "ExternalReference"
+                      },
+                      "value": [
+                        {
+                          "idShort": "Capability",
+                          "modelType": "Capability",
+                          "qualifiers": [
+                            {
+                              "kind": "ConceptQualifier",
+                              "semanticId": {
+                                "keys": [
+                                  {
+                                    "type": "GlobalReference",
+                                    "value": "https://admin-shell.io/idta/CapabilityDescription/CapabilityRoleQualifier/Required/1/0"
+                                  }
+                                ],
+                                "type": "ExternalReference"
+                              },
+                              "type": "CapabilityRoleQualifier/Required",
+                              "value": "true",
+                              "valueType": "xs:string"
+                            }
+                          ],
+                          "semanticId": {
+                            "keys": [
+                              {
+                                "type": "GlobalReference",
+                                "value": "https://admin-shell.io/idta/CapabilityDescription/Capability/1/0"
+                              }
+                            ],
+                            "type": "ExternalReference"
+                          },
+                          "supplementalSemanticIds": [
+                            {
+                              "keys": [
+                                {
+                                  "type": "GlobalReference",
+                                  "value": "https://smartproductionlab.aau.dk/semantics/Unloading"
+                                }
+                              ],
+                              "type": "ExternalReference"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "description": [
+                        {
+                          "language": "en",
+                          "text": "Who runs the leaf (a role) and with what (its subjects, its inputs)."
+                        }
+                      ],
+                      "idShort": "Binding",
+                      "modelType": "SubmodelElementCollection",
+                      "semanticId": {
+                        "keys": [
+                          {
+                            "type": "GlobalReference",
+                            "value": "https://smartproductionlab.aau.dk/ProcessStructure/Binding/1/0"
+                          }
+                        ],
+                        "type": "ExternalReference"
+                      },
+                      "value": [
+                        {
+                          "description": [
+                            {
+                              "language": "en",
+                              "text": "The role whose instance runs the leaf."
+                            }
+                          ],
+                          "idShort": "Resource",
+                          "modelType": "ReferenceElement",
+                          "semanticId": {
+                            "keys": [
+                              {
+                                "type": "GlobalReference",
+                                "value": "https://smartproductionlab.aau.dk/ProcessStructure/Binding/Resource/1/0"
+                              }
+                            ],
+                            "type": "ExternalReference"
+                          },
+                          "supplementalSemanticIds": [
+                            {
+                              "keys": [
+                                {
+                                  "type": "GlobalReference",
+                                  "value": "https://w3id.org/2025/pprl#executedByRole"
+                                }
+                              ],
+                              "type": "ExternalReference"
+                            }
+                          ],
+                          "value": {
+                            "keys": [
+                              {
+                                "type": "Submodel",
+                                "value": "https://smartproductionlab.aau.dk/aas/fixtures/g02-condition-guard/submodels/ProcessStructures"
+                              },
+                              {
+                                "type": "SubmodelElementCollection",
+                                "value": "Main"
+                              },
+                              {
+                                "type": "SubmodelElementCollection",
+                                "value": "Roles"
+                              },
+                              {
+                                "type": "SubmodelElementCollection",
+                                "value": "Station"
+                              }
+                            ],
+                            "type": "ModelReference"
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "description": [
+                {
+                  "language": "en",
+                  "text": "The order of the processes: plain edges, and guarded ones."
+                }
+              ],
+              "idShort": "Precedes",
+              "modelType": "SubmodelElementCollection",
+              "semanticId": {
+                "keys": [
+                  {
+                    "type": "GlobalReference",
+                    "value": "https://smartproductionlab.aau.dk/ProcessStructure/PrecedesSet/1/0"
+                  }
+                ],
+                "type": "ExternalReference"
+              },
+              "value": [
+                {
+                  "description": [
+                    {
+                      "language": "en",
+                      "text": "First ends before second starts."
+                    }
+                  ],
+                  "first": {
                     "keys": [
                       {
                         "type": "Submodel",
-                        "value": "https://smartproductionlab.aau.dk/aas/fixtures/g02-condition-guard/submodels/ProcessStructure"
+                        "value": "https://smartproductionlab.aau.dk/aas/fixtures/g02-condition-guard/submodels/ProcessStructures"
                       },
                       {
                         "type": "SubmodelElementCollection",
-                        "value": "Guards"
+                        "value": "Main"
                       },
                       {
                         "type": "SubmodelElementCollection",
-                        "value": "Heavy"
+                        "value": "Processes"
+                      },
+                      {
+                        "type": "SubmodelElementCollection",
+                        "value": "Weigh"
                       }
                     ],
                     "type": "ModelReference"
-                  }
-                }
-              ],
-              "description": [
-                {
-                  "language": "en",
-                  "text": "First ends before second starts; second runs only if the guard held then."
-                }
-              ],
-              "first": {
-                "keys": [
-                  {
-                    "type": "Submodel",
-                    "value": "https://smartproductionlab.aau.dk/aas/fixtures/g02-condition-guard/submodels/ProcessStructure"
                   },
-                  {
-                    "type": "SubmodelElementCollection",
-                    "value": "Processes"
+                  "idShort": "Weigh_Log",
+                  "modelType": "RelationshipElement",
+                  "second": {
+                    "keys": [
+                      {
+                        "type": "Submodel",
+                        "value": "https://smartproductionlab.aau.dk/aas/fixtures/g02-condition-guard/submodels/ProcessStructures"
+                      },
+                      {
+                        "type": "SubmodelElementCollection",
+                        "value": "Main"
+                      },
+                      {
+                        "type": "SubmodelElementCollection",
+                        "value": "Processes"
+                      },
+                      {
+                        "type": "SubmodelElementCollection",
+                        "value": "Log"
+                      }
+                    ],
+                    "type": "ModelReference"
                   },
-                  {
-                    "type": "SubmodelElementCollection",
-                    "value": "Weigh"
-                  }
-                ],
-                "type": "ModelReference"
-              },
-              "idShort": "Weigh_Pass",
-              "modelType": "AnnotatedRelationshipElement",
-              "second": {
-                "keys": [
-                  {
-                    "type": "Submodel",
-                    "value": "https://smartproductionlab.aau.dk/aas/fixtures/g02-condition-guard/submodels/ProcessStructure"
+                  "semanticId": {
+                    "keys": [
+                      {
+                        "type": "GlobalReference",
+                        "value": "https://smartproductionlab.aau.dk/ProcessStructure/Precedes/1/0"
+                      }
+                    ],
+                    "type": "ExternalReference"
                   },
-                  {
-                    "type": "SubmodelElementCollection",
-                    "value": "Processes"
-                  },
-                  {
-                    "type": "SubmodelElementCollection",
-                    "value": "Pass"
-                  }
-                ],
-                "type": "ModelReference"
-              },
-              "semanticId": {
-                "keys": [
-                  {
-                    "type": "GlobalReference",
-                    "value": "https://smartproductionlab.aau.dk/ProcessStructure/Precedes/1/0"
-                  }
-                ],
-                "type": "ExternalReference"
-              },
-              "supplementalSemanticIds": [
-                {
-                  "keys": [
+                  "supplementalSemanticIds": [
                     {
-                      "type": "GlobalReference",
-                      "value": "https://w3id.org/2025/pprl#directlyPrecedes"
+                      "keys": [
+                        {
+                          "type": "GlobalReference",
+                          "value": "https://w3id.org/2025/pprl#directlyPrecedes"
+                        }
+                      ],
+                      "type": "ExternalReference"
+                    }
+                  ]
+                },
+                {
+                  "annotations": [
+                    {
+                      "description": [
+                        {
+                          "language": "en",
+                          "text": "The guard: one of the Guards."
+                        }
+                      ],
+                      "idShort": "Condition",
+                      "modelType": "ReferenceElement",
+                      "semanticId": {
+                        "keys": [
+                          {
+                            "type": "GlobalReference",
+                            "value": "https://smartproductionlab.aau.dk/ProcessStructure/Precedes/Condition/1/0"
+                          }
+                        ],
+                        "type": "ExternalReference"
+                      },
+                      "supplementalSemanticIds": [
+                        {
+                          "keys": [
+                            {
+                              "type": "GlobalReference",
+                              "value": "https://w3id.org/2025/pprl#whenCondition"
+                            }
+                          ],
+                          "type": "ExternalReference"
+                        }
+                      ],
+                      "value": {
+                        "keys": [
+                          {
+                            "type": "Submodel",
+                            "value": "https://smartproductionlab.aau.dk/aas/fixtures/g02-condition-guard/submodels/ProcessStructures"
+                          },
+                          {
+                            "type": "SubmodelElementCollection",
+                            "value": "Main"
+                          },
+                          {
+                            "type": "SubmodelElementCollection",
+                            "value": "Guards"
+                          },
+                          {
+                            "type": "SubmodelElementCollection",
+                            "value": "Heavy"
+                          }
+                        ],
+                        "type": "ModelReference"
+                      }
                     }
                   ],
-                  "type": "ExternalReference"
+                  "description": [
+                    {
+                      "language": "en",
+                      "text": "First ends before second starts; second runs only if the guard held then."
+                    }
+                  ],
+                  "first": {
+                    "keys": [
+                      {
+                        "type": "Submodel",
+                        "value": "https://smartproductionlab.aau.dk/aas/fixtures/g02-condition-guard/submodels/ProcessStructures"
+                      },
+                      {
+                        "type": "SubmodelElementCollection",
+                        "value": "Main"
+                      },
+                      {
+                        "type": "SubmodelElementCollection",
+                        "value": "Processes"
+                      },
+                      {
+                        "type": "SubmodelElementCollection",
+                        "value": "Weigh"
+                      }
+                    ],
+                    "type": "ModelReference"
+                  },
+                  "idShort": "Weigh_Pass",
+                  "modelType": "AnnotatedRelationshipElement",
+                  "second": {
+                    "keys": [
+                      {
+                        "type": "Submodel",
+                        "value": "https://smartproductionlab.aau.dk/aas/fixtures/g02-condition-guard/submodels/ProcessStructures"
+                      },
+                      {
+                        "type": "SubmodelElementCollection",
+                        "value": "Main"
+                      },
+                      {
+                        "type": "SubmodelElementCollection",
+                        "value": "Processes"
+                      },
+                      {
+                        "type": "SubmodelElementCollection",
+                        "value": "Pass"
+                      }
+                    ],
+                    "type": "ModelReference"
+                  },
+                  "semanticId": {
+                    "keys": [
+                      {
+                        "type": "GlobalReference",
+                        "value": "https://smartproductionlab.aau.dk/ProcessStructure/Precedes/1/0"
+                      }
+                    ],
+                    "type": "ExternalReference"
+                  },
+                  "supplementalSemanticIds": [
+                    {
+                      "keys": [
+                        {
+                          "type": "GlobalReference",
+                          "value": "https://w3id.org/2025/pprl#directlyPrecedes"
+                        }
+                      ],
+                      "type": "ExternalReference"
+                    }
+                  ]
                 }
               ]
-            }
-          ]
-        },
-        {
-          "description": [
-            {
-              "language": "en",
-              "text": "The conditions guarded Precedes name."
-            }
-          ],
-          "idShort": "Guards",
-          "modelType": "SubmodelElementCollection",
-          "semanticId": {
-            "keys": [
-              {
-                "type": "GlobalReference",
-                "value": "https://smartproductionlab.aau.dk/ProcessStructure/Guards/1/0"
-              }
-            ],
-            "type": "ExternalReference"
-          },
-          "value": [
+            },
             {
               "description": [
                 {
                   "language": "en",
-                  "text": "A condition a guarded Precedes names, evaluated once its first process has ended."
+                  "text": "The conditions guarded Precedes name."
                 }
               ],
-              "idShort": "Heavy",
+              "idShort": "Guards",
               "modelType": "SubmodelElementCollection",
               "semanticId": {
                 "keys": [
                   {
                     "type": "GlobalReference",
-                    "value": "https://smartproductionlab.aau.dk/ProcessStructure/Guard/1/0"
+                    "value": "https://smartproductionlab.aau.dk/ProcessStructure/Guards/1/0"
                   }
                 ],
                 "type": "ExternalReference"
@@ -973,47 +1005,41 @@
                   "description": [
                     {
                       "language": "en",
-                      "text": "Who takes part, in order."
+                      "text": "A condition a guarded Precedes names, evaluated once its first process has ended."
                     }
                   ],
-                  "idShort": "Subjects",
-                  "modelType": "SubmodelElementList",
-                  "orderRelevant": true,
+                  "idShort": "Heavy",
+                  "modelType": "SubmodelElementCollection",
                   "semanticId": {
                     "keys": [
                       {
                         "type": "GlobalReference",
-                        "value": "https://smartproductionlab.aau.dk/execution/Subjects/1/0"
+                        "value": "https://smartproductionlab.aau.dk/ProcessStructure/Guard/1/0"
                       }
                     ],
                     "type": "ExternalReference"
                   },
-                  "semanticIdListElement": {
-                    "keys": [
-                      {
-                        "type": "GlobalReference",
-                        "value": "https://smartproductionlab.aau.dk/execution/Subject/1/0"
-                      }
-                    ],
-                    "type": "ExternalReference"
-                  },
-                  "typeValueListElement": "ReferenceElement",
                   "value": [
                     {
                       "description": [
                         {
                           "language": "en",
-                          "text": "A unit of a product."
+                          "text": "Who takes part, in order."
                         }
                       ],
-                      "displayName": [
-                        {
-                          "language": "en",
-                          "text": "Unit"
-                        }
-                      ],
-                      "modelType": "ReferenceElement",
+                      "idShort": "Subjects",
+                      "modelType": "SubmodelElementList",
+                      "orderRelevant": true,
                       "semanticId": {
+                        "keys": [
+                          {
+                            "type": "GlobalReference",
+                            "value": "https://smartproductionlab.aau.dk/execution/Subjects/1/0"
+                          }
+                        ],
+                        "type": "ExternalReference"
+                      },
+                      "semanticIdListElement": {
                         "keys": [
                           {
                             "type": "GlobalReference",
@@ -1022,56 +1048,57 @@
                         ],
                         "type": "ExternalReference"
                       },
-                      "value": {
-                        "keys": [
-                          {
-                            "type": "GlobalReference",
-                            "value": "https://smartproductionlab.aau.dk/aas/types/LiquidProduct"
-                          }
-                        ],
-                        "type": "ExternalReference"
-                      }
-                    }
-                  ]
-                },
-                {
-                  "description": [
-                    {
-                      "language": "en",
-                      "text": "Heavy enough"
-                    }
-                  ],
-                  "idShort": "Term_00",
-                  "modelType": "SubmodelElementCollection",
-                  "semanticId": {
-                    "keys": [
-                      {
-                        "type": "GlobalReference",
-                        "value": "https://smartproductionlab.aau.dk/execution/Relation/1/0"
-                      }
-                    ],
-                    "type": "ExternalReference"
-                  },
-                  "supplementalSemanticIds": [
-                    {
-                      "keys": [
+                      "typeValueListElement": "ReferenceElement",
+                      "value": [
                         {
-                          "type": "GlobalReference",
-                          "value": "http://www.openmath.org/cd/relation1#geq"
+                          "description": [
+                            {
+                              "language": "en",
+                              "text": "A unit of a product."
+                            }
+                          ],
+                          "displayName": [
+                            {
+                              "language": "en",
+                              "text": "Unit"
+                            }
+                          ],
+                          "modelType": "ReferenceElement",
+                          "semanticId": {
+                            "keys": [
+                              {
+                                "type": "GlobalReference",
+                                "value": "https://smartproductionlab.aau.dk/execution/Subject/1/0"
+                              }
+                            ],
+                            "type": "ExternalReference"
+                          },
+                          "value": {
+                            "keys": [
+                              {
+                                "type": "GlobalReference",
+                                "value": "https://smartproductionlab.aau.dk/aas/types/LiquidProduct"
+                              }
+                            ],
+                            "type": "ExternalReference"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "description": [
+                        {
+                          "language": "en",
+                          "text": "Heavy enough"
                         }
                       ],
-                      "type": "ExternalReference"
-                    }
-                  ],
-                  "value": [
-                    {
                       "idShort": "Term_00",
                       "modelType": "SubmodelElementCollection",
                       "semanticId": {
                         "keys": [
                           {
                             "type": "GlobalReference",
-                            "value": "https://smartproductionlab.aau.dk/execution/Fluent/1/0"
+                            "value": "https://smartproductionlab.aau.dk/execution/Relation/1/0"
                           }
                         ],
                         "type": "ExternalReference"
@@ -1081,7 +1108,7 @@
                           "keys": [
                             {
                               "type": "GlobalReference",
-                              "value": "https://smartproductionlab.aau.dk/semantics/FillWeight"
+                              "value": "http://www.openmath.org/cd/relation1#geq"
                             }
                           ],
                           "type": "ExternalReference"
@@ -1089,65 +1116,95 @@
                       ],
                       "value": [
                         {
-                          "description": [
-                            {
-                              "language": "en",
-                              "text": "The subject whose property the Fluent is about: an item of Subjects."
-                            }
-                          ],
-                          "idShort": "Subject",
-                          "modelType": "ReferenceElement",
+                          "idShort": "Term_00",
+                          "modelType": "SubmodelElementCollection",
                           "semanticId": {
                             "keys": [
                               {
                                 "type": "GlobalReference",
-                                "value": "https://smartproductionlab.aau.dk/execution/Term/Subject/1/0"
+                                "value": "https://smartproductionlab.aau.dk/execution/Fluent/1/0"
                               }
                             ],
                             "type": "ExternalReference"
                           },
-                          "value": {
+                          "supplementalSemanticIds": [
+                            {
+                              "keys": [
+                                {
+                                  "type": "GlobalReference",
+                                  "value": "https://smartproductionlab.aau.dk/semantics/FillWeight"
+                                }
+                              ],
+                              "type": "ExternalReference"
+                            }
+                          ],
+                          "value": [
+                            {
+                              "description": [
+                                {
+                                  "language": "en",
+                                  "text": "The subject whose property the Fluent is about: an item of Subjects."
+                                }
+                              ],
+                              "idShort": "Subject",
+                              "modelType": "ReferenceElement",
+                              "semanticId": {
+                                "keys": [
+                                  {
+                                    "type": "GlobalReference",
+                                    "value": "https://smartproductionlab.aau.dk/execution/Term/Subject/1/0"
+                                  }
+                                ],
+                                "type": "ExternalReference"
+                              },
+                              "value": {
+                                "keys": [
+                                  {
+                                    "type": "Submodel",
+                                    "value": "https://smartproductionlab.aau.dk/aas/fixtures/g02-condition-guard/submodels/ProcessStructures"
+                                  },
+                                  {
+                                    "type": "SubmodelElementCollection",
+                                    "value": "Main"
+                                  },
+                                  {
+                                    "type": "SubmodelElementCollection",
+                                    "value": "Guards"
+                                  },
+                                  {
+                                    "type": "SubmodelElementCollection",
+                                    "value": "Heavy"
+                                  },
+                                  {
+                                    "type": "SubmodelElementList",
+                                    "value": "Subjects"
+                                  },
+                                  {
+                                    "type": "ReferenceElement",
+                                    "value": "0"
+                                  }
+                                ],
+                                "type": "ModelReference"
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "idShort": "Term_01",
+                          "modelType": "Property",
+                          "semanticId": {
                             "keys": [
                               {
-                                "type": "Submodel",
-                                "value": "https://smartproductionlab.aau.dk/aas/fixtures/g02-condition-guard/submodels/ProcessStructure"
-                              },
-                              {
-                                "type": "SubmodelElementCollection",
-                                "value": "Guards"
-                              },
-                              {
-                                "type": "SubmodelElementCollection",
-                                "value": "Heavy"
-                              },
-                              {
-                                "type": "SubmodelElementList",
-                                "value": "Subjects"
-                              },
-                              {
-                                "type": "ReferenceElement",
-                                "value": "0"
+                                "type": "GlobalReference",
+                                "value": "https://smartproductionlab.aau.dk/execution/Term/Value/1/0"
                               }
                             ],
-                            "type": "ModelReference"
-                          }
+                            "type": "ExternalReference"
+                          },
+                          "value": "2.0",
+                          "valueType": "xs:double"
                         }
                       ]
-                    },
-                    {
-                      "idShort": "Term_01",
-                      "modelType": "Property",
-                      "semanticId": {
-                        "keys": [
-                          {
-                            "type": "GlobalReference",
-                            "value": "https://smartproductionlab.aau.dk/execution/Term/Value/1/0"
-                          }
-                        ],
-                        "type": "ExternalReference"
-                      },
-                      "value": "2.0",
-                      "valueType": "xs:double"
                     }
                   ]
                 }

@@ -1,5 +1,11 @@
 # The execution model: specification
 
+> **Draft 24, 23 Dec 2026** (plan D77 (5), with Tristan): a Process AAS holds its graphs in one submodel, **`ProcessStructures`**
+> (1.0), each a collection under its own name: a **ProcessStructure** (3.0) with what the submodel of that name held before.
+> They are the ways the product can be made on the line; where there is one it is `Main`. Every reference into a graph and
+> every path of 17.9 has the structure's name in it (`ProcessStructures/Main/Processes/Filling`). A ProcessStructure 2.0
+> submodel is no longer read (`graph.version`): its Process AAS is planned anew.
+
 > **Draft 23, 23 Dec 2026** (with Tristan): a process that several Precedes lead to may state its **`Join`**, Any or All (17.1, 17.2).
 > Any stays the rule where none is stated, so every graph of before means what it did; where the outcomes before a process
 > can make some of its edges true and others false, it must be stated (new code `graph.join`, 17.8).
@@ -1272,8 +1278,12 @@ these paths unique across its AASs (a reader of a whole line keys by AAS id and 
 
 ## 17. The process graph (draft 12, flat since draft 18; plan D41, D42, D44 to D46, D54)
 
-What a unit goes through is a graph in its Process AAS: the ProcessStructure submodel (2.0, flat since D54) with its
-roles, its processes, each with its binding, and their order (D41, D53). Every planner writes it (pddl-planner's PDDL and
+What a unit goes through is a graph in its Process AAS: a **ProcessStructure** (3.0, flat since D54) with its roles, its
+processes, each with its binding, and their order (D41, D53). The submodel `ProcessStructures` holds one per way to make
+the product on the line, a collection each, under a name of its own (D77); a product with one way has one, `Main`. Each
+stands alone: a reference in a structure is to an element of the same structure. What an outcome decides is a guard in a
+structure (17.1), not another structure. Which structure a unit takes is not in the Process AAS. *(Draft 24: an executor
+takes the one there is and refuses a Process AAS with several, until choosing between them is specified.)* Every planner writes it (pddl-planner's PDDL and
 FOND exporters, an engineer in the web UI, the Bill of Process where it says everything) and every executor reads it: the
 BT_Controller compiles it into its own tree, the agents of AAS-MAS walk it. This section says what the graph means, so
 that the two executors do the same thing with it. The AAS form is ontologies' (AProSO's process structure) and
@@ -1281,14 +1291,14 @@ aas-model's (`submodel_templates/process_structure.py`); the names here are the 
 
 ### 17.1 Processes and edges
 
-- **Processes.** The submodel's `Processes` holds every process the unit goes through, side by side: each requires one
+- **Processes.** The structure's `Processes` holds every process the unit goes through, side by side: each requires one
   capability (its RequiredCapability) and has a **binding** (17.5): the role whose instance runs it. Nothing nests: a
   process is always a leaf [`graph.leaf`].
-- **Precedes** (first, second), in the submodel's `Precedes`, between two processes: second may start only once first has
+- **Precedes** (first, second), in the structure's `Precedes`, between two processes: second may start only once first has
   ended. The processes and their Precedes form a partial order: acyclic, and processes with no path between them may run
   at the same time [`graph.precedes`, `graph.cycle`]. An unguarded edge is a RelationshipElement.
 - **A guard** makes the edge an AnnotatedRelationshipElement holding one of: an **Outcome** of first's capability (a
-  OneOf's Outcome, 5.6; e.g. Filling's `InTolerance`), or a **Condition** naming one of the submodel's `Guards`: a
+  OneOf's Outcome, 5.6; e.g. Filling's `InTolerance`), or a **Condition** naming one of the structure's `Guards`: a
   ConditionSet in the grammar of section 5, its Subjects the unit and the processes' bound resources
   [`graph.guard`, `graph.guard-outcome`, `graph.guard-condition`].
 - **A Join** on a process with several incoming edges says what it needs of them: **Any** (one true edge) or **All** (every
@@ -1386,7 +1396,7 @@ station's work that takes the unit off.
 ### 17.5 Bindings and roles (D53)
 
 A process's **binding** is its `Binding` element, beside its RequiredCapability: its `Resource` references a **role** of the
-submodel's `Roles`, and the process runs on the instance that fills that role for the unit. A binding also says **with what**
+structure's `Roles`, and the process runs on the instance that fills that role for the unit. A binding also says **with what**
 the leaf runs, as the plan chose it: its `Subjects`, one `Subject_<nn>` per run-time subject of the capability (nn its index
 in the capability's Subjects), each a `Role` and, where the subject is an element of that role's AAS (the place a move
 goes to), its `Path` (`<submodel idShort>#<idShort path>`); a fixed subject, a requirement and the unit are not listed (the
@@ -1473,7 +1483,7 @@ The validator of the graph (4.14 step 5) reports these with section 11's codes, 
 | `graph.guard-condition` | error | a Condition names one of the Guards, a valid ConditionSet (section 11's rules) whose Subjects are the unit or processes' resources | 17.1 |
 | `graph.binding` | error | every process has a Binding whose Resource, and every Subject's Role, is one of the Roles | 17.5 |
 | `graph.join` | error | a Join is Any or All; a process states one where the outcomes before it can make more than one, but not all, of its incoming edges true, or one in one run and all in another | 17.2 |
-| `graph.version` | error | the ProcessStructure is 2.0 (flat); a nested one (1.0, before D54) is not read | 17 |
+| `graph.version` | error | the graphs are in ProcessStructures (1.0); a ProcessStructure submodel (2.0, before D77; 1.0, before D54) is not read | 17 |
 
 The graph's reader reports the rules the graph alone decides: `graph.leaf`, `graph.precedes`, `graph.cycle`,
 `graph.guard`, `graph.guard-condition` (the Guard is one of the Guards, its terms valid), `graph.binding`,
@@ -1497,16 +1507,16 @@ them.
 ```json
 {
   "graphs": {
-    "ProcessStructure": {
+    "ProcessStructures/Main": {
       "aas": "https://smartproductionlab.aau.dk/aas/fixtures/g01-occupancy-and-outcome-guards",
       "processes": {
-        "ProcessStructure/Processes/Fill": {"capability": "lab:Filling", "binding": {"role": "Module"}},
-        "ProcessStructure/Processes/OccupyShuttle": {"capability": "lab:Occupying", "binding": {"role": "Shuttle"}}
+        "ProcessStructures/Main/Processes/Fill": {"capability": "lab:Filling", "binding": {"role": "Module"}},
+        "ProcessStructures/Main/Processes/OccupyShuttle": {"capability": "lab:Occupying", "binding": {"role": "Shuttle"}}
       },
       "precedes": [
-        {"first": "ProcessStructure/Processes/Fill", "second": "ProcessStructure/Processes/ToBad",
+        {"first": "ProcessStructures/Main/Processes/Fill", "second": "ProcessStructures/Main/Processes/ToBad",
          "outcome": "lab:OutOfTolerance"},
-        {"first": "ProcessStructure/Processes/OccupyModule", "second": "ProcessStructure/Processes/Fill"}
+        {"first": "ProcessStructures/Main/Processes/OccupyModule", "second": "ProcessStructures/Main/Processes/Fill"}
       ],
       "roles": {"Module": {"only": ["https://…/module"]}, "Shuttle": {"type": "https://…/types/Shuttle"}}
     }
@@ -1515,8 +1525,8 @@ them.
 }
 ```
 
-- **graphs**: one per ProcessStructure, keyed by its submodel's idShort (by its id where two have the same); `aas` the
-  AAS holding it.
+- **graphs**: one per ProcessStructure, keyed by its path (`ProcessStructures/<name>`; by its identity, `<submodel
+  id>#<name>`, where two have the same); `aas` the AAS holding it.
 - **processes** keyed by path, sorted: `capability` the meaning of its required capability; `binding` `{"role": name}`,
   with `subjects` (the subject's index in the capability, as text, to `{"role": name}` and its `path` where it is an
   element) and `inputs` (`name`, `variable` the path of the Operation's variable, and `value` or `source`, an identity)

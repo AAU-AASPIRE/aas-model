@@ -465,7 +465,7 @@ class TaskSourceSlot(Property):
 class BindingRole(ReferenceElement):
     id_short: str = "Role"
     semantic_id: str = _sid("BindingRole")
-    description: str = "A role of the Process AAS's ProcessStructure."
+    description: str = "A role of the Process AAS's process structure."
 
 
 class BindingInstance(ReferenceElement):
@@ -607,7 +607,7 @@ class EligibilitySteps(SubmodelElementList):
 class EligibilityRole(Property):
     id_short: str = "Role"
     semantic_id: str = _sid("Eligibility/Role")
-    description: str = "The role's name in the Process AAS's ProcessStructure."
+    description: str = "The role's name in the Process AAS's process structure."
 
 
 class EligibilityInstance(ReferenceElement):

@@ -3,7 +3,7 @@
     {
       "code": "graph.guard",
       "severity": "error",
-      "path": "ProcessStructure/Precedes/A_B"
+      "path": "ProcessStructures/Main/Precedes/A_B"
     }
   ]
 }

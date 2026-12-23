@@ -83,7 +83,7 @@ SERIES: Dict[str, tuple] = {
                 {"start_ms": ("xs:long", "Its start from the schedule's time 0"),
                  "assumed_ms": ("xs:long", "The duration assumed"),
                  "reason": ("xs:string", "What holds its start (the tight constraint)"),
-                 "path": ("xs:string", "The leaf's path in the ProcessStructure"),
+                 "path": ("xs:string", "The leaf's path in the ProcessStructures"),
                  "solve_ns": ("xs:long", "When the solve that planned it ended")}),
 }
 

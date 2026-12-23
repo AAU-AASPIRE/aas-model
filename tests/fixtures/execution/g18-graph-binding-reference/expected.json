@@ -3,7 +3,7 @@
     {
       "code": "graph.binding",
       "severity": "error",
-      "path": "ProcessStructure/Processes/B"
+      "path": "ProcessStructures/Main/Processes/B"
     }
   ]
 }
