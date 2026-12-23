@@ -111,6 +111,7 @@ SM_ORDER_STATUS = f"{BASE_URL}/submodels/OrderStatus/1/0"
 SM_CONTROL_RECIPE = f"{BASE_URL}/submodels/ControlRecipe/1/0"   # one entry per task (4.16 gaps 4 and 9)
 SM_DEVIATIONS = f"{BASE_URL}/submodels/Deviations/1/0"          # what went wrong in it, and its evidence (D66)
 DEVIATION = f"{BASE_URL}/deviation"    # its elements' semantic ids: f"{DEVIATION}/<Name>/1/0"
+SM_ELIGIBILITY = f"{BASE_URL}/submodels/Eligibility/1/0"       # who can carry out what (plan D76)
 ORDER = f"{BASE_URL}/order"            # the elements' semantic ids: f"{ORDER}/<Name>/1/0"
 
 # The batch AAS (D10, D13): what is made, how many, and the goal every unit is to reach. Units are not listed: each

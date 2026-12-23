@@ -28,6 +28,11 @@ The order's submodels (plan D56, 4.16 gap 1): what is asked, and where the order
                               Sampled, Status, and once known Task (its IRI, D50), Unit (the unit's IRI, D35),
                               SourceSlot, Bindings (role → instance, D53 (5)), PlannedStart and PlannedEnd (the schedule)
 
+    Eligibility               who can make it (plan D76): written when the order is checked, by the one matcher
+    ├── Steps                 SML of StepEligibility: per product step and resource offering its capability: Step (the
+    │                         step's NodeId), Required (the capability's meaning), Resource, Capability (idShort path), Eligible, Reasons (why not)
+    └── Roles                 SML of RoleEligibility: per role of the Process AAS: Role, Instances (the scheduler's choice)
+
 An order names no nests: the stations own theirs, and a unit starts in the supply nest that holds the material its
 product's bill of material names (D57). The unit's goal is generated from the product's steps (D51 (3)); an order may
 still carry a hand-written Goal (the batch's, ``submodel_templates.batch.Goal``). Units are not listed: each task mints
@@ -40,7 +45,7 @@ from typing import ClassVar, List, Optional, TypeAlias
 
 from aas_pydantic import Property, ReferenceElement, Submodel, SubmodelElementCollection, SubmodelElementList
 
-from aas_model.constants import ORDER, SM_CONTROL_RECIPE, SM_ORDER_INFORMATION, SM_ORDER_STATUS
+from aas_model.constants import ORDER, SM_CONTROL_RECIPE, SM_ELIGIBILITY, SM_ORDER_INFORMATION, SM_ORDER_STATUS
 from aas_model.submodel_templates.aid.elements import StringList
 
 
@@ -535,3 +540,112 @@ class ControlRecipe(Submodel):
     Process: Optional[RecipeProcess] = None
     RecipeRevision: Optional[ControlRecipeRevision] = None
     Tasks: RecipeTasks = RecipeTasks()
+
+
+# ── Eligibility (plan D76) ───────────────────────────────────────────────────
+
+class EligibilityStep(Property):
+    id_short: str = "Step"
+    semantic_id: str = _sid("Eligibility/Step")
+    description: str = "The product's step: its NodeId in the Production Sequence."
+
+
+class EligibilityRequired(Property):
+    id_short: str = "Required"
+    semantic_id: str = _sid("Eligibility/Required")
+    description: str = "The capability the step requires: its meaning."
+
+
+class EligibilityResource(ReferenceElement):
+    id_short: str = "Resource"
+    semantic_id: str = _sid("Eligibility/Resource")
+    description: str = "The resource that offers the step's capability (its AAS)."
+
+
+class EligibilityCapability(Property):
+    id_short: str = "Capability"
+    semantic_id: str = _sid("Eligibility/Capability")
+    description: str = "The offered capability: its idShort path in the resource's Capability Description."
+
+
+class Eligible(Property):
+    id_short: str = "Eligible"
+    semantic_id: str = _sid("Eligibility/Eligible")
+    value_type: str = "xs:boolean"
+    description: str = "Whether it meets every property the product requires of the step."
+
+
+class EligibilityReasons(StringList):
+    id_short: str = "Reasons"
+    semantic_id: str = _sid("Eligibility/Reasons")
+    description: str = "Why it does not: each required property that is not met, or that the resource does not state."
+    type_value_list_element: str = "Property"
+    value_type_list_element: str = "xs:string"
+
+
+class StepEligibility(SubmodelElementCollection):
+    semantic_id: str = _sid("StepEligibility")
+    Step: EligibilityStep
+    Required: EligibilityRequired
+    Resource: EligibilityResource
+    Capability: EligibilityCapability
+    Eligible: Eligible
+    Reasons: Optional[EligibilityReasons] = None
+
+
+class EligibilitySteps(SubmodelElementList):
+    id_short: str = "Steps"
+    semantic_id: str = _sid("Eligibility/Steps")
+    description: str = "Per product step, each resource that offers its capability and whether it can carry the step out."
+    type_value_list_element: str = "SubmodelElementCollection"
+    semantic_id_list_element: str = _sid("StepEligibility")
+    order_relevant: bool = False
+    item_type: ClassVar = StepEligibility
+    value: List[StepEligibility] = []
+
+
+class EligibilityRole(Property):
+    id_short: str = "Role"
+    semantic_id: str = _sid("Eligibility/Role")
+    description: str = "The role's name in the Process AAS's ProcessStructure."
+
+
+class EligibilityInstance(ReferenceElement):
+    semantic_id: str = _sid("Eligibility/Instance")
+
+
+class EligibilityInstances(SubmodelElementList):
+    id_short: str = "Instances"
+    semantic_id: str = _sid("Eligibility/Instances")
+    description: str = "The instances that may fill the role; which one does, and when, is the scheduler's."
+    type_value_list_element: str = "ReferenceElement"
+    semantic_id_list_element: str = _sid("Eligibility/Instance")
+    order_relevant: bool = False
+    item_type: ClassVar = EligibilityInstance
+    value: List[EligibilityInstance] = []
+
+
+class RoleEligibility(SubmodelElementCollection):
+    semantic_id: str = _sid("RoleEligibility")
+    Role: EligibilityRole
+    Instances: EligibilityInstances
+
+
+class EligibilityRoles(SubmodelElementList):
+    id_short: str = "Roles"
+    semantic_id: str = _sid("Eligibility/Roles")
+    description: str = "Per role of the order's Process AAS, the instances that may fill it."
+    type_value_list_element: str = "SubmodelElementCollection"
+    semantic_id_list_element: str = _sid("RoleEligibility")
+    order_relevant: bool = False
+    item_type: ClassVar = RoleEligibility
+    value: List[RoleEligibility] = []
+
+
+class Eligibility(Submodel):
+    id_short: str = "Eligibility"
+    semantic_id: str = SM_ELIGIBILITY
+    description: str = ("Who can make the order (plan D76): what the matcher found when it was checked. The Process AAS names "
+                        "roles only; the scheduler chooses among the instances given here.")
+    Steps: EligibilitySteps = EligibilitySteps()
+    Roles: EligibilityRoles = EligibilityRoles()

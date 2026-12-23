@@ -119,6 +119,24 @@ def test_every_optional_element_of_the_order_takes_a_value():
     assert status.Outcome.value == "Fulfilled" and status.Progress.Rejected.value == "1"
 
 
+def test_an_order_says_who_can_make_it():
+    """Eligibility (plan D76): a verdict per step and resource, and per role the instances the scheduler may choose."""
+    from aas_pydantic import Key, ModelReference, Property
+    from aas_model.submodel_templates import order as t
+    shell = ModelReference(key=(Key(type_="AssetAdministrationShell", value="https://example/p"),))
+    found = t.Eligibility(
+        Steps=t.EligibilitySteps(value=[t.StepEligibility(
+            Step=t.EligibilityStep(value="Filling"), Required=t.EligibilityRequired(value="lab:Filling"), Resource=t.EligibilityResource(value=shell),
+            Capability=t.EligibilityCapability(value="OfferedCapabilities/Filling"), Eligible=t.Eligible(value="false"),
+            Reasons=t.EligibilityReasons(value=[Property(value="too much")]))]),
+        Roles=t.EligibilityRoles(value=[t.RoleEligibility(
+            Role=t.EligibilityRole(value="FillingModule"),
+            Instances=t.EligibilityInstances(value=[t.EligibilityInstance(value=shell)]))]))
+    (step,), (role,) = found.Steps.value, found.Roles.value
+    assert (step.Eligible.value, step.Reasons.value[0].value) == ("false", "too much")
+    assert role.Role.value == "FillingModule" and role.Instances.value[0].value == shell
+
+
 def test_an_order_declares_the_execution_trace_it_collects():
     """Variables/Log on the Order AAS (plan 4.15): a series per record kind of spec 17.10, its rows in the bucket
     execution, selected by the order's own id; the columns that differ per row are RecordTags."""
