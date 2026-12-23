@@ -32,6 +32,7 @@ from aas_pydantic import ModelReference, Qualifier
 from aas_pydantic.submodel_templates import capability_description as cd
 from pydantic import model_validator
 
+from aas_model.constants import LAB
 from aas_model.submodel_templates.execution import (
     ConditionSet, EffectSet, ExecutionCost, ExecutionDuration, Subjects, SubjectSet, SkillInvocation, name_capability_terms,
 )
@@ -111,6 +112,16 @@ class ModuleCapabilityRelations(cd.CapabilityRelations):
 # Inspection, ...) is offered (OfferedCapabilities); an auxiliary one (lab:AuxiliaryCapability: it serves other skills:
 # Positioning, Transporting, ...) is auxiliary (AuxiliaryCapabilities); taking a unit and handing it back, what the
 # resource's ModuleControl skills realize, is ModuleControl. A product type's are its RequiredCapabilities.
+def stated(properties: Dict[str, tuple[str, str]]) -> Dict[str, "StatedPropertySet"]:
+    """The PropertySet of a capability that takes one value of each property: name in the lab's vocabulary -> (value,
+    unit). With a unit it is a number, without one a text (what a product requires is compared with it, plan D76)."""
+    return {"PropertySet": StatedPropertySet(PropertyContainer={
+        name: StatedProperty(PropertyProperty={"Value": cd.PropertyProperty(
+            value=value, value_type="xs:double" if unit else "xs:string", supplemental_semantic_ids=[f"{LAB}{name}"],
+            qualifiers=[Qualifier(type_="Unit", value=unit, kind="ConceptQualifier")] if unit else [])})
+        for name, (value, unit) in properties.items()})}
+
+
 OFFERED_CAPABILITIES = "OfferedCapabilities"
 AUXILIARY_CAPABILITIES = "AuxiliaryCapabilities"
 MODULE_CONTROL_CAPABILITIES = "ModuleControl"

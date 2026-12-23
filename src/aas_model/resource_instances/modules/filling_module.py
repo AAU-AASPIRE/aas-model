@@ -44,7 +44,7 @@ Values follow the module spec, where the fill position and the axis origin are p
 measured.
 """
 
-from aas_pydantic import Capability, Key, ModelReference, Property
+from aas_pydantic import Capability, Key, ModelReference, Property, Qualifier
 from aas_pydantic.submodel_templates.capability_description import (
     CapabilityComposedOf, CapabilityGeneralizedBy, ComposedOfContainer, ComposedOfSet, GeneralizedBySet,
     PropertyProperty, PropertyRange, PropertySubmodelList,
@@ -171,6 +171,12 @@ AXIS_KNOWLEDGE = (Key(type_="Submodel", value=f"{LINEAR_AXIS}/submodels/Variable
 AXIS_POSITION_FIELD = (MODULE_VARIABLES, Key(type_=SMC, value="Measurements"), Key(type_=SMC, value="LinearAxis"),
                        Key(type_=SMC, value="Metadata"), Key(type_=SMC, value="Record"),
                        Key(type_="Property", value="Position"))
+
+
+def _unit(unit: str) -> Qualifier:
+    """The unit of a property's value: the matcher compares two values in the same unit only (plan D76)."""
+    return Qualifier(type_="Unit", value=unit, kind="ConceptQualifier")
+
 
 def _property(capability: tuple, name: str, kind: str = "Property") -> ModelReference:
     """The value of a capability's property ``name`` (its PropertyContainer of that name); ``kind`` is the value's
@@ -552,15 +558,18 @@ def filling_module() -> Module:
         ),
         PropertySet={"PropertySet": StatedPropertySet(PropertyContainer={
             "FillVolume": StatedProperty(PropertyRange={"Value": PropertyRange(
-                min="0.5", max="10.0", value_type="xs:double", supplemental_semantic_ids=[f"{LAB}FillVolume"])}),
+                min="0.5", max="10.0", value_type="xs:double", supplemental_semantic_ids=[f"{LAB}FillVolume"],
+                qualifiers=[_unit("mL")])}),
             "ContainerType": StatedProperty(PropertySubmodelList={"Value": PropertySubmodelList(
                 supplemental_semantic_ids=[f"{LAB}ContainerType"], type_value_list_element="Property",
                 value_type_list_element="xs:string",
                 value=[Property(value=kind) for kind in ("vial", "syringe", "cartridge")])}),
             "GraspDiameter": StatedProperty(PropertyRange={"Value": PropertyRange(
-                min="6.0", max="30.0", value_type="xs:double", supplemental_semantic_ids=[f"{LAB}GraspDiameter"])}),
+                min="6.0", max="30.0", value_type="xs:double", supplemental_semantic_ids=[f"{LAB}GraspDiameter"],
+                qualifiers=[_unit("mm")])}),
             "AbsoluteFillError": StatedProperty(PropertyProperty={"Value": PropertyProperty(
-                value="0.05", value_type="xs:double", supplemental_semantic_ids=[f"{LAB}AbsoluteFillError"])}),
+                value="0.05", value_type="xs:double", supplemental_semantic_ids=[f"{LAB}AbsoluteFillError"],
+                qualifiers=[_unit("mL")])}),
         })},
         CapabilityRelations=ModuleCapabilityRelations(
             CapabilityRealizedBy={"RealizedBy": RealizedBySkill(

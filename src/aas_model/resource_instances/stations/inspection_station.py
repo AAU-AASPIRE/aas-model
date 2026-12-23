@@ -21,7 +21,7 @@ from aas_model.submodel_templates.control_component_instance import (
     SkillOperation, OptionalVariable,
 )
 from aas_model.submodel_templates.skills import PRIMITIVE, command_skill
-from aas_model.submodel_templates.capability_description import OFFERED_CAPABILITIES, ModuleCapabilityRelations, RealizedBySkill
+from aas_model.submodel_templates.capability_description import OFFERED_CAPABILITIES, ModuleCapabilityRelations, RealizedBySkill, stated
 from aas_model.json_schema_aid import datapoint_from_schema, load_schema
 from aas_model.submodel_templates.variables import MeasurementsGroup, VariableProp
 from aas_model.submodel_templates.time_series import (
@@ -105,6 +105,9 @@ def inspection_station() -> InspectionModule:
                        for member in ("Uuid", "State", "Outcome", "Result")],
     ))
     container = resource.capability_description.CapabilitySet[OFFERED_CAPABILITIES].CapabilityContainer[name]
+    # What it is set up for, the one format the line runs (2R vials, its camera): what a product's requirements are matched
+    # with (plan D76). Another format is a changeover, or another module.
+    container.PropertySet = stated({"ContainerType": ("vial", ""), "GraspDiameter": ("16.0", "mm"), "InspectionMethod": ("vision", "")})
     # The type's model stays; the instance adds the skill that realizes it, the End effect that writes the verdict the
     # Operation answers to the unit (D40: an output reaches the state as an End effect's operand; the type's OneOf then
     # tells the outcomes apart by it), and the SkillInvocation, whose command carries the Session: the task served (D50).

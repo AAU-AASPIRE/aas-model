@@ -16,6 +16,20 @@ def _properties(terms):
     return [t.Term_00.supplemental_semantic_ids[0].rsplit("/", 1)[-1] for t in terms.values()]
 
 
+def test_each_station_states_every_property_the_vial_requires_of_it():
+    """What the matcher compares (plan D76): a property a station does not state would leave it out."""
+    from aas_model.product_instances.vial_2ml import vial_2ml
+    required = vial_2ml().capability_description.CapabilitySet["RequiredCapabilities"].CapabilityContainer
+    for station, name in ((stoppering_station(), "Stoppering"), (capping_station(), "Capping"), (inspection_station(), "Inspection")):
+        offered = station.capability_description.CapabilitySet[OFFERED_CAPABILITIES].CapabilityContainer[name].PropertySet
+        wanted = required[name].PropertySet["PropertySet"].PropertyContainer
+        given = offered["PropertySet"].PropertyContainer
+        assert set(given) == set(wanted)
+        for prop, container in wanted.items():
+            w, g = container.PropertyProperty["Value"], given[prop].PropertyProperty["Value"]
+            assert (g.value, g.value_type, [q.value for q in g.qualifiers]) == (w.value, w.value_type, [q.value for q in w.qualifiers])
+
+
 def test_stoppering_needs_the_unit_filled_and_open_on_a_shuttle_at_its_point_and_stoppers_it():
     relations = _relations(stoppering_station(), "Stoppering")
     assert _properties(relations.ConditionSet.Pre.term) == ["ContentVolume", "Stoppered"]
