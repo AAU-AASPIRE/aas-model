@@ -1779,6 +1779,21 @@
                                   "modelType": "SubmodelElementCollection",
                                   "qualifiers": [
                                     {
+                                      "kind": "ConceptQualifier",
+                                      "semanticId": {
+                                        "keys": [
+                                          {
+                                            "type": "GlobalReference",
+                                            "value": "https://smartproductionlab.aau.dk/execution/ExpectedOutcome/1/0"
+                                          }
+                                        ],
+                                        "type": "ExternalReference"
+                                      },
+                                      "type": "ExpectedOutcome",
+                                      "value": "true",
+                                      "valueType": "xs:boolean"
+                                    },
+                                    {
                                       "kind": "TemplateQualifier",
                                       "semanticId": {
                                         "keys": [

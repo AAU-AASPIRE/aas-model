@@ -67,7 +67,7 @@ from aas_model.submodel_templates.control_component_instance import AcceptsRefer
 from aas_model.submodel_templates.skills import SkillConditions, SkillTimeout, skill_subject
 from aas_model.submodel_templates.execution import (
     CarrierSubject, condition, ConditionSet, DuringTerms, effect, EffectSet, EndTerms, ExecutionDuration,
-    ExecutionSubject, FormulaOperand, formula_fields, InvariantTerms, OneOfEffects, Outcome, PostTerms, PreTerms,
+    ExecutionSubject, expected_outcome, FormulaOperand, formula_fields, InvariantTerms, OneOfEffects, Outcome, PostTerms, PreTerms,
     RequirementSubject, SelfSubject, SubjectElement, Subjects, SubjectSet, TermValue, THIS_AAS, SkillInvocation, OutcomeCondition,
     OccupantSubject, UnitSubject, formula_term, individual, type_element,
 )
@@ -608,9 +608,10 @@ def filling_module() -> Module:
                 "Term_01": effect(f"{LAB}FillWeight", fill_unit, "assign",
                                   ModelReference(key=(*DISPENSING_START, Key(type_="Property", value="Weight"))),
                                   description="Unit's weight known"),
-                # In tolerance where the weight lies within the Range the product requires, else out of it.
+                # In tolerance where the weight lies within the Range the product requires, as it normally does, else out of it.
                 "Term_03": OneOfEffects(description="Fill classified", outcome={
                     result: Outcome(supplemental_semantic_ids=[f"{LAB}{result}"],
+                                    qualifiers=[expected_outcome()] if result == "InTolerance" else [],
                                     Condition=OutcomeCondition(term={"Term_00": condition(
                                         f"{LAB}FillWeight", fill_unit, op, _subject(FILLING, "RequiredFillWeight"), description=text)}),
                                     term={"Term_00": effect(

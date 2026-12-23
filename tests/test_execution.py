@@ -282,6 +282,15 @@ def test_one_outcome_of_a_oneof_may_be_the_expected_one():
         OneOfEffects(outcome={"In": Outcome(qualifiers=[expected_outcome()]), "Out": Outcome(qualifiers=[expected_outcome()])})
 
 
+@pytest.mark.parametrize("resource, capability, expected", [
+    ("fillingModule", "Filling", "InTolerance"), ("inspectionStation", "Inspection", "Passed")])
+def test_a_filling_is_expected_in_tolerance_and_an_inspection_to_pass(resource, capability, expected):
+    relations = FACTORIES[resource]().capability_description.CapabilitySet["OfferedCapabilities"].CapabilityContainer[
+        capability].CapabilityRelations
+    (one,) = [t for t in relations.EffectSet.End.term.values() if isinstance(t, OneOfEffects)]
+    assert [name for name, o in one.outcome.items() if o.expected] == [expected]
+
+
 def test_a_fluent_is_no_condition_term_of_its_own():
     subject = ModelReference(key=(Key(type_="Submodel", value="urn:x"), Key(type_="SubmodelElementList", value="Subjects"),
                                   Key(type_="ReferenceElement", value="0")))

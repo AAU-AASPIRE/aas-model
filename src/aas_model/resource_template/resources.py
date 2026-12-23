@@ -35,7 +35,7 @@ from aas_model.submodel_templates.capability_description import (
     StatedProperty, StatedPropertySet,
 )
 from aas_model.submodel_templates.execution import (
-    CarrierSubject, condition, ConditionSet, effect, EffectSet, EndTerms, ExecutionDuration, ExecutionSubject, individual,
+    CarrierSubject, condition, ConditionSet, effect, EffectSet, EndTerms, ExecutionDuration, ExecutionSubject, expected_outcome, individual,
     FormulaOperand, formula_fields, SubjectElement, type_element,
     InvariantTerms, OccupantSubject, PlaceSubject, PreTerms, ServicePointSubject, type_reference,
     RequirementSubject, SelfSubject, SubjectSet, TermValue, UnitSubject, fluent, OneOfEffects, Outcome, OutcomeCondition,
@@ -610,10 +610,12 @@ class UnloadingModule(AtAProcessingPoint):
 def _verdict(name: str) -> OneOfEffects:
     """The inspection's two outcomes, told apart by the verdict the station answers, which the instance's End effect writes
     to the unit's InspectionResult (its DMP mapping translates the station's answer: Ok is Passed, anything else Failed).
-    Each outcome restates its value, so the planner, which cannot know the answer, has an effect per branch."""
+    Each outcome restates its value, so the planner, which cannot know the answer, has an effect per branch; a unit normally
+    passes (D77 (3))."""
     unit = subject_ref(OFFERED_CAPABILITIES, name, "Unit")
     return OneOfEffects(description="Unit judged", outcome={
         result: Outcome(supplemental_semantic_ids=[f"{LAB}{result}"],
+                        qualifiers=[expected_outcome()] if result == "Passed" else [],
                         Condition=OutcomeCondition(term={"Term_00": condition(
                             f"{LAB}InspectionResult", unit, "eq", individual(f"{LAB}{result}"), description=text)}),
                         term={"Term_00": effect(f"{LAB}InspectionResult", unit, "assign", individual(f"{LAB}{result}"),

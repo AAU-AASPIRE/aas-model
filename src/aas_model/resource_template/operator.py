@@ -170,7 +170,7 @@ def clear_fault() -> ModuleCapabilityContainer:
 
 def inspect_unit() -> ModuleCapabilityContainer:
     """InspectUnit: a unit whose state is in question is looked at. End: what the person answers (UnitCondition); its two
-    outcomes, told apart by it, as an inspection station's verdict."""
+    outcomes, told apart by it, as an inspection station's verdict. Neither is the expected one: it is asked because nobody knows."""
     at = lambda s: _at("InspectUnit", s)                                                             # noqa: E731
     prop = f"{LAB}UnitCondition"
     return _capability(
