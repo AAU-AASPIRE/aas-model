@@ -450,9 +450,10 @@ class FormulaOperand(NamedTuple):
 def formula_argument(name: str, ref) -> FormulaArgument:
     """One Argument: a SubjectElement, or a reference to an element (or an IRI) of this AAS."""
     if isinstance(ref, SubjectElement):
-        return FormulaArgument(display_name={"en": _fit(name)}, first=ref.subject, second=ref.element,
+        return FormulaArgument(display_name={"en": _fit(name)}, first=ref.subject.model_copy(deep=True), second=ref.element,
                                supplemental_semantic_ids=[ref.meaning])
-    return FormulaArgument(display_name={"en": _fit(name)}, first=THIS_AAS, second=ref)
+    # A copy: an AAS's ids are resolved in place, and the constant is every AAS's.
+    return FormulaArgument(display_name={"en": _fit(name)}, first=THIS_AAS.model_copy(deep=True), second=ref)
 
 
 def formula_arguments(operand: Union[IndexedFormula, FormulaOperand]) -> FormulaArguments:

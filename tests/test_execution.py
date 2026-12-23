@@ -437,3 +437,12 @@ def test_going_into_maintenance_is_no_way_for_a_plan_to_give_up_a_claim():
                          for t in containers[name].CapabilityRelations.EffectSet.End.term.values()]
     assert ends("ToMaintenance") == [("assign", "UnitMode")]
     assert ends("ToProduction") == [("assign", "UnitMode")]
+
+
+def test_building_one_aas_leaves_what_names_this_aas_open_for_the_next():
+    """Ids are resolved in place: a formula's reference to its own AAS is its own copy, not the constant every AAS shares."""
+    from aas_model.id_injector import inject_ids
+    from aas_model.resource_instances.modules.filling_module import filling_module
+    from aas_model.submodel_templates.execution import THIS_AAS
+    inject_ids(filling_module())
+    assert THIS_AAS.key[0].value == "{aas_id}"
