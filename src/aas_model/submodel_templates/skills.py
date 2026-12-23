@@ -15,7 +15,8 @@ from __future__ import annotations
 
 from typing import Dict, Optional, TypeAlias
 
-from aas_pydantic import ModelReference, SubmodelElementCollection
+from aas_pydantic import ModelReference, Property, SubmodelElementCollection
+from aas_pydantic.aas_model import AasIdString
 
 from aas_pydantic import Key
 
@@ -33,6 +34,18 @@ SKILL_TYPE = f"{BASE_URL}/skills"           # what a skill does (skills.ttl)
 PRIMITIVE = f"{SKILL}/Primitive"
 COMPOSITE = f"{SKILL}/Composite"
 MODULE_CONTROL = f"{SKILL}/ModuleControl"
+
+
+class ExpectedDuration(Property):
+    """How long the skill is expected to take, in seconds: an expression over its parameters (ST arithmetic, ``Volume
+    / FlowRate + 6.6``) or a number, as its module's spec gives it (modgen.timing). An agent evaluates it for the
+    values a step asks for, so a station quotes its own time; where a step's time is not known (a sensor ends it)
+    the qualifier Complete is false, and what the module measures has to say."""
+    id_short: AasIdString = "ExpectedDuration"
+    semantic_id: str = f"{SKILL}/ExpectedDuration"
+    value_type: str = "xs:string"
+
+ExpectedDuration_t: TypeAlias = ExpectedDuration  # a field may share the class's id_short
 
 
 class SkillTimeout(SubmodelElementCollection):
@@ -74,9 +87,11 @@ def skill_subject(skills: str, skill: str, index: int = 0) -> ModelReference:
 
 class ModuleSkill(arso.Skill):
     """A skill as its commands (Start, Stop, Abort, Reset), each with the interface action that calls
-    it, its Operation and, for a composite, its steps. A primitive states its Conditions as term trees (ARSO 0.16) and how it ends (ARSO 0.15): its Post and the
+    it, its Operation and, for a composite, its steps; how long it is expected to take (``ExpectedDuration``, the lab's, beside
+    ARSO's). A primitive states its Conditions as term trees (ARSO 0.16) and how it ends (ARSO 0.15): its Post and the
     longest that may take (``Timeout``), or the time it runs (``Duration``, the execution model's: a Value in seconds or a Formula
     over its Start Operation's inputs)."""
+    ExpectedDuration: Optional[ExpectedDuration_t] = None
     Conditions: Optional[SkillConditions_t] = None
     Duration: Optional[ExecutionDuration_t] = None
     Timeout: Optional[SkillTimeout_t] = None
