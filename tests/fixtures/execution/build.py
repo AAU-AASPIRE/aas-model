@@ -65,7 +65,7 @@ from aas_model.submodel_templates.execution import (  # noqa: E402
     InvariantTerms, Not, OneOfEffects, Or, Outcome, PlaceSubject, PostTerms, PreTerms, QuantifiedVariable,
     RequirementSubject, SelfSubject, StartTerms, StateRelation, Subjects, SubjectSet, TermFormula, TermValue, TermValueReference,
     SkillInvocation, OccupantSubject, OutcomeCondition, UnitSubject, When, WhenCondition, WhenThen, IndexedFormula, formula_fields, individual,
-    SubjectElement, THIS_AAS, type_element,
+    SubjectElement, THIS_AAS, expected_outcome, type_element,
 )
 from aas_model.submodel_templates.execution import condition as exec_condition  # noqa: E402
 from aas_model.submodel_templates.execution import effect as exec_effect, fluent as exec_fluent  # noqa: E402
@@ -781,6 +781,24 @@ def b07(name):
     return one(name, cap)
 
 
+def expecting(name: str) -> list:
+    """b07's Filling without its Conditions, InTolerance qualified as the expected Outcome (draft 25)."""
+    cap = Cap(aas_id(name), "Filling", lab("Filling"), OFFERED)
+    vial = cap.subject(0)
+    classified = one_of("Fill classified", FILL_RESULT, **{
+        id_short: (value, [effect(text, FILL_RESULT, vial, "assign", iri(value))])
+        for id_short, value, text in (("InTolerance", IN_TOLERANCE, "Fill in tolerance"),
+                                      ("OutOfTolerance", OUT_OF_TOLERANCE, "Fill out of tolerance"))})
+    classified.outcome["InTolerance"].qualifiers = [expected_outcome()]
+    cap.build([unit("Unit being filled")], end=[classified])
+    return one(name, cap)
+
+
+@fixture("b08-oneof-expected-outcome")
+def b08(name):
+    return expecting(name)
+
+
 # Group C: subjects, knowledge, goals, specialization ---------------------------------------------------------
 
 @fixture("c01-subjects-every-kind")
@@ -1420,6 +1438,21 @@ def d51(name):
                          call=SkillInvocation.of([(dispense_volume(name), number(1.0)), (flow_rate, cap.prop("FlowRate", "Range"))]))
     return dosing(name, build, skills=skills(("Dispense", [("Volume", lab("Volume"), (0.5, 10.0)),
                                                            ("FlowRate", lab("FlowRate"), (0.1, 5.0))])))
+
+
+@fixture("d52-structure-expected-outcome")
+def d52(name):
+    """b08 with OutOfTolerance expected too, which the template refuses: put into its JSON."""
+    def both(document):
+        capabilities = next(s for s in document["submodels"] if s["idShort"] == "CapabilityDescription")
+        element = {"value": capabilities["submodelElements"]}
+        for part in ("CapabilitySet", OFFERED, "Filling", "CapabilityRelations", "EffectSet", "End", "Term_00"):
+            element = next((e for e in element["value"] if e["idShort"] == part), element)
+        inside, outside = (next(o for o in element["value"] if o["idShort"] == s) for s in ("InTolerance", "OutOfTolerance"))
+        outside["qualifiers"] = inside["qualifiers"]
+
+    PATCHES[name] = both
+    return expecting(name)
 
 
 @fixture("d28-level-widening")

@@ -213,6 +213,8 @@ EXECUTION_WHEN_CONDITION = f"{BASE_URL}/execution/When/Condition/1/0"
 EXECUTION_WHEN_THEN = f"{BASE_URL}/execution/When/Then/1/0"
 EXECUTION_ONE_OF = f"{BASE_URL}/execution/OneOf/1/0"
 EXECUTION_OUTCOME = f"{BASE_URL}/execution/OneOf/Outcome/1/0"
+# The qualifier of the Outcome that normally happens, which a plan and a schedule count on (D77 (3)).
+EXECUTION_EXPECTED_OUTCOME = f"{BASE_URL}/execution/ExpectedOutcome/1/0"
 
 # What selects an Outcome of a OneOf (D40): conditions on the state after the action.
 EXECUTION_OUTCOME_CONDITION = f"{BASE_URL}/execution/OneOf/Outcome/Condition/1/0"

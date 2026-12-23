@@ -129,8 +129,8 @@ def test_duration_cost_and_metric_carry_a_semantic_id_of_their_own():
 
 
 def test_the_codes_and_features_are_read_from_the_specification():
-    # draft 10 adds reference.type-element, reference.meaning and declaration.type (a warning)
-    assert len(_finding_codes()) == 43 and _finding_codes()["level.incomplete"] == "warning"
+    # draft 10 adds reference.type-element, reference.meaning and declaration.type (a warning); draft 25 structure.expected-outcome
+    assert len(_finding_codes()) == 44 and _finding_codes()["level.incomplete"] == "warning"
     assert _finding_codes()["declaration.type"] == "warning" and _finding_codes()["reference.type-element"] == "error"
     assert len(_features()) == 19 and {"non-deterministic", "action-costs", "trajectory-constraints", "preferences", "metric",
                                        "processes", "events", "derived"} <= _features()
@@ -331,10 +331,11 @@ class _Terms:
             _check(isinstance(body, dict) and set(body) == {"meaning", "outcomes"}, f"{where}: a oneOf")
             _iri(body["meaning"], where)
             _check(len(body["outcomes"]) >= 2, f"{where}: a oneOf has two outcomes or more")
+            _check(sum("expected" in o for o in body["outcomes"]) <= 1, f"{where}: one expected outcome at most")
             for outcome in body["outcomes"]:
-                # D40: an outcome may carry the conditions that select it.
-                _check(set(outcome) in ({"id", "meaning", "effects"}, {"id", "meaning", "condition", "effects"}),
-                       f"{where}: an outcome")
+                # D40: an outcome may carry the conditions that select it; draft 25: one may be the expected one.
+                _check({"id", "meaning", "effects"} <= set(outcome) <= {"id", "meaning", "expected", "condition", "effects"}
+                       and outcome.get("expected", True) is True, f"{where}: an outcome")
                 _iri(outcome["meaning"], where)
                 if "condition" in outcome:
                     self.terms(outcome["condition"], "condition", f"{where}/{outcome['id']}/condition", variables)

@@ -1,5 +1,9 @@
 # The execution model: specification
 
+> **Draft 25, 23 Dec 2026** (plan D77 (3), with Tristan): one Outcome of a OneOf may carry the qualifier **`ExpectedOutcome`**: the
+> one that normally happens (5.6). A plan and a schedule count on it until the call has answered; it changes nothing at run
+> time and nothing in the process graph. At most one of a OneOf has it (`structure.expected-outcome`).
+
 > **Draft 24, 23 Dec 2026** (plan D77 (5), with Tristan): a Process AAS holds its graphs in one submodel, **`ProcessStructures`**
 > (1.0), each a collection under its own name: a **ProcessStructure** (3.0) with what the submodel of that name held before.
 > They are the ways the product can be made on the line; where there is one it is `Main`. Every reference into a graph and
@@ -372,7 +376,7 @@ the property's unit) from start to end.
 | `exec:Exists` | `quant1#exists` | `exists` | `Variable`, `Body` (terms) | yes | no |
 | `exec:ForAll` | `quant1#forall` | `forall` | `Variable`, `Body` (terms) | yes | yes |
 | `exec:When` | `exec-effects#when` | `when` | `Condition` (condition terms), `Then` (effect terms) | no | yes |
-| `exec:OneOf` | `exec-effects#oneOf` | `oneOf` | `Outcome`s (≥ 2), each an SMC of effect terms with its meaning as supplemental semanticId and, since D40, the `Condition` that selects it (section 9) | no | End only |
+| `exec:OneOf` | `exec-effects#oneOf` | `oneOf` | `Outcome`s (≥ 2), each an SMC of effect terms with its meaning as supplemental semanticId and, since D40, the `Condition` that selects it (section 9); one may be the expected one (5.6) | no | End only |
 
 Every connective carries its symbol as a supplemental semanticId, beside its semanticId: the semanticId is what a reader
 dispatches on (the structure: the children it has), the symbol is what the term means, in a vocabulary other tools know
@@ -525,6 +529,14 @@ means **unknown**, not false.
 - **When** applies its `Then` if its `Condition` holds in the state before the phase.
 - **OneOf** (End only): exactly one Outcome happens; the capability's `Reply` names which (D34). Its effects apply
   with the other End effects.
+- **The expected Outcome** (draft 25, plan D77 (3)). At most one Outcome of a OneOf [`structure.expected-outcome`] carries the
+  qualifier `ExpectedOutcome` (semanticId `…/execution/ExpectedOutcome/1/0`, xs:boolean `true`): it is the one that normally
+  happens (a filling is in tolerance, an inspection passes). Whoever must count on one Outcome before the call has
+  answered counts on this one: a planner that plans one sequence at a time, a scheduler that lays out a unit's work. It is
+  the capability's to say, since it is the capability's result; the process graph does not repeat it. It says nothing of how
+  likely the others are, it allows no reader to leave them out, and at run time the Condition alone decides (section 9). An
+  operator's look at a unit in question has none. Where none is stated a reader may choose by a rule of its own, and a
+  specialization may state it where the general capability does not.
 - **Failure.** A call that fails (the Reply returns an error) applies no End effects; the Start effects stay
   applied. A FOND compilation may model each declared skill error as an outcome with no End effects (D23).
 - **Effects on observed or derived variables** are expectations, never writes (D36, D37): the behaviour tree waits,
@@ -866,6 +878,7 @@ path of the element. Fixture group D holds one invalid model per code.
 | `structure.rate` | error | Rate only on End effects and on a Process's effects | 5.1, 7.1 |
 | `structure.not-arity` | error | Not has exactly one term | 5.2 |
 | `structure.placement` | error | condition kinds (relation) in conditions, effect kinds in effects; a Fluent only as the child of a relation or effect; OneOf at End, not nested | 5.2 |
+| `structure.expected-outcome` | error | at most one Outcome of a OneOf is qualified `ExpectedOutcome` | 5.6 |
 | `structure.subject-name` | error | every subject (a SubjectContainer, a Subjects item) has an English displayName | 4 |
 | `reference.unresolved` | error | every reference resolves | 5.1 |
 | `reference.subject` | error | a Fluent's Subject is a subject of its capability (SubjectSet, Subjects) or goal, or an enclosing quantifier's Variable | 5.1 |
@@ -1091,8 +1104,8 @@ these paths unique across its AASs (a reader of a whole line keys by AAS id and 
   the length of the list, and a reader dispatches on `op` alone. `op` is the **name of the operator's symbol in its content dictionary**
   (draft 4; the table below), not the IRI and no longer draft 3's word. Connectives: `{"and": [terms]}`, `{"or": […]}`, `{"not": term}`,
   `{"exists": {"variable": V, "body": […]}}`, `{"forall": {…}}`, `{"when": {"if": […], "then": […]}}`,
-  `{"oneOf": {"meaning": IRI, "outcomes": [{"id": idShort, "meaning": IRI, "condition": […], "effects": […]}]}}` (`condition`, the
-  Outcome's Condition as a list of condition terms, only where it has one: D40). A quantifier's
+  `{"oneOf": {"meaning": IRI, "outcomes": [{"id": idShort, "meaning": IRI, "expected": true, "condition": […], "effects": […]}]}}` (`condition`, the
+  Outcome's Condition as a list of condition terms, only where it has one: D40; `expected` only on the expected Outcome: draft 25). A quantifier's
   `V` is `{"id": "v0", "name": "…", "standsFor": IRI}`, numbered in the reading's order across the capability
   (phases Pre to End, terms by idShort, depth first).
 - **Names** (draft 4). The reading never writes an IRI of a symbol: it writes its name in the dictionary, as written there, and the
@@ -1340,7 +1353,8 @@ Per unit, every process is **waiting**, **running**, **succeeded**, **failed** o
    on the store; a graph that ends without the goal is a failed unit (one that skipped what the goal needs).
 
 A FOND policy is a graph of this kind (D42): each OneOf the planner branches on is a process with one guarded edge per
-Outcome, and a branch the goal does not need is simply not there.
+Outcome, and a branch the goal does not need is simply not there. The path a schedule lays out is the one the expected
+Outcomes give (5.6); when another comes, what is left is scheduled again on what came.
 
 ### 17.3 Loops and alternatives (later: groups, D54)
 

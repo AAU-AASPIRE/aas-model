@@ -90,10 +90,11 @@ from aas_pydantic import (
     Blob, ExternalReference, Key, ModelReference, Property, Qualifier, ReferenceElement, RelationshipElement,
     SubmodelElementCollection, SubmodelElementList,
 )
+from pydantic import model_validator
 
 from aas_model.constants import (
     EXECUTION_AND, EXECUTION_BODY, EXECUTION_CONDITION_SET, EXECUTION_DURING, EXECUTION_EFFECT, EXECUTION_EFFECT_SET,
-    EXECUTION_END, EXECUTION_EXISTS, EXECUTION_FLUENT, EXECUTION_FOR_ALL, EXECUTION_RELATION, EXECUTION_FORMULA_ARGUMENT, EXECUTION_FORMULA_ARGUMENTS, EXECUTION_INVARIANT,
+    EXECUTION_END, EXECUTION_EXISTS, EXECUTION_EXPECTED_OUTCOME, EXECUTION_FLUENT, EXECUTION_FOR_ALL, EXECUTION_RELATION, EXECUTION_FORMULA_ARGUMENT, EXECUTION_FORMULA_ARGUMENTS, EXECUTION_INVARIANT,
     EXECUTION_NOT, EXECUTION_ONE_OF, EXECUTION_OR, EXECUTION_OUTCOME, EXECUTION_POST, EXECUTION_PRE,
     EXECUTION_QUANTIFIED_VARIABLE, EXECUTION_RATE, EXECUTION_START, EXECUTION_SUBJECT, EXECUTION_SUBJECTS,
     EXECUTION_SUBJECT_CONTAINER, EXECUTION_SUBJECT_SET,
@@ -642,19 +643,38 @@ class OutcomeCondition(SubmodelElementCollection):
 OutcomeCondition_t: TypeAlias = OutcomeCondition  # a field may share the class's id_short
 
 
+def expected_outcome() -> Qualifier:
+    """The qualifier of the Outcome that normally happens (D77 (3)): what a plan and a schedule count on until the call has
+    answered. It changes nothing when the capability runs."""
+    return Qualifier(type_="ExpectedOutcome", value="true", value_type="xs:boolean", kind="ConceptQualifier",
+                     semantic_id=EXECUTION_EXPECTED_OUTCOME)
+
+
 class Outcome(SubmodelElementCollection):
     """One possible outcome and its effects; what it means (in tolerance, out of tolerance) rides as a
-    supplemental semantic id. Its ``Condition`` says when it is the one that happened (D40)."""
+    supplemental semantic id. Its ``Condition`` says when it is the one that happened (D40); the qualifier
+    ``expected_outcome()`` that it is the one that normally does."""
     semantic_id: str = EXECUTION_OUTCOME
     Condition: Optional[OutcomeCondition_t] = None
     term: Dict[str, "EffectTerm"] = {}
 
+    @property
+    def expected(self) -> bool:
+        return any(q.semantic_id == EXECUTION_EXPECTED_OUTCOME and q.value == "true" for q in self.qualifiers or ())
+
 
 class OneOfEffects(SubmodelElementCollection):
-    """Exactly one of its outcomes happens; which is known only once the action has ended (FOND oneof)."""
+    """Exactly one of its outcomes happens; which is known only once the action has ended (FOND oneof). At most one is the
+    expected one."""
     semantic_id: str = EXECUTION_ONE_OF
     supplemental_semantic_ids: List[str] = [EXEC_ONE_OF]
     outcome: Dict[str, Outcome] = {}
+
+    @model_validator(mode="after")
+    def _one_expected(self):
+        if len(expected := [name for name, o in self.outcome.items() if o.expected]) > 1:
+            raise ValueError(f"at most one Outcome of a OneOf is the expected one, not {', '.join(expected)}")
+        return self
 
 
 EffectTerm = Union[StateEffect, EffectAnd, EffectForAll, When, OneOfEffects]

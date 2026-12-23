@@ -1,0 +1,43 @@
+{
+  "capabilities": {
+    "CapabilityDescription/OfferedCapabilities/Filling": {
+      "aas": "https://smartproductionlab.aau.dk/aas/fixtures/b08-oneof-expected-outcome",
+      "meaning": "lab:Filling",
+      "subjects": [{"name": "Unit being filled", "standsFor": "https://smartproductionlab.aau.dk/aas/types/LiquidProduct"}],
+      "pre": [],
+      "invariant": [],
+      "post": [],
+      "start": [],
+      "during": [],
+      "end": [
+        {
+          "oneOf": {
+            "meaning": "lab:FillResult",
+            "outcomes": [
+              {
+                "id": "InTolerance",
+                "meaning": "lab:InTolerance",
+                "expected": true,
+                "effects": [
+                  {"effect": {"op": "assign", "args": [{"fluent": {"subject": {"subject": 0}, "property": "lab:FillResult"}}, {"iri": "lab:InTolerance"}]}}
+                ]
+              },
+              {
+                "id": "OutOfTolerance",
+                "meaning": "lab:OutOfTolerance",
+                "effects": [
+                  {"effect": {"op": "assign", "args": [{"fluent": {"subject": {"subject": 0}, "property": "lab:FillResult"}}, {"iri": "lab:OutOfTolerance"}]}}
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "duration": null,
+      "features": ["non-deterministic"]
+    }
+  },
+  "goal": null,
+  "knowledge": [],
+  "findings": []
+}

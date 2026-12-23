@@ -27,7 +27,7 @@ from aas_model.submodel_templates.execution import (
     SubjectElement, TermFormula, THIS_AAS, type_element,
     CONDITION_OPERATORS, EFFECT_OPERATORS, SYMBOL_NAMES, UNARY_OPERATORS,
     And, Body, ConditionSet, EffectSet, EndTerms, Exists, Fluent, ForAll, FormulaOperand, Not, OneOfEffects, Or, Outcome, PreTerms,
-    QuantifiedVariable, StateEffect, StateRelation, TermValue, When, WhenCondition, WhenThen, condition, effect, fluent,
+    QuantifiedVariable, StateEffect, StateRelation, TermValue, When, WhenCondition, WhenThen, condition, effect, expected_outcome, fluent,
     generate_display_names, individual, operator_name,
 )
 
@@ -272,6 +272,14 @@ def test_term_kinds_nest_survive_json_and_are_told_apart_by_semantic_id_in_aas()
         "EffectSet/End/Term_00": EXECUTION_WHEN, "EffectSet/End/Term_01": EXECUTION_ONE_OF,
         "EffectSet/End/Term_00/Then/Term_00": EXECUTION_EFFECT,
     }
+
+
+def test_one_outcome_of_a_oneof_may_be_the_expected_one():
+    one = OneOfEffects(outcome={"In": Outcome(qualifiers=[expected_outcome()]), "Out": Outcome()})
+    restored = OneOfEffects.model_validate_json(one.model_dump_json())
+    assert {name: o.expected for name, o in restored.outcome.items()} == {"In": True, "Out": False}
+    with pytest.raises(ValidationError, match="at most one Outcome"):
+        OneOfEffects(outcome={"In": Outcome(qualifiers=[expected_outcome()]), "Out": Outcome(qualifiers=[expected_outcome()])})
 
 
 def test_a_fluent_is_no_condition_term_of_its_own():
