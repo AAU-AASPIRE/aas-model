@@ -243,7 +243,7 @@ def create_submodel_element(
         sml_sid = get_semantic_id(attribute_value)
         if sml_sid: sml.semantic_id = sml_sid
         elif sid: sml.semantic_id = sid
-        if q: sml.qualifier = q
+        if q: _put_qualifiers(sml, q)
         if s: sml.supplemental_semantic_id = s
         if d: sml.description = d
         if dn: sml.display_name = dn
@@ -252,7 +252,7 @@ def create_submodel_element(
     if isinstance(attribute_value, aas_model.SubmodelElementCollection):
         smc = create_submodel_element_collection(attribute_value)
         q, s, d, dn = _model_metadata(attribute_value)
-        if q: smc.qualifier = q
+        if q: _put_qualifiers(smc, q)
         if s: smc.supplemental_semantic_id = s
         if d: smc.description = d
         if dn: smc.display_name = dn
@@ -261,7 +261,7 @@ def create_submodel_element(
     if isinstance(attribute_value, (list, tuple, set)):
         sml = create_submodel_element_list(attribute_name, attribute_value, field_info)
         if sid: sml.semantic_id = sid
-        if quals: sml.qualifier = quals
+        if quals: _put_qualifiers(sml, quals)
         if suppl: sml.supplemental_semantic_id = suppl
         if desc: sml.description = desc
         if dn_meta: sml.display_name = dn_meta
@@ -601,6 +601,14 @@ _QUALIFIER_KIND_TO_BASYX = {
     "ConceptQualifier": model.QualifierKind.CONCEPT_QUALIFIER,
     "TemplateQualifier": model.QualifierKind.TEMPLATE_QUALIFIER,
 }
+
+
+def _put_qualifiers(element, qualifiers: list) -> None:
+    """The qualifiers of an element built without them, in its own NamespaceSet: a plain list in its place cannot be
+    added to by type (as a Type AAS adds its SMT/Cardinality)."""
+    element.qualifier.clear()
+    for qualifier in qualifiers:
+        element.qualifier.add(qualifier)
 
 
 def _make_qualifiers(qds: list) -> list:

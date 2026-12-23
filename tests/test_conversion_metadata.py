@@ -32,6 +32,13 @@ def test_qualifier_supplemental_and_referred_semantic_ids_are_written():
     assert built.value.referred_semantic_id.key[0].value == "urn:referred-semantic"
 
 
+def test_a_qualifier_can_be_added_to_a_collection_that_has_one():
+    built = create_submodel_element("Outcome", aas_model.SubmodelElementCollection(
+        id_short="Outcome", qualifiers=[aas_model.Qualifier(type_="ExpectedOutcome", value_type="xs:boolean", value="true")]))
+    built.qualifier.add(model.Qualifier("SMT/Cardinality", datatypes.String, "One"))
+    assert {q.type: q.value for q in built.qualifier} == {"ExpectedOutcome": True, "SMT/Cardinality": "One"}
+
+
 def test_submodel_element_list_metadata_is_written():
     entries = PropertyList(
         id_short="Entries", value_type_list_element="xs:int", semantic_id_list_element="urn:item-semantic",
