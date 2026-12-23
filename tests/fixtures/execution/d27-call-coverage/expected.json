@@ -3,7 +3,7 @@
     {
       "code": "call.coverage",
       "severity": "error",
-      "path": "CapabilityDescription/AuxiliaryCapabilities/Dosing/CapabilityRelations/Call"
+      "path": "CapabilityDescription/AuxiliaryCapabilities/Dosing/CapabilityRelations/SkillInvocation"
     }
   ]
 }

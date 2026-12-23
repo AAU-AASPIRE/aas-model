@@ -201,7 +201,7 @@ class ModuleControlCapabilities(ModuleCapabilitySet):
     (OccupiedBy, observed: the head of its process queue) is the task the unit is produced by (D50) until it is
     released. The station's queue makes one task wait for another, so occupying needs no free device. Where the shuttle
     has to be is said by the capability that works on the unit (the shuttle at the station's processing point), not
-    here. Both calls carry the task's IRI (the Call), the claim the station queues. Occupying and Releasing never move a
+    here. Both calls carry the task's IRI (the SkillInvocation), the claim the station queues. Occupying and Releasing never move a
     unit, at any station: a robot cell takes the unit in its own capabilities (``resources``: the loading station's
     Loading, the unloading station's Unloading and Rejecting), and its Occupying and Releasing need no unit on a shuttle."""
     CapabilityContainer: Dict[str, ModuleCapabilityContainer] = {
@@ -229,7 +229,7 @@ class ModuleControlCapabilities(ModuleCapabilitySet):
                                       subject_ref(MODULE_CONTROL, "Occupying", 3), description="Serves the task"),
                 })),
                 Duration=ExecutionDuration(Value=TermValue(value="2.0", value_type="xs:double")),   # nominal, s
-                Call=packml_call("Occupy", {"Uuid": subject_ref(MODULE_CONTROL, "Occupying", 3)}, uuid=()),
+                SkillInvocation=packml_call("Occupy", {"Uuid": subject_ref(MODULE_CONTROL, "Occupying", 3)}, uuid=()),
             ),
         ),
         "Releasing": ModuleCapabilityContainer(
@@ -255,7 +255,7 @@ class ModuleControlCapabilities(ModuleCapabilitySet):
                                       description="Free again"),
                 })),
                 Duration=ExecutionDuration(Value=TermValue(value="2.0", value_type="xs:double")),   # nominal, s
-                Call=packml_call("Release", {"Uuid": subject_ref(MODULE_CONTROL, "Releasing", 3)}, uuid=()),
+                SkillInvocation=packml_call("Release", {"Uuid": subject_ref(MODULE_CONTROL, "Releasing", 3)}, uuid=()),
             ),
         ),
     }
@@ -284,7 +284,7 @@ def occupying_without_handover(this: str, carrier: bool = False, maintenance: bo
                 "Term_00": effect(f"{LAB}OccupiedBy", at(0), "assign", at(1), description="Serves the task"),
             })),
             Duration=ExecutionDuration(Value=TermValue(value="2.0", value_type="xs:double")),   # nominal, s
-            Call=packml_call("Occupy", {"Uuid": at(1)}, uuid=()),
+            SkillInvocation=packml_call("Occupy", {"Uuid": at(1)}, uuid=()),
         ),
     )
 
@@ -313,7 +313,7 @@ def releasing_without_handover(this: str, unit: str) -> ModuleCapabilityContaine
                 "Term_00": effect(f"{LAB}OccupiedBy", at(0), "clear", description="Free again"),
             })),
             Duration=ExecutionDuration(Value=TermValue(value="2.0", value_type="xs:double")),   # nominal, s
-            Call=packml_call("Release", {"Uuid": at(2)}, uuid=()),
+            SkillInvocation=packml_call("Release", {"Uuid": at(2)}, uuid=()),
         ),
     )
 
@@ -396,7 +396,7 @@ def module_command(skill: str, this: str = "This device", carrier: bool = False,
             ConditionSet=ConditionSet(Pre=PreTerms(term={f"Term_{i:02d}": t for i, t in enumerate(pre)})),
             EffectSet=EffectSet(End=EndTerms(term=end)),
             Duration=ExecutionDuration(Value=TermValue(value="2.0", value_type="xs:double")),   # nominal, s
-            Call=packml_call(skill, {"Uuid": at(1)}, uuid=()),
+            SkillInvocation=packml_call(skill, {"Uuid": at(1)}, uuid=()),
         ),
     )
 

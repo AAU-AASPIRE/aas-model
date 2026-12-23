@@ -83,7 +83,7 @@ def _at(capability: str, index: int, capability_set: str = OFFERED_CAPABILITIES)
 
 def _capability(name: str, meaning: str, skill: str, subjects: list, pre: list, end: list, seconds: float, inputs: dict,
                 capability_set: str = OFFERED_CAPABILITIES) -> ModuleCapabilityContainer:
-    """A capability the person carries out, by its Call to ``skill``; ``seconds``: how long it nominally takes."""
+    """A capability the person carries out, by its SkillInvocation to ``skill``; ``seconds``: how long it nominally takes."""
     return ModuleCapabilityContainer(
         Capability=Capability(supplemental_semantic_ids=[f"{LAB}{meaning}"]),
         CapabilityRelations=ModuleCapabilityRelations(
@@ -93,7 +93,7 @@ def _capability(name: str, meaning: str, skill: str, subjects: list, pre: list, 
             ConditionSet=ConditionSet(Pre=PreTerms(term={f"Term_{i:02d}": t for i, t in enumerate(pre)})),
             EffectSet=EffectSet(End=EndTerms(term={f"Term_{i:02d}": t for i, t in enumerate(end)})),
             Duration=ExecutionDuration(Value=TermValue(value=str(seconds), value_type="xs:double")),
-            Call=packml_call(skill, inputs, uuid=()),
+            SkillInvocation=packml_call(skill, inputs, uuid=()),
         ),
     )
 

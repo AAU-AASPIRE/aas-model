@@ -665,7 +665,7 @@
                       "description": [
                         {
                           "language": "en",
-                          "text": "What the inputs of the leaf's Call are handed."
+                          "text": "What the inputs of the leaf's SkillInvocation are handed."
                         }
                       ],
                       "idShort": "Inputs",
@@ -684,7 +684,7 @@
                           "description": [
                             {
                               "language": "en",
-                              "text": "What one input of the leaf's Call is handed."
+                              "text": "What one input of the leaf's SkillInvocation is handed."
                             }
                           ],
                           "idShort": "Input_00",
@@ -703,7 +703,7 @@
                               "description": [
                                 {
                                   "language": "en",
-                                  "text": "The name of the Call's input."
+                                  "text": "The name of the SkillInvocation's input."
                                 }
                               ],
                               "idShort": "Name",

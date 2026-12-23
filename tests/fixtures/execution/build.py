@@ -64,7 +64,7 @@ from aas_model.submodel_templates.execution import (  # noqa: E402
     ExecutionDuration, ExecutionSubject, Exists, ForAll, Fluent, FormulaOperand,
     InvariantTerms, Not, OneOfEffects, Or, Outcome, PlaceSubject, PostTerms, PreTerms, QuantifiedVariable,
     RequirementSubject, SelfSubject, StartTerms, StateRelation, Subjects, TermFormula, TermValue, TermValueReference,
-    Call, OccupantSubject, OutcomeCondition, UnitSubject, When, WhenCondition, WhenThen, IndexedFormula, formula_fields, individual,
+    SkillInvocation, OccupantSubject, OutcomeCondition, UnitSubject, When, WhenCondition, WhenThen, IndexedFormula, formula_fields, individual,
     SubjectElement, THIS_AAS, type_element,
 )
 from aas_model.submodel_templates.execution import condition as exec_condition  # noqa: E402
@@ -196,7 +196,7 @@ class Cap:
                 "GeneralizedBy": CapabilityGeneralizedBy(first=self.capability_key, second=general.capability_key)})}
             if general else {},
             ConstraintSet=constraints or {}, Subjects=Subjects(value=list(subjects)) if subjects else None,
-            ConditionSet=conditions, EffectSet=effects, Duration=duration, Cost=cost, Call=call)
+            ConditionSet=conditions, EffectSet=effects, Duration=duration, Cost=cost, SkillInvocation=call)
         self.container = ModuleCapabilityContainer(
             Capability=Capability(semantic_id=IDTA_CAPABILITY, supplemental_semantic_ids=[self.meaning]),
             PropertySet={"PropertySet": StatedPropertySet(PropertyContainer={
@@ -1379,28 +1379,28 @@ def dispense_volume(name: str) -> ModelReference:
 
 @fixture("d26-call-realized-by")
 def d26(name):
-    """A Call, and no skill realizes the capability (the module has the skill): there is no Operation to call."""
-    return dosing(name, lambda cap: cap.build([unit()], call=Call.of([(dispense_volume(name), number(1.0))])),
+    """A SkillInvocation, and no skill realizes the capability (the module has the skill): there is no Operation to call."""
+    return dosing(name, lambda cap: cap.build([unit()], call=SkillInvocation.of([(dispense_volume(name), number(1.0))])),
                   skills=skills(("Dispense", [("Volume", lab("Volume"))])))
 
 
 @fixture("d27-call-coverage")
 def d27(name):
-    """A Call that sends Dispense nothing, though it takes a Volume."""
-    return dosing(name, lambda cap: cap.build([unit()], skill="Dispense", call=Call()),
+    """A SkillInvocation that sends Dispense nothing, though it takes a Volume."""
+    return dosing(name, lambda cap: cap.build([unit()], skill="Dispense", call=SkillInvocation()),
                   skills=skills(("Dispense", [("Volume", lab("Volume"))]), errors={"NoContainer": "No container in the nest"}))
 
 
 @fixture("d51-call-range")
 def d51(name):
-    """A Call that sends Dispense's FlowRate the capability's Range of 0.1 to 20 mL/s (a free input, chosen by the planner),
+    """A SkillInvocation that sends Dispense's FlowRate the capability's Range of 0.1 to 20 mL/s (a free input, chosen by the planner),
     though Dispense takes at most 5."""
     flow_rate = ModelReference(key=(sm_key(aas_id(name), "Skills"), smc("Dispense"), smc("Start"),
                                     Key(type_="Operation", value="Start"), Key(type_="Property", value="FlowRate")))
 
     def build(cap):
         return cap.build([unit()], skill="Dispense", properties={"FlowRate": ((0.1, 20.0), lab("FlowRate"))},
-                         call=Call.of([(dispense_volume(name), number(1.0)), (flow_rate, cap.prop("FlowRate", "Range"))]))
+                         call=SkillInvocation.of([(dispense_volume(name), number(1.0)), (flow_rate, cap.prop("FlowRate", "Range"))]))
     return dosing(name, build, skills=skills(("Dispense", [("Volume", lab("Volume"), (0.5, 10.0)),
                                                            ("FlowRate", lab("FlowRate"), (0.1, 5.0))])))
 

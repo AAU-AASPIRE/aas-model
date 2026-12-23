@@ -96,6 +96,6 @@ def unloading_station() -> UnloadingModule:
             id_short=f"RealizedBy_{name}", first=capability_ref(OFFERED_CAPABILITIES, name), second=skill_ref(name))
         if name in ("Unloading", "Rejecting"):
             # The command carries the Session: the task the station serves, whose unit it takes out of the line (D50).
-            container.CapabilityRelations.Call = packml_call(name, {"Uuid": subject_ref(OFFERED_CAPABILITIES, name, 2)},
+            container.CapabilityRelations.SkillInvocation = packml_call(name, {"Uuid": subject_ref(OFFERED_CAPABILITIES, name, 2)},
                                                              uuid=())
     return reach(locate(resource), 600.0, 120.0)

@@ -91,9 +91,9 @@ def stoppering_station() -> StopperingModule:
         ),
     )
     container = resource.capability_description.CapabilitySet[OFFERED_CAPABILITIES].CapabilityContainer[name]
-    # The type's model stays; the instance adds the skill that realizes it and the Call, whose command carries the
+    # The type's model stays; the instance adds the skill that realizes it and the SkillInvocation, whose command carries the
     # Session: the task the station serves (D50).
     container.CapabilityRelations.CapabilityRealizedBy[f"RealizedBy_{name}"] = RealizedBySkill(
         id_short=f"RealizedBy_{name}", first=capability_ref(OFFERED_CAPABILITIES, name), second=skill_ref(name))
-    container.CapabilityRelations.Call = packml_call(name, {"Uuid": subject_ref(OFFERED_CAPABILITIES, name, 2)}, uuid=())
+    container.CapabilityRelations.SkillInvocation = packml_call(name, {"Uuid": subject_ref(OFFERED_CAPABILITIES, name, 2)}, uuid=())
     return reach(locate(resource), *point)

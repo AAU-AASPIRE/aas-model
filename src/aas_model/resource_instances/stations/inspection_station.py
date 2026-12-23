@@ -107,7 +107,7 @@ def inspection_station() -> InspectionModule:
     container = resource.capability_description.CapabilitySet[OFFERED_CAPABILITIES].CapabilityContainer[name]
     # The type's model stays; the instance adds the skill that realizes it, the End effect that writes the verdict the
     # Operation answers to the unit (D40: an output reaches the state as an End effect's operand; the type's OneOf then
-    # tells the outcomes apart by it), and the Call, whose command carries the Session: the task served (D50).
+    # tells the outcomes apart by it), and the SkillInvocation, whose command carries the Session: the task served (D50).
     relations = container.CapabilityRelations
     relations.CapabilityRealizedBy[f"RealizedBy_{name}"] = RealizedBySkill(
         id_short=f"RealizedBy_{name}", first=capability_ref(OFFERED_CAPABILITIES, name), second=skill_ref(name))
@@ -115,7 +115,7 @@ def inspection_station() -> InspectionModule:
         f"{LAB}InspectionResult", subject_ref(OFFERED_CAPABILITIES, name, 1), "assign",
         operation_variable_ref(name, "Result"), description="The station's verdict")})
     name_capability_terms(relations)                    # the added effect's display names, as when the relations were built
-    relations.Call = packml_call(name, {"Uuid": subject_ref(OFFERED_CAPABILITIES, name, 2)}, uuid=())
+    relations.SkillInvocation = packml_call(name, {"Uuid": subject_ref(OFFERED_CAPABILITIES, name, 2)}, uuid=())
 
     for observation in ("Image", "QualityResult"):
         url = f"{SCHEMA_BASE}/{observation[0].lower() + observation[1:]}.schema.json"

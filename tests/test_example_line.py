@@ -270,7 +270,7 @@ def test_subjects_are_an_aas_or_the_semantic_id_of_what_they_stand_for():
 
 
 def test_every_capability_the_tree_runs_has_a_call_and_the_skill_is_the_devices_alone():
-    """A capability realized by a skill the behaviour tree invokes carries a Call (D40), and that
+    """A capability realized by a skill the behaviour tree invokes carries a SkillInvocation (D40), and that
     skill's Operation holds only what the device's action takes and answers; a capability realized by a primitive,
     which its module runs, has none. Each capability is realized by exactly one skill."""
     store, translated, primitives = _store(), set(), set()
@@ -282,10 +282,10 @@ def test_every_capability_the_tree_runs_has_a_call_and_the_skill_is_the_devices_
         operation = skill.get_referable(["Start", "Start"])
         assert not any(isinstance(v, model.SubmodelElementCollection) for v in operation.input_variable)
         if any(r.key[0].value.endswith("/Primitive") for r in skill.supplemental_semantic_id):
-            assert not _has(container, "CapabilityRelations/Call"), container.id_short
+            assert not _has(container, "CapabilityRelations/SkillInvocation"), container.id_short
             primitives.add(skill.id_short)
             continue
-        assert _has(container, "CapabilityRelations/Call"), container.id_short
+        assert _has(container, "CapabilityRelations/SkillInvocation"), container.id_short
         translated.add(skill.id_short)
     assert translated == {"Filling", "Occupy", "Release"} and primitives == {"MoveAxis", "Dispense", "Weigh"}
 
@@ -696,7 +696,7 @@ class _Ground:
 
     def apply(self, container, grounding: list, parameters: dict | None = None, outcome: str | None = None) -> None:
         """Checks Pre and Invariant, then applies the End effects, those of ``outcome`` where they hold a OneOf (what
-        the Call's answer selected). Observed variables (OccupiedBy) are applied here as the DMP's mapping's next
+        the SkillInvocation's answer selected). Observed variables (OccupiedBy) are applied here as the DMP's mapping's next
         observation would show them."""
         parameters = parameters or {}
         relations = container.get_referable("CapabilityRelations")

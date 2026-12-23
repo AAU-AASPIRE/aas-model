@@ -17,7 +17,7 @@ GeneralizedBy) and its ConstraintSet, which the lab leaves as IDTA has it and do
     │   ├── Start                effect terms applied when the action starts
     │   ├── During               definitions that hold while it runs (assign only)
     │   └── End                  effect terms applied when it ends
-    └── Call                     how the behaviour tree calls the realizing skill and reads its answer (D40)
+    └── SkillInvocation          how the behaviour tree calls the realizing skill and reads its answer (D40)
         ├── Inputs               one operand per input of the realizing Operation
         ├── Success              the output, and what it answers when the call succeeded
         └── ErrorCode            the output whose code, unless 0, names the skill's error
@@ -33,18 +33,18 @@ tree binds it (a unit is the IRI its BT instance minted, ``urn:uuid:<uuid>``; th
 ``<process AAS id>/tasks/<uuid>``; a requirement is the element of the batch's product type with that meaning). Bind a subject
 to the narrowest element the call needs, never a whole AAS where one element will do.
 
-**Call** (D40, replacing D34's Lua Translation) is what the behaviour tree does around the call; the DMP never reads
+**SkillInvocation** (D40, replacing D34's Lua Translation) is what the behaviour tree does around the call; the DMP never reads
 it. Each of its ``Inputs`` names an input (or InOut) variable of the realizing Operation (the one ``RealizedBy`` names;
 a capability the tree executes has exactly one) and its operand, as the terms have them: a ``Value``, a
 ``ValueReference`` (a subject: the value of the element it is bound to, else its IRI; a property of the capability;
 an element of this AAS), a ``Formula`` over Arguments, or a ``Fluent`` (a subject's state before the call). An input
-with the supplemental semantic id ``EXECUTION_CALL_UUID`` is sent the uuid of the IRI its operand gives (a unit's
+with the supplemental semantic id ``EXECUTION_SKILL_INVOCATION_UUID`` is sent the uuid of the IRI its operand gives (a unit's
 claim on a station, D35). The answer: ``Success`` names an output and the value it answers when the call succeeded,
 ``ErrorCode`` the output whose code, unless 0, is the value of one of the skill's ``SkillError``s (the call failed
-with it); with neither, the call succeeded when the Operation completed. Nothing in the Call writes state: the
+with it); with neither, the call succeeded when the Operation completed. Nothing in the SkillInvocation writes state: the
 outputs reach the state as operands of End effects (``FillWeight(unit) := Weight``), and where the End effects hold a
 ``OneOf``, the outcome that happened is the one whose ``Condition`` holds on the state after the action, its other End
-effects applied. No script: the validator checks the Call against the Operation, and the tree evaluates operands and
+effects applied. No script: the validator checks the SkillInvocation against the Operation, and the tree evaluates operands and
 terms it needs anyway.
 
 **Duration**, in the CapabilityRelations beside them, says how long the action takes where no Rate of an End
@@ -98,9 +98,9 @@ from aas_model.constants import (
     EXECUTION_QUANTIFIED_VARIABLE, EXECUTION_RATE, EXECUTION_START, EXECUTION_SUBJECT, EXECUTION_SUBJECTS,
     EXECUTION_TERM_FORMULA, EXECUTION_FORMULA_TEXT, EXECUTION_TERM_SUBJECT, EXECUTION_TERM_VALUE,
     EXECUTION_TERM_VALUE_REFERENCE, EXECUTION_WHEN, EXECUTION_WHEN_CONDITION, EXECUTION_WHEN_THEN, LAB,
-    TYPE_AAS, EXECUTION_DURATION, EXECUTION_SUBJECT_REQUIREMENT, EXECUTION_CALL, EXECUTION_CALL_ERROR_CODE,
-    EXECUTION_CALL_INPUT, EXECUTION_CALL_INPUTS, EXECUTION_CALL_OUTPUT, EXECUTION_CALL_SUCCESS, EXECUTION_CALL_UUID,
-    EXECUTION_CALL_VARIABLE, EXECUTION_OUTCOME_CONDITION, EXECUTION_COST, SYMBOL_LABELS,
+    TYPE_AAS, EXECUTION_DURATION, EXECUTION_SUBJECT_REQUIREMENT, EXECUTION_SKILL_INVOCATION, EXECUTION_SKILL_INVOCATION_ERROR_CODE,
+    EXECUTION_SKILL_INVOCATION_INPUT, EXECUTION_SKILL_INVOCATION_INPUTS, EXECUTION_SKILL_INVOCATION_OUTPUT, EXECUTION_SKILL_INVOCATION_SUCCESS, EXECUTION_SKILL_INVOCATION_UUID,
+    EXECUTION_SKILL_INVOCATION_VARIABLE, EXECUTION_OUTCOME_CONDITION, EXECUTION_COST, SYMBOL_LABELS,
     EXEC_ADD, EXEC_ASSIGN, EXEC_CLEAR, EXEC_DECREASE, EXEC_INCREASE, EXEC_MEASURED, EXEC_ONE_OF, EXEC_REMOVE,
     EXEC_UNCHANGED, EXEC_WHEN, OM_AND, OM_EQ, OM_EXISTS, OM_FORALL, OM_GEQ, OM_GT, OM_IN, OM_LEQ, OM_LT, OM_NEQ,
     OM_NOT, OM_NOTIN, OM_OR,
@@ -657,12 +657,12 @@ class ExecutionCost(SubmodelElementCollection):
 ExecutionCost_t: TypeAlias = ExecutionCost  # a field may share the class's id_short
 
 
-# ── Call ─────────────────────────────────────────────────────────────────────
+# ── SkillInvocation ─────────────────────────────────────────────────────────────────────
 
 class CallVariable(ReferenceElement):
     """The input (or InOut) variable of the realizing Operation the operand is sent to."""
     id_short: str = "Variable"
-    semantic_id: str = EXECUTION_CALL_VARIABLE
+    semantic_id: str = EXECUTION_SKILL_INVOCATION_VARIABLE
 
 CallVariable_t: TypeAlias = CallVariable  # a field may share the class's id_short
 
@@ -671,8 +671,8 @@ class CallInput(SubmodelElementCollection):
     """One input of the call: the Operation's ``Variable`` and its operand, named as a Duration's: a ``Value``, a
     ``ValueReference`` (a subject: its bound value, or its IRI where it is bound to none; a property of the capability;
     an element of this AAS), a ``Formula`` over Arguments, or a ``Fluent`` (the subject's state before the call). With
-    the supplemental semantic id ``EXECUTION_CALL_UUID`` the input is sent the uuid of the IRI the operand gives."""
-    semantic_id: str = EXECUTION_CALL_INPUT
+    the supplemental semantic id ``EXECUTION_SKILL_INVOCATION_UUID`` the input is sent the uuid of the IRI the operand gives."""
+    semantic_id: str = EXECUTION_SKILL_INVOCATION_INPUT
     Variable: CallVariable_t
     Value: Optional[TermValue_t] = None
     ValueReference: Optional[TermValueReference] = None
@@ -687,9 +687,9 @@ class CallFluent(Fluent):
 class CallInputs(SubmodelElementList):
     """The call's inputs, one per input of the realizing Operation, in no order."""
     id_short: str = "Inputs"
-    semantic_id: str = EXECUTION_CALL_INPUTS
+    semantic_id: str = EXECUTION_SKILL_INVOCATION_INPUTS
     type_value_list_element: str = "SubmodelElementCollection"
-    semantic_id_list_element: str = EXECUTION_CALL_INPUT
+    semantic_id_list_element: str = EXECUTION_SKILL_INVOCATION_INPUT
     item_type: ClassVar = CallInput
     value: List[CallInput] = []
 
@@ -699,7 +699,7 @@ CallInputs_t: TypeAlias = CallInputs  # a field may share the class's id_short
 class CallOutput(ReferenceElement):
     """An output variable of the realizing Operation."""
     id_short: str = "Output"
-    semantic_id: str = EXECUTION_CALL_OUTPUT
+    semantic_id: str = EXECUTION_SKILL_INVOCATION_OUTPUT
 
 CallOutput_t: TypeAlias = CallOutput  # a field may share the class's id_short
 
@@ -707,7 +707,7 @@ CallOutput_t: TypeAlias = CallOutput  # a field may share the class's id_short
 class CallSuccess(SubmodelElementCollection):
     """The call succeeded where the ``Output`` answered the ``Value`` (a PackML command's State ``SUCCESS``)."""
     id_short: str = "Success"
-    semantic_id: str = EXECUTION_CALL_SUCCESS
+    semantic_id: str = EXECUTION_SKILL_INVOCATION_SUCCESS
     Output: CallOutput_t
     Value: TermValue_t
 
@@ -718,18 +718,18 @@ class CallErrorCode(ReferenceElement):
     """The output that answers an error code: 0 is none; any other is the skill's ``SkillError`` with that code (its
     value), and the call failed."""
     id_short: str = "ErrorCode"
-    semantic_id: str = EXECUTION_CALL_ERROR_CODE
+    semantic_id: str = EXECUTION_SKILL_INVOCATION_ERROR_CODE
 
 CallErrorCode_t: TypeAlias = CallErrorCode  # a field may share the class's id_short
 
 
-class Call(SubmodelElementCollection):
+class SkillInvocation(SubmodelElementCollection):
     """How the behaviour tree calls the realizing skill (D40, replacing D34's Lua Translation): an operand for every input
     of the realizing Operation, and which outputs say whether it succeeded. Without ``Success`` and ``ErrorCode`` the call
     succeeded when the Operation completed. The outputs reach the state through the End effects whose operands they are;
     an Outcome's Condition says which outcome happened."""
-    id_short: str = "Call"
-    semantic_id: str = EXECUTION_CALL
+    id_short: str = "SkillInvocation"
+    semantic_id: str = EXECUTION_SKILL_INVOCATION
     description: str = "How the behaviour tree calls the realizing skill and reads its answer."
     Inputs: Optional[CallInputs_t] = None
     Success: Optional[CallSuccess_t] = None
@@ -737,18 +737,18 @@ class Call(SubmodelElementCollection):
 
     @classmethod
     def of(cls, inputs: Optional[list] = None, success: Optional[tuple] = None, error_code: Optional[ModelReference] = None
-           ) -> "Call":
+           ) -> "SkillInvocation":
         """``inputs``: (the Operation variable's reference, its operand: a TermValue, a reference, a FormulaOperand or a
         Fluent) or, for an input sent the uuid of its operand's IRI, (reference, operand, True); ``success``: (the output's
         reference, the TermValue it answers on success); ``error_code``: the output with the error code."""
         items = [CallInput(Variable=CallVariable(value=variable), **call_operand(operand),
-                           supplemental_semantic_ids=[EXECUTION_CALL_UUID] if uuid else [])
+                           supplemental_semantic_ids=[EXECUTION_SKILL_INVOCATION_UUID] if uuid else [])
                  for variable, operand, *flag in (inputs or []) for uuid in [bool(flag and flag[0])]]
         return cls(Inputs=CallInputs(value=items) if items else None,
                    Success=CallSuccess(Output=CallOutput(value=success[0]), Value=success[1]) if success else None,
                    ErrorCode=CallErrorCode(value=error_code) if error_code is not None else None)
 
-Call_t: TypeAlias = Call  # a field may share the class's id_short
+SkillInvocation_t: TypeAlias = SkillInvocation  # a field may share the class's id_short
 
 
 def call_operand(operand) -> dict:
@@ -845,7 +845,7 @@ EffectSet_t: TypeAlias = EffectSet  # a field may share the class's id_short
 
 
 # ── Resolve forward references (the term tree is recursive) ──
-for _model in (CallInput, Call, Subjects, TermFormula, Fluent, StateRelation, StateEffect, And, Or, Not, Body, Exists, ForAll, EffectAnd, EffectBody,
+for _model in (CallInput, SkillInvocation, Subjects, TermFormula, Fluent, StateRelation, StateEffect, And, Or, Not, Body, Exists, ForAll, EffectAnd, EffectBody,
                EffectForAll, WhenCondition, WhenThen, When, OutcomeCondition, Outcome, OneOfEffects, PreTerms, InvariantTerms, PostTerms,
                ConditionSet, StartTerms, DuringTerms, EndTerms, EffectSet):
     _model.model_rebuild()

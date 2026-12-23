@@ -1,6 +1,6 @@
-"""A reference evaluation of a capability's Call (D40, docs/execution-model.md section 9): what the behaviour tree sends
+"""A reference evaluation of a capability's SkillInvocation (D40, docs/execution-model.md section 9): what the behaviour tree sends
 the realizing Operation, and how it reads the answer. The behaviour tree (bt-controller) does the same; this is how the
-tests check that each Call of the lab's resources means what its comments say.
+tests check that each SkillInvocation of the lab's resources means what its comments say.
 
 ``subjects`` as the tree binds them, in the order of Subjects: ``{"id": IRI, "value": the bound element's value (a
 number, a Range as {"min", "max"}) or absent, "state": {meaning IRI: value}}``. ``outputs`` by the Operation's idShorts.
@@ -12,7 +12,7 @@ import re
 
 from basyx.aas import model
 
-from aas_model.constants import EXEC_ASSIGN, EXECUTION_CALL_UUID, OM_IN, OM_NOTIN
+from aas_model.constants import EXEC_ASSIGN, EXECUTION_SKILL_INVOCATION_UUID, OM_IN, OM_NOTIN
 
 
 class Unknown(Exception):
@@ -105,14 +105,14 @@ class Evaluation:
     def call(self) -> dict:
         """The inputs the call sends, by the Operation's idShorts."""
         sent = {}
-        inputs = _child(_child(self.relations, "Call"), "Inputs")
+        inputs = _child(_child(self.relations, "SkillInvocation"), "Inputs")
         for item in (inputs.value if inputs is not None else []):
             name = _child(item, "Variable").value.key[-1].value
             if name in self.planned:
                 sent[name] = self.planned[name]
                 continue
             value = self.operand(item)
-            if EXECUTION_CALL_UUID in _sids(item):
+            if EXECUTION_SKILL_INVOCATION_UUID in _sids(item):
                 match = re.match(r"^urn:uuid:(.+)$", str(value))
                 if not match:
                     raise Unknown(f"not a unit IRI: {value}")
@@ -122,7 +122,7 @@ class Evaluation:
 
     def reply(self, errors: dict[str, str]) -> dict:
         """{"ok": True, "outcome"?: ...} or {"ok": False, "error"?: ...}; ``errors`` the skill's: code -> idShort."""
-        call = _child(self.relations, "Call")
+        call = _child(self.relations, "SkillInvocation")
         code = _child(call, "ErrorCode")
         if code is not None:
             answered = self.outputs.get(code.value.key[-1].value, 0)

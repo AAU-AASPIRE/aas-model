@@ -185,7 +185,7 @@ def test_motion_schema_operation_and_mapping_describe_the_same_payload():
     assert [(v.id_short, v.value_type) for v in skill.Start.SkillOperation["Start"].input_variable[:3]] == [
         ("X", "xs:double"), ("Y", "xs:double"), ("Theta", "xs:double"),
     ]
-    # Only the pose: which place, and on whose behalf, is the capability's Call's to turn into it.
+    # Only the pose: which place, and on whose behalf, is the capability's SkillInvocation's to turn into it.
     assert not skill.Start.SkillOperation["Start"].input_variable[3:]
     # The planar controller's Skills/MoveToPosition/Start(Session, X, Y, Rz) of the shuttle's module, over OPC UA.
     action = shuttle.asset_interfaces_description.InterfaceTemplateForOPCUA[

@@ -1,5 +1,5 @@
 """The stations after Filling (plan 4.14 step 6f): what Stoppering, Capping and Inspection need and change, on their types;
-the instances keep it and add their Call (and Inspection the End effect that writes the station's verdict)."""
+the instances keep it and add their SkillInvocation (and Inspection the End effect that writes the station's verdict)."""
 
 from aas_model.resource_instances.stations.capping_station import capping_station
 from aas_model.resource_instances.stations.inspection_station import inspection_station
@@ -22,7 +22,7 @@ def test_stoppering_needs_the_unit_filled_and_open_on_a_shuttle_at_its_point_and
     # The unit stays on the shuttle, which stands at the station's processing point while it works (12-15).
     assert _properties(relations.ConditionSet.Invariant.term) == ["HeldBy", "Location", "OccupiedBy"]
     assert _properties(relations.EffectSet.End.term) == ["Stoppered"]
-    assert relations.Call is not None and relations.CapabilityRealizedBy
+    assert relations.SkillInvocation is not None and relations.CapabilityRealizedBy
 
 
 def test_capping_needs_the_unit_stoppered_and_not_capped_and_caps_it():

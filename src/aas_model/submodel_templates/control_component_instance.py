@@ -7,7 +7,7 @@ answers, nothing more: the DMP maps them to the action and back. A variable may 
 (``ParameterVariable``), which may accept a reference (``AcceptsReference``), or optional (``OptionalVariable``).
 
 What a skill's capability needs and changes, and how a call is built from its subjects, is not here: it is the
-capability's conditions, effects and Call (``capability_description``, ``execution``), which the behaviour
+capability's conditions, effects and SkillInvocation (``capability_description``, ``execution``), which the behaviour
 tree reads.
 
 The module keeps its name from the IDTA Control Component Instance, which the lab's resources no longer use: every
@@ -50,7 +50,7 @@ class AcceptsReference(Qualifier):
     """Marks a parameter that may be sent as a reference instead of a value (D27): a ReferenceElement under the
     parameter's own idShort, to the element whose current value it is. The DMP resolves it at the call through its
     integrations and checks the target's meaning against the parameter's; a reference in a slot without this
-    qualifier is rejected. Accepting a reference does not require one: the capability's Call script chooses."""
+    qualifier is rejected. Accepting a reference does not require one: the capability's SkillInvocation script chooses."""
     type_: str = "AcceptsReference"
     value: str = "true"
     value_type: str = "xs:boolean"

@@ -387,7 +387,7 @@ def _boolean(value: bool) -> TermValue:
 
 class StopperingModule(AtAProcessingPoint):
     """Presses a stopper into the filled unit it holds (the lab's Stoppering, whose vocabulary pre is a container with
-    content): the unit is stoppered. The Call is the instance's, whose Operation it is."""
+    content): the unit is stoppered. The SkillInvocation is the instance's, whose Operation it is."""
     asset_type: str = f"{MODULE_TYPE}/StopperingModule"
     derived_from: str = f"{TYPE_AAS}StopperingModule"
     capability_description: ModuleCapabilityDescription = OperationalCapabilityDescription(
@@ -406,7 +406,7 @@ class StopperingModule(AtAProcessingPoint):
 
 class CappingModule(AtAProcessingPoint):
     """Crimps a cap onto the stoppered unit it holds (the lab's Capping, whose vocabulary pre is a stoppered container): the
-    unit is capped. The Call is the instance's, whose Operation it is."""
+    unit is capped. The SkillInvocation is the instance's, whose Operation it is."""
     asset_type: str = f"{MODULE_TYPE}/CappingModule"
     derived_from: str = f"{TYPE_AAS}CappingModule"
     capability_description: ModuleCapabilityDescription = OperationalCapabilityDescription(
@@ -425,7 +425,7 @@ class CappingModule(AtAProcessingPoint):
 
 class FillingModule(Station):
     """Fills a unit (the lab's Filling): it needs the unit empty. What the unit ends holding, and how a call is built
-    (the Call), is the instance's, whose Operation it is; the volume is what the unit's product requires. Its offered
+    (the SkillInvocation), is the instance's, whose Operation it is; the volume is what the unit's product requires. Its offered
     capability is named Filling, as the lab's filling module (modreg) names the one it derives: the module is a
     dispensing station and conforms to this type."""
     asset_type: str = f"{MODULE_TYPE}/FillingModule"
@@ -478,7 +478,7 @@ class LoadingModule(AtAProcessingPoint):
     station, as every station's does). Loading takes the unit from a nest mounted here and puts it on the shuttle the task
     occupies, standing at its processing point (custody from the nest to the shuttle, until the unloading station's
     Unloading or Rejecting takes it off; plan D51 (2)). Loading is auxiliary (vocabulary 0.22): the planner inserts it where a
-    step needs the unit on a shuttle. The Call is the instance's, whose Operation it is."""
+    step needs the unit on a shuttle. The SkillInvocation is the instance's, whose Operation it is."""
     asset_type: str = f"{MODULE_TYPE}/LoadingModule"
     derived_from: str = f"{TYPE_AAS}LoadingModule"
     capability_description: ModuleCapabilityDescription = OperationalCapabilityDescription(
@@ -528,7 +528,7 @@ class UnloadingModule(AtAProcessingPoint):
     off the shuttle standing at its processing point and puts it into a delivery nest mounted here, marking it delivered
     (lab:Delivered); Rejecting does so with a rejected one, into a rejection nest (custody from the shuttle to the nest, plan
     D51 (2)). The nests are the station's own, by their purpose (plan D57), so no order names them. So a unit's plan ends
-    here, and the shuttle is released once Unloading or Rejecting has taken the unit off it. The Call is the instance's,
+    here, and the shuttle is released once Unloading or Rejecting has taken the unit off it. The SkillInvocation is the instance's,
     whose Operation it is."""
     asset_type: str = f"{MODULE_TYPE}/UnloadingModule"
     derived_from: str = f"{TYPE_AAS}UnloadingModule"
@@ -616,7 +616,7 @@ def _verdict(name: str) -> OneOfEffects:
 class InspectionModule(AtAProcessingPoint):
     """Inspects the unit it holds as it is programmed to (the lab's Inspection): the unit is inspected, and passed or failed
     by the station's own verdict; the product's requirements are not the station's (a resource never reads them). The
-    Call and the End effect that writes the verdict are the instance's, whose Operation it is."""
+    SkillInvocation and the End effect that writes the verdict are the instance's, whose Operation it is."""
     asset_type: str = f"{MODULE_TYPE}/InspectionModule"
     derived_from: str = f"{TYPE_AAS}InspectionModule"
     capability_description: ModuleCapabilityDescription = OperationalCapabilityDescription(
@@ -754,7 +754,7 @@ def _move(capability: str, target: ExecutionSubject, pre: tuple = ()) -> ModuleC
         EffectSet=EffectSet(End=EndTerms(term={"Term_00": effect(
             f"{LAB}Location", at(0), "assign", at(1), description="Shuttle at the target place")})),
         Duration=ExecutionDuration(**_move_duration(capability)),
-        Call=_move_to_place_call(capability),
+        SkillInvocation=_move_to_place_call(capability),
     )
 
 
@@ -767,7 +767,7 @@ class PlanarShuttle(Shuttle):
     derived_from: str = f"{TYPE_AAS}PlanarShuttle"
     # A move takes the shuttle to a place: the shuttle is at that place when it ends. Where a unit it carries is
     # follows from custody (the unit is held by the shuttle). The move is made on behalf of the task the shuttle serves
-    # (its Call sends that task's IRI, the head of the shuttle's queue), so the shuttle has to serve it: Occupying
+    # (its SkillInvocation sends that task's IRI, the head of the shuttle's queue), so the shuttle has to serve it: Occupying
     # comes first. The place is a coordinate of the line (a module's ProcessingPoint); the pose the device is sent to is
     # that place's, in the table's frame. In Production only: a shuttle in Maintenance goes to no station (D66 (5)).
     capability_description: ModuleCapabilityDescription = OperationalCapabilityDescription(

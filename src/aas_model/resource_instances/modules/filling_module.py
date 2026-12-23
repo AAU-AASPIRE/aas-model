@@ -68,7 +68,7 @@ from aas_model.submodel_templates.skills import SkillConditions, SkillTimeout, s
 from aas_model.submodel_templates.execution import (
     CarrierSubject, condition, ConditionSet, DuringTerms, effect, EffectSet, EndTerms, ExecutionDuration,
     ExecutionSubject, FormulaOperand, formula_fields, InvariantTerms, OneOfEffects, Outcome, PostTerms, PreTerms,
-    RequirementSubject, SelfSubject, SubjectElement, Subjects, TermValue, THIS_AAS, Call, OutcomeCondition,
+    RequirementSubject, SelfSubject, SubjectElement, Subjects, TermValue, THIS_AAS, SkillInvocation, OutcomeCondition,
     OccupantSubject, UnitSubject, formula_term, individual, type_element,
 )
 from aas_model.submodel_templates import Aimc, AimcMappingConfiguration, AimcMappingConfigurations
@@ -138,7 +138,7 @@ WEIGHING = (MODULE_CAPABILITIES, Key(type_=SMC, value=AUXILIARY), Key(type_=SMC,
 FILLING = (MODULE_CAPABILITIES, Key(type_=SMC, value=OFFERED_CAPABILITIES), Key(type_=SMC, value="Filling"))
 
 # The errors the module's answer can carry (its ErrorID): each is an outcome a FOND plan branches on, beside success
-# (D23). Codes as the module's program reports them in Filling's ErrorID (Filling's Call, D40).
+# (D23). Codes as the module's program reports them in Filling's ErrorID (Filling's SkillInvocation, D40).
 ERRORS = (
     ("NoContainer", "1", "No container in the nest"),
     ("AxisFault", "2", "The needle axis did not reach its position"),
@@ -625,7 +625,7 @@ def filling_module() -> Module:
             # the unit's rim, the axis's zero less the Mount of the shuttle that holds it, less the rim, plus the
             # station's insert depth (D40; vocabulary 0.23). The planner resolves it, read through the frames; the module
             # knows neither shuttles nor vials (12-15). It fails where it answers an error code.
-            Call=Call.of([(start("Volume"), _subject(FILLING, 2)),
+            SkillInvocation=SkillInvocation.of([(start("Volume"), _subject(FILLING, 2)),
                           (start("InsertPosition"), FormulaOperand.of(
                               "AxisOrigin - Mount - RimHeight + InsertDepth", AxisOrigin=origin_z(),
                               Mount=mount_z(FILLING, 4), RimHeight=vial(FILLING, "RimHeight"),
@@ -654,7 +654,7 @@ def filling_module() -> Module:
                 ConditionSet=ConditionSet(Pre=PreTerms(term=pre)),
                 EffectSet=EffectSet(End=EndTerms(term=end)),
                 Duration=ExecutionDuration(Value=TermValue(value="2.0", value_type="xs:double")),   # nominal, s
-                Call=Call(),               # takes nothing; succeeded when it completed
+                SkillInvocation=SkillInvocation(),               # takes nothing; succeeded when it completed
             ),
         )
 

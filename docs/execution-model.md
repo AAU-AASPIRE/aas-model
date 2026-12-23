@@ -214,7 +214,7 @@ CapabilityContainer
    ├─ EffectSet      Start · During · End      terms
    ├─ Duration       Value | Formula + Arguments    seconds (section 5.7)
    ├─ Cost           Value | Formula + Arguments    in the metric's unit (section 5.8)
-   └─ Call           Inputs · Success · ErrorCode   operands, for the behaviour tree (section 9)
+   └─ SkillInvocation   Inputs · Success · ErrorCode   operands, for the behaviour tree (section 9)
 ```
 
 Besides capabilities, terms appear in a **Goal** (a submodel of any AAS that states one, e.g. a batch: `Subjects`,
@@ -735,7 +735,7 @@ the capability class in the lab vocabulary (`pprl:post` of `lab:Filling`: `Conte
 own requirement property, `RequiredCapabilities/Filling/PropertySet/FillVolume/Value`), and, for each classification the
 capability carries (`lab:characterizes`), its conforming value (`lab:conformingValue`: `FillResult = lab:InTolerance`) where the
 classification judges a property the requirement states (`lab:classifies lab:FillWeight`, a FillWeight in the PropertySet) or
-judges none (`InspectionResult = lab:Passed`). A required capability has no Pre, effects, Duration or Call: it is a
+judges none (`InspectionResult = lab:Passed`). A required capability has no Pre, effects, Duration or SkillInvocation: it is a
 requirement, never planned with (only offered, module-control and transport capabilities are). For the 2 mL vial:
 
 ```
@@ -753,18 +753,18 @@ purpose (`NestPurpose`: Supply, Delivery, Rejection), and a supply nest says wha
 the product's bill of material names it; D57). **The order**: a step's actions need the Posts of the steps right before it. A
 step whose Post is no different from the state before it is an error.
 
-## 9. Call (D40; until D40 a Lua Translation, D34 and D38)
+## 9. SkillInvocation (D40; until D40 a Lua Translation, D34 and D38)
 
-A capability the behaviour tree runs is realized by exactly one Operation [`call.realized-by`] and carries a `Call`
-(`exec:Call`): what the tree sends that Operation and how it reads the answer. It holds no script (D40):
+A capability the behaviour tree runs is realized by exactly one Operation [`call.realized-by`] and carries a `SkillInvocation`
+(`exec:SkillInvocation`): what the tree sends that Operation and how it reads the answer. It holds no script (D40):
 
-- **`Inputs`** (`exec:Call/Inputs`), a list of `Input`s (`exec:Call/Input`), one for every input and InOut variable of the
+- **`Inputs`** (`exec:SkillInvocation/Inputs`), a list of `Input`s (`exec:SkillInvocation/Input`), one for every input and InOut variable of the
   Operation that is not optional, and none for a variable it does not have [`call.coverage`]. An Input holds its
   `Variable` (a ReferenceElement to the Operation's variable) and one operand, named as a Duration's: a `Value`, a
   `ValueReference` (a Subjects item: the value of the element the subject is bound to, a requirement's number or Range,
   else the subject's IRI; a property of the capability; an element of this AAS), a `Formula` over Arguments (5.5), or a
   `Fluent` (the subject's property in the state before the call; unknown: the call is not made, a run-time error). An Input
-  with the supplemental semanticId `exec:Call/Uuid` is sent the uuid of the IRI its operand gives (`urn:uuid:<uuid>`; D35's
+  with the supplemental semanticId `exec:SkillInvocation/Uuid` is sent the uuid of the IRI its operand gives (`urn:uuid:<uuid>`; D35's
   unit claim, which draft 16 replaces: the claim is the occupant's IRI, sent as it is, D50). A slot with `AcceptsReference` (D27) is sent the value all the same.
 - **`Success`** (optional): an `Output` (a ReferenceElement to an output variable) and the `Value` it answers when the call
   succeeded (a PackML command's `State` = `SUCCESS`); any other answer is a failure with no error named.
@@ -792,7 +792,7 @@ the planner resolves for the action it plans and writes into the plan as a param
 plan's value in place of the operand. An output of one action handed to an input of a later one goes through the tree's
 blackboard the same way.
 
-Nothing in the Call writes state. The outputs reach the state as **operands of End effects** (a ValueReference to the
+Nothing in the SkillInvocation writes state. The outputs reach the state as **operands of End effects** (a ValueReference to the
 output: `FillWeight(S1) := Filling.Weight`); a planner reads such an assign as a value known once the action has run,
 as `measured`. Where the End effects hold a `OneOf`, each `Outcome` holds a **`Condition`** (`exec:OneOf/Outcome/Condition`):
 terms on the state after the action, its other End effects applied; the outcome that happened is the one whose Condition
@@ -801,8 +801,8 @@ wrote from an output, `InspectionResult(S1) = Passed`): it changes nothing at ru
 the output, what the branch leaves; it is no `effect.conflict` with the End effect that wrote it. A requirement bound to a Range may be the operand of `in` and `notin`: the Fluent's number lies
 within it (`FillWeight(S1) in S3`; otherwise `in`'s Fluent is the set and the operand the element, 5.4); and of `lt` and
 `gt` (draft 13): the number lies below the Range's min, or above its max (`FillWeight(S1) lt S3`: underfilled). The validator
-checks the Call against the Operation statically (types and units with the operands); the behaviour tree evaluates the
-operands and terms it needs anyway for Pre. A capability run only as a step of a composite skill has no Call: the
+checks the SkillInvocation against the Operation statically (types and units with the operands); the behaviour tree evaluates the
+operands and terms it needs anyway for Pre. A capability run only as a step of a composite skill has no SkillInvocation: the
 composite's step Bindings say what each step is sent (ARSO Skills 0.17, the same operands). Lua stays where D38 put it, in
 the DMP's protocol mappings.
 
@@ -872,8 +872,8 @@ path of the element. Fixture group D holds one invalid model per code.
 | `derivation.missing` | error | every derived variable other than `lab:Location` has a Derivation | 7.2 |
 | `goal.time` | error | a `Within`'s Time is a positive number | 8.1 |
 | `metric.unknown` | error | every Argument of a Metric (or its single ValueReference) is total-time, total-cost, a preference of the Goal, or a subject's state | 8.3 |
-| `call.realized-by` | error | a capability with a Call is realized by exactly one Operation | 9 |
-| `call.coverage` | error | a Call has one Input for every input of the Operation that is not optional and none for a variable it lacks; Success and ErrorCode name its outputs | 9 |
+| `call.realized-by` | error | a capability with a SkillInvocation is realized by exactly one Operation | 9 |
+| `call.coverage` | error | a SkillInvocation has one Input for every input of the Operation that is not optional and none for a variable it lacks; Success and ErrorCode name its outputs | 9 |
 | `call.range` | error | a free Input (a property of the capability that is a Range) lies within the Minimum and Maximum of the Operation input it is sent to | 9 |
 | `level.widening` | error | a specialization only narrows and adds | 10 |
 | `level.incomplete` | warning (error from Phase 13) | a specialization carries every general term | 10 |
@@ -978,7 +978,7 @@ FillingModule.Filling           [S0 This module · S1 Unit being filled → Liqu
              OneOf lab:FillResult   InTolerance    (S1.FillWeight in S3):    S1.FillResult := lab:InTolerance
                                     OutOfTolerance (S1.FillWeight notin S3): S1.FillResult := lab:OutOfTolerance
   Duration   2 · Position / Speed + Volume / FlowRate + Weighing
-  Call       Volume := S2 · ErrorCode Filling.ErrorID (≠ 0: the skill's error with that code)
+  SkillInvocation       Volume := S2 · ErrorCode Filling.ErrorID (≠ 0: the skill's error with that code)
 
 FillingModule.Releasing         [S0 This module · S1 Transfer point · S2 Collecting shuttle · S3 Unit released]
   Pre        S2.Location = S1 · S3.HeldBy = S2 · S0.OccupiedBy = S3
@@ -1299,7 +1299,7 @@ Per unit, every process is **waiting**, **running**, **succeeded**, **failed** o
 3. **A ready process runs** if at least one incoming edge is true (or it has none); **otherwise it is skipped**, and so all
    its outgoing edges are false (dead-path elimination, as WS-BPEL has it). So no join type is needed: after processes
    that ran in parallel every edge is true, after a choice by guards exactly one is.
-4. **A process** runs its capability's call cycle on its bound resource (Pre, Start effects, Call, End effects or failure,
+4. **A process** runs its capability's call cycle on its bound resource (Pre, Start effects, SkillInvocation, End effects or failure,
    the awaited observed effects, Post; sections 5.6 and 9), with its Invariant checked while it runs.
 5. **The unit succeeds** when every process has succeeded or been skipped and the Batch's Goal (section 8) holds for it
    on the store; a graph that ends without the goal is a failed unit (one that skipped what the goal needs).
@@ -1365,7 +1365,7 @@ submodel's `Roles`, and the process runs on the instance that fills that role fo
 the leaf runs, as the plan chose it: its `Subjects`, one `Subject_<nn>` per run-time subject of the capability (nn its index
 in the capability's Subjects), each a `Role` and, where the subject is an element of that role's AAS (the place a move
 goes to), its `Path` (`<submodel idShort>#<idShort path>`); a fixed subject, a requirement and the unit are not listed (the
-capability and the instance fix those). Its `Inputs` hold the values the planner resolved of the Call (D40: an operand the
+capability and the instance fix those). Its `Inputs` hold the values the planner resolved of the SkillInvocation (D40: an operand the
 executor cannot evaluate, such as Filling's InsertPosition), each `Name`, `Variable` (the Operation's variable, a path in the
 resource's AAS) and a `Value` or a `SourceElement` (the product's element whose value it takes).
 
@@ -1425,7 +1425,7 @@ Rejecting makes true. Occupying a station moves nothing (17.4), so the shuttle i
   enters the unloading station's queue, h takes the vial off the shuttle); h → n is true, so n runs: one true edge into it is enough
   (17.2). Every process has ended and the goal holds.
 - **Out of tolerance.** The same to d; then j, k, l, m and n run, and f, g, h and i are skipped.
-- **Filling fails** (its Call returns ErrorID ≠ 0). The unit fails; the executor releases the module (occupied by the
+- **Filling fails** (its SkillInvocation returns ErrorID ≠ 0). The unit fails; the executor releases the module (occupied by the
   unit, not holding it) and not the shuttle (`HeldBy(unit) = shuttle`): the unit is quarantined on it.
 - **Two units at once.** Each takes its own shuttle, then the module: the same order for both, so the second waits at c
   until the first's e (phase 7 measured 0.26 s from one release to the next claim).
@@ -1523,7 +1523,7 @@ its action with that Session within the span; the DMP's own invocation id stays 
 Every point also carries the run's tags: `process` (the Process AAS), `run`, `task_kind`, `controller` (the
 writer), `batch` where the run names one. The fields `span_id`, `parent_id`, `end_ns` and `duration_ms` are on every
 span. **Phases** (section 9's cycle): `pre`, `start-effects`, `await` (an observed effect, D36), `call` (the subjects'
-state and the Call's inputs), `invoke`, `reply`, `end-effects`, `post`, and `cond-wait` (a condition waited for,
+state and the SkillInvocation's inputs), `invoke`, `reply`, `end-effects`, `post`, and `cond-wait` (a condition waited for,
 such as an Occupying waiting for its resource, 17.4). **Checks**: `Pre`, `Invariant`, `Post`, `Guard`, `Until`,
 `Await`, `Condition` (any other). An episode is the first evaluation to its result, or a wait to its end; a monitor
 evaluated again (an Invariant while the call runs) is recorded when its result changes, not at every evaluation.
@@ -1658,4 +1658,4 @@ A deviation is also closed without a recovery of its own; its `Closure` then say
 | — | draft 2's choices on the ARSO owners' table: a Process's Rate being a constant of the AAS (`lab:OpenRate`) rather than a literal, the order in which simultaneous events apply (7.1), a preference over the trajectory (8.2), PDDL3's `always-within`, `hold-during` and `hold-after` (8.1), and how a planner without derived predicates expands a Derivation | Phase 3 (the line planner's PDDL compiler) |
 | — | draft 4: the lab's content dictionaries (`exec-conditions`, `exec-effects`, `exec-temporal`) are experimental and served nowhere: `https://smartproductionlab.aau.dk/cd/<cd>.ocd` should resolve to the files of `docs/cd/` (the site's job); whether to propose the update and trajectory symbols to the OpenMath society | when the site publishes them |
 | — | draft 11: the AAS form of When, Until, Alternatives and Claim (a RelationshipElement holds no children, so a guarded Precedes needs an AnnotatedRelationshipElement or a guard beside it); the Schedule submodel (N, bindings, order, the outcomes it assumed); capacity above 1; how an executor journals a skipped node | 4.14 steps 2, 3, 5, 8 |
-| — | this spec's terms (Subjects, ConditionSet, EffectSet, Duration, Call, the term kinds) in ARSO's capabilities module: `ARSO/Modules/capabilities.ttl` (0.14) describes only 02020's structure | Phase 0 agreement |
+| — | this spec's terms (Subjects, ConditionSet, EffectSet, Duration, SkillInvocation, the term kinds) in ARSO's capabilities module: `ARSO/Modules/capabilities.ttl` (0.14) describes only 02020's structure | Phase 0 agreement |

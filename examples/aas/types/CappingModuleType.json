@@ -5584,7 +5584,7 @@
                           "text": "How the behaviour tree calls the realizing skill and reads its answer."
                         }
                       ],
-                      "idShort": "Call",
+                      "idShort": "SkillInvocation",
                       "modelType": "SubmodelElementCollection",
                       "qualifiers": [
                         {
@@ -5607,7 +5607,7 @@
                         "keys": [
                           {
                             "type": "GlobalReference",
-                            "value": "https://smartproductionlab.aau.dk/execution/Call/1/0"
+                            "value": "https://smartproductionlab.aau.dk/execution/SkillInvocation/1/0"
                           }
                         ],
                         "type": "ExternalReference"
@@ -5638,7 +5638,7 @@
                             "keys": [
                               {
                                 "type": "GlobalReference",
-                                "value": "https://smartproductionlab.aau.dk/execution/Call/Inputs/1/0"
+                                "value": "https://smartproductionlab.aau.dk/execution/SkillInvocation/Inputs/1/0"
                               }
                             ],
                             "type": "ExternalReference"
@@ -5647,7 +5647,7 @@
                             "keys": [
                               {
                                 "type": "GlobalReference",
-                                "value": "https://smartproductionlab.aau.dk/execution/Call/Input/1/0"
+                                "value": "https://smartproductionlab.aau.dk/execution/SkillInvocation/Input/1/0"
                               }
                             ],
                             "type": "ExternalReference"
@@ -5660,7 +5660,7 @@
                                 "keys": [
                                   {
                                     "type": "GlobalReference",
-                                    "value": "https://smartproductionlab.aau.dk/execution/Call/Input/1/0"
+                                    "value": "https://smartproductionlab.aau.dk/execution/SkillInvocation/Input/1/0"
                                   }
                                 ],
                                 "type": "ExternalReference"
@@ -5673,7 +5673,7 @@
                                     "keys": [
                                       {
                                         "type": "GlobalReference",
-                                        "value": "https://smartproductionlab.aau.dk/execution/Call/Input/Variable/1/0"
+                                        "value": "https://smartproductionlab.aau.dk/execution/SkillInvocation/Input/Variable/1/0"
                                       }
                                     ],
                                     "type": "ExternalReference"
@@ -5774,7 +5774,7 @@
                             "keys": [
                               {
                                 "type": "GlobalReference",
-                                "value": "https://smartproductionlab.aau.dk/execution/Call/Success/1/0"
+                                "value": "https://smartproductionlab.aau.dk/execution/SkillInvocation/Success/1/0"
                               }
                             ],
                             "type": "ExternalReference"
@@ -5804,7 +5804,7 @@
                                 "keys": [
                                   {
                                     "type": "GlobalReference",
-                                    "value": "https://smartproductionlab.aau.dk/execution/Call/Output/1/0"
+                                    "value": "https://smartproductionlab.aau.dk/execution/SkillInvocation/Output/1/0"
                                   }
                                 ],
                                 "type": "ExternalReference"
@@ -7120,7 +7120,7 @@
                           "text": "How the behaviour tree calls the realizing skill and reads its answer."
                         }
                       ],
-                      "idShort": "Call",
+                      "idShort": "SkillInvocation",
                       "modelType": "SubmodelElementCollection",
                       "qualifiers": [
                         {
@@ -7143,7 +7143,7 @@
                         "keys": [
                           {
                             "type": "GlobalReference",
-                            "value": "https://smartproductionlab.aau.dk/execution/Call/1/0"
+                            "value": "https://smartproductionlab.aau.dk/execution/SkillInvocation/1/0"
                           }
                         ],
                         "type": "ExternalReference"
@@ -7174,7 +7174,7 @@
                             "keys": [
                               {
                                 "type": "GlobalReference",
-                                "value": "https://smartproductionlab.aau.dk/execution/Call/Inputs/1/0"
+                                "value": "https://smartproductionlab.aau.dk/execution/SkillInvocation/Inputs/1/0"
                               }
                             ],
                             "type": "ExternalReference"
@@ -7183,7 +7183,7 @@
                             "keys": [
                               {
                                 "type": "GlobalReference",
-                                "value": "https://smartproductionlab.aau.dk/execution/Call/Input/1/0"
+                                "value": "https://smartproductionlab.aau.dk/execution/SkillInvocation/Input/1/0"
                               }
                             ],
                             "type": "ExternalReference"
@@ -7196,7 +7196,7 @@
                                 "keys": [
                                   {
                                     "type": "GlobalReference",
-                                    "value": "https://smartproductionlab.aau.dk/execution/Call/Input/1/0"
+                                    "value": "https://smartproductionlab.aau.dk/execution/SkillInvocation/Input/1/0"
                                   }
                                 ],
                                 "type": "ExternalReference"
@@ -7209,7 +7209,7 @@
                                     "keys": [
                                       {
                                         "type": "GlobalReference",
-                                        "value": "https://smartproductionlab.aau.dk/execution/Call/Input/Variable/1/0"
+                                        "value": "https://smartproductionlab.aau.dk/execution/SkillInvocation/Input/Variable/1/0"
                                       }
                                     ],
                                     "type": "ExternalReference"
@@ -7310,7 +7310,7 @@
                             "keys": [
                               {
                                 "type": "GlobalReference",
-                                "value": "https://smartproductionlab.aau.dk/execution/Call/Success/1/0"
+                                "value": "https://smartproductionlab.aau.dk/execution/SkillInvocation/Success/1/0"
                               }
                             ],
                             "type": "ExternalReference"
@@ -7340,7 +7340,7 @@
                                 "keys": [
                                   {
                                     "type": "GlobalReference",
-                                    "value": "https://smartproductionlab.aau.dk/execution/Call/Output/1/0"
+                                    "value": "https://smartproductionlab.aau.dk/execution/SkillInvocation/Output/1/0"
                                   }
                                 ],
                                 "type": "ExternalReference"

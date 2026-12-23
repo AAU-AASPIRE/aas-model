@@ -1,4 +1,4 @@
-"""The Calls (D40): each sends exactly what the realizing Operation takes, its answer names only outcomes the capability
+"""The SkillInvocations (D40): each sends exactly what the realizing Operation takes, its answer names only outcomes the capability
 declares and errors the skill can answer with, and what each sends and reads is what its comments say (evaluated as
 the behaviour tree does: ``call_reference``)."""
 
@@ -41,7 +41,7 @@ def _stores():
 
 
 def _called():
-    """(resource, capability, its relations, the realizing Operation, the store) for every capability with a Call."""
+    """(resource, capability, its relations, the realizing Operation, the store) for every capability with a SkillInvocation."""
     found = []
     for name, store in _stores():
         for submodel in store:
@@ -51,7 +51,7 @@ def _called():
                 for container in capability_set.value:
                     relations = container.get_referable("CapabilityRelations") if any(
                         e.id_short == "CapabilityRelations" for e in container.value) else None
-                    if relations is None or not any(e.id_short == "Call" for e in relations.value):
+                    if relations is None or not any(e.id_short == "SkillInvocation" for e in relations.value):
                         continue
                     found.append((name, container, relations, _operation(relations, store), store))
     return found

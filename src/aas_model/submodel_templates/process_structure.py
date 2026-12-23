@@ -242,7 +242,7 @@ class BoundSubjects(SubmodelElementCollection):
 class InputName(Property):
     id_short: str = "Name"
     semantic_id: str = f"{BASE}/Binding/Input/Name/1/0"
-    description: str = "The name of the Call's input."
+    description: str = "The name of the SkillInvocation's input."
     value_type: str = "xs:string"
 
 
@@ -268,7 +268,7 @@ class InputSource(ReferenceElement):
 
 class BoundInput(SubmodelElementCollection):
     semantic_id: str = f"{BASE}/Binding/Input/1/0"
-    description: str = "What one input of the leaf's Call is handed."
+    description: str = "What one input of the leaf's SkillInvocation is handed."
     Name: InputName
     Variable: InputVariable
     Value: Optional[InputValue] = None
@@ -278,7 +278,7 @@ class BoundInput(SubmodelElementCollection):
 class BoundInputs(SubmodelElementCollection):
     id_short: str = "Inputs"
     semantic_id: str = f"{BASE}/Binding/Inputs/1/0"
-    description: str = "What the inputs of the leaf's Call are handed."
+    description: str = "What the inputs of the leaf's SkillInvocation are handed."
     Input: Dict[str, BoundInput] = {}
 
 
