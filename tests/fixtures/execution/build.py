@@ -53,7 +53,7 @@ from aas_model.submodel_templates.batch import (  # noqa: E402
 from aas_model.submodel_templates.capability_description import (  # noqa: E402
     AUXILIARY_CAPABILITIES, MODULE_CONTROL_CAPABILITIES, OFFERED_CAPABILITIES, BasicConstraintContainer,
     ModuleCapabilityContainer, ModuleCapabilityDescription, ModuleCapabilityRelations, ModuleCapabilitySet,
-    ModuleConstraintSet, RealizedBySkill, StatedProperty, StatedPropertySet,
+    ModuleConstraintSet, RealizedByInput, RealizedBySkill, StatedProperty, StatedPropertySet,
 )
 from aas_model.submodel_templates.control_component_instance import ParameterVariable  # noqa: E402
 from aas_model.submodel_templates.coordinates import (  # noqa: E402
@@ -1403,6 +1403,17 @@ def d51(name):
                          call=Call.of([(dispense_volume(name), number(1.0)), (flow_rate, cap.prop("FlowRate", "Range"))]))
     return dosing(name, build, skills=skills(("Dispense", [("Volume", lab("Volume"), (0.5, 10.0)),
                                                            ("FlowRate", lab("FlowRate"), (0.1, 5.0))])))
+
+
+@fixture("d52-call-link")
+def d52(name):
+    """Dosing's Volume linked to Dispense's input (PropertyRealizedBy: its Range, a free input), and a Call that sends it 1 mL."""
+    def build(cap):
+        cap.build([unit()], skill="Dispense", properties={"Volume": ((0.5, 10.0), lab("Volume"))},
+                  call=Call.of([(dispense_volume(name), number(1.0))]))
+        cap.container.PropertySet["PropertySet"].PropertyContainer["Volume"].PropertyRealizedBy = {
+            "PropertyRealizedBy": RealizedByInput(first=cap.prop("Volume", "Range"), second=dispense_volume(name))}
+    return dosing(name, build, skills=skills(("Dispense", [("Volume", lab("Volume"), (0.5, 10.0))])))
 
 
 @fixture("d28-level-widening")

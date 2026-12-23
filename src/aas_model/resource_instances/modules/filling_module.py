@@ -61,13 +61,13 @@ from aas_model.submodel_templates.arso import skills as s
 from aas_model.submodel_templates.capability_description import (
     AUXILIARY_CAPABILITIES, MODULE_CONTROL_CAPABILITIES, OFFERED_CAPABILITIES,
     ModuleCapabilityContainer, ModuleCapabilityDescription, ModuleCapabilityRelations, ModuleCapabilitySet,
-    RealizedBySkill, StatedProperty, StatedPropertySet,
+    RealizedByInput, RealizedBySkill, StatedProperty, StatedPropertySet,
 )
 from aas_model.submodel_templates.control_component_instance import AcceptsReference, ParameterVariable
 from aas_model.submodel_templates.skills import SkillConditions, SkillTimeout, skill_subject
 from aas_model.submodel_templates.execution import (
     CarrierSubject, condition, ConditionSet, DuringTerms, effect, EffectSet, EndTerms, ExecutionDuration,
-    ExecutionSubject, FormulaOperand, formula_fields, InvariantTerms, OneOfEffects, Outcome, PostTerms, PreTerms,
+    ExecutionSubject, FormulaOperand, formula_fields, InvariantTerms, OneOfEffects, Outcome, PostTerms, PreTerms, PropertyCalculatedBy,
     RequirementSubject, SelfSubject, SubjectElement, Subjects, TermValue, THIS_AAS, Call, OutcomeCondition,
     OccupantSubject, UnitSubject, formula_term, individual, type_element,
 )
@@ -181,6 +181,12 @@ def _property(capability: tuple, name: str, kind: str = "Property") -> ModelRefe
 def start(name: str) -> ModelReference:
     """A variable of Filling's Start Operation."""
     return ModelReference(key=(*DISPENSING_START, Key(type_="Property", value=name)))
+
+
+def _sent(name: str, variable: str, property_set: str = "PropertySet") -> dict:
+    """Filling's property ``name`` (a Range) is sent to the input ``variable`` of its Start (02020's PropertyRealizedBy, D74)."""
+    return {"PropertyRealizedBy": RealizedByInput(first=ModelReference(key=(
+        *FILLING, Key(type_=SMC, value=property_set), Key(type_=SMC, value=name), Key(type_="Range", value="Value"))), second=start(variable))}
 
 
 def _subject(capability: tuple, index: int) -> ModelReference:
@@ -535,11 +541,17 @@ def filling_module() -> Module:
     # compose derives it; the validator re-derives it from the parts (ComposedOf) and the steps (RealizedBy) and
     # compares. The volume and the weight the product requires are subjects, bound when the behaviour tree is built.
     fill_unit = _subject(FILLING, 1)
+    # Where the needle goes: InsertDepth below the unit's rim, the axis's zero less the Mount of the shuttle that holds it, less
+    # the rim, plus the station's insert depth (D40; vocabulary 0.23).
+    insert_position = FormulaOperand.of(
+        "AxisOrigin - Mount - RimHeight + InsertDepth", AxisOrigin=origin_z(), Mount=mount_z(FILLING, 4),
+        RimHeight=vial(FILLING, "RimHeight"), InsertDepth=_property(DOSING, "InsertDepth"))
     filling = ModuleCapabilityContainer(
         Capability=Capability(supplemental_semantic_ids=[f"{LAB}Filling"]),
         PropertySet={"PropertySet": StatedPropertySet(PropertyContainer={
             "FillVolume": StatedProperty(PropertyRange={"Value": PropertyRange(
-                min="0.5", max="10.0", value_type="xs:double", supplemental_semantic_ids=[f"{LAB}FillVolume"])}),
+                min="0.5", max="10.0", value_type="xs:double", supplemental_semantic_ids=[f"{LAB}FillVolume"])},
+                PropertyRealizedBy=_sent("FillVolume", "Volume")),
             "ContainerType": StatedProperty(PropertySubmodelList={"Value": PropertySubmodelList(
                 supplemental_semantic_ids=[f"{LAB}ContainerType"], type_value_list_element="Property",
                 value_type_list_element="xs:string",
@@ -548,6 +560,13 @@ def filling_module() -> Module:
                 min="6.0", max="30.0", value_type="xs:double", supplemental_semantic_ids=[f"{LAB}GraspDiameter"])}),
             "AbsoluteFillError": StatedProperty(PropertyProperty={"Value": PropertyProperty(
                 value="0.05", value_type="xs:double", supplemental_semantic_ids=[f"{LAB}AbsoluteFillError"])}),
+        }),
+            # What the skill takes beside them, no product asks for: a set of its own (D74).
+            "SkillParameters": StatedPropertySet(id_short="SkillParameters", PropertyContainer={
+                "InsertPosition": StatedProperty(PropertyRange={"Value": PropertyRange(
+                    min="0.0", max="60.0", value_type="xs:double", supplemental_semantic_ids=[f"{LAB}InsertPosition"])},
+                    PropertyRealizedBy=_sent("InsertPosition", "InsertPosition", "SkillParameters"),
+                    PropertyCalculatedBy=PropertyCalculatedBy.of(insert_position)),
         })},
         CapabilityRelations=ModuleCapabilityRelations(
             CapabilityRealizedBy={"RealizedBy": RealizedBySkill(
@@ -621,15 +640,11 @@ def filling_module() -> Module:
                     *SCALE_WEIGHING, Key(type_=SMC, value="CapabilityRelations"),
                     Key(type_=SMC, value="Duration"), Key(type_="Property", value="Value"))))),
             ),
-            # The module is sent the volume the unit's product requires and where the needle goes: InsertDepth below
-            # the unit's rim, the axis's zero less the Mount of the shuttle that holds it, less the rim, plus the
-            # station's insert depth (D40; vocabulary 0.23). The planner resolves it, read through the frames; the module
-            # knows neither shuttles nor vials (12-15). It fails where it answers an error code.
+            # The module is sent the volume the unit's product requires and where the needle goes. The planner resolves that,
+            # read through the frames; the module knows neither shuttles nor vials (12-15). It fails where it answers an error
+            # code. Its Inputs say what the properties' PropertyRealizedBy say too, until the trial of those ends (D74).
             Call=Call.of([(start("Volume"), _subject(FILLING, 2)),
-                          (start("InsertPosition"), FormulaOperand.of(
-                              "AxisOrigin - Mount - RimHeight + InsertDepth", AxisOrigin=origin_z(),
-                              Mount=mount_z(FILLING, 4), RimHeight=vial(FILLING, "RimHeight"),
-                              InsertDepth=_property(DOSING, "InsertDepth")))],
+                          (start("InsertPosition"), insert_position)],
                          error_code=start("ErrorID")),
         ),
     )

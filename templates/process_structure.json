@@ -713,6 +713,129 @@
                                   "type": "SMT/Cardinality"
                                 }
                               ]
+                            },
+                            {
+                              "idShort": "PropertyCalculatedBy",
+                              "modelType": "SubmodelElementCollection",
+                              "semanticId": {
+                                "type": "ExternalReference",
+                                "keys": [
+                                  {
+                                    "type": "GlobalReference",
+                                    "value": "https://smartproductionlab.aau.dk/execution/PropertyCalculatedBy/1/0"
+                                  }
+                                ]
+                              },
+                              "qualifiers": [
+                                {
+                                  "value": "ZeroToOne",
+                                  "kind": "TemplateQualifier",
+                                  "valueType": "xs:string",
+                                  "type": "SMT/Cardinality"
+                                }
+                              ],
+                              "value": [
+                                {
+                                  "idShort": "Text",
+                                  "modelType": "Property",
+                                  "semanticId": {
+                                    "type": "ExternalReference",
+                                    "keys": [
+                                      {
+                                        "type": "GlobalReference",
+                                        "value": "https://smartproductionlab.aau.dk/execution/Term/Formula/Text/1/0"
+                                      }
+                                    ]
+                                  },
+                                  "qualifiers": [
+                                    {
+                                      "value": "ZeroToOne",
+                                      "kind": "TemplateQualifier",
+                                      "valueType": "xs:string",
+                                      "type": "SMT/Cardinality"
+                                    }
+                                  ],
+                                  "valueType": "xs:string"
+                                },
+                                {
+                                  "idShort": "Arguments",
+                                  "description": [
+                                    {
+                                      "language": "en",
+                                      "text": "What the formula's $0, $1, ... stand for, in order."
+                                    }
+                                  ],
+                                  "modelType": "SubmodelElementList",
+                                  "semanticId": {
+                                    "type": "ExternalReference",
+                                    "keys": [
+                                      {
+                                        "type": "GlobalReference",
+                                        "value": "https://smartproductionlab.aau.dk/execution/Term/Arguments/1/0"
+                                      }
+                                    ]
+                                  },
+                                  "qualifiers": [
+                                    {
+                                      "value": "ZeroToOne",
+                                      "kind": "TemplateQualifier",
+                                      "valueType": "xs:string",
+                                      "type": "SMT/Cardinality"
+                                    }
+                                  ],
+                                  "orderRelevant": true,
+                                  "typeValueListElement": "RelationshipElement",
+                                  "semanticIdListElement": {
+                                    "type": "ExternalReference",
+                                    "keys": [
+                                      {
+                                        "type": "GlobalReference",
+                                        "value": "https://smartproductionlab.aau.dk/execution/Term/Argument/1/0"
+                                      }
+                                    ]
+                                  },
+                                  "value": [
+                                    {
+                                      "modelType": "RelationshipElement",
+                                      "semanticId": {
+                                        "type": "ExternalReference",
+                                        "keys": [
+                                          {
+                                            "type": "GlobalReference",
+                                            "value": "https://smartproductionlab.aau.dk/execution/Term/Argument/1/0"
+                                          }
+                                        ]
+                                      },
+                                      "qualifiers": [
+                                        {
+                                          "value": "One",
+                                          "kind": "TemplateQualifier",
+                                          "valueType": "xs:string",
+                                          "type": "SMT/Cardinality"
+                                        }
+                                      ],
+                                      "first": {
+                                        "type": "ExternalReference",
+                                        "keys": [
+                                          {
+                                            "type": "GlobalReference",
+                                            "value": "https://admin-shell.io/SMT/General/IntentionallyEmpty"
+                                          }
+                                        ]
+                                      },
+                                      "second": {
+                                        "type": "ExternalReference",
+                                        "keys": [
+                                          {
+                                            "type": "GlobalReference",
+                                            "value": "https://admin-shell.io/SMT/General/IntentionallyEmpty"
+                                          }
+                                        ]
+                                      }
+                                    }
+                                  ]
+                                }
+                              ]
                             }
                           ]
                         }
