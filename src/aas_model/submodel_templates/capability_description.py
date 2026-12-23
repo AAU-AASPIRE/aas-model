@@ -8,9 +8,6 @@ resource states differently, the stations and the modules (ARSO) alike:
   reference, where IDTA leaves an external one);
 - a property is the variable of the resource it is (``SameAs``), so that capabilities naming it talk of one
   state;
-- a property that an input of the realizing skill takes names that input (``RealizedByInput``: 02020's PropertyRealizedBy as a
-  model reference), and says how its value is calculated where it is (``PropertyCalculatedBy``, the lab's; plan D74, a trial
-  on the filling module's Filling);
 - a property constraint is a ``BasicConstraint`` expression; the ConstraintSet is otherwise as IDTA has it, and
   the lab does not use it to say what a capability needs and changes;
 - the CapabilityRelations also hold who takes part (``Subjects``), what must hold of them (``ConditionSet``: Pre,
@@ -35,7 +32,7 @@ from aas_pydantic.submodel_templates import capability_description as cd
 from pydantic import model_validator
 
 from aas_model.submodel_templates.execution import (
-    ConditionSet, EffectSet, ExecutionCost, ExecutionDuration, PropertyCalculatedBy, Subjects, Call, name_capability_terms,
+    ConditionSet, EffectSet, ExecutionCost, ExecutionDuration, Subjects, Call, name_capability_terms,
 )
 
 ConditionSet_t: TypeAlias = ConditionSet  # the field shares the class's id_short
@@ -44,7 +41,6 @@ Subjects_t: TypeAlias = Subjects  # the field shares the class's id_short
 Duration_t: TypeAlias = ExecutionDuration  # the field shares the class's id_short
 Call_t: TypeAlias = Call  # the field shares the class's id_short
 Cost_t: TypeAlias = ExecutionCost  # the field shares the class's id_short
-PropertyCalculatedBy_t: TypeAlias = PropertyCalculatedBy  # the field shares the class's id_short
 
 
 def role(name: str) -> Qualifier:
@@ -70,17 +66,8 @@ class SameAs(cd.SameProperty):
     second: ModelReference = ModelReference()
 
 
-class RealizedByInput(cd.PropertyRealizedBy):
-    """IDTA 02020 leaves both ends open; here the value of the property (first) is sent to the input of the realizing
-    skill's Operation (second)."""
-    first: ModelReference = ModelReference()
-    second: ModelReference = ModelReference()
-
-
 class StatedProperty(cd.PropertyContainer):
-    PropertyRealizedBy: Dict[str, RealizedByInput] = {}
     SameProperty: Dict[str, SameAs] = {}
-    PropertyCalculatedBy: Optional[PropertyCalculatedBy_t] = None
 
 
 class StatedPropertySet(cd.PropertySet):

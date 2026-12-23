@@ -196,23 +196,3 @@ def test_a_move_goes_to_the_places_pose_for_the_unit_the_shuttle_serves():
     del idle[0]["state"][f"{LAB}OccupiedBy"]
     with pytest.raises(Unknown, match="OccupiedBy"):
         _call(move, store, idle)
-
-
-def test_a_linked_property_is_the_capabilitys_own_and_sent_to_an_input_the_call_has():
-    """02020's PropertyRealizedBy (docs/execution-model.md 9.1, D74): the property's value first, the Operation's input second,
-    one the Call has an Input for while both are there."""
-    linked = {}
-    for name, container, relations, operation, store in _called():
-        inputs = {v.id_short for v in operation.input_variable}
-        sent = {i.get_referable("Variable").value.key[-1].value for i in relations.get_referable("Call").get_referable("Inputs").value
-                } if any(e.id_short == "Inputs" for e in relations.get_referable("Call").value) else set()
-        for held in container.value:
-            for entry in held.value if held.id_short in ("PropertySet", "SkillParameters") else ():
-                for link in entry.value:
-                    if link.id_short != "PropertyRealizedBy":
-                        continue
-                    assert link.first.resolve(store) is entry.get_referable("Value")
-                    assert link.second.resolve(store).id_short in inputs & sent
-                    linked[(name, container.id_short, entry.id_short)] = link.second.key[-1].value
-    assert linked == {("fillingModule", "Filling", "FillVolume"): "Volume",
-                      ("fillingModule", "Filling", "InsertPosition"): "InsertPosition"}

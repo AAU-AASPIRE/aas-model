@@ -224,9 +224,6 @@ EXECUTION_CALL_ERROR_CODE = f"{BASE_URL}/execution/Call/ErrorCode/1/0"
 # A reading of an input's operand (supplemental semantic id of the Input): the uuid of a unit's IRI (urn:uuid:<uuid>, D35).
 EXECUTION_CALL_UUID = f"{BASE_URL}/execution/Call/Uuid/1/0"
 
-# How a capability property's value is calculated (D74), beside 02020's PropertyRealizedBy, which names the input it is sent to.
-EXECUTION_PROPERTY_CALCULATED_BY = f"{BASE_URL}/execution/PropertyCalculatedBy/1/0"
-
 # The role of an Operation variable (D27): a parameter the payload is built from.
 OPERATION_VARIABLE_PARAMETER = f"{BASE_URL}/aas/OperationVariable/Parameter/1/0"
 # A parameter that may be sent as a reference, resolved by the DMP at the call (D27).

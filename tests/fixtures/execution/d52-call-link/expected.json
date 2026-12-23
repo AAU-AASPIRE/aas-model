@@ -1,9 +1,0 @@
-{
-  "findings": [
-    {
-      "code": "call.link",
-      "severity": "error",
-      "path": "CapabilityDescription/AuxiliaryCapabilities/Dosing/PropertySet/Volume/PropertyRealizedBy"
-    }
-  ]
-}

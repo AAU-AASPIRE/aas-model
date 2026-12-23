@@ -1,9 +1,5 @@
 # The execution model: specification
 
-> **Draft 21, 23 Dec 2026** (a trial, plan D74): a capability's **properties say which input of the skill they are sent to**
-> (9.1), with 02020 1.0.3's `PropertyRealizedBy`, and how their value is calculated, with the lab's `PropertyCalculatedBy`. The
-> filling module's Filling has them beside its Call's `Inputs`; every other capability has its `Inputs` only. New code `call.link`.
-
 > **Draft 19, 21 Dec 2026**: **Occupying and Releasing never move a unit** (17.4, plan D61). They only let a task use a
 > resource, at every station; custody changes only in the capabilities that work on the unit. The loading station's
 > Loading takes the unit from its supply nest onto the shuttle, the unloading station's Unloading and Rejecting take it off the
@@ -209,9 +205,7 @@ matching only), and how the tree is built (Phases 6 and 7).
 
 ```
 CapabilityContainer
-├─ Capability · PropertySet                    02020 (PropertySet: the capability's properties; what the skill takes
-│                                              beside them in a second one, SkillParameters)
-│  └─ PropertyRealizedBy · PropertyCalculatedBy    the input a property is sent to (02020), its Formula (section 9.1)
+├─ Capability · PropertySet                    02020 (PropertySet: the capability's properties)
 └─ CapabilityRelations
    ├─ RealizedBy · ComposedOfSet · GeneralizedBySet          02020
    ├─ ConstraintSet                            02020, as IDTA has it; not part of this model (D5)
@@ -812,27 +806,6 @@ operands and terms it needs anyway for Pre. A capability run only as a step of a
 composite's step Bindings say what each step is sent (ARSO Skills 0.17, the same operands). Lua stays where D38 put it, in
 the DMP's protocol mappings.
 
-### 9.1 Properties linked to the skill's inputs (draft 21, a trial; plan D74)
-
-An input can be said by the property it is, instead of by an Input of the Call. The property's PropertyContainer then holds:
-
-- **`PropertyRealizedBy`** (02020, since its 1.0.3): `first` the property's value, `second` the input variable of the realizing
-  skill's Operation it is sent to. A plain link, as IDTA has it: a consumer of the standard template reads it.
-- **`PropertyCalculatedBy`** (`exec:PropertyCalculatedBy`, the lab's, optional): a Formula (5.5: `Text` and `Arguments`) that gives
-  the value. The property's Range is what the skill takes of it.
-
-What the input is sent is the Formula where there is one; otherwise, for a Range the unit's product states a requirement of
-(a requirement subject with the property's meaning, 4), that requirement; otherwise the property's value, a station constant
-where it is one value and free where it is a Range (the table above).
-
-A property of the skill that no product asks for (Filling's `InsertPosition`) is in a PropertySet of its own, `SkillParameters`,
-so that `PropertySet` holds only what the capability offers.
-
-A capability with links still has its Call, for `Success` and `ErrorCode`. An input that has both a link and an Input has the same
-operand in both [`call.link`]; one with a link only is sent as if the Call had that Input, so `call.coverage` and `call.range`
-hold for it alike. What a subject is sent as (the task a station serves), and a value read from the state before the call, no
-property says yet: those stay Inputs.
-
 ## 10. Levels and specialization (Provisional, open question 13)
 
 Facts are authored once, at the lowest level where they are true (D20); every AAS carries the **generated merge**
@@ -902,7 +875,6 @@ path of the element. Fixture group D holds one invalid model per code.
 | `call.realized-by` | error | a capability with a Call is realized by exactly one Operation | 9 |
 | `call.coverage` | error | a Call has one Input for every input of the Operation that is not optional and none for a variable it lacks; Success and ErrorCode name its outputs | 9 |
 | `call.range` | error | a free Input (a property of the capability that is a Range) lies within the Minimum and Maximum of the Operation input it is sent to | 9 |
-| `call.link` | error | an input that a property is linked to and the Call has an Input for has the same operand in both | 9.1 |
 | `level.widening` | error | a specialization only narrows and adds | 10 |
 | `level.incomplete` | warning (error from Phase 13) | a specialization carries every general term | 10 |
 | `level.derived` | error (from Phase 5) | a derived capability re-derives | 10 |

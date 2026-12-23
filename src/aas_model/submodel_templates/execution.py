@@ -95,7 +95,6 @@ from aas_model.constants import (
     EXECUTION_AND, EXECUTION_BODY, EXECUTION_CONDITION_SET, EXECUTION_DURING, EXECUTION_EFFECT, EXECUTION_EFFECT_SET,
     EXECUTION_END, EXECUTION_EXISTS, EXECUTION_FLUENT, EXECUTION_FOR_ALL, EXECUTION_RELATION, EXECUTION_FORMULA_ARGUMENT, EXECUTION_FORMULA_ARGUMENTS, EXECUTION_INVARIANT,
     EXECUTION_NOT, EXECUTION_ONE_OF, EXECUTION_OR, EXECUTION_OUTCOME, EXECUTION_POST, EXECUTION_PRE,
-    EXECUTION_PROPERTY_CALCULATED_BY,
     EXECUTION_QUANTIFIED_VARIABLE, EXECUTION_RATE, EXECUTION_START, EXECUTION_SUBJECT, EXECUTION_SUBJECTS,
     EXECUTION_TERM_FORMULA, EXECUTION_FORMULA_TEXT, EXECUTION_TERM_SUBJECT, EXECUTION_TERM_VALUE,
     EXECUTION_TERM_VALUE_REFERENCE, EXECUTION_WHEN, EXECUTION_WHEN_CONDITION, EXECUTION_WHEN_THEN, LAB,
@@ -290,18 +289,6 @@ class TermFormula(SubmodelElementCollection):
     Arguments: Optional[FormulaArguments_t] = None
 
 TermFormula_t: TypeAlias = TermFormula  # a field may share the class's id_short
-
-
-class PropertyCalculatedBy(TermFormula):
-    """How the value of a capability's property is calculated (D74): a Formula, held by the property's PropertyContainer
-    beside 02020's PropertyRealizedBy, which names the skill's input the value is sent to."""
-    id_short: str = "PropertyCalculatedBy"
-    semantic_id: str = EXECUTION_PROPERTY_CALCULATED_BY
-
-    @classmethod
-    def of(cls, operand: "FormulaOperand") -> "PropertyCalculatedBy":
-        formula = formula_term(operand)
-        return cls(**{k: getattr(formula, k) for k in ("Text", "Arguments", "supplemental_semantic_ids", "qualifiers", "display_name")})
 
 
 class Rate(ReferenceElement):
