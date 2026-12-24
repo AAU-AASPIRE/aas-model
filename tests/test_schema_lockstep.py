@@ -32,7 +32,7 @@ def test_schemas_match_golden_snapshot():
         raise AssertionError(
             "schema snapshot created — review and commit schema_snapshots.json"
         )
-    golden = json.loads(GOLDEN.read_text())
+    golden = json.loads(GOLDEN.read_text(encoding="utf-8"))
     assert _schemas() == golden, (
         "A shared model schema changed. The DMP (aas-camel-dmp) reads the AIDs and "
         "AIMCs these models author; update schema_snapshots.json only if the change "

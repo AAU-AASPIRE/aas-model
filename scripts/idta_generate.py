@@ -532,7 +532,7 @@ _IMPORTED_NAMES = {
 
 
 def gen_template(template_path: str, output_dir: str):
-    with open(template_path) as f:
+    with open(template_path, encoding="utf-8") as f:
         data = json.load(f)
     submodels = data.get("submodels", [])
     if not submodels:
@@ -1040,7 +1040,7 @@ def gen_template(template_path: str, output_dir: str):
 
     os.makedirs(output_dir, exist_ok=True)
     out_path = os.path.join(output_dir, f"{snake(sm_name)}.py")
-    with open(out_path, "w") as f:
+    with open(out_path, "w", encoding="utf-8", newline="\n") as f:
         f.write("\n".join(lines))
     print(f"✅ {out_path}")
     print(f"   {sm_name}(Submodel) + {len(emitted) - 1} classes")

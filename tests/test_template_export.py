@@ -108,10 +108,10 @@ def _round_trip(cls: type, tmp_path: Path):
     exported = convert_model_to_submodel_template(cls, f"urn:test:{cls.__name__}")
     store = model.DictIdentifiableStore([exported])
     source = tmp_path / "template.json"
-    source.write_text(json_serialization.object_store_to_json(store))
+    source.write_text(json_serialization.object_store_to_json(store), encoding="utf-8")
     generator.gen_template(str(source), str(tmp_path))
-    spec = importlib.util.spec_from_file_location(f"exported_{cls.__name__}", tmp_path / f"{generator.snake(
-        generator.safe_name(exported.id_short))}.py")
+    generated = generator.snake(generator.safe_name(exported.id_short))
+    spec = importlib.util.spec_from_file_location(f"exported_{cls.__name__}", tmp_path / f"{generated}.py")
     module = importlib.util.module_from_spec(spec)
     sys.modules[spec.name] = module
     spec.loader.exec_module(module)

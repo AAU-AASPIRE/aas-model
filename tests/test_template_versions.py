@@ -49,7 +49,7 @@ def test_the_nameplates_address_is_its_own_collection():
         AddressInformation.model_fields.keys()
     )
     relative_path = next(path for path in GENERATOR["TEMPLATES"] if path.startswith("Digital nameplate/"))
-    source = json.loads((Path(GENERATOR["TEMPLATE_ROOT"]) / relative_path).read_text())
+    source = json.loads((Path(GENERATOR["TEMPLATE_ROOT"]) / relative_path).read_text(encoding="utf-8"))
     address = next(
         child for child in source["submodels"][0]["submodelElements"]
         if child["idShort"] == "AddressInformation"

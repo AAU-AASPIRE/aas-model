@@ -46,7 +46,7 @@ def test_all_pinned_templates_emit_parseable_modules(tmp_path):
         assert module.read_bytes() == (Path(generator.OUTPUT_ROOT) / module.name).read_bytes(), (
             f"Regeneration changed the checked-in {module.name}"
         )
-        tree = ast.parse(module.read_text())
+        tree = ast.parse(module.read_text(encoding="utf-8"))
         if module.name == "asset_interfaces_description.py":
             # Each protocol's form is the shared form plus its own binding terms.
             classes = {node.name: node for node in tree.body if isinstance(node, ast.ClassDef)}
@@ -180,7 +180,7 @@ def test_repeated_concept_fields_merge_by_presence_and_cardinality(tmp_path):
 
     output_dir = tmp_path / "generated-variants"
     generator.gen_template(str(template_path), str(output_dir))
-    generated = (output_dir / "shared_forms.py").read_text()
+    generated = (output_dir / "shared_forms.py").read_text(encoding="utf-8")
     tree = ast.parse(generated)
     forms = next(
         node for node in tree.body
@@ -255,7 +255,7 @@ def test_generation_preserves_named_fields_and_source_provenance(tmp_path):
     output_dir = tmp_path / "generated"
     generator.gen_template(str(template_path), str(output_dir))
     output_path = output_dir / "sample_submodel.py"
-    generated = output_path.read_text()
+    generated = output_path.read_text(encoding="utf-8")
     ast.parse(generated)
 
     assert "Source:" in generated
@@ -268,7 +268,7 @@ def test_generation_preserves_named_fields_and_source_provenance(tmp_path):
 
     first_output = generated
     generator.gen_template(str(template_path), str(output_dir))
-    assert output_path.read_text() == first_output
+    assert output_path.read_text(encoding="utf-8") == first_output
 
 
 def _generate_fixture(tmp_path, children):
@@ -490,7 +490,7 @@ def test_the_version_comes_from_the_semantic_id_when_the_template_has_no_adminis
         "submodelElements": [],
     }]}))
     generator.gen_template(str(source), str(tmp_path))
-    text = (tmp_path / "review_model.py").read_text()
+    text = (tmp_path / "review_model.py").read_text(encoding="utf-8")
     assert 'VERSION: ClassVar[str] = "2"' in text and 'REVISION: ClassVar[str] = "3"' in text
 
 
