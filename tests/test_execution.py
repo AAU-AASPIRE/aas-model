@@ -186,7 +186,8 @@ def test_a_shuttle_move_takes_the_shuttle_to_a_place_the_call_names():
     assert list(subjects) == ["Resource", "Place", "Task"]
     place = subjects["Place"].Subject
     assert [s.display_name["en"] for s in subjects.values()] == ["This shuttle", "Target place", "Task served"]
-    pre, mode = relations.ConditionSet.Pre.term.values()
+    pre, mode, up = relations.ConditionSet.Pre.term.values()
+    assert up.Term_00.supplemental_semantic_ids == [f"{LAB}Landed"] and up.Term_01.value == "false"   # levitated (D81)
     assert mode.Term_00.supplemental_semantic_ids == [f"{LAB}UnitMode"]    # to a station in Production only (D66 (5))
     assert (operator_name(pre), pre.Term_00.supplemental_semantic_ids) == ("eq", [f"{LAB}OccupiedBy"])
     assert [k.value for k in pre.Term_00.Subject.value.key[-2:]] == ["SubjectSet", "Resource"]

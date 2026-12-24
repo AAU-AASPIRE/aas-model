@@ -5,6 +5,7 @@ pytest tests/test_state_mappings.py``)."""
 from __future__ import annotations
 
 import json
+import math
 
 import pytest
 from basyx.aas import model
@@ -108,6 +109,30 @@ def test_a_shuttle_sinks_its_measured_pose_beside_the_series_row():
     assert (out["X"], out["Y"]) == (240.0, 660.0) and out["Live"]["yaw"] == 0.5
 
 
+@pytest.mark.parametrize("place", [(120.0, 90.0, -90.0), (30.0, 600.0, 180.0), (120.0, 930.0, 90.0), (690.0, 600.0, 0.0),
+                                   (217.0, 431.0, 37.0)])            # the last at no edge, on no slot, at no right angle
+def test_the_mount_is_brought_to_the_place_and_read_back_there(place):
+    """D81: a call names where the mount goes; the device is sent where its centre then is, and the centre it reports puts
+    the mount back at the place, so whatever compares a shuttle with a place knows nothing of the offset."""
+    mount = {"X": "30.0", "Y": "0.0", "Z": "30.0", "Yaw": "0.0"}
+    x, y, yaw = place
+    shuttle = dict(_stores())["PlanarShuttle1"]
+    sent = _transform(_mapping(shuttle, "MoveToPosition"),
+                      {"Uuid": "u", "ProductID": "u", "X": x, "Y": y, "Theta": yaw, "Mount": mount})["MoveToPosition"]
+    assert sent["Rz"] == yaw
+    assert math.hypot(sent["X"] - x, sent["Y"] - y) == pytest.approx(30.0)
+    assert (x - sent["X"], y - sent["Y"]) == pytest.approx((30 * math.cos(math.radians(yaw)), 30 * math.sin(math.radians(yaw))))
+    read = _transform(_mapping(shuttle, "X"), {"X": sent["X"], "Y": sent["Y"], "Rz": sent["Rz"], "Mount": mount})
+    assert (read["X"], read["Y"], read["Yaw"]) == pytest.approx(place)
+    assert (read["Live"]["x"], read["Live"]["y"]) == (sent["X"], sent["Y"])                  # the series: the mover's own
+
+
+def test_a_shuttle_is_landed_where_the_controller_reads_it_so():
+    mapping = _mapping(dict(_stores())["PlanarShuttle1"], "Landed")
+    assert _transform(mapping, {"XbotState": "XBOT_LANDED"}) == {"Landed": True}
+    assert _transform(mapping, {"XbotState": "XBOT_IDLE"}) == {"Landed": False}
+
+
 def test_a_shuttle_sinks_its_occupant_and_clears_it_when_free():
     """The controller's Occupation/OccupiedBy (the task's IRI, D50) is who the shuttle serves; empty clears it."""
     mapping = _mapping(dict(_stores())["PlanarShuttle1"], "OccupiedBy")
@@ -125,3 +150,6 @@ def test_the_fill_points_position_is_composed_with_its_base():
     out = _transform(mapping, {"ModuleBase": {"X": "240.0", "Y": "720.0", "Yaw": "180.0"},
                                "Fill": {"Y": "60.0"}})
     assert out["FillX"] == pytest.approx(PLACE_X) and out["FillY"] == pytest.approx(PLACE_Y)
+    assert out["FillYaw"] == 180.0
+    turned = _transform(mapping, {"ModuleBase": {"Yaw": "-90.0"}, "Fill": {"X": "270.0", "Yaw": "180.0"}})
+    assert turned["FillYaw"] == 90.0

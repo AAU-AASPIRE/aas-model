@@ -512,7 +512,7 @@
                     ],
                     "type": "ExternalReference"
                   },
-                  "value": "ZnVuY3Rpb24gYWltY19tYWluKHNvdXJjZXMpCiAgbG9jYWwgYmFzZSwgcG9pbnQgPSBzb3VyY2VzLk1vZHVsZUJhc2UsIHNvdXJjZXMuRmlsbAogIGxvY2FsIHlhdyA9IG1hdGgucmFkKHRvbnVtYmVyKGJhc2UuWWF3KSBvciAwKQogIGxvY2FsIHgsIHkgPSB0b251bWJlcihwb2ludC5YKSBvciAwLCB0b251bWJlcihwb2ludC5ZKSBvciAwCiAgcmV0dXJuIHsKICAgIEZpbGxYID0gKHRvbnVtYmVyKGJhc2UuWCkgb3IgMCkgKyB4ICogbWF0aC5jb3MoeWF3KSAtIHkgKiBtYXRoLnNpbih5YXcpLAogICAgRmlsbFkgPSAodG9udW1iZXIoYmFzZS5ZKSBvciAwKSArIHggKiBtYXRoLnNpbih5YXcpICsgeSAqIG1hdGguY29zKHlhdyksCiAgfQplbmQK"
+                  "value": "ZnVuY3Rpb24gYWltY19tYWluKHNvdXJjZXMpCiAgbG9jYWwgYmFzZSwgcG9pbnQgPSBzb3VyY2VzLk1vZHVsZUJhc2UsIHNvdXJjZXMuRmlsbAogIGxvY2FsIHlhdyA9IG1hdGgucmFkKHRvbnVtYmVyKGJhc2UuWWF3KSBvciAwKQogIGxvY2FsIHgsIHkgPSB0b251bWJlcihwb2ludC5YKSBvciAwLCB0b251bWJlcihwb2ludC5ZKSBvciAwCiAgbG9jYWwgdHVybmVkID0gKHRvbnVtYmVyKGJhc2UuWWF3KSBvciAwKSArICh0b251bWJlcihwb2ludC5ZYXcpIG9yIDApCiAgcmV0dXJuIHsKICAgIEZpbGxYID0gKHRvbnVtYmVyKGJhc2UuWCkgb3IgMCkgKyB4ICogbWF0aC5jb3MoeWF3KSAtIHkgKiBtYXRoLnNpbih5YXcpLAogICAgRmlsbFkgPSAodG9udW1iZXIoYmFzZS5ZKSBvciAwKSArIHggKiBtYXRoLnNpbih5YXcpICsgeSAqIG1hdGguY29zKHlhdyksCiAgICBGaWxsWWF3ID0gMTgwIC0gKDE4MCAtIHR1cm5lZCkgJSAzNjAsCiAgfQplbmQK"
                 },
                 {
                   "description": [
@@ -912,6 +912,89 @@
                             "type": "ExternalReference"
                           },
                           "value": "FillY",
+                          "valueType": "xs:string"
+                        }
+                      ]
+                    },
+                    {
+                      "description": [
+                        {
+                          "language": "en",
+                          "text": "A data sink is defined by a Sink reference and SinkId."
+                        }
+                      ],
+                      "displayName": [
+                        {
+                          "language": "en",
+                          "text": "FillYaw"
+                        }
+                      ],
+                      "modelType": "SubmodelElementCollection",
+                      "semanticId": {
+                        "keys": [
+                          {
+                            "type": "GlobalReference",
+                            "value": "https://admin-shell.io/idta/AssetInterfacesMappingConfiguration/2/0/MappingConfiguration/Sink"
+                          }
+                        ],
+                        "type": "ExternalReference"
+                      },
+                      "value": [
+                        {
+                          "description": [
+                            {
+                              "language": "en",
+                              "text": "This holds a reference to the respective SubmodelElement used as data sink for live-data."
+                            }
+                          ],
+                          "idShort": "Sink",
+                          "modelType": "ReferenceElement",
+                          "semanticId": {
+                            "keys": [
+                              {
+                                "type": "GlobalReference",
+                                "value": "https://admin-shell.io/idta/AssetInterfacesMappingConfiguration/2/0/MappingConfiguration/Sink/Sink"
+                              }
+                            ],
+                            "type": "ExternalReference"
+                          },
+                          "value": {
+                            "keys": [
+                              {
+                                "type": "Submodel",
+                                "value": "https://smartproductionlab.aau.dk/aas/FillingModule/submodels/Variables"
+                              },
+                              {
+                                "type": "SubmodelElementCollection",
+                                "value": "Knowledge"
+                              },
+                              {
+                                "type": "SubmodelElementCollection",
+                                "value": "FillYaw"
+                              }
+                            ],
+                            "type": "ModelReference"
+                          }
+                        },
+                        {
+                          "description": [
+                            {
+                              "language": "en",
+                              "text": "This is a unique and non-empty identifier that facilitates data writing in the Lua transformation or establishes a relationship to a corresponding source when no transformation is given. It must only be unique with respect to the Sinks-list of the containing MappingConfiguration and not globally."
+                            }
+                          ],
+                          "idShort": "SinkId",
+                          "modelType": "Property",
+                          "semanticId": {
+                            "keys": [
+                              {
+                                "type": "GlobalReference",
+                                "value": "https://admin-shell.io/idta/AssetInterfacesMappingConfiguration/2/0/MappingConfiguration/Sink/SinkId"
+                              }
+                            ],
+                            "type": "ExternalReference"
+                          },
+                          "value": "FillYaw",
                           "valueType": "xs:string"
                         }
                       ]
@@ -2273,6 +2356,147 @@
                                     ],
                                     "type": "ModelReference"
                                   }
+                                }
+                              ]
+                            },
+                            {
+                              "description": [
+                                {
+                                  "language": "en",
+                                  "text": "Shuttle landed"
+                                }
+                              ],
+                              "displayName": [
+                                {
+                                  "language": "en",
+                                  "text": "Equals"
+                                }
+                              ],
+                              "idShort": "Term_03",
+                              "modelType": "SubmodelElementCollection",
+                              "semanticId": {
+                                "keys": [
+                                  {
+                                    "type": "GlobalReference",
+                                    "value": "https://smartproductionlab.aau.dk/execution/Relation/1/0"
+                                  }
+                                ],
+                                "type": "ExternalReference"
+                              },
+                              "supplementalSemanticIds": [
+                                {
+                                  "keys": [
+                                    {
+                                      "type": "GlobalReference",
+                                      "value": "http://www.openmath.org/cd/relation1#eq"
+                                    }
+                                  ],
+                                  "type": "ExternalReference"
+                                }
+                              ],
+                              "value": [
+                                {
+                                  "displayName": [
+                                    {
+                                      "language": "en",
+                                      "text": "Landed"
+                                    }
+                                  ],
+                                  "idShort": "Term_00",
+                                  "modelType": "SubmodelElementCollection",
+                                  "semanticId": {
+                                    "keys": [
+                                      {
+                                        "type": "GlobalReference",
+                                        "value": "https://smartproductionlab.aau.dk/execution/Fluent/1/0"
+                                      }
+                                    ],
+                                    "type": "ExternalReference"
+                                  },
+                                  "supplementalSemanticIds": [
+                                    {
+                                      "keys": [
+                                        {
+                                          "type": "GlobalReference",
+                                          "value": "https://smartproductionlab.aau.dk/semantics/Landed"
+                                        }
+                                      ],
+                                      "type": "ExternalReference"
+                                    }
+                                  ],
+                                  "value": [
+                                    {
+                                      "description": [
+                                        {
+                                          "language": "en",
+                                          "text": "The subject whose property the Fluent is about: an item of Subjects."
+                                        }
+                                      ],
+                                      "displayName": [
+                                        {
+                                          "language": "en",
+                                          "text": "Shuttle holding it"
+                                        }
+                                      ],
+                                      "idShort": "Subject",
+                                      "modelType": "ReferenceElement",
+                                      "semanticId": {
+                                        "keys": [
+                                          {
+                                            "type": "GlobalReference",
+                                            "value": "https://smartproductionlab.aau.dk/execution/Term/Subject/1/0"
+                                          }
+                                        ],
+                                        "type": "ExternalReference"
+                                      },
+                                      "value": {
+                                        "keys": [
+                                          {
+                                            "type": "Submodel",
+                                            "value": "https://smartproductionlab.aau.dk/aas/FillingModule/submodels/CapabilityDescription"
+                                          },
+                                          {
+                                            "type": "SubmodelElementCollection",
+                                            "value": "OfferedCapabilities"
+                                          },
+                                          {
+                                            "type": "SubmodelElementCollection",
+                                            "value": "Filling"
+                                          },
+                                          {
+                                            "type": "SubmodelElementCollection",
+                                            "value": "SubjectSet"
+                                          },
+                                          {
+                                            "type": "SubmodelElementCollection",
+                                            "value": "Shuttle"
+                                          }
+                                        ],
+                                        "type": "ModelReference"
+                                      }
+                                    }
+                                  ]
+                                },
+                                {
+                                  "displayName": [
+                                    {
+                                      "language": "en",
+                                      "text": "True"
+                                    }
+                                  ],
+                                  "idShort": "Term_01",
+                                  "modelType": "Property",
+                                  "semanticId": {
+                                    "keys": [
+                                      {
+                                        "type": "GlobalReference",
+                                        "value": "https://smartproductionlab.aau.dk/execution/Term/Value/1/0"
+                                      }
+                                    ],
+                                    "type": "ExternalReference"
+                                  },
+                                  "value": "true",
+                                  "valueType": "xs:boolean"
                                 }
                               ]
                             }
@@ -13222,7 +13446,7 @@
                   "displayName": [
                     {
                       "language": "en",
-                      "text": "Where a shuttle stands for filling"
+                      "text": "Where the vial is for filling"
                     }
                   ],
                   "idShort": "Fill",
@@ -13314,7 +13538,7 @@
                         ],
                         "type": "ExternalReference"
                       },
-                      "value": "300.0",
+                      "value": "270.0",
                       "valueType": "xs:double"
                     },
                     {
@@ -13459,7 +13683,7 @@
                         ],
                         "type": "ExternalReference"
                       },
-                      "value": "0.0",
+                      "value": "180.0",
                       "valueType": "xs:double"
                     }
                   ]
@@ -14687,6 +14911,102 @@
                     {
                       "type": "GlobalReference",
                       "value": "https://smartproductionlab.aau.dk/semantics/AbsoluteY"
+                    }
+                  ],
+                  "type": "ExternalReference"
+                }
+              ],
+              "value": [
+                {
+                  "description": [
+                    {
+                      "language": "en",
+                      "text": "Who the variable is about: the resource's own AAS, or an element of it (a place). A product type's variables are about each of its units and have none."
+                    }
+                  ],
+                  "idShort": "Subject",
+                  "modelType": "ReferenceElement",
+                  "semanticId": {
+                    "keys": [
+                      {
+                        "type": "GlobalReference",
+                        "value": "https://smartproductionlab.aau.dk/state/StateVariable/Subject/1/0"
+                      }
+                    ],
+                    "type": "ExternalReference"
+                  },
+                  "value": {
+                    "keys": [
+                      {
+                        "type": "Submodel",
+                        "value": "https://smartproductionlab.aau.dk/aas/FillingModule/submodels/Variables"
+                      },
+                      {
+                        "type": "SubmodelElementCollection",
+                        "value": "Measurements"
+                      },
+                      {
+                        "type": "SubmodelElementCollection",
+                        "value": "Coordinates"
+                      },
+                      {
+                        "type": "SubmodelElementCollection",
+                        "value": "Fill"
+                      }
+                    ],
+                    "type": "ModelReference"
+                  }
+                },
+                {
+                  "idShort": "ValueType",
+                  "modelType": "Property",
+                  "semanticId": {
+                    "keys": [
+                      {
+                        "type": "GlobalReference",
+                        "value": "https://smartproductionlab.aau.dk/state/StateVariable/ValueType/1/0"
+                      }
+                    ],
+                    "type": "ExternalReference"
+                  },
+                  "value": "number",
+                  "valueType": "xs:string"
+                },
+                {
+                  "idShort": "Cardinality",
+                  "modelType": "Property",
+                  "semanticId": {
+                    "keys": [
+                      {
+                        "type": "GlobalReference",
+                        "value": "https://smartproductionlab.aau.dk/state/StateVariable/Cardinality/1/0"
+                      }
+                    ],
+                    "type": "ExternalReference"
+                  },
+                  "value": "single",
+                  "valueType": "xs:string"
+                }
+              ]
+            },
+            {
+              "idShort": "FillYaw",
+              "modelType": "SubmodelElementCollection",
+              "semanticId": {
+                "keys": [
+                  {
+                    "type": "GlobalReference",
+                    "value": "https://smartproductionlab.aau.dk/state/StateVariable/1/0"
+                  }
+                ],
+                "type": "ExternalReference"
+              },
+              "supplementalSemanticIds": [
+                {
+                  "keys": [
+                    {
+                      "type": "GlobalReference",
+                      "value": "https://smartproductionlab.aau.dk/semantics/AbsoluteYaw"
                     }
                   ],
                   "type": "ExternalReference"

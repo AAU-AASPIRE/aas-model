@@ -30,4 +30,5 @@ def aau_filling_line() -> ProductionLine:
     # Between Loading and Unloading, clear of every station's way; the order is the fastest simulated of three (D71).
     waiting_area(line, (300, 60), (420, 60), (420, 180), (300, 180), (300, 300), (420, 300))
     # The right edge between unloading and inspection, a slot's centre: no station's point, and no module in a person's way.
-    return service_point(line, 660.0, 420.0)
+    # The unit is 30 mm nearer the edge than the shuttle's centre, as at a station (D81).
+    return service_point(line, 690.0, 420.0)

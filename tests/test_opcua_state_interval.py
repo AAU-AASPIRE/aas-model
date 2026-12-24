@@ -19,7 +19,7 @@ def observed(aimc):
 
 @pytest.mark.parametrize("aimc, count", [
     (mappings(), 3), (OperationalOpcuaMappings(), 2),
-    (planar_shuttle._controller(1)["asset_interfaces_mapping_configuration"], 6),
+    (planar_shuttle._controller(1)["asset_interfaces_mapping_configuration"], 7),
 ], ids=["planar module", "OPC UA station", "planar shuttle"])
 def test_every_state_source_over_opcua_has_an_interval(aimc, count):
     sources = observed(aimc)

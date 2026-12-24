@@ -94,4 +94,4 @@ def loading_station() -> LoadingModule:
         id_short=f"RealizedBy_{name}", first=capability_ref(OFFERED_CAPABILITIES, name), second=skill_ref(name))
     # The command carries the Session: the task the station serves, whose unit it loads (D50).
     container.CapabilityRelations.SkillInvocation = packml_call(name, {"Uuid": subject_ref(OFFERED_CAPABILITIES, name, "Task")}, uuid=())
-    return reach(locate(resource), 120.0, 120.0)
+    return reach(locate(resource), 120.0, 90.0)

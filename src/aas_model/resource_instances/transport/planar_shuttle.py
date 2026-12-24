@@ -26,7 +26,7 @@ from aas_model.submodel_templates.time_series import (
     DmpLinkedSegment, InfluxDb2Target, RecordField, TimeSeriesCollection, TimeSeriesMetadata, TimeSeriesRecord,
     TimeSeriesSegments,
 )
-from aas_model.submodel_templates.coordinates import CoordinateRelativeTo, CoordinateZ
+from aas_model.submodel_templates.coordinates import CoordinateRelativeTo, CoordinateX, CoordinateZ
 
 
 def planar_shuttle_1() -> PlanarShuttle:
@@ -79,7 +79,9 @@ def _planar_shuttle(number: int, x: float) -> PlanarShuttle:
     )
     resource.parameters.parameter["Location"].x.parameter.value = x
     # The face a container stands on: the nest's top, 30 mm above the mover on the lab's shuttles.
-    resource.variables.Measurements.value["Coordinates"].coordinate["Mount"].Z = CoordinateZ(value="30.0")
+    # It is about 30 mm off the mover's centre (to be measured), along X, which faces the station (D81).
+    mount = resource.variables.Measurements.value["Coordinates"].coordinate["Mount"]
+    mount.X, mount.Z = CoordinateX(value="30.0"), CoordinateZ(value="30.0")
 
     # MoveToPosition: the skill's Start(Session, X, Y, Rz), answering when the xbot has arrived.
     name = "MoveToPosition"
@@ -91,7 +93,7 @@ def _planar_shuttle(number: int, x: float) -> PlanarShuttle:
                 Property(id_short="Uuid", description="The UUID of the command"),
                 Property(id_short="ProductID", description="The product the shuttle carries, echoed for tracing"),
             ],
-            # X, Y, Theta: the pose the device is sent to, in the table's frame. A planned move is built from the
+            # X, Y, Theta (mm, degrees): the pose the mount is brought to, in the table's frame. A planned move is built from the
             # target place by MoveToPosition's SkillInvocation (the place's projected pose, the served unit's uuid); a
             # manual move sends a pose and changes no symbolic state.
             input_variable=[
@@ -105,10 +107,16 @@ def _planar_shuttle(number: int, x: float) -> PlanarShuttle:
             ],
         ),
     )
-    for capability in (name, "MoveToServicePoint"):         # one skill, to a station's point or to the line's service point
+    # Land and Levitate (D81): where it stands; levitated to one height, HEIGHT.
+    for skill in ("Land", "Levitate"):
+        resource.skills.Skill[skill] = command_skill(skill, PRIMITIVE, affordance_ref(OPCUA_INTERFACE, "actions", skill), SkillOperation(
+            in_output_variable=[Property(id_short="Uuid", description="The UUID of the command")],
+            output_variable=[Property(id_short="State", description="The state of the command being executed")]))
+    # MoveToPosition is one skill, to a station's point or to the line's service point.
+    for capability, skill in ((name, name), ("MoveToServicePoint", name), ("Landing", "Land"), ("Levitating", "Levitate")):
         container = resource.capability_description.CapabilitySet[AUXILIARY_CAPABILITIES].CapabilityContainer[capability]
-        container.CapabilityRelations.CapabilityRealizedBy[f"RealizedBy_{name}"] = RealizedBySkill(
-            id_short=f"RealizedBy_{name}", first=capability_ref(AUXILIARY_CAPABILITIES, capability), second=skill_ref(name))
+        container.CapabilityRelations.CapabilityRealizedBy[f"RealizedBy_{skill}"] = RealizedBySkill(
+            id_short=f"RealizedBy_{skill}", first=capability_ref(AUXILIARY_CAPABILITIES, capability), second=skill_ref(skill))
 
     # The mover is on the table: relative to its base; its pose, one row per change, into Variables/Measurements/Location.
     resource.variables.Measurements.value["Coordinates"].coordinate["Mover"].RelativeTo = CoordinateRelativeTo(
@@ -124,6 +132,26 @@ def _planar_shuttle(number: int, x: float) -> PlanarShuttle:
     return resource
 
 
+HEIGHT = 1.0
+"""How high a shuttle levitates, in mm: the controller's own hover height, until a station needs another (D81)."""
+
+
+def _height_mapping(skill: str) -> AimcMappingConfiguration:
+    """Land or Levitate onto the controller, answered when the xbot is down or up."""
+    height = f", Z = {HEIGHT}" if skill == "Levitate" else ""
+    return AimcMappingConfiguration(
+        id_short=skill, DefaultPollingInterval="0.0",
+        Sources=[SourcesItem(SourceId="Uuid", Source=operation_variable_ref(skill, "Uuid"))],
+        Sinks=[SinksItem(SinkId=skill, Sink=action_member_ref(OPCUA_INTERFACE, skill, "input"))],
+        Transformation=f"function aimc_main(sources) return {{ {skill} = {{ Session = sources.Uuid{height} }} }} end",
+        ResponseSources=[DmpResponseSource(SourceId="Reply", Source=action_member_ref(OPCUA_INTERFACE, skill, "output"))],
+        ResponseTransformation=(
+            "function aimc_main(sources, requestSources) local reply = sources.Reply or {} "
+            "local ok = reply.Accepted == true and (tonumber(reply.ErrorID) or 0) == 0 "
+            "return { Uuid = requestSources.Uuid, State = ok and \"SUCCESS\" or \"FAILURE\" } end"),
+        ResponseSinks=[DmpResponseSink(SinkId=member, Sink=operation_variable_ref(skill, member)) for member in ("Uuid", "State")])
+
+
 def _controller(number: int) -> dict:
     """The shuttle as the planar controller's PlanarShuttle<number>: its PackML commands and state, MoveToPosition, and
     the pose of its xbot (Equipment/Xbot), into the series and, as its position, the state store."""
@@ -132,17 +160,36 @@ def _controller(number: int) -> dict:
             for axis, unit in (("X", "mm"), ("Y", "mm"), ("Rz", "deg"))}
     return planar_contract(
         module, "Planar Motors Shuttle",
-        actions={name: method(module, f"Skills/{name}/Start", "Start MoveToPosition", pose)},
+        actions={name: method(module, f"Skills/{name}/Start", "Start MoveToPosition", pose),
+                 "Land": method(module, "Skills/Land/Start", "Start Land"),
+                 "Levitate": method(module, "Skills/Levitate/Start", "Start Levitate", {
+                     "Z": {"type": "number", "title": "Z", "description": "How high: Z (mm)"}})},
         properties={f"Xbot_{axis}": variable(module, f"Equipment/Xbot/{axis}", f"Xbot_{axis}", f"The xbot's {axis}",
-                                             "number", unit) for axis, unit in (("X", "mm"), ("Y", "mm"), ("Rz", "deg"))},
+                                             "number", unit) for axis, unit in (("X", "mm"), ("Y", "mm"), ("Rz", "deg"))}
+                   | {"XbotState": variable(module, "Equipment/Xbot/XbotState", "XbotState", "The xbot's state", "string")},
         extra=[
+            *(_height_mapping(skill) for skill in ("Land", "Levitate")),
+            # Whether it is set down, as the PMC reads it (D81).
+            AimcMappingConfiguration(
+                id_short="Landed", DefaultPollingInterval="0.0",
+                Sources=[SourcesItem(SourceId="XbotState", Source=affordance_ref(OPCUA_INTERFACE, "properties", "XbotState"),
+                                     PollingInterval=OPCUA_STATE_INTERVAL_S)],
+                Sinks=[SinksItem(SinkId="Landed", Sink=state_variable_ref("Landed"))],
+                Transformation="function aimc_main(sources) return { Landed = sources.XbotState == \"XBOT_LANDED\" } end",
+            ),
             AimcMappingConfiguration(
                 id_short=name, DefaultPollingInterval="0.0",
                 Sources=[SourcesItem(SourceId=member, Source=operation_variable_ref(name, member))
-                         for member in ("Uuid", "ProductID", "X", "Y", "Theta")],
+                         for member in ("Uuid", "ProductID", "X", "Y", "Theta")]
+                        + [SourcesItem(SourceId="Mount", Source=coordinate_ref("Mount"))],
                 Sinks=[SinksItem(SinkId=name, Sink=action_member_ref(OPCUA_INTERFACE, name, "input"))],
+                # The device moves its centre: the pose asked for the mount, less where the mount is on it.
                 Transformation="""function aimc_main(sources)
-    return { MoveToPosition = { Session = sources.Uuid, X = sources.X, Y = sources.Y, Rz = sources.Theta } }
+    local mount, turned = sources.Mount or {}, tonumber(sources.Theta) or 0
+    local x, y, r = tonumber(mount.X) or 0, tonumber(mount.Y) or 0, math.rad(turned - (tonumber(mount.Yaw) or 0))
+    return { MoveToPosition = { Session = sources.Uuid,
+        X = sources.X - x * math.cos(r) + y * math.sin(r), Y = sources.Y - x * math.sin(r) - y * math.cos(r),
+        Rz = turned - (tonumber(mount.Yaw) or 0) } }
 end
 """,
                 ResponseSources=[
@@ -160,18 +207,24 @@ end
                 ResponseSinks=[DmpResponseSink(SinkId=member, Sink=operation_variable_ref(name, member))
                                for member in ("Uuid", "State", "Outcome", "ProductID")],
             ),
-            # The pose: the series row, and the position into the state store (Variables/Knowledge/X, Y; the table's
-            # frame is the line's), where the shuttle's Location is derived from it.
+            # The pose: the mover's in the series row, and its mount's into the state store (Variables/Knowledge/X, Y, Yaw;
+            # the table's frame is the line's), where the shuttle's Location is derived from it.
             AimcMappingConfiguration(
                 id_short="Location", DefaultPollingInterval="0.0",
                 Sources=[SourcesItem(SourceId=axis, Source=affordance_ref(OPCUA_INTERFACE, "properties", f"Xbot_{axis}"),
                                      PollingInterval=OPCUA_STATE_INTERVAL_S)
-                         for axis in ("X", "Y", "Rz")],
+                         for axis in ("X", "Y", "Rz")]
+                        + [SourcesItem(SourceId="Mount", Source=coordinate_ref("Mount"))],
                 Sinks=[SinksItem(SinkId="Live", Sink=series_segment_ref("Measurements", "Location")),
                        SinksItem(SinkId="X", Sink=state_variable_ref("X")),
-                       SinksItem(SinkId="Y", Sink=state_variable_ref("Y"))],
+                       SinksItem(SinkId="Y", Sink=state_variable_ref("Y")),
+                       SinksItem(SinkId="Yaw", Sink=state_variable_ref("Yaw"))],
                 Transformation="""function aimc_main(sources)
-    return { Live = { x = sources.X, y = sources.Y, yaw = sources.Rz or 0.0 }, X = sources.X, Y = sources.Y }
+    local mount, turned = sources.Mount or {}, sources.Rz or 0.0
+    local x, y, r = tonumber(mount.X) or 0, tonumber(mount.Y) or 0, math.rad(turned)
+    return { Live = { x = sources.X, y = sources.Y, yaw = turned },
+        X = sources.X + x * math.cos(r) - y * math.sin(r), Y = sources.Y + x * math.sin(r) + y * math.cos(r),
+        Yaw = 180 - (180 - turned - (tonumber(mount.Yaw) or 0)) % 360 }
 end
 """,
             ),

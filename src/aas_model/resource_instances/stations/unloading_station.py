@@ -98,4 +98,4 @@ def unloading_station() -> UnloadingModule:
             # The command carries the Session: the task the station serves, whose unit it takes out of the line (D50).
             container.CapabilityRelations.SkillInvocation = packml_call(name, {"Uuid": subject_ref(OFFERED_CAPABILITIES, name, "Task")},
                                                              uuid=())
-    return reach(locate(resource), 600.0, 120.0)
+    return reach(locate(resource), 600.0, 90.0)

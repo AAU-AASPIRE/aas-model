@@ -65,7 +65,7 @@ def test_a_formula_s_signature_changes_with_its_text_and_with_its_arguments_orde
     formula = _children(_children(_move(_shuttle())["CapabilityRelations"])["Duration"])["Formula"]
     signature = l.formula_signature(formula)
     lines = signature.split("\n")
-    assert lines[0].startswith("sqrt(") and len(lines) == 1 + 7    # X0 Y0 X1 Y1 Speed Acceleration CallOverhead
+    assert lines[0].startswith("sqrt(") and len(lines) == 1 + 10    # X0 Y0 X1 Y1 Yaw0 Yaw1 RotationSpeed Speed Acceleration CallOverhead
     assert any(line.endswith("/PropertySet/Speed/Value") for line in lines)
     swapped = json.loads(json.dumps(formula))
     arguments = _children(swapped)["Arguments"]["value"]

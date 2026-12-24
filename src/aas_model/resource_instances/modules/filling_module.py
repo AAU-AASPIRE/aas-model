@@ -53,7 +53,7 @@ from aas_pydantic.submodel_templates.time_series import Name
 
 from aas_model.constants import BASE_URL, COMPONENT_TYPE, LAB, MODULE_TYPE, TYPE_AAS
 from aas_model.resource_template.references import coordinate_ref
-from aas_model.resource_template.resources import TABLE, readiness
+from aas_model.resource_template.resources import TABLE, readiness, set_down
 from aas_model.resource_template.modules import (
     Component, LocatedEntryNode, LocatedNode, LocatedStructures, Module, ModuleSkill, ModuleSkills, lab_nameplate,
 )
@@ -154,9 +154,11 @@ FILL_POINT_TRANSFORMATION = """function aimc_main(sources)
   local base, point = sources.ModuleBase, sources.Fill
   local yaw = math.rad(tonumber(base.Yaw) or 0)
   local x, y = tonumber(point.X) or 0, tonumber(point.Y) or 0
+  local turned = (tonumber(base.Yaw) or 0) + (tonumber(point.Yaw) or 0)
   return {
     FillX = (tonumber(base.X) or 0) + x * math.cos(yaw) - y * math.sin(yaw),
     FillY = (tonumber(base.Y) or 0) + x * math.sin(yaw) + y * math.cos(yaw),
+    FillYaw = 180 - (180 - turned) % 360,
   }
 end
 """
@@ -592,6 +594,7 @@ def filling_module() -> Module:
                                          ModelReference(key=FILL_POINT), description="Shuttle under the needle"),
                     "Term_02": condition(f"{LAB}OccupiedBy", _subject(FILLING, "Resource"), "eq", _subject(FILLING, "Task"),
                                          description="Serves the task"),
+                    "Term_03": set_down(_subject(FILLING, "Shuttle")),     # on the scale, which weighs it (D81)
                 }),
             ),
             EffectSet=EffectSet(End=EndTerms(term={
@@ -710,7 +713,7 @@ def filling_module() -> Module:
                     Sources=[SourcesItem(SourceId="Fill", Source=ModelReference(key=FILL_POINT)),
                              SourcesItem(SourceId="ModuleBase", Source=ModelReference(key=MODULE_BASE))],
                     Sinks=[SinksItem(SinkId=f"Fill{axis}", Sink=ModelReference(key=(
-                        *MODULE_KNOWLEDGE, Key(type_=SMC, value=f"Fill{axis}")))) for axis in ("X", "Y")],
+                        *MODULE_KNOWLEDGE, Key(type_=SMC, value=f"Fill{axis}")))) for axis in ("X", "Y", "Yaw")],
                     Transformation=FILL_POINT_TRANSFORMATION,
                 ),
             ])),
@@ -792,7 +795,7 @@ def filling_module() -> Module:
         variables=Variables(id_short="Variables", Measurements=MeasurementsGroup(value={
             # Where the module and its fill point are: against the table's left edge, row 2 (W3), its base its back
             # right corner relative to the table's base (the line's frame; resources.on_edge, as the web UI's
-            # Configurator places a module), so the fill point is where a shuttle stands against the edge (60, 600).
+            # Configurator places a module), so the fill point is where the vial is on a shuttle against the edge (30, 600).
             # Fill is the place a shuttle is sent to (the Target place of its MoveToPosition): a processing point, where the
             # vial stands under the needle.
             "Coordinates": Coordinates(coordinate={
@@ -801,10 +804,10 @@ def filling_module() -> Module:
                     RelativeTo=CoordinateRelativeTo(value=coordinate_ref("TableBase", TABLE)),
                     X=CoordinateX(value="-240.0"), Y=CoordinateY(value="480.0"), Yaw=CoordinateYaw(value="0.0")),
                 "Fill": RelativeCoordinate(
-                    id_short="Fill", display_name={"en": "Where a shuttle stands for filling"},
+                    id_short="Fill", display_name={"en": "Where the vial is for filling"},
                     supplemental_semantic_ids=[f"{LAB}ProcessingPoint"],
                     RelativeTo=CoordinateRelativeTo(value=ModelReference(key=MODULE_BASE)),
-                    X=CoordinateX(value="300.0"), Y=CoordinateY(value="120.0")),
+                    X=CoordinateX(value="270.0"), Y=CoordinateY(value="120.0"), Yaw=CoordinateYaw(value="180.0")),
                 # Where the needle's axis is fixed, at its zero (the limit switch), above the fill point: the
                 # needle's tip is Position mm below it (a placeholder until the station is measured): 100 mm above
                 # the table, so 70 mm above the face the container stands on (a shuttle's Mount, 30 mm).
@@ -838,7 +841,7 @@ def filling_module() -> Module:
             # module's mapping sinks them (modreg), asserted here as OccupiedBy is.
             **readiness(),
             **{f"Fill{axis}": StateVariable.about(f"{LAB}Absolute{axis}", ModelReference(key=FILL_POINT))
-               for axis in ("X", "Y")},
+               for axis in ("X", "Y", "Yaw")},
         })),
 
         capability_description=ModuleCapabilityDescription(id_short="CapabilityDescription", CapabilitySet={

@@ -17,7 +17,7 @@ from call_reference import Evaluation, Unknown, subject_references
 
 UNIT = "urn:uuid:7f3a9c2e-5b1d-4e8a-9f60-2d4c8b1a0e57"
 TASK = "https://smartproductionlab.aau.dk/aas/Vial2mLProcess/tasks/0b6f2e1c-9d4a-4c3e-8f1b-5a7d2c9e4b10"
-PLACE_X, PLACE_Y = 240.0, 660.0
+PLACE_X, PLACE_Y, PLACE_YAW = 240.0, 660.0, 180.0
 RIM_HEIGHT = 35.0                     # the 2 mL vial's
 # What the planner resolves and writes into the plan: where the needle goes, 40 mm down its axis (the axis's zero less the
 # Mount of the shuttle holding the vial, absolute Z read through the frame chain the tree does not walk, less the vial's rim,
@@ -94,7 +94,7 @@ def _subjects(relations) -> list[dict]:
         reference = subject.value
         meaning = reference.key[0].value
         entry = {"id": meaning, "state": {f"{LAB}OccupiedBy": TASK, f"{LAB}AbsoluteX": PLACE_X,
-                                         f"{LAB}AbsoluteY": PLACE_Y, f"{LAB}RimHeight": RIM_HEIGHT}}
+                                         f"{LAB}AbsoluteY": PLACE_Y, f"{LAB}AbsoluteYaw": PLACE_YAW, f"{LAB}RimHeight": RIM_HEIGHT}}
         # A unit stands for a product type (draft 10: the Type AAS of its kind, the Product type or one below it).
         if isinstance(reference, model.ExternalReference) and meaning in (f"{TYPE_AAS}Product", f"{TYPE_AAS}LiquidProduct"):
             entry["id"] = UNIT
@@ -191,7 +191,7 @@ def test_a_station_command_carries_the_task_its_queue_holds():
 def test_a_move_goes_to_the_places_pose_for_the_unit_the_shuttle_serves():
     (move, store) = [(r, s) for n, c, r, o, s in CALLED if (n, c.id_short) == ("PlanarShuttle1", "MoveToPosition")][0]
     assert _call(move, store) == {"Uuid": TASK, "ProductID": TASK, "X": PLACE_X, "Y": PLACE_Y,
-                                  "Theta": 0.0}
+                                  "Theta": PLACE_YAW}
     idle = _subjects(move)
     del idle[0]["state"][f"{LAB}OccupiedBy"]
     with pytest.raises(Unknown, match="OccupiedBy"):

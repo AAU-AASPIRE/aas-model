@@ -357,7 +357,7 @@ def test_places_and_shuttles_project_their_positions_and_location_is_derived():
         return {_meaning(v): v for v in _knowledge(store, aas)}
 
     place, sunk = variables(MODULE), _state_sinks(store, MODULE)
-    for axis in ("X", "Y"):
+    for axis in ("X", "Y", "Yaw"):
         projected = place[f"{LAB}Absolute{axis}"]
         mapping = sunk[projected.id_short]
         sources = {s.get_referable("SourceId").value: s.get_referable("Source").value.resolve(store)
@@ -368,7 +368,7 @@ def test_places_and_shuttles_project_their_positions_and_location_is_derived():
     def sink_ids(mapping) -> set:
         return {s.get_referable("SinkId").value for s in mapping.get_referable("Sinks").value}
 
-    assert sunk["X"] is sunk["Y"] and sink_ids(sunk["X"]) == {"Live", "X", "Y"}    # beside the series row
+    assert sunk["X"] is sunk["Y"] is sunk["Yaw"] and sink_ids(sunk["X"]) == {"Live", "X", "Y", "Yaw"}    # beside the series row
     assert sink_ids(sunk["OccupiedBy"]) == {"Live", "OccupiedBy", "PackMLState", "UnitMode"}  # beside the row (D64)
     location = own[f"{LAB}Location"]
     assert location.id_short not in sunk and not any(e.id_short == "Initial" for e in location.value)  # derived
@@ -385,7 +385,7 @@ def test_every_term_has_a_generated_display_name_and_says_what_it_states_in_its_
                     assert term.description and term.display_name["en"] in SYMBOL_LABELS.values()
                     assert term.get_referable("Term_00").display_name["en"] == _term_meaning(term).rsplit("/", 1)[-1]
                 terms += 1
-    assert terms == 28
+    assert terms == 29
 
 
 def test_display_names_are_generated_from_the_terms():
@@ -422,7 +422,7 @@ def test_the_offered_filling_is_derived_and_bound_to_its_skill():
     rate = effects[f"{LAB}ContentVolume"][1].get_referable("Rate").value.resolve(store)
     assert rate.value == "1.0"                                        # the step's constant flow rate
     # Pre: empty; Invariant: on the shuttle under the needle, served by the module (draft 10: custody at the shuttle).
-    assert sorted(when for when, _ in _terms(filling, "ConditionSet")) == ["Invariant", "Invariant", "Invariant", "Pre"]
+    assert sorted(when for when, _ in _terms(filling, "ConditionSet")) == ["Invariant"] * 4 + ["Pre"]
     parts = filling.get_referable(["CapabilityRelations", "ComposedOfSet", "ComposedOf"])
     assert {part.second.resolve(store).parent.id_short for part in parts.value
             if isinstance(part, model.RelationshipElement)} == {"Positioning", "Dosing", "Weighing"}
@@ -760,6 +760,7 @@ def test_a_shuttle_brings_a_vial_the_module_takes_it_and_fills_it():
         state[(device, f"{LAB}PackMLState")] = f"{LAB}PackMLExecute"      # example has no Loading put the vial on it
         state[(device, f"{LAB}UnitMode")] = f"{LAB}ProductionMode"
     state[(shuttle.id, f"{LAB}Occupancy")] = 0.0
+    state[(shuttle.id, f"{LAB}Landed")] = False
     line = _Ground(store, state)
 
     # Each call's Grounding: who the capability's subjects are, in their order (fixed ones as the model states them).
@@ -779,10 +780,18 @@ def test_a_shuttle_brings_a_vial_the_module_takes_it_and_fills_it():
     line.apply(served, [shuttle.id, task])                                  # the shuttle serves the vial's task
     line.apply(move, [shuttle.id, place, task])                             # the shuttle drives to the module for it
     assert state[(shuttle.id, f"{LAB}Location")] == place and state[(vial, f"{LAB}HeldBy")] == shuttle.id
+    with pytest.raises(AssertionError, match="Shuttle landed"):             # the scale weighs what rests on it (D81)
+        line.apply(module.get_referable(["OfferedCapabilities", "Filling"]), filling, {"Volume": 2.0, "Weight": 1.95},
+                   "InTolerance")
+    height = _submodel(store, shuttle.id, "CapabilityDescription").get_referable("AuxiliaryCapabilities")
+    line.apply(height.get_referable("Landing"), [shuttle.id, task])
     line.apply(module.get_referable(["OfferedCapabilities", "Filling"]), filling, {"Volume": 2.0, "Weight": 1.95},
                "InTolerance")                                               # the call sent 2.0 mL; it answered 1.95 g
     assert state[(vial, f"{LAB}ContentVolume")] == 2.0 and state[(vial, f"{LAB}FillWeight")] == 1.95
     assert state[(vial, f"{LAB}FillResult")] == f"{LAB}InTolerance"
+    with pytest.raises(AssertionError, match="Shuttle levitated"):
+        line.apply(move, [shuttle.id, place, task])                         # nor does it drive landed
+    line.apply(height.get_referable("Levitating"), [shuttle.id, task])
     line.apply(module.get_referable(["ModuleControl", "Releasing"]), handover)
     assert state[(vial, f"{LAB}HeldBy")] == shuttle.id and (MODULE, f"{LAB}OccupiedBy") not in state
     # The batch's goal, applied to this unit, now holds; for a unit that was not filled, it does not.

@@ -234,16 +234,18 @@ class AtAProcessingPoint(Station):
     def knowledge(cls) -> Dict[str, StateVariable]:
         return {**super().knowledge(),
                 **{f"Process{axis}": StateVariable.about(f"{LAB}Absolute{axis}", coordinate_ref("Process"))
-                   for axis in ("X", "Y")}}
+                   for axis in ("X", "Y", "Yaw")}}
 
     @classmethod
     def coordinates(cls) -> Dict[str, RelativeCoordinate]:
         return {
             "ModuleBase": RelativeCoordinate(id_short="ModuleBase", supplemental_semantic_ids=[f"{LAB}ModuleBase"]),
+            # Its X points at the station, against the base's: a carrier's mount is brought onto it, position and angle (D81).
             "Process": RelativeCoordinate(
-                id_short="Process", display_name={"en": "Where a shuttle stands for the station's process"},
+                id_short="Process", display_name={"en": "Where the unit is for the station's process"},
                 supplemental_semantic_ids=[f"{LAB}ProcessingPoint"],
-                RelativeTo=CoordinateRelativeTo(value=coordinate_ref("ModuleBase")), Y=CoordinateY(value="60.0")),
+                RelativeTo=CoordinateRelativeTo(value=coordinate_ref("ModuleBase")), Y=CoordinateY(value="60.0"),
+                Yaw=CoordinateYaw(value="180.0")),
         }
 
 
@@ -273,14 +275,15 @@ def on_edge(station, side: str, along: float) -> tuple[float, float]:
     """A module standing against one of the table's edges (bottom, top, left, right) with the middle of its front
     ``along`` mm along that edge, placed as the web UI's Configurator places one (its moduleBase): one flyway wide and
     deep, outside the table, its base its back right corner seen from the module towards the table, turned so that X
-    points towards the table and Y to its left. Returns its point in the table's frame: where a shuttle stands against
-    the edge, its centre 60 mm in (the module reaches about 20 mm over the edge, onto the shuttle)."""
+    points towards the table and Y to its left. Returns its point in the table's frame, 30 mm in: where the unit is on a
+    shuttle that stands against the edge, its centre 60 mm in and its mount 30 mm from that (D81). A station whose unit
+    is elsewhere gives ``reach`` its own point."""
     front = {"bottom": (along, 0.0, 0.0), "top": (along, TABLE_DEPTH, 180.0),
              "left": (0.0, along, -90.0), "right": (TABLE_WIDTH, along, 90.0)}[side]
     x, y = _in_frame(*front, FLYWAY / 2, -FLYWAY)
     yaw = (front[2] + 90.0) % 360.0
     place(station, x, y, yaw - 360.0 if yaw > 180.0 else yaw)
-    return _in_frame(*front, 0.0, 60.0)
+    return _in_frame(*front, 0.0, 30.0)
 
 
 def in_corner(station, side: str):
@@ -307,9 +310,11 @@ PROCESS_POINT_TRANSFORMATION = """function aimc_main(sources)
   local base, point = sources.ModuleBase, sources.Process
   local yaw = math.rad(tonumber(base.Yaw) or 0)
   local x, y = tonumber(point.X) or 0, tonumber(point.Y) or 0
+  local turned = (tonumber(base.Yaw) or 0) + (tonumber(point.Yaw) or 0)
   return {
     ProcessX = (tonumber(base.X) or 0) + x * math.cos(yaw) - y * math.sin(yaw),
     ProcessY = (tonumber(base.Y) or 0) + x * math.sin(yaw) + y * math.cos(yaw),
+    ProcessYaw = 180 - (180 - turned) % 360,
   }
 end
 """
@@ -317,7 +322,7 @@ end
 
 def locate(station: AtAProcessingPoint) -> AtAProcessingPoint:
     """The station's base where its Parameters/Location says it stands (``place``), relative to the table's base, and the mapping
-    that puts its processing point's position in the line's frame into the state store (static sources, read again
+    that puts its processing point's pose in the line's frame into the state store (static sources, read again
     when one changes), as the filling module's Fill mapping."""
     from aas_pydantic.submodel_templates.asset_interfaces_mapping_configuration import SinksItem, SourcesItem
     from aas_model.submodel_templates import AimcMappingConfiguration
@@ -333,7 +338,7 @@ def locate(station: AtAProcessingPoint) -> AtAProcessingPoint:
         mappings.append(AimcMappingConfiguration(
             id_short="Process", DefaultPollingInterval="0.0",
             Sources=[SourcesItem(SourceId=name, Source=coordinate_ref(name)) for name in ("Process", "ModuleBase")],
-            Sinks=[SinksItem(SinkId=f"Process{axis}", Sink=state_variable_ref(f"Process{axis}")) for axis in ("X", "Y")],
+            Sinks=[SinksItem(SinkId=f"Process{axis}", Sink=state_variable_ref(f"Process{axis}")) for axis in ("X", "Y", "Yaw")],
             Transformation=PROCESS_POINT_TRANSFORMATION))
     return station
 
@@ -348,13 +353,19 @@ def at_the_point(capability: str, capability_set: str = OFFERED_CAPABILITIES) ->
     }
 
 
+def set_down(shuttle, landed: bool = True) -> dict:
+    """The shuttle landed (still switched on), or levitated (D81)."""
+    return condition(f"{LAB}Landed", shuttle, "eq", _boolean(landed), description="Shuttle landed" if landed else "Shuttle levitated")
+
+
 def _closing(name: str, meaning: str, unit_text: str, pre: list, done: str, done_text: str,
-             seconds: float, outcomes: OneOfEffects | None = None) -> ModuleCapabilityContainer:
+             seconds: float, outcomes: OneOfEffects | None = None, landed: bool = False) -> ModuleCapabilityContainer:
     """A station's closing step on the unit a shuttle brought to its processing point (custody stays at the shuttle: no
     processing station takes a unit off, 12-15): the conditions ``pre`` (each (property, op, value, text) on the unit),
     then ``done`` true of the unit; a nominal duration in seconds. While it runs the unit is on the shuttle at the point
     and the station serves the task (the Invariant, as the filling module's Filling). Subjects: the station, the unit (a
-    liquid product: what is read of it, LiquidProduct declares), the task it serves (D50), the shuttle holding the unit."""
+    liquid product: what is read of it, LiquidProduct declares), the task it serves (D50), the shuttle holding the unit.
+    ``landed``: the station needs the shuttle set down, which takes its force (D81)."""
     unit = subject_ref(OFFERED_CAPABILITIES, name, "Unit")
     terms = {}
     for i, (prop, op, value, text) in enumerate(pre):
@@ -363,6 +374,8 @@ def _closing(name: str, meaning: str, unit_text: str, pre: list, done: str, done
     invariant = {"Term_00": there["unit"], "Term_01": there["point"],
                  "Term_02": condition(f"{LAB}OccupiedBy", subject_ref(OFFERED_CAPABILITIES, name, "Resource"), "eq",
                                       subject_ref(OFFERED_CAPABILITIES, name, "Task"), description="Serves the task")}
+    if landed:
+        invariant["Term_03"] = set_down(subject_ref(OFFERED_CAPABILITIES, name, "Shuttle"))
     return ModuleCapabilityContainer(
         Capability=Capability(semantic_id=f"{CSSX}#{name}", supplemental_semantic_ids=[meaning]),
         SubjectSet=SubjectSet.of(
@@ -400,7 +413,7 @@ class StopperingModule(AtAProcessingPoint):
                     "Stoppering", f"{LAB}Stoppering", "Unit stoppered",
                     [("ContentVolume", "gt", TermValue(value="0.0", value_type="xs:double"), "Unit filled"),
                      ("Stoppered", "eq", _boolean(False), "Unit open")],
-                    "Stoppered", "Unit stoppered", 5.0),
+                    "Stoppered", "Unit stoppered", 5.0, landed=True),
             }),
         },
     )
@@ -685,8 +698,11 @@ class Shuttle(Resource):
             **readiness(),
             "Occupancy": occupancy(),
             "Location": StateVariable.own(f"{LAB}Location"),
-            # Observed: the Location mapping sinks the reported position here, beside its series row.
-            **{axis: StateVariable.own(f"{LAB}Absolute{axis}") for axis in ("X", "Y")},
+            # Observed: where its mount is (what it carries stands there, not at its centre), which the Location mapping
+            # composes from the reported pose and sinks here, beside its series row (D81).
+            **{axis: StateVariable.own(f"{LAB}Absolute{axis}") for axis in ("X", "Y", "Yaw")},
+            # Set down where it stands, so that what it carries rests on a support (D81); it moves only levitated.
+            "Landed": StateVariable.own(f"{LAB}Landed", Initial=StateVariableInitial(value="false", value_type="xs:boolean")),
         }
 
     # Where the shuttle is and where it holds what it carries (D39: a condition reaches a unit's floor through the
@@ -710,19 +726,20 @@ class Shuttle(Resource):
 
 # MoveToPosition's call: the place's pose in the line's frame (its projected AbsoluteX/Y), on behalf of the task the
 # shuttle serves (the head of its queue, whose IRI every command it runs for the task carries, D50). The table's frame is
-# the line's; the heading stays 0 until places state one.
+# the line's. The pose is the mount's; the shuttle's mapping turns it into its centre's (D81).
 def _move_to_place_call(capability: str):
     shuttle, place = (subject_ref(AUXILIARY_CAPABILITIES, capability, s) for s in ("Resource", "Place"))
     return packml_call("MoveToPosition", {
         "Uuid": fluent(f"{LAB}OccupiedBy", shuttle), "ProductID": fluent(f"{LAB}OccupiedBy", shuttle),
         "X": fluent(f"{LAB}AbsoluteX", place), "Y": fluent(f"{LAB}AbsoluteY", place),
-        "Theta": TermValue(value="0.0", value_type="xs:double")}, uuid=())
+        "Theta": fluent(f"{LAB}AbsoluteYaw", place)}, uuid=())
 
 
 # How fast a planar shuttle moves (the planar controller's XBOT_SPEED and XBOT_ACCEL, in mm), and what a call takes
 # besides the motion: the PropertySet of its MoveToPosition, which its Duration reads; in the units the vocabulary
 # gives (mm/s, mm/s², s).
-SHUTTLE_MOTION = {"Speed": "500.0", "Acceleration": "2000.0", "CallOverhead": "0.5"}
+# RotationSpeed is a quarter turn's average, with its ramps (0.82 s at the controller's 3 rad/s and 10 rad/s²), in deg/s.
+SHUTTLE_MOTION = {"Speed": "500.0", "Acceleration": "2000.0", "RotationSpeed": "110.0", "CallOverhead": "0.5"}
 # What the learner may fit (D65, D69): the call's own time. Speed and Acceleration are commanded, not found out: fitted to
 # runs that also hold waiting for other shuttles, the speed came out at 377 mm/s where the drives themselves took 500.
 LEARNABLE_MOTION = ("CallOverhead",)
@@ -738,15 +755,19 @@ def _move_property(name: str) -> ModelReference:
 # A move takes as long as its distance at the shuttle's speed profile (18 Dec, plan D60): straight from where the shuttle
 # is when the call starts (its reported X and Y) to the target place's absolute pose, at top speed after accelerating
 # and before braking (d / v + v / a, exact for a move longer than v² / a, 125 mm, as every move between stations is),
-# and the call's own time. The scheduler evaluates it per move, from the place the move before it left the shuttle at.
+# the turn from its heading to the place's, the shorter way round, and the call's own time. The scheduler evaluates it per
+# move, from the place the move before it left the shuttle at.
 def _move_duration(capability: str) -> dict:
     def subject(name: str, element: Optional[ModelReference], axis: str) -> SubjectElement:
         place = subject_ref(AUXILIARY_CAPABILITIES, capability, name)
         return SubjectElement(place, element or place, f"{LAB}Absolute{axis}")
     shuttle = lambda axis: subject("Resource", type_element("Shuttle", "Variables", "Knowledge", axis), axis)
     return formula_fields(FormulaOperand.of(
-        "sqrt((X1 - X0) * (X1 - X0) + (Y1 - Y0) * (Y1 - Y0)) / Speed + Speed / Acceleration + CallOverhead",
+        "sqrt((X1 - X0) * (X1 - X0) + (Y1 - Y0) * (Y1 - Y0)) / Speed + Speed / Acceleration"
+        " + min(sqrt((Yaw1 - Yaw0) * (Yaw1 - Yaw0)), 360 - sqrt((Yaw1 - Yaw0) * (Yaw1 - Yaw0))) / RotationSpeed"
+        " + CallOverhead",
         X0=shuttle("X"), Y0=shuttle("Y"), X1=subject("Place", None, "X"), Y1=subject("Place", None, "Y"),
+        Yaw0=shuttle("Yaw"), Yaw1=subject("Place", None, "Yaw"), RotationSpeed=_move_property("RotationSpeed"),
         Speed=_move_property("Speed"), Acceleration=_move_property("Acceleration"),
         CallOverhead=_move_property("CallOverhead"),
     ).typed(name="Travel time"))
@@ -762,13 +783,36 @@ def _move(capability: str, pre: tuple = ()) -> ModuleCapabilityRelations:
     """A move of the shuttle to its Place (``_move_subjects``), by MoveToPosition, for the task it serves; ``pre``: what
     more it needs of the shuttle. Its duration from the distance (D60); learned durations replace it (D11)."""
     at = lambda s: subject_ref(AUXILIARY_CAPABILITIES, capability, s)                                # noqa: E731
-    terms = (condition(f"{LAB}OccupiedBy", at("Resource"), "eq", at("Task"), description="Serves the task"), *pre)
+    terms = (condition(f"{LAB}OccupiedBy", at("Resource"), "eq", at("Task"), description="Serves the task"), *pre,
+             set_down(at("Resource"), False))
     return ModuleCapabilityRelations(
         ConditionSet=ConditionSet(Pre=PreTerms(term={f"Term_{i:02d}": t for i, t in enumerate(terms)})),
         EffectSet=EffectSet(End=EndTerms(term={"Term_00": effect(
             f"{LAB}Location", at("Resource"), "assign", at("Place"), description="Shuttle at the target place")})),
         Duration=ExecutionDuration(**_move_duration(capability)),
         SkillInvocation=_move_to_place_call(capability),
+    )
+
+
+def _height(name: str, skill: str, meaning: str, landed: bool, text: str) -> ModuleCapabilityContainer:
+    """Landing or levitating the shuttle where it stands (D81), by ``skill``, for the task it serves: what a station or a
+    move needs of it (``set_down``), so a plan holds it wherever one does and no rule says where. While running, as every
+    skill; in either mode, since a shuttle that failed landed has to levitate to reach the service point."""
+    at = lambda s: subject_ref(AUXILIARY_CAPABILITIES, name, s)                                      # noqa: E731
+    pre = (condition(f"{LAB}OccupiedBy", at("Resource"), "eq", at("Task"), description="Serves the task"),
+           condition(f"{LAB}PackMLState", at("Resource"), "eq", individual(f"{LAB}PackMLExecute"), description="Running"),
+           set_down(at("Resource"), not landed))
+    return ModuleCapabilityContainer(
+        Capability=Capability(supplemental_semantic_ids=[f"{LAB}{meaning}"]),
+        SubjectSet=SubjectSet.of(Resource=SelfSubject(display_name={"en": "This shuttle"}),
+                                 Task=OccupantSubject(display_name={"en": "Task served"})),
+        CapabilityRelations=ModuleCapabilityRelations(
+            ConditionSet=ConditionSet(Pre=PreTerms(term={f"Term_{i:02d}": t for i, t in enumerate(pre)})),
+            EffectSet=EffectSet(End=EndTerms(term={"Term_00": effect(
+                f"{LAB}Landed", at("Resource"), "assign", _boolean(landed), description=text)})),
+            Duration=ExecutionDuration(Value=TermValue(value="1.0", value_type="xs:double")),   # nominal: 0.4 s and the call
+            SkillInvocation=packml_call(skill, {"Uuid": at("Task")}, uuid=()),
+        ),
     )
 
 
@@ -803,6 +847,8 @@ class PlanarShuttle(Shuttle):
                         condition(f"{LAB}UnitMode", subject_ref(AUXILIARY_CAPABILITIES, "MoveToPosition", "Resource"), "eq",
                                   individual(f"{LAB}ProductionMode"), description="In Production"),)),
                 ),
+                "Landing": _height("Landing", "Land", "Landing", True, "Shuttle landed"),
+                "Levitating": _height("Levitating", "Levitate", "Levitating", False, "Shuttle levitated"),
                 # What a task that failed stops it by before it takes it to Maintenance (D66 (5)); no plan stops it in
                 # Production (``module_command_capabilities``).
                 "Stopping": module_command("Stop", "This shuttle", carrier=True, capability_set=AUXILIARY_CAPABILITIES),
@@ -852,7 +898,8 @@ class ProductionLine(System):
 
 
 SERVICE_POINT_TRANSFORMATION = """function aimc_main(sources)
-  return { ServiceX = tonumber(sources.Service.X), ServiceY = tonumber(sources.Service.Y) }
+  return { ServiceX = tonumber(sources.Service.X), ServiceY = tonumber(sources.Service.Y),
+           ServiceYaw = tonumber(sources.Service.Yaw) or 0 }
 end
 """
 
@@ -870,11 +917,11 @@ def service_point(line: ProductionLine, x: float, y: float, table: str = TABLE) 
             RelativeTo=CoordinateRelativeTo(value=coordinate_ref("TableBase", table)),
             X=CoordinateX(value=str(float(x))), Y=CoordinateY(value=str(float(y))))})})
     line.variables.Knowledge = Knowledge(variable={
-        f"Service{axis}": StateVariable.about(f"{LAB}Absolute{axis}", coordinate_ref("Service")) for axis in ("X", "Y")})
+        f"Service{axis}": StateVariable.about(f"{LAB}Absolute{axis}", coordinate_ref("Service")) for axis in ("X", "Y", "Yaw")})
     line.asset_interfaces_mapping_configuration.MappingConfigurations.value.append(AimcMappingConfiguration(
         id_short="Service", DefaultPollingInterval="0.0",
         Sources=[SourcesItem(SourceId="Service", Source=coordinate_ref("Service"))],
-        Sinks=[SinksItem(SinkId=f"Service{axis}", Sink=state_variable_ref(f"Service{axis}")) for axis in ("X", "Y")],
+        Sinks=[SinksItem(SinkId=f"Service{axis}", Sink=state_variable_ref(f"Service{axis}")) for axis in ("X", "Y", "Yaw")],
         Transformation=SERVICE_POINT_TRANSFORMATION))
     return line
 

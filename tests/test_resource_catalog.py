@@ -200,9 +200,8 @@ def test_motion_schema_operation_and_mapping_describe_the_same_payload():
         if m.id_short == "MoveToPosition"
     )
     assert [source.SourceId.value for source in mapping.Sources.value] == [
-        "Uuid", "ProductID", "X", "Y", "Theta",
+        "Uuid", "ProductID", "X", "Y", "Theta", "Mount",      # where the mount is on the device (D81)
     ]
-    assert b"X = sources.X, Y = sources.Y, Rz = sources.Theta" in mapping.Transformation.value
     assert b"Session = sources.Uuid" in mapping.Transformation.value
     assert [sink.SinkId.value for sink in mapping.ResponseSinks.value] == [
         "Uuid", "State", "Outcome", "ProductID",
@@ -287,7 +286,8 @@ def test_module_control_and_location_are_declared_where_they_hold():
     assert "Location" in station.parameters.parameter and "Location" in shuttle.parameters.parameter
     assert station.skills.Skill == {} and shuttle.skills.Skill == {}
     assert set(station.variables.Knowledge.variable) == {"OccupiedBy", "PackMLState", "UnitMode"}
-    assert set(shuttle.variables.Knowledge.variable) == {"OccupiedBy", "PackMLState", "UnitMode", "Occupancy", "Location", "X", "Y"}
+    assert set(shuttle.variables.Knowledge.variable) == {"OccupiedBy", "PackMLState", "UnitMode", "Occupancy", "Location", "X", "Y",
+                                                             "Yaw", "Landed"}
     assert set(shuttle.capability_description.CapabilitySet) == {"ModuleControl"}
     lab = Station(id_short="Lab", **mqtt_contract())
     assert set(lab.skills.Skill) == {"Halt", "Occupy", "Release"}
@@ -497,8 +497,8 @@ def test_the_vial_states_the_geometry_its_liquid_product_type_declares():
 
 def test_the_modules_stand_around_the_table_and_their_points_are_where_a_shuttle_stops():
     """Each module's base is relative to the planar table's base; the robots (Loading, Unloading) stand in the bottom
-    corners and reach the corner flyway beside them, the other modules stand on an edge with their point where a
-    shuttle stands against it (its centre 60 mm in), their bases as the web UI's Configurator places them: one loop from
+    corners and reach the corner flyway beside them, the other modules stand on an edge with their point where the unit
+    is on a shuttle against it (its centre 60 mm in, the unit 30 mm nearer: D81), its X at the station; their bases as the web UI's Configurator places them: one loop from
     Loading to Unloading (17 Dec 2026)."""
     import math
     from aas_model.resource_instances.modules.filling_module import filling_module
@@ -513,9 +513,9 @@ def test_the_modules_stand_around_the_table_and_their_points_are_where_a_shuttle
         found = getattr(coordinate, axis, None)
         return float(found.value) if found is not None else 0.0
 
-    expected = {loading_station: ("Process", (120, 120)), filling_module: ("Fill", (60, 600)),
-                stoppering_station: ("Process", (120, 900)), capping_station: ("Process", (600, 900)),
-                inspection_station: ("Process", (660, 600)), unloading_station: ("Process", (600, 120))}
+    expected = {loading_station: ("Process", (120, 90)), filling_module: ("Fill", (30, 600)),
+                stoppering_station: ("Process", (120, 930)), capping_station: ("Process", (600, 930)),
+                inspection_station: ("Process", (690, 600)), unloading_station: ("Process", (600, 90))}
     # The web UI's Configurator's convention (its moduleBase): a module one flyway wide and deep outside the edge, its
     # base its back right corner, X towards the table; Loading and Unloading in the
     # corners' squares, facing up along the table.
@@ -532,6 +532,7 @@ def test_the_modules_stand_around_the_table_and_their_points_are_where_a_shuttle
         at = (value(base, "X") + px * math.cos(yaw) - py * math.sin(yaw),
               value(base, "Y") + px * math.sin(yaw) + py * math.cos(yaw))
         assert at == pytest.approx((x, y), abs=1e-6), factory.__name__
+        assert value(point, "Yaw") == 180.0, factory.__name__
         assert (value(base, "X"), value(base, "Y"), value(base, "Yaw")) == bases[factory], factory.__name__
 
 

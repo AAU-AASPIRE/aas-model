@@ -34,7 +34,7 @@ def test_stoppering_needs_the_unit_filled_and_open_on_a_shuttle_at_its_point_and
     relations = _relations(stoppering_station(), "Stoppering")
     assert _properties(relations.ConditionSet.Pre.term) == ["ContentVolume", "Stoppered"]
     # The unit stays on the shuttle, which stands at the station's processing point while it works (12-15).
-    assert _properties(relations.ConditionSet.Invariant.term) == ["HeldBy", "Location", "OccupiedBy"]
+    assert _properties(relations.ConditionSet.Invariant.term) == ["HeldBy", "Location", "OccupiedBy", "Landed"]
     assert _properties(relations.EffectSet.End.term) == ["Stoppered"]
     assert relations.SkillInvocation is not None and relations.CapabilityRealizedBy
 
