@@ -20,7 +20,8 @@ where = ["src"]
 
 [tool.setuptools.package-data]
 # The AP2030 logo the lab's nameplates name (CompanyLogo), uploaded on publishing (aas_model.attachments).
-aas_model = ["assets/*"]
+# The MQTT message schemas: the submodule MQTTSchemas copied, since an installed package has no submodules.
+aas_model = ["assets/*", "mqtt_schemas/*.json"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

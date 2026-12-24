@@ -1,0 +1,24 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "title": "The configuration of the production system",
+    "description": "JSON Schema for a generic configuration. Matches any of the config schemas",
+    "type": "object",
+        "allOf": [
+            {
+                "$ref": "https://aau-aaspire.github.io/mqtt_schemas/data.schema.json"
+            },
+            {
+                "anyOf": [
+                    {
+                        "$ref": "https://aau-aaspire.github.io/mqtt_schemas/order.schema.json"
+                    },
+                    {
+                        "$ref": "https://aau-aaspire.github.io/mqtt_schemas/planarStations.schema.json"
+                    },
+                    {
+                        "$ref": "https://aau-aaspire.github.io/mqtt_schemas/planarLimits.schema.json"
+                    }
+                ]
+            }
+        ]
+}

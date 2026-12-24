@@ -11,7 +11,7 @@ Third-party semantic IDs (w3.org, schema.org, purl.org, etc.) stay inline in the
 # ═══════════════════════════════════════════════════════════════════════════════
 
 BASE_URL = "https://smartproductionlab.aau.dk"
-# Where the MQTT message schemas are published (AAU-AASPIRE/mqtt_schemas, this repository's MQTTSchemas submodule).
+# Where the MQTT message schemas are published (AAU-AASPIRE/mqtt_schemas, this repository's MQTTSchemas submodule; the package has a copy, mqtt_schemas/).
 SCHEMA_BASE = "https://aau-aaspire.github.io/mqtt_schemas"
 
 # ═══════════════════════════════════════════════════════════════════════════════

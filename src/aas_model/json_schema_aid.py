@@ -674,13 +674,13 @@ def without(schema: Any, *keywords: str) -> Any:
 
 
 def _schema_dir() -> Path:
-    """The vendored schemas: ``MQTT_SCHEMAS_DIR``, or the ``MQTTSchemas`` of an aas-model checkout."""
-    return Path(os.environ.get("MQTT_SCHEMAS_DIR") or Path(__file__).resolve().parents[2] / "MQTTSchemas")
+    """The published schemas' copy in this package (so an installed aas-model needs no network), or ``MQTT_SCHEMAS_DIR``."""
+    return Path(os.environ.get("MQTT_SCHEMAS_DIR") or Path(__file__).resolve().parent / "mqtt_schemas")
 
 
 def _read_schema(ref: str) -> Dict[str, Any]:
-    """One schema document by URL or path. A published schema (``SCHEMA_BASE``) is read from the vendored copy
-    and fetched only when that has no such file; a relative path is relative to the vendored schemas."""
+    """One schema document by URL or path. A published schema (``SCHEMA_BASE``) is read from the package's copy
+    and fetched only when that has no such file; a relative path is relative to that copy."""
     if urlparse(ref).scheme in ("http", "https"):
         if ref.startswith(f"{SCHEMA_BASE}/"):
             local = _schema_dir() / ref.removeprefix(f"{SCHEMA_BASE}/")
@@ -694,7 +694,7 @@ def _read_schema(ref: str) -> Dict[str, Any]:
 
 def load_schema(schema_url: str) -> Dict[str, Any]:
     """Load and dereference a JSON Schema (URL or path) into one dict: every
-    ``$ref`` inlined (published schemas are read from the vendored ``MQTTSchemas``),
+    ``$ref`` inlined (published schemas are read from the package's copy),
     ``allOf`` merged, ``oneOf`` kept. Pass the result to
     :func:`datapoint_from_schema` / :func:`populate_datapoint`."""
     documents: Dict[str, Any] = {}

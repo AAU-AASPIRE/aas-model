@@ -1,0 +1,13 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "title": "Position Data",
+    "type": "object",
+    "allOf": [
+        {
+            "$ref": "https://aau-aaspire.github.io/mqtt_schemas/data.schema.json"
+        },
+        {
+            "$ref": "https://aau-aaspire.github.io/mqtt_schemas/position.schema.json"
+        }
+    ]
+}
