@@ -4318,7 +4318,7 @@
                           "description": [
                             {
                               "language": "en",
-                              "text": "start; later ended, failure, outcome, drift, overtaken"
+                              "text": "start; later ended, failure, outcome, drift, overtaken, window"
                             }
                           ],
                           "idShort": "trigger",
