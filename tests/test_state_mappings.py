@@ -109,22 +109,37 @@ def test_a_shuttle_sinks_its_measured_pose_beside_the_series_row():
     assert (out["X"], out["Y"]) == (240.0, 660.0) and out["Live"]["yaw"] == 0.5
 
 
+@pytest.mark.parametrize("side", [{"X": "0.0", "Y": "30.0", "Yaw": "90.0"}, {"X": "30.0", "Y": "0.0", "Yaw": "0.0"}])
 @pytest.mark.parametrize("place", [(120.0, 90.0, -90.0), (30.0, 600.0, 180.0), (120.0, 930.0, 90.0), (690.0, 600.0, 0.0),
                                    (217.0, 431.0, 37.0)])            # the last at no edge, on no slot, at no right angle
-def test_the_mount_is_brought_to_the_place_and_read_back_there(place):
+def test_the_mount_is_brought_to_the_place_and_read_back_there(place, side):
     """D81: a call names where the mount goes; the device is sent where its centre then is, and the centre it reports puts
-    the mount back at the place, so whatever compares a shuttle with a place knows nothing of the offset."""
-    mount = {"X": "30.0", "Y": "0.0", "Z": "30.0", "Yaw": "0.0"}
+    the mount back at the place, so whatever compares a shuttle with a place knows nothing of the offset, nor on which of
+    the shuttle's sides it is."""
+    mount = {**side, "Z": "30.0"}
     x, y, yaw = place
     shuttle = dict(_stores())["PlanarShuttle1"]
     sent = _transform(_mapping(shuttle, "MoveToPosition"),
                       {"Uuid": "u", "ProductID": "u", "X": x, "Y": y, "Theta": yaw, "Mount": mount})["MoveToPosition"]
-    assert sent["Rz"] == yaw
+    assert sent["Rz"] == yaw - float(side["Yaw"])
     assert math.hypot(sent["X"] - x, sent["Y"] - y) == pytest.approx(30.0)
     assert (x - sent["X"], y - sent["Y"]) == pytest.approx((30 * math.cos(math.radians(yaw)), 30 * math.sin(math.radians(yaw))))
     read = _transform(_mapping(shuttle, "X"), {"X": sent["X"], "Y": sent["Y"], "Rz": sent["Rz"], "Mount": mount})
     assert (read["X"], read["Y"], read["Yaw"]) == pytest.approx(place)
     assert (read["Live"]["x"], read["Live"]["y"]) == (sent["X"], sent["Y"])                  # the series: the mover's own
+
+
+def test_the_lab_s_shuttles_hold_the_unit_on_their_y_side():
+    """D81: 30 mm from the mover's centre along its Y, turned with it, so at a station west of the table (its point's X
+    points there, 180 degrees) a shuttle stands at 90 degrees, as the layouts drawn by hand turn it."""
+    from aas_model.resource_instances import RESOURCE_FACTORIES
+    for name in ("PlanarShuttle1", "PlanarShuttle2", "PlanarShuttle3"):
+        mount = RESOURCE_FACTORIES[name]().variables.Measurements.value["Coordinates"].coordinate["Mount"]
+        pose = {axis: getattr(mount, axis).value for axis in ("X", "Y", "Z", "Yaw")}
+        assert {axis: float(v) for axis, v in pose.items()} == {"X": 0.0, "Y": 30.0, "Z": 30.0, "Yaw": 90.0}
+        sent = _transform(_mapping(dict(_stores())["PlanarShuttle1"], "MoveToPosition"),
+                          {"Uuid": "u", "ProductID": "u", "X": 30.0, "Y": 600.0, "Theta": 180.0, "Mount": pose})["MoveToPosition"]
+        assert (sent["X"], sent["Y"], sent["Rz"]) == pytest.approx((60.0, 600.0, 90.0))
 
 
 def test_a_shuttle_is_landed_where_the_controller_reads_it_so():

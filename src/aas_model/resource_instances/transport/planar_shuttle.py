@@ -26,7 +26,7 @@ from aas_model.submodel_templates.time_series import (
     DmpLinkedSegment, InfluxDb2Target, RecordField, TimeSeriesCollection, TimeSeriesMetadata, TimeSeriesRecord,
     TimeSeriesSegments,
 )
-from aas_model.submodel_templates.coordinates import CoordinateRelativeTo, CoordinateX, CoordinateZ
+from aas_model.submodel_templates.coordinates import CoordinateRelativeTo, CoordinateY, CoordinateYaw, CoordinateZ
 
 
 def planar_shuttle_1() -> PlanarShuttle:
@@ -79,9 +79,10 @@ def _planar_shuttle(number: int, x: float) -> PlanarShuttle:
     )
     resource.parameters.parameter["Location"].x.parameter.value = x
     # The face a container stands on: the nest's top, 30 mm above the mover on the lab's shuttles.
-    # It is about 30 mm off the mover's centre (to be measured), along X, which faces the station (D81).
+    # It is about 30 mm off the mover's centre (to be measured), along the mover's Y, and turned with it: the mount's X
+    # points outwards, towards the station (D81).
     mount = resource.variables.Measurements.value["Coordinates"].coordinate["Mount"]
-    mount.X, mount.Z = CoordinateX(value="30.0"), CoordinateZ(value="30.0")
+    mount.Y, mount.Z, mount.Yaw = CoordinateY(value="30.0"), CoordinateZ(value="30.0"), CoordinateYaw(value="90.0")
 
     # MoveToPosition: the skill's Start(Session, X, Y, Rz), answering when the xbot has arrived.
     name = "MoveToPosition"
