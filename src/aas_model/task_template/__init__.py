@@ -30,11 +30,14 @@ class Task(AAS):
 READY_STATE = f"{LAB}PackMLExecute"
 
 
-def readiness_task(task_id: str, id_short: str, resources: Iterable[str]) -> Task:
+def readiness_task(task_id: str, id_short: str, resources: Iterable[str],
+                   assumed: Iterable[tuple[str, str, str, str]] = ()) -> Task:
     """The task that brings ``resources`` (AAS ids) to Execute: the goal, for each, its PackML state Execute. Its mode
     is left as it is: a resource in Maintenance is brought up in Maintenance (D64 (7): it returns to Production only once
-    its deviation is approved)."""
+    its deviation is approved). ``assumed``: what else of them has to be as an order's plan assumes it (D81: a shuttle
+    levitated): (resource, property, value, its xs: type), the resource one of ``resources``."""
     resources = list(resources)
+    assumed = list(assumed)
     goal = Key(type_="Submodel", value=f"{task_id}/submodels/Goal")
 
     def subject(i: int) -> ModelReference:
@@ -43,7 +46,7 @@ def readiness_task(task_id: str, id_short: str, resources: Iterable[str]) -> Tas
     return Task(
         id_short=id_short, id=task_id, display_name={"en": "Bring the line's resources up"},
         goal=Goal(
-            description="Every resource named running (PackML Execute).",
+            description="Every resource named running (PackML Execute)" + (", and as a plan assumes it." if assumed else "."),
             Subjects=Subjects(value=[
                 ExecutionSubject(display_name={"en": r.rsplit("/", 1)[-1]},
                                  value=ModelReference(key=(Key(type_="AssetAdministrationShell", value=r),)))
@@ -51,7 +54,10 @@ def readiness_task(task_id: str, id_short: str, resources: Iterable[str]) -> Tas
             Condition=GoalCondition(term={
                 f"Term_{i:02d}": condition(f"{LAB}PackMLState", subject(i), "eq", individual(READY_STATE),
                                            description=f"{r.rsplit('/', 1)[-1]} running")
-                for i, r in enumerate(resources)}),
+                for i, r in enumerate(resources)} | {
+                f"Term_{i:02d}": condition(prop, subject(resources.index(r)), "eq", TermValue(value=value, value_type=kind),
+                                           description=f"{r.rsplit('/', 1)[-1]}: {prop.rsplit('/', 1)[-1]} {value}")
+                for i, (r, prop, value, kind) in enumerate(assumed, len(resources))}),
         ),
     )
 
