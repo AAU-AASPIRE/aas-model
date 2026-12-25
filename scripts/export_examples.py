@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Write the example AASs as AAS JSON into ``examples/aas/``: the filling module, its components, the 2 mL vial, a
-batch of it, its order and its filling slice (a Process AAS with its process graph); and the
+"""Write the example AASs as AAS JSON into ``examples/aas/``: the filling module, its components, the 2 mL vial, its
+parts, a batch of it, its order and its filling slice (a Process AAS with its process graph); and the
 Type AASs every AAS of aas-model is derived from (D39) into ``examples/aas/types/``.
 
 One file per AAS (``<idShort>.json``), an AAS environment with the shell and its submodels, as BaSyx loads it.
@@ -24,13 +24,15 @@ from basyx.aas.adapter.json import json_serialization  # noqa: E402
 from aas_model import build_from_model  # noqa: E402
 from aas_model.batch_instances import BATCH_FACTORIES  # noqa: E402
 from aas_model.order_instances import ORDER_FACTORIES  # noqa: E402
+from aas_model.part_instances import PART_FACTORIES  # noqa: E402
 from aas_model.process_instances import PROCESS_FACTORIES  # noqa: E402
 from aas_model.product_instances import PRODUCT_FACTORIES  # noqa: E402
 from aas_model.resource_instances.modules import MODULE_FACTORIES  # noqa: E402
 from aas_model.types import TYPES, build_type  # noqa: E402
 
 OUTPUT = os.path.join(_ROOT, "examples", "aas")
-FACTORIES = {**MODULE_FACTORIES, **PRODUCT_FACTORIES, **BATCH_FACTORIES, **ORDER_FACTORIES, **PROCESS_FACTORIES}
+FACTORIES = {**MODULE_FACTORIES, **PRODUCT_FACTORIES, **PART_FACTORIES, **BATCH_FACTORIES, **ORDER_FACTORIES,
+             **PROCESS_FACTORIES}
 
 
 def documents() -> dict[str, str]:

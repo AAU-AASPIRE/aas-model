@@ -22,6 +22,7 @@ from aas_pydantic.submodel_templates.nameplate import (
 )
 
 from aas_model.constants import BASE_URL, LAB, VIAL_PRODUCT_TYPE
+from aas_model.part_instances import CRIMP_CAP_13, DEMO_LIQUID, RUBBER_STOPPER_13, VIAL_2R
 from aas_model.product_template import (
     BillOfMaterial, LiquidProduct, PartQuantity, PartQuantityUnit, ProductEntry, ProductNameplate, ProductPart, plan_id,
 )
@@ -36,7 +37,7 @@ from aas_model.submodel_templates.variables import Variables
 
 SMC = "SubmodelElementCollection"
 AAS_ID = f"{BASE_URL}/aas/Vial2mL"
-ASSET_ID = f"{BASE_URL}/assets/Vial2mL"
+ASSET_ID = AAS_ID                           # an asset's id is its AAS's, as every one of the lab
 IDTA_CAPABILITY = "https://admin-shell.io/idta/CapabilityDescription/Capability/1/0"
 # The unit a value is in (a qualifier, as the planner writes it).
 MM = "mm"
@@ -80,16 +81,16 @@ def vial_2ml() -> LiquidProduct:
             display_name={"en": "Vial 2 mL"}, global_asset_id=ASSET_ID,
             Node={
                 "Vial": ProductPart(display_name={"en": "Glass vial 2R"}, entity_type="SelfManagedEntity",
-                                  global_asset_id=f"{BASE_URL}/assets/Vial2R",
+                                  global_asset_id=VIAL_2R,
                                   Quantity=PartQuantity(value="1.0"), QuantityUnit=PartQuantityUnit(value="piece")),
                 "Liquid": ProductPart(display_name={"en": "Demo liquid"}, entity_type="SelfManagedEntity",
-                                  global_asset_id=f"{BASE_URL}/assets/DemoLiquid",
+                                  global_asset_id=DEMO_LIQUID,
                                   Quantity=PartQuantity(value="2.0"), QuantityUnit=PartQuantityUnit(value="mL")),
                 "Stopper": ProductPart(display_name={"en": "Rubber stopper 13 mm"}, entity_type="SelfManagedEntity",
-                                  global_asset_id=f"{BASE_URL}/assets/RubberStopper13",
+                                  global_asset_id=RUBBER_STOPPER_13,
                                   Quantity=PartQuantity(value="1.0"), QuantityUnit=PartQuantityUnit(value="piece")),
                 "Cap": ProductPart(display_name={"en": "Crimp cap 13 mm"}, entity_type="SelfManagedEntity",
-                                  global_asset_id=f"{BASE_URL}/assets/CrimpCap13",
+                                  global_asset_id=CRIMP_CAP_13,
                                   Quantity=PartQuantity(value="1.0"), QuantityUnit=PartQuantityUnit(value="piece")),
             },
         )),

@@ -84,7 +84,7 @@ def structures(aas_id: str = AAS_ID) -> ProcessStructures:
 def filling_slice() -> Process:
     return Process(
         id_short="Vial2mLFillingSlice", id=AAS_ID, display_name={"en": "Fill a 2 mL vial (the filling slice)"},
-        specific_asset_ids={"product": f"{BASE_URL}/assets/Vial2mL", "line": f"{BASE_URL}/assets/AAUFillingLine"},
+        specific_asset_ids={"product": PRODUCT_ID, "line": LINE_ID},
         process_information=pi.ProcessInformation(
             id_short="ProcessInformation", Product=pi.Product(value=shell(PRODUCT_ID)), Line=pi.Line(value=shell(LINE_ID)),
             Recipe=pi.Recipe(), RecipeRevision=pi.RecipeRevision(value="0"), Status=pi.Status(value="Draft")),

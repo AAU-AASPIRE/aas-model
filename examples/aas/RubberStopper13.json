@@ -1,0 +1,399 @@
+{
+  "assetAdministrationShells": [
+    {
+      "assetInformation": {
+        "assetKind": "Type",
+        "assetType": "https://smartproductionlab.aau.dk/Part/Closure/Stopper",
+        "globalAssetId": "https://smartproductionlab.aau.dk/aas/RubberStopper13"
+      },
+      "derivedFrom": {
+        "keys": [
+          {
+            "type": "AssetAdministrationShell",
+            "value": "https://smartproductionlab.aau.dk/aas/types/Part"
+          }
+        ],
+        "type": "ModelReference"
+      },
+      "displayName": [
+        {
+          "language": "en",
+          "text": "Rubber stopper 13 mm"
+        }
+      ],
+      "id": "https://smartproductionlab.aau.dk/aas/RubberStopper13",
+      "idShort": "RubberStopper13",
+      "modelType": "AssetAdministrationShell",
+      "submodels": [
+        {
+          "keys": [
+            {
+              "type": "Submodel",
+              "value": "https://smartproductionlab.aau.dk/aas/RubberStopper13/submodels/Nameplate"
+            }
+          ],
+          "type": "ModelReference"
+        }
+      ]
+    }
+  ],
+  "submodels": [
+    {
+      "description": [
+        {
+          "language": "en",
+          "text": "Contains the nameplate information attached to the product"
+        }
+      ],
+      "id": "https://smartproductionlab.aau.dk/aas/RubberStopper13/submodels/Nameplate",
+      "idShort": "Nameplate",
+      "modelType": "Submodel",
+      "semanticId": {
+        "keys": [
+          {
+            "type": "GlobalReference",
+            "value": "https://admin-shell.io/idta/cds/nameplate/4"
+          }
+        ],
+        "type": "ExternalReference"
+      },
+      "submodelElements": [
+        {
+          "description": [
+            {
+              "language": "en",
+              "text": "unique global identification of a product type using an uniform resource identifier (URI)"
+            }
+          ],
+          "idShort": "ProductTypeId",
+          "modelType": "Property",
+          "semanticId": {
+            "keys": [
+              {
+                "type": "GlobalReference",
+                "value": "0112//2///61360_7#CBA057#001"
+              }
+            ],
+            "type": "ExternalReference"
+          },
+          "value": "https://smartproductionlab.aau.dk/aas/RubberStopper13",
+          "valueType": "xs:anyURI"
+        },
+        {
+          "description": [
+            {
+              "language": "en",
+              "text": "designation of the entity, company or organization responsible for the manufacturing of the product"
+            }
+          ],
+          "idShort": "ManufacturerName",
+          "modelType": "MultiLanguageProperty",
+          "semanticId": {
+            "keys": [
+              {
+                "type": "GlobalReference",
+                "value": "0112//2///61360_7#CBA031#001"
+              }
+            ],
+            "type": "ExternalReference"
+          },
+          "value": [
+            {
+              "language": "en",
+              "text": "Not specified"
+            }
+          ]
+        },
+        {
+          "description": [
+            {
+              "language": "en",
+              "text": "properties providing the manufacturer contact information\n\nNOTE: The manufacturer contact information of the type plate, if defined by regulations."
+            }
+          ],
+          "idShort": "AddressInformation",
+          "modelType": "SubmodelElementCollection",
+          "semanticId": {
+            "keys": [
+              {
+                "type": "GlobalReference",
+                "value": "0112//2///61360_7#AAS002#002"
+              }
+            ],
+            "type": "ExternalReference"
+          },
+          "value": [
+            {
+              "description": [
+                {
+                  "language": "en",
+                  "text": "street name of the building where an organization is located"
+                }
+              ],
+              "idShort": "StreetName",
+              "modelType": "MultiLanguageProperty",
+              "semanticId": {
+                "keys": [
+                  {
+                    "type": "GlobalReference",
+                    "value": "0112//2///61360_7#CBA072#001"
+                  }
+                ],
+                "type": "ExternalReference"
+              },
+              "value": [
+                {
+                  "language": "en",
+                  "text": "Fibigerstræde"
+                }
+              ]
+            },
+            {
+              "description": [
+                {
+                  "language": "en",
+                  "text": "identification number of an entrance to a building related to a domain defined by the street as issued by the local authorities\n\nsynonym: house number"
+                }
+              ],
+              "idShort": "StreetNo",
+              "modelType": "Property",
+              "semanticId": {
+                "keys": [
+                  {
+                    "type": "GlobalReference",
+                    "value": "0112//2///61360_7#CBA093#001"
+                  }
+                ],
+                "type": "ExternalReference"
+              },
+              "value": "14",
+              "valueType": "xs:string"
+            },
+            {
+              "description": [
+                {
+                  "language": "en",
+                  "text": "zip/postal code of the area in which an organization is located"
+                }
+              ],
+              "idShort": "PostalCode",
+              "modelType": "Property",
+              "semanticId": {
+                "keys": [
+                  {
+                    "type": "GlobalReference",
+                    "value": "0112//2///61360_7#CBA073#001"
+                  }
+                ],
+                "type": "ExternalReference"
+              },
+              "value": "9220",
+              "valueType": "xs:string"
+            },
+            {
+              "description": [
+                {
+                  "language": "en",
+                  "text": "city or town where the company or organization is located"
+                }
+              ],
+              "idShort": "CityName",
+              "modelType": "MultiLanguageProperty",
+              "semanticId": {
+                "keys": [
+                  {
+                    "type": "GlobalReference",
+                    "value": "0112//2///61360_7#CBA076#001"
+                  }
+                ],
+                "type": "ExternalReference"
+              },
+              "value": [
+                {
+                  "language": "en",
+                  "text": "Aalborg Øst"
+                }
+              ]
+            },
+            {
+              "description": [
+                {
+                  "language": "en",
+                  "text": "two-letter country code (ISO 3166-1 alpha-2 code)\n\nNOTE: a value list with all country codes is available in IEC CDD, IRDI 0112//2///61360_7#CEA008#001"
+                }
+              ],
+              "idShort": "CountryCode",
+              "modelType": "Property",
+              "semanticId": {
+                "keys": [
+                  {
+                    "type": "GlobalReference",
+                    "value": "0112//2///61360_7#CBA015#001"
+                  }
+                ],
+                "type": "ExternalReference"
+              },
+              "value": "DK",
+              "valueType": "xs:string"
+            },
+            {
+              "idShort": "Company",
+              "modelType": "MultiLanguageProperty",
+              "semanticId": {
+                "keys": [
+                  {
+                    "type": "GlobalReference",
+                    "value": "0173-1#02-AAW001#001"
+                  }
+                ],
+                "type": "ExternalReference"
+              },
+              "value": [
+                {
+                  "language": "en",
+                  "text": "Aalborg University"
+                }
+              ]
+            },
+            {
+              "idShort": "Department",
+              "modelType": "MultiLanguageProperty",
+              "semanticId": {
+                "keys": [
+                  {
+                    "type": "GlobalReference",
+                    "value": "0173-1#02-AAO127#003"
+                  }
+                ],
+                "type": "ExternalReference"
+              },
+              "value": [
+                {
+                  "language": "en",
+                  "text": "Department of Materials and Production, Robotics & Automation Group"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "description": [
+            {
+              "language": "en",
+              "text": "first level of a product description hierarchy as defined by the manufacturer, characterizing the article or product based on its usage, operation principle and its fabricated form\n\nsynonym: ManufacturerProductRoot"
+            }
+          ],
+          "idShort": "TypeNameOfProduct",
+          "modelType": "MultiLanguageProperty",
+          "semanticId": {
+            "keys": [
+              {
+                "type": "GlobalReference",
+                "value": "0112//2///61360_7#CBA037#001"
+              }
+            ],
+            "type": "ExternalReference"
+          },
+          "value": [
+            {
+              "language": "en",
+              "text": "Part"
+            }
+          ]
+        },
+        {
+          "description": [
+            {
+              "language": "en",
+              "text": "second level of a product description hierarchy as defined by the manufacturer, classifying the article or product based on a manufacturer-specific nomenclature \n\nsynonym: ManufacturerProductFamily"
+            }
+          ],
+          "idShort": "FamilyNameOfProduct",
+          "modelType": "MultiLanguageProperty",
+          "semanticId": {
+            "keys": [
+              {
+                "type": "GlobalReference",
+                "value": "0112//2///61360_7#CBA038#001"
+              }
+            ],
+            "type": "ExternalReference"
+          },
+          "value": [
+            {
+              "language": "en",
+              "text": "Closure"
+            }
+          ]
+        },
+        {
+          "description": [
+            {
+              "language": "en",
+              "text": "third level of a product description hierarchy as defined by the manufacturer, being the article or product designation under which the article or product is marketed\n\nNOTE: If there are more or fewer levels in the product description hierarchy, this property is used for the lowest level.\n\nsynonym: ManufacturerProductDesignation"
+            }
+          ],
+          "idShort": "ModelNameOfProduct",
+          "modelType": "MultiLanguageProperty",
+          "semanticId": {
+            "keys": [
+              {
+                "type": "GlobalReference",
+                "value": "0112//2///61360_7#CBA039#001"
+              }
+            ],
+            "type": "ExternalReference"
+          },
+          "value": [
+            {
+              "language": "en",
+              "text": "Rubber stopper 13 mm"
+            }
+          ]
+        },
+        {
+          "description": [
+            {
+              "language": "en",
+              "text": "combination of numbers and letters used to identify the type of product (product type)\n\nNOTE: CodeOfProduct may complement the property ModelNameOfProduct\n\nExample: Descriptive type code containing the exact specifications of the product"
+            }
+          ],
+          "idShort": "CodeOfProduct",
+          "modelType": "Property",
+          "semanticId": {
+            "keys": [
+              {
+                "type": "GlobalReference",
+                "value": "0112//2///61360_7#CBA040#001"
+              }
+            ],
+            "type": "ExternalReference"
+          },
+          "value": "Stopper",
+          "valueType": "xs:string"
+        },
+        {
+          "description": [
+            {
+              "language": "en",
+              "text": "country where the product was manufactured\n\nNOTE: two-letter country code in accordance with ISO 3166-1 (alpha-2 code) to be used; a value list with all country codes is available in IEC CDD, IRDI 0112//2///61360_7#CEA008#001"
+            }
+          ],
+          "idShort": "CountryOfOrigin",
+          "modelType": "Property",
+          "semanticId": {
+            "keys": [
+              {
+                "type": "GlobalReference",
+                "value": "0112//2///61360_7#CBA034#001"
+              }
+            ],
+            "type": "ExternalReference"
+          },
+          "value": "DK",
+          "valueType": "xs:string"
+        }
+      ]
+    }
+  ]
+}

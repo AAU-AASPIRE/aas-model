@@ -127,7 +127,7 @@ def test_a_product_type_with_its_recipe():
 def test_a_process_binds_a_products_recipe_to_a_line():
     made = Process(
         id_short="DemoVialOnDemoLineAAS", id=f"{BASE_URL}/aas/DemoVialOnDemoLineAAS",
-        specific_asset_ids={"product": f"{BASE_URL}/assets/DemoVial", "line": f"{BASE_URL}/assets/DemoLine"},
+        specific_asset_ids={"product": f"{BASE_URL}/aas/DemoVial", "line": f"{BASE_URL}/aas/DemoLine"},
         process_information=pi.ProcessInformation(
             id_short="ProcessInformation",
             Product=pi.Product(value=reference(("AssetAdministrationShell", PRODUCT_ID))),

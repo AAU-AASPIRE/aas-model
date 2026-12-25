@@ -13,7 +13,6 @@ from __future__ import annotations
 
 from aas_pydantic import Key, ModelReference
 
-from aas_model.constants import BASE_URL
 from aas_model.process_template import Process
 from aas_model.submodel_templates.process import process_information as pi, validation as v
 from aas_model.submodel_templates.process_structure import (
@@ -72,11 +71,11 @@ def _refines(sequence_id: str, key: str) -> Refines:
                                              Key(type_=SMC, value=key))))
 
 
-def _asset(product, name: str) -> str:
-    """The product type's asset: its bill of material's entry, else ``assets/<name>``."""
+def _asset(product) -> str:
+    """The product type's asset: its bill of material's entry, else its AAS's id, which every asset's is."""
     structures = getattr(product, "hierarchical_structures", None)
     entry = getattr(structures, "EntryNode", None)
-    return getattr(entry, "global_asset_id", None) or f"{BASE_URL}/assets/{name}"
+    return getattr(entry, "global_asset_id", None) or product.id
 
 
 def process_from_product(product, line_id: str) -> Process:
@@ -98,7 +97,7 @@ def process_from_product(product, line_id: str) -> Process:
     order = list(nodes)
     return Process(
         id_short=f"{name}Process", id=aas_id, display_name={"en": f"Make {name} on the line"},
-        specific_asset_ids={"product": _asset(product, name), "line": line_id},
+        specific_asset_ids={"product": _asset(product), "line": line_id},
         process_information=pi.ProcessInformation(
             id_short="ProcessInformation", Product=pi.Product(value=_shell(product.id)), Line=pi.Line(value=_shell(line_id)),
             Recipe=pi.Recipe(), RecipeRevision=pi.RecipeRevision(value="0"), Status=pi.Status(value="Draft")),

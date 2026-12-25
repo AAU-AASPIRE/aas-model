@@ -4,6 +4,7 @@ module, the delivery nest at the unloading module; and the bin the rejecting mod
 part's asset as a product's bill of material names it) are its own, asserted; an order names no nest."""
 
 from aas_model.constants import BASE_URL
+from aas_model.part_instances import VIAL_2R          # the empty 2R glass vial, as the vial's bill of material names it
 from aas_model.resource_template.modules import lab_nameplate
 from aas_model.resource_template.resources import Bin, Nest
 from aas_model.submodel_templates.knowledge import StateVariableInitial
@@ -12,7 +13,6 @@ LAB = "https://smartproductionlab.aau.dk/semantics/"
 LOADING_MODULE = f"{BASE_URL}/aas/LoadingModule"
 UNLOADING_MODULE = f"{BASE_URL}/aas/UnloadingModule"
 REJECTING_MODULE = f"{BASE_URL}/aas/RejectingModule"
-VIAL_2R = f"{BASE_URL}/assets/Vial2R"          # the empty 2R glass vial, as the vial's bill of material names it
 
 
 def nest(identity: str, text: str, module: str, purpose: str, material: str | None = None) -> Nest:
