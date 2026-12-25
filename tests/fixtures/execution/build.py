@@ -1600,6 +1600,21 @@ def g06(name):
     return g_inspected(name, unload="All", reject="Any")
 
 
+@fixture("g07-timed-precedes")
+def g07(name):
+    """A carrier that may set off before its station is free (17.1, D82): ToStation starts once OccupyStation has started and ends
+    once it has ended; LeaveDepot starts once OccupyStation has started; Fill after ToStation, plain."""
+    carrier, station, depot = "Carrier", "Station", "Depot"
+    return g_process(name, {"OccupyStation": g_leaf(lab("Occupying")), "ToStation": g_leaf(lab("Transporting")),
+                            "LeaveDepot": g_leaf(lab("Releasing")), "Fill": g_leaf(lab("Filling"))},
+                     {"OccupyStation": station, "ToStation": carrier, "LeaveDepot": depot, "Fill": station},
+                     {carrier: (g_type(name, "Shuttle"), ()), station: (g_type(name, "Station"), ()), depot: (g_type(name, "Depot"), ())},
+                     {"OccupyStation_ToStation_StartToStart": g_edge(name, "OccupyStation", "ToStation", relation=ps.START_TO_START),
+                      "OccupyStation_ToStation_EndToEnd": g_edge(name, "OccupyStation", "ToStation", relation=ps.END_TO_END),
+                      "OccupyStation_LeaveDepot_StartToStart": g_edge(name, "OccupyStation", "LeaveDepot", relation=ps.START_TO_START),
+                      "ToStation_Fill": g_edge(name, "ToStation", "Fill")})
+
+
 def g_two(name, a=None, b=None, bound=True, edges=None, guards=None):
     """Two processes a and b at one station (the base of the invalid graphs)."""
     station = "Station"
@@ -1663,6 +1678,12 @@ def g18(name):
 def g19(name):
     """Whether a unit that passed only one of two inspections is unloaded is not said: Unload states no Join."""
     return g_inspected(name, rejecting=False)
+
+
+@fixture("g16-graph-relation")
+def g16(name):
+    """B ends after A, but nothing says A starts before it: B could wait at its end for a process not on its way."""
+    return g_two(name, edges={"A_B_EndToEnd": g_edge(name, "A", "B", relation=ps.END_TO_END)})
 
 
 PATCHES: dict = {}          # a fixture's name -> what changes its JSON after it is built (what the templates refuse)

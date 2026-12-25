@@ -8,8 +8,9 @@ A structure (ProcessStructure 3.0) is flat (D54): ``Roles``, one per resource th
 from (D53); ``Processes``, one collection per process, each a leaf that requires one capability (its RequiredCapability),
 with its Binding (the role that runs it, what its subjects are bound to, what its inputs are handed) and, where it realises
 a step of the product's Bill of Process, ``Refines``; ``Precedes``, the edges: first ends before second starts, a
-RelationshipElement where unguarded, an AnnotatedRelationshipElement where guarded by an Outcome of first's capability or
-a Condition naming one of ``Guards``. Processes with no Precedes path between them run in parallel. What groups the
+RelationshipElement; an AnnotatedRelationshipElement where guarded by an Outcome of first's capability or a Condition naming
+one of ``Guards``, or where it orders the two by other ends of theirs (``Relation``: StartToStart, EndToEnd; D82).
+Processes with no Precedes path between them run in parallel. What groups the
 processes (by product step, by resource) a view draws; nothing is nested. A process that several edges lead to may say
 whether one true edge is enough or every one is needed (``Join``, 17.2). Occupying and releasing a resource are processes
 like any other (17.4).
@@ -106,16 +107,50 @@ class GuardedPrecedes(AnnotatedRelationshipElement):
         return self
 
 
+START_TO_START, END_TO_END = "StartToStart", "EndToEnd"
+
+
+class PrecedesRelation(Property):
+    id_short: str = "Relation"
+    semantic_id: str = f"{BASE}/Precedes/Relation/1/0"
+    supplemental_semantic_ids: List[str] = [f"{PPRL}orderRelation"]
+    description: str = ("Which ends of the two the edge orders: StartToStart, second starts once first has started; EndToEnd, second "
+                        "ends once first has ended. An edge without it is EndToStart.")
+    value_type: str = "xs:string"
+
+
+class TimedPrecedes(AnnotatedRelationshipElement):
+    """A Precedes between other ends of its processes than first's end and second's start (17.1); it has no guard. A reader
+    that takes it for a plain one orders the two more strictly, never wrongly."""
+    id_short: str = "TimedPrecedes"
+    semantic_id: str = f"{BASE}/Precedes/1/0"
+    supplemental_semantic_ids: List[str] = [f"{PPRL}directlyPrecedes"]
+    description: str = "Second may overlap first: it starts once first has started, or ends once first has ended (Relation)."
+    Relation: PrecedesRelation
+
+    @model_validator(mode="after")
+    def _known_relation(self):
+        if self.Relation.value not in (START_TO_START, END_TO_END):
+            raise ValueError(f"Precedes {self.id_short}: its Relation is {START_TO_START} or {END_TO_END}")
+        return self
+
+
 def outcome(meaning: str) -> GuardOutcome:
     from aas_pydantic import ExternalReference
     return GuardOutcome(value=ExternalReference(key=(Key(type_="GlobalReference", value=meaning),)))
 
 
 def precedes(first: str, second: str, when: Optional[str] = None, condition: Optional[str] = None,
-             submodel_id: str = PROCESS_STRUCTURES_SUBMODEL_ID, structure: str = MAIN) -> Precedes | GuardedPrecedes:
+             submodel_id: str = PROCESS_STRUCTURES_SUBMODEL_ID, structure: str = MAIN,
+             relation: Optional[str] = None) -> Precedes | GuardedPrecedes | TimedPrecedes:
     """first → second, two processes of Processes; ``when`` the meaning of an Outcome of first's capability, or
-    ``condition`` the name of one of the Guards: then guarded."""
+    ``condition`` the name of one of the Guards: then guarded. ``relation``: START_TO_START or END_TO_END, else second
+    starts once first has ended."""
     ends = dict(first=process_ref(first, submodel_id, structure), second=process_ref(second, submodel_id, structure))
+    if relation is not None:
+        if when is not None or condition is not None:
+            raise ValueError(f"{first} -> {second}: a guard is on an edge from an end to a start, not on a {relation} one")
+        return TimedPrecedes(**ends, Relation=PrecedesRelation(value=relation))
     if when is None and condition is None:
         return Precedes(**ends)
     return GuardedPrecedes(**ends, Outcome=outcome(when) if when else None,
@@ -337,6 +372,7 @@ def role(type_aas: Optional[str] = None, only: tuple = (), distinct_from: tuple 
 # A field may share its class's name.
 Precedes_t: TypeAlias = Precedes
 GuardedPrecedes_t: TypeAlias = GuardedPrecedes
+TimedPrecedes_t: TypeAlias = TimedPrecedes
 Guard_t: TypeAlias = Guard
 Refines_t: TypeAlias = Refines
 Join_t: TypeAlias = Join
@@ -380,6 +416,7 @@ class PrecedesSet(SubmodelElementCollection):
     description: str = "The order of the processes: plain edges, and guarded ones."
     Precedes: Dict[str, Precedes_t] = {}
     GuardedPrecedes: Dict[str, GuardedPrecedes_t] = {}
+    TimedPrecedes: Dict[str, TimedPrecedes_t] = {}
 
 
 class Guards(SubmodelElementCollection):
@@ -389,10 +426,10 @@ class Guards(SubmodelElementCollection):
     Guard: Dict[str, Guard_t] = {}
 
 
-def precedes_set(edges: Dict[str, Precedes | GuardedPrecedes]) -> PrecedesSet:
-    """The Precedes collection of ``edges`` (idShort -> edge, ``precedes``), plain and guarded."""
-    return PrecedesSet(Precedes={k: e for k, e in edges.items() if not isinstance(e, GuardedPrecedes)},
-                       GuardedPrecedes={k: e for k, e in edges.items() if isinstance(e, GuardedPrecedes)})
+def precedes_set(edges: Dict[str, Precedes | GuardedPrecedes | TimedPrecedes]) -> PrecedesSet:
+    """The Precedes collection of ``edges`` (idShort -> edge, ``precedes``), by their kind."""
+    of = lambda kind: {k: e for k, e in edges.items() if isinstance(e, kind)}                         # noqa: E731
+    return PrecedesSet(Precedes=of(Precedes), GuardedPrecedes=of(GuardedPrecedes), TimedPrecedes=of(TimedPrecedes))
 
 
 Roles_t: TypeAlias = Roles

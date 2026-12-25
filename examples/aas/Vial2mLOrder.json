@@ -2951,6 +2951,26 @@
                             "type": "ExternalReference"
                           },
                           "valueType": "xs:string"
+                        },
+                        {
+                          "description": [
+                            {
+                              "language": "en",
+                              "text": "How long it ran before what it needed by its end had ended (17.2)"
+                            }
+                          ],
+                          "idShort": "ahead_ms",
+                          "modelType": "Property",
+                          "semanticId": {
+                            "keys": [
+                              {
+                                "type": "GlobalReference",
+                                "value": "https://smartproductionlab.aau.dk/timeseries/RecordField/1/0"
+                              }
+                            ],
+                            "type": "ExternalReference"
+                          },
+                          "valueType": "xs:long"
                         }
                       ]
                     }

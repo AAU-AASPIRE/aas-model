@@ -47,7 +47,7 @@ def _graph_codes() -> dict[str, str]:
 
 # The graph's codes the reader reports; the others need the resources (17.8).
 READER_GRAPH_CODES = {"graph.leaf", "graph.precedes", "graph.cycle", "graph.guard", "graph.guard-condition",
-                      "graph.binding", "graph.join"}
+                      "graph.binding", "graph.join", "graph.relation"}
 
 
 def _features() -> set[str]:
@@ -517,7 +517,8 @@ def check_graph_reading(reading: dict, valid: bool):
         edges = graph["precedes"]
         _check(edges == sorted(edges, key=lambda e: (e["first"], e["second"])), f"graphs/{name}: precedes sorted")
         for edge in edges:
-            _check(set(edge) in ({"first", "second"}, {"first", "second", "outcome"}, {"first", "second", "condition"}),
+            _check(set(edge) in ({"first", "second"}, {"first", "second", "outcome"}, {"first", "second", "condition"}, {"first", "second", "relation"})
+                   and edge.get("relation", "EndToEnd") in ("StartToStart", "EndToEnd"),
                    f"graphs/{name}: edge keys {sorted(edge)}")
             _check(edge["first"] in processes and edge["second"] in processes, f"graphs/{name}: edge {edge}")
             _check(edge.get("condition", next(iter(guards), None)) in guards or "condition" not in edge,

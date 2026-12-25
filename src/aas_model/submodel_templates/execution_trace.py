@@ -60,7 +60,8 @@ SERIES: Dict[str, tuple] = {
                "capability_path": ("xs:string", "The capability in its resource's AAS"),
                "inputs": ("xs:string", "What the call sent the resource, as sent (JSON)"),
                "outputs": ("xs:string", "What the Operation answered (JSON)"),
-               "subjects": ("xs:string", "The subjects' ids and state as read for the call (JSON)")}),
+               "subjects": ("xs:string", "The subjects' ids and state as read for the call (JSON)"),
+               "ahead_ms": ("xs:long", "How long it ran before what it needed by its end had ended (17.2)")}),
     "Steps": ("exec_step", "Call-cycle phases", {"task": "The task's IRI", "node": "The node", "phase": "The phase: pre, "
               "start-effects, call, invoke, reply, end-effects, await, post, cond-wait"},
               {"invocation": ("xs:string", "The invocation's id (invoke)")}),

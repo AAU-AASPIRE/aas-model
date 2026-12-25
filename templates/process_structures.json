@@ -3973,6 +3973,103 @@
                       ]
                     }
                   ]
+                },
+                {
+                  "idShort": "TimedPrecedes",
+                  "description": [
+                    {
+                      "language": "en",
+                      "text": "Second may overlap first: it starts once first has started, or ends once first has ended (Relation)."
+                    }
+                  ],
+                  "modelType": "AnnotatedRelationshipElement",
+                  "semanticId": {
+                    "type": "ExternalReference",
+                    "keys": [
+                      {
+                        "type": "GlobalReference",
+                        "value": "https://smartproductionlab.aau.dk/ProcessStructure/Precedes/1/0"
+                      }
+                    ]
+                  },
+                  "supplementalSemanticIds": [
+                    {
+                      "type": "ExternalReference",
+                      "keys": [
+                        {
+                          "type": "GlobalReference",
+                          "value": "https://w3id.org/2025/pprl#directlyPrecedes"
+                        }
+                      ]
+                    }
+                  ],
+                  "qualifiers": [
+                    {
+                      "value": "ZeroToMany",
+                      "kind": "TemplateQualifier",
+                      "valueType": "xs:string",
+                      "type": "SMT/Cardinality"
+                    }
+                  ],
+                  "first": {
+                    "type": "ExternalReference",
+                    "keys": [
+                      {
+                        "type": "GlobalReference",
+                        "value": "https://admin-shell.io/SMT/General/IntentionallyEmpty"
+                      }
+                    ]
+                  },
+                  "second": {
+                    "type": "ExternalReference",
+                    "keys": [
+                      {
+                        "type": "GlobalReference",
+                        "value": "https://admin-shell.io/SMT/General/IntentionallyEmpty"
+                      }
+                    ]
+                  },
+                  "annotations": [
+                    {
+                      "idShort": "Relation",
+                      "description": [
+                        {
+                          "language": "en",
+                          "text": "Which ends of the two the edge orders: StartToStart, second starts once first has started; EndToEnd, second ends once first has ended. An edge without it is EndToStart."
+                        }
+                      ],
+                      "modelType": "Property",
+                      "semanticId": {
+                        "type": "ExternalReference",
+                        "keys": [
+                          {
+                            "type": "GlobalReference",
+                            "value": "https://smartproductionlab.aau.dk/ProcessStructure/Precedes/Relation/1/0"
+                          }
+                        ]
+                      },
+                      "supplementalSemanticIds": [
+                        {
+                          "type": "ExternalReference",
+                          "keys": [
+                            {
+                              "type": "GlobalReference",
+                              "value": "https://w3id.org/2025/pprl#orderRelation"
+                            }
+                          ]
+                        }
+                      ],
+                      "qualifiers": [
+                        {
+                          "value": "One",
+                          "kind": "TemplateQualifier",
+                          "valueType": "xs:string",
+                          "type": "SMT/Cardinality"
+                        }
+                      ],
+                      "valueType": "xs:string"
+                    }
+                  ]
                 }
               ]
             },

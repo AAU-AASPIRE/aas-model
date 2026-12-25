@@ -7,7 +7,8 @@ from aas_pydantic import convert_model_to_submodel, convert_model_to_submodel_te
 from aas_model.process_instances import filling_slice
 from aas_model.process_instances.filling_slice import LAB
 from aas_model.submodel_templates.process_structure import (
-    CSS, PPRL, GraphProcess, GuardCondition, GuardedPrecedes, Join, ProcessStructure, ProcessStructures, guard_ref, outcome, precedes, process_ref,
+    CSS, END_TO_END, PPRL, START_TO_START, GraphProcess, GuardCondition, GuardedPrecedes, Join, ProcessStructure, ProcessStructures,
+    guard_ref, outcome, precedes, precedes_set, process_ref,
 )
 
 
@@ -48,6 +49,27 @@ def test_precedes_is_guarded_only_when_given_a_guard():
     assert precedes("a", "b", condition="g").Condition.value.key[-1].value == "g"
 
 
+def test_a_precedes_between_other_ends_is_annotated_with_its_relation():
+    sid = "urn:p/submodels/ProcessStructures"
+    edges = {"a_b_StartToStart": precedes("a", "b", submodel_id=sid, relation=START_TO_START),
+             "a_b_EndToEnd": precedes("a", "b", submodel_id=sid, relation=END_TO_END), "b_c": precedes("b", "c", submodel_id=sid)}
+    ways = ProcessStructures(id=sid, ProcessStructure={"Main": ProcessStructure(Precedes=precedes_set(edges))})
+    written = convert_model_to_submodel(ways).get_referable("Main").get_referable("Precedes")
+    assert {e.id_short for e in written.value} == set(edges)
+    timed = written.get_referable("a_b_EndToEnd")
+    assert isinstance(timed, model.AnnotatedRelationshipElement) and timed.semantic_id == written.get_referable("b_c").semantic_id
+    assert [(a.id_short, a.value) for a in timed.annotation] == [("Relation", END_TO_END)]
+    again = ProcessStructures.model_validate_json(ways.model_dump_json()).ProcessStructure["Main"].Precedes
+    assert {k: e.Relation.value for k, e in again.TimedPrecedes.items()} == {"a_b_StartToStart": START_TO_START, "a_b_EndToEnd": END_TO_END}
+
+
+def test_a_precedes_between_other_ends_has_no_guard():
+    with pytest.raises(ValueError, match="a guard is on an edge from an end to a start"):
+        precedes("a", "b", condition="g", relation=START_TO_START)
+    with pytest.raises(ValueError, match="StartToStart or EndToEnd"):
+        precedes("a", "b", relation="StartToEnd")
+
+
 def test_a_process_joins_on_any_or_all():
     assert GraphProcess(Join=Join(value="All")).Join.value == "All" and GraphProcess().Join is None
     with pytest.raises(ValueError, match="Any or All"):
@@ -70,6 +92,7 @@ def test_the_template_declares_the_graphs_elements():
     edges = template.get_referable("Precedes")
     assert type(edges.get_referable("Precedes")) is model.RelationshipElement
     assert isinstance(edges.get_referable("GuardedPrecedes"), model.AnnotatedRelationshipElement)
+    assert {a.id_short for a in edges.get_referable("TimedPrecedes").annotation} == {"Relation"}
 
 
 def test_a_process_aas_holds_several_structures_each_naming_its_own_elements():

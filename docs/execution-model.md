@@ -1,5 +1,12 @@
 # The execution model: specification
 
+> **Draft 26, 25 Dec 2026** (plan D82 (1), with Tristan): what a step needs only **by its end** is its **`Post`**, also where another
+> step brings it about (5.6): a shuttle's move needs the station it goes to when it has arrived, not when it sets off. In the
+> graph a Precedes may then have a **`Relation`** (17.1, 17.2): `StartToStart`, second may start once first has started;
+> `EndToEnd`, second has ended only once first has. An edge without one is what it was, and a reader that takes one with a
+> Relation for a plain edge is stricter, never wrong. When an Occupying has started, and whose `OccupiedBy` a place's is: 17.4.
+> New code `graph.relation` (17.8).
+
 > **Draft 25, 23 Dec 2026** (plan D77 (3), with Tristan): one Outcome of a OneOf may carry the qualifier **`ExpectedOutcome`**: the
 > one that normally happens (5.6). A plan and a schedule count on it until the call has answered; it changes nothing at run
 > time and nothing in the process graph. At most one of a OneOf has it (`structure.expected-outcome`).
@@ -508,8 +515,13 @@ effect (`end Unit.ContentVolume += Volume`) is generated for tests, logs and doc
 The **state** is a partial function from (subject, property) to a value (single-valued) or a set of values. No value
 means **unknown**, not false.
 
-- **Conditions.** `Pre` must hold when the action starts, `Invariant` throughout, `Post` when it has ended
-  (checked, not caused: a Post the effects do not establish is a failed action). A relation over an unknown value (of either
+- **Conditions.** `Pre` must hold when the action starts, `Invariant` throughout, `Post` when it has ended: checked, not
+  caused. A Post on something the action itself changes says what its effects must have brought about; one on something it
+  does not change is another action's to bring about, and that action has ended before this one has (PDDL's `at end`; draft 26).
+  So a carrier says when it needs the place it goes to: as a Pre before it sets off (a robot with the part in its gripper), as
+  a Post when it has arrived (a shuttle, a vehicle, a pallet, which can wait on the way). A planner that lays actions out one after the
+  other takes such a Post for a precondition; an executor waits for that action before it checks the Post (17.2). A Post that does not hold
+  then is a failed action. A relation over an unknown value (of either
   of its Fluents) is **false**, whatever its operator (`NotEquals` included). A **boolean condition is always a relation**:
   `Equals(Stoppered(u), True)` holds **iff the value is known to be true** and `Equals(Stoppered(u), False)` **iff it is known to be
   false**; there is no bare Fluent (draft 8; draft 6 had one). `Not` holds where its term does not. So `Not(Equals(ContentVolume(u), 0))`
@@ -1310,6 +1322,12 @@ aas-model's (`submodel_templates/process_structure.py`); the names here are the 
 - **Precedes** (first, second), in the structure's `Precedes`, between two processes: second may start only once first has
   ended. The processes and their Precedes form a partial order: acyclic, and processes with no path between them may run
   at the same time [`graph.precedes`, `graph.cycle`]. An unguarded edge is a RelationshipElement.
+- **A Relation** (draft 26) on a Precedes orders other ends of the two; the edge is then an AnnotatedRelationshipElement holding the
+  Property `Relation`: **StartToStart**, second may start once first has started; **EndToEnd**, second has ended only once first has.
+  Two processes may have one of each: then second overlaps first, inside its order. Such an edge has no guard, and an EndToEnd one
+  is between processes whose order already says that first starts before second does: else second could wait at its end for
+  something that is not on its way [`graph.relation`]. All edges together are acyclic, whatever their Relation, so a reader may
+  take every edge for a plain one: it runs the graph more strictly, and right.
 - **A guard** makes the edge an AnnotatedRelationshipElement holding one of: an **Outcome** of first's capability (a
   OneOf's Outcome, 5.6; e.g. Filling's `InTolerance`), or a **Condition** naming one of the structure's `Guards`: a
   ConditionSet in the grammar of section 5, its Subjects the unit and the processes' bound resources
@@ -1337,7 +1355,8 @@ Per unit, every process is **waiting**, **running**, **succeeded**, **failed** o
    else its guard's value, evaluated **once**, on the store, after first's End effects are shown (D42): an Outcome guard is
    true iff that Outcome's Condition (D40) holds, so exactly one of a OneOf's Outcomes is true; a condition guard is true
    iff it holds (5.6: over an unknown value it is false). If first was **skipped**, the edge is false. A failed process
-   decides no edge (17.6).
+   decides no edge (17.6). A **StartToStart** edge is decided when its first process has started (true) or was skipped (false). An
+   **EndToEnd** edge decides nothing about whether or when second starts.
 2. **A process is ready** when the task has started and every incoming edge is decided; one with no incoming edge is ready
    when the task starts.
 3. **A ready process runs** if it has no incoming edge, or at least one is true, or, where its `Join` is **All**, every one is;
@@ -1348,7 +1367,8 @@ Per unit, every process is **waiting**, **running**, **succeeded**, **failed** o
    rejecting one failed (Any); without a Join a unit that passed one and failed the other would be unloaded and rejected.
    There it must be stated (17.8).
 4. **A process** runs its capability's call cycle on its bound resource (Pre, Start effects, SkillInvocation, End effects or failure,
-   the awaited observed effects, Post; sections 5.6 and 9), with its Invariant checked while it runs.
+   the awaited observed effects, Post; sections 5.6 and 9), with its Invariant checked while it runs. Before its Post is checked it
+   waits until the first process of every EndToEnd edge into it has ended or was skipped.
 5. **The unit succeeds** when every process has succeeded or been skipped and the Batch's Goal (section 8) holds for it
    on the store; a graph that ends without the goal is a failed unit (one that skipped what the goal needs).
 
@@ -1383,6 +1403,10 @@ its capabilities have none: occupying the module covers them. The resource's Occ
 `OccupiedBy`, so `declaration.missing` is not reported for the implied term, and each level occupies its own resource, so
 the comparison of levels (section 10) leaves it out. Capacity is 1: a resource serves one occupant at a time.
 
+**A place is occupied with its resource** (draft 26). `OccupiedBy` of an element of a resource's AAS (a station's processing point)
+is the resource's: whoever occupies the station has its places. A capability that takes something to a place names the station
+so, without knowing which it is: `OccupiedBy(Place) = Task`.
+
 **Occupying and Releasing are processes.** Because of the implied term, a plan holds an Occupying of every resource the
 unit runs a skill on, and a Releasing after its last use, and the graph keeps them as processes bound to that resource, ordered by
 the Precedes the plan's causal links give. Nothing in the graph pairs an Occupying with its Releasing or asks that the
@@ -1398,6 +1422,14 @@ station's work that takes the unit off.
   waited for here, not a failure (17.6). How long to wait and how often to retry is the executor's configuration, not the
   graph's. A station's Occupying enters its queue (its `OccupiedBy` observed at the queue's head, D36), its Releasing
   leaves it.
+- **When an Occupying has started** (draft 26; what a StartToStart edge from it waits for): when the task is **next** on the
+  resource, one task at a time and for good (nobody else is let onto the resource, or becomes its next, until this task is on it or
+  has ended), and the resource is free, or in Production and held by a task that serves a unit, which leaves by itself. So one
+  carrier at most is on its way to a station that is still occupied, and the one that comes is the one that gets it: with two on
+  their way in another order than their claims, the first would stand where the second is served, and neither goes on. A resource
+  held by a task without a unit (a person's session, maintenance), or held and out of Production (its unit has failed there), is
+  not driven to. An executor may look at this once, when the task's turn comes, and otherwise start the Occupying once the resource is its own;
+  one that keeps no order of the tasks on a resource takes the edge for a plain one.
 - **On failure** (the unit has failed: a process failed, 17.6, or the graph ended without the goal, 17.2, as when an
   outcome the plan assumed did not come and the rest was skipped; or its instance is halted): the executor runs Releasing on every resource the
   store shows `OccupiedBy` the unit, **unless the resource holds the product** (`HeldBy(unit) = r` on the store): then it
@@ -1497,11 +1529,12 @@ The validator of the graph (4.14 step 5) reports these with section 11's codes, 
 | `graph.guard-outcome` | error | an Outcome guard names an Outcome of the capability of the edge's first process | 17.1 |
 | `graph.guard-condition` | error | a Condition names one of the Guards, a valid ConditionSet (section 11's rules) whose Subjects are the unit or processes' resources | 17.1 |
 | `graph.binding` | error | every process has a Binding whose Resource, and every Subject's Role, is one of the Roles | 17.5 |
+| `graph.relation` | error | a Relation is StartToStart or EndToEnd, on an edge without a guard; of an EndToEnd edge, the order says that first starts before second does | 17.1 |
 | `graph.join` | error | a Join is Any or All; a process states one where the outcomes before it can make more than one, but not all, of its incoming edges true, or one in one run and all in another | 17.2 |
 | `graph.version` | error | the graphs are in ProcessStructures (1.0); a ProcessStructure submodel (2.0, before D77; 1.0, before D54) is not read | 17 |
 
 The graph's reader reports the rules the graph alone decides: `graph.leaf`, `graph.precedes`, `graph.cycle`,
-`graph.guard`, `graph.guard-condition` (the Guard is one of the Guards, its terms valid), `graph.binding`,
+`graph.guard`, `graph.guard-condition` (the Guard is one of the Guards, its terms valid), `graph.relation`, `graph.binding`,
 `graph.join` and `graph.version`. `graph.guard-outcome` needs the resources' capabilities and is checked beside the reader: an Outcome
 guard's Outcome must be one of a OneOf of first's capability on every resource that may run it (each candidate of its
 role). A process whose resource or capability is not read is not judged.
@@ -1509,7 +1542,8 @@ role). A process whose resource or capability is not read is not judged.
 `graph.join` is decided by running the graph up to the process with every combination of what may be decided before it: for
 each process with Outcome guards one of the Outcomes they name or another (the graph does not say whether it names them
 all), for each Condition guard of a process true or false. A process with no Join is in order where, in every run that
-makes an edge into it true, all of them are (processes in parallel), or in every such run exactly one is (alternatives).
+makes an edge into it true, all of them are (processes in parallel), or in every such run exactly one is (alternatives). EndToEnd
+edges are left out of it: they decide nothing at the start.
 With more than 4096 combinations it is not judged by running, and the Join must be stated. A graph with another error
 of its edges or a cycle is not judged.
 
@@ -1547,7 +1581,7 @@ them.
   element) and `inputs` (`name`, `variable` the path of the Operation's variable, and `value` or `source`, an identity)
   where the binding has them; `refines` an identity; `join` `Any` or `All`, where stated.
 - **precedes** sorted by first, second and path: `first` and `second` (paths) and, guarded, `outcome` (the meaning, an
-  IRI) or `condition` (the path of the Guard).
+  IRI) or `condition` (the path of the Guard), or `relation` (`StartToStart`, `EndToEnd`) where it has one.
 - **guards** keyed by path, each `{"subjects": […], "terms": […]}` read as a capability's subjects and condition terms
   (section 15); **roles** keyed by name, each with `type` (an AAS id), `only` (AAS ids) and `distinctFrom` (names,
   sorted) where given. A key without content is absent.
@@ -1572,7 +1606,7 @@ its action with that Session within the span; the DMP's own invocation id stays 
 | Measurement | One span per | Tags | Fields |
 |---|---|---|---|
 | `exec_task` | task | task | status (`running`, `succeeded`, `failed`, `halted`; later `quarantined`, `goal-not-reached`), duration |
-| `exec_node` | node of the graph (a leaf, and later a composite) | task, node, capability, resource, role | status (`succeeded`, `failed`, `halted`, `skipped`), outcome, error, invocation, the call's status and message; for a call sent, what it sent (`inputs`), answered (`outputs`) and read of its subjects (`subjects`: each one's id and state, a Duration's Arguments among them), each as JSON |
+| `exec_node` | node of the graph (a leaf, and later a composite) | task, node, capability, resource, role | status (`succeeded`, `failed`, `halted`, `skipped`), outcome, error, invocation, the call's status and message; for a call sent, what it sent (`inputs`), answered (`outputs`) and read of its subjects (`subjects`: each one's id and state, a Duration's Arguments among them), each as JSON; `ahead_ms` where it began while the resource an EndToEnd edge into it waits for still served another task: from its start until the last such edge's first process had ended |
 | `exec_step` | phase of a leaf's call cycle | task, node, phase | duration; `invoke` with the invocation |
 | `exec_check` | evaluation episode of a condition | task, node, check | result, polls, the query as evaluated, on false the evidence |
 | `exec_solve` | solve of the scheduler | trigger (`start`; later `ended`, `failure`, `outcome`, `drift`, `overtaken`, `window`) | status (`optimal`, `feasible`, `infeasible`, `timeout`, `invalid`), objective, makespan_ms (of the units it plans), n, units, instances, origin_ns (the wall-clock time of the schedule's time 0), inputs (what it assumed, JSON: each instance's availability, each leaf's role and durations, the outcomes taken at guarded edges, the time limit; `later`: units to come it does not plan yet), conflicts (without a schedule) |
@@ -1631,7 +1665,8 @@ the trace stays its source, and a Variables published again without it is filled
 
 **What is measured.** A run's duration is its node's service time: from the end of its last wait (a Pre awaited,
 `cond-wait`; a turn, `ready-wait`) or else its start, to the node's end; its features the call's `inputs` and
-`subjects` (17.10).
+`subjects` (17.10). A run that began while the resource it was on its way to still served another task is not measured (its
+node has an `ahead_ms`, 17.10): it may hold a wait for it.
 
 **What may be learned.** A Value is learned whole. Of a Formula only the elements its Arguments read that carry the
 qualifier `Learnable` (semanticId `…/execution/Learnable/1/0`, xs:boolean `true`), and of those only the ones the runs

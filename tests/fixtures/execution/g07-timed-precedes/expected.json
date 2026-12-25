@@ -1,0 +1,66 @@
+{
+  "graphs": {
+    "ProcessStructures/Main": {
+      "aas": "https://smartproductionlab.aau.dk/aas/fixtures/g07-timed-precedes",
+      "processes": {
+        "ProcessStructures/Main/Processes/Fill": {
+          "capability": "lab:Filling",
+          "binding": {
+            "role": "Station"
+          }
+        },
+        "ProcessStructures/Main/Processes/LeaveDepot": {
+          "capability": "lab:Releasing",
+          "binding": {
+            "role": "Depot"
+          }
+        },
+        "ProcessStructures/Main/Processes/OccupyStation": {
+          "capability": "lab:Occupying",
+          "binding": {
+            "role": "Station"
+          }
+        },
+        "ProcessStructures/Main/Processes/ToStation": {
+          "capability": "lab:Transporting",
+          "binding": {
+            "role": "Carrier"
+          }
+        }
+      },
+      "precedes": [
+        {
+          "first": "ProcessStructures/Main/Processes/OccupyStation",
+          "second": "ProcessStructures/Main/Processes/LeaveDepot",
+          "relation": "StartToStart"
+        },
+        {
+          "first": "ProcessStructures/Main/Processes/OccupyStation",
+          "second": "ProcessStructures/Main/Processes/ToStation",
+          "relation": "EndToEnd"
+        },
+        {
+          "first": "ProcessStructures/Main/Processes/OccupyStation",
+          "second": "ProcessStructures/Main/Processes/ToStation",
+          "relation": "StartToStart"
+        },
+        {
+          "first": "ProcessStructures/Main/Processes/ToStation",
+          "second": "ProcessStructures/Main/Processes/Fill"
+        }
+      ],
+      "roles": {
+        "Carrier": {
+          "type": "https://smartproductionlab.aau.dk/aas/fixtures/g07-timed-precedes/types/Shuttle"
+        },
+        "Depot": {
+          "type": "https://smartproductionlab.aau.dk/aas/fixtures/g07-timed-precedes/types/Depot"
+        },
+        "Station": {
+          "type": "https://smartproductionlab.aau.dk/aas/fixtures/g07-timed-precedes/types/Station"
+        }
+      }
+    }
+  },
+  "findings": []
+}

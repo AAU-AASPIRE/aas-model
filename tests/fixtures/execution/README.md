@@ -29,11 +29,11 @@ other readers later are tested against the same files. The contract is section 1
 
 - **G, process graphs** (section 17; since draft 11, flat since draft 18, in ProcessStructures since draft 24): a Process AAS with one structure, Main,
   read as section 17.9 says: Occupying and Releasing as processes and outcome guards (g01), a condition guard (g02), a
-  binding with subjects and inputs to roles restricted to instances (g05); and one invalid graph per code the graph's
-  reader reports (g11 to g18, `g<nn>-graph-<code>[-<variant>]`, `{"findings": [one finding]}`; g14 has both an Outcome
+  binding with subjects and inputs to roles restricted to instances (g05), a Join (g06), edges with a Relation (g07, draft 26); and one invalid graph per code the graph's
+  reader reports (g11 to g19, `g<nn>-graph-<code>[-<variant>]`, `{"findings": [one finding]}`; g14 has both an Outcome
   and a Condition, which the template refuses, so its JSON is changed after it is built; g18 binds to a role the graph
   lacks). Draft 12's g03 (Repeat), g04 (Alternatives, OnlyIf) and g16 (`graph.alternatives`) are gone until groups
-  return (D54). The check that needs the resources (`graph.guard-outcome` against the bound capability's outcomes) has
+  return (D54); g16 is `graph.relation` since draft 26. The check that needs the resources (`graph.guard-outcome` against the bound capability's outcomes) has
   none: it is tested in aaspire-tools (`tests/test_modplan_bound.py`), on the slice with its resources.
 
 Since draft 11 the reader adds the implied occupancy (D45) as the last term of the Invariant of every capability but
