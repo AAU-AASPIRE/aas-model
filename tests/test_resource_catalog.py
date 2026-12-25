@@ -31,10 +31,10 @@ from test_resource import _document
 
 CATALOG_NAMES = {
     "AAUFillingLine", "cappingStation", "loadingStation",
-    "inspectionStation", "unloadingStation", "orchestrator", "PlanarShuttle1",
+    "inspectionStation", "unloadingStation", "rejectingStation", "orchestrator", "PlanarShuttle1",
     "PlanarShuttle2", "PlanarShuttle3", "PlanarShuttle4", "PlanarShuttle5", "PlanarShuttle6", "PlanarTable",
     "productionPlanner",
-    "stopperingStation", "inputNest", "goodNest", "rejectNest", "Operator1",
+    "stopperingStation", "inputNest", "goodNest", "rejectBin", "Operator1",
 }
 
 
@@ -156,13 +156,13 @@ def test_filling_line_and_table_topology_matches_catalog_identities():
     table = FACTORIES["PlanarTable"]()
     station_names = (
         "stopperingStation", "cappingStation", "loadingStation",
-        "unloadingStation", "inspectionStation",
+        "unloadingStation", "rejectingStation", "inspectionStation",
     )
     stations = [FACTORIES[name]() for name in station_names]
     assert set(line.hierarchical_structures.EntryNode.Node) == {
         station.id_short for station in stations
     } | {table.id_short, "FillingModule"}                      # and the filling module (examples/aas)
-    robots = {"LoadingModule": "KUKA1", "UnloadingModule": "KUKA4"}   # the robot modules' robots
+    robots = {"LoadingModule": "KUKA1", "UnloadingModule": "KUKA4", "RejectingModule": "KUKA5"}   # the robot modules' robots
     for station in stations:
         robot = robots.get(station.id_short)
         assert station.hierarchical_structures.ArcheType.value == ("Full" if robot else "OneUp")
@@ -389,7 +389,7 @@ def test_factory_authored_skills_resolve_their_invocations_and_empty_imports_sta
 
 @pytest.mark.parametrize("names, template, group", [
     (("stopperingStation", "cappingStation"), Station, "OfferedCapabilities"),
-    (("loadingStation", "unloadingStation"), Station, "OfferedCapabilities"),
+    (("loadingStation", "unloadingStation", "rejectingStation"), Station, "OfferedCapabilities"),
 ])
 def test_related_stations_share_their_type_and_capability_group(names, template, group):
     for name in names:
@@ -422,7 +422,7 @@ def test_capability_realization_is_explicit_and_not_a_skill_naming_rule():
     ("cappingStation", "OfferedCapabilities", "Capping", "Capping"),
     ("loadingStation", "OfferedCapabilities", "Loading", "Loading"),
     ("unloadingStation", "OfferedCapabilities", "Unloading", "Unloading"),
-    ("unloadingStation", "OfferedCapabilities", "Rejecting", "Rejecting"),
+    ("rejectingStation", "OfferedCapabilities", "Rejecting", "Rejecting"),
     ("inspectionStation", "OfferedCapabilities", "Inspection", "Inspection"),
     ("PlanarShuttle1", "AuxiliaryCapabilities", "MoveToPosition", "MoveToPosition"),
     ("orchestrator", "AuxiliaryCapabilities", "Orchestrate", "Start"),
@@ -506,6 +506,7 @@ def test_the_modules_stand_around_the_table_and_their_points_are_where_a_shuttle
     from aas_model.resource_instances.stations.inspection_station import inspection_station
     from aas_model.resource_instances.stations.loading_station import loading_station
     from aas_model.resource_instances.stations.stoppering_station import stoppering_station
+    from aas_model.resource_instances.stations.rejecting_station import rejecting_station
     from aas_model.resource_instances.stations.unloading_station import unloading_station
     from aas_model.resource_template.resources import TABLE
 
@@ -514,14 +515,16 @@ def test_the_modules_stand_around_the_table_and_their_points_are_where_a_shuttle
         return float(found.value) if found is not None else 0.0
 
     expected = {loading_station: ("Process", (120, 90)), filling_module: ("Fill", (30, 600)),
-                stoppering_station: ("Process", (120, 930)), capping_station: ("Process", (600, 930)),
-                inspection_station: ("Process", (690, 600)), unloading_station: ("Process", (600, 90))}
+                stoppering_station: ("Process", (120, 930)), capping_station: ("Process", (360, 930)),
+                inspection_station: ("Process", (690, 600)), unloading_station: ("Process", (600, 90)),
+                rejecting_station: ("Process", (600, 870))}
     # The web UI's Configurator's convention (its moduleBase): a module one flyway wide and deep outside the edge, its
     # base its back right corner, X towards the table; Loading and Unloading in the
-    # corners' squares, facing up along the table.
+    # bottom corners' squares, facing up along the table, Rejecting in the top right one's, facing down.
     bases = {loading_station: (0.0, -240.0, 90.0), filling_module: (-240.0, 480.0, 0.0),
-             stoppering_station: (0.0, 1200.0, -90.0), capping_station: (480.0, 1200.0, -90.0),
-             inspection_station: (960.0, 720.0, 180.0), unloading_station: (960.0, -240.0, 90.0)}
+             stoppering_station: (0.0, 1200.0, -90.0), capping_station: (240.0, 1200.0, -90.0),
+             inspection_station: (960.0, 720.0, 180.0), unloading_station: (960.0, -240.0, 90.0),
+             rejecting_station: (720.0, 1200.0, -90.0)}
     for factory, (name, (x, y)) in expected.items():
         coordinates = factory().variables.Measurements.value["Coordinates"].coordinate
         base, point = coordinates["ModuleBase"], coordinates[name]
@@ -536,15 +539,17 @@ def test_the_modules_stand_around_the_table_and_their_points_are_where_a_shuttle
         assert (value(base, "X"), value(base, "Y"), value(base, "Yaw")) == bases[factory], factory.__name__
 
 
-def test_the_loading_and_unloading_modules_are_built_around_their_robots():
-    """KUKA1 and KUKA4 are Robot components of the loading and unloading modules (their HierarchicalStructures have
+def test_the_loading_unloading_and_rejecting_modules_are_built_around_their_robots():
+    """KUKA1, KUKA4 and KUKA5 are Robot components of the loading, unloading and rejecting modules (their HierarchicalStructures have
     them as parts, beside the line they are part of), each standing where it did before the modules' bases became their
     squares' corners, as every module's (22 Dec 2026)."""
     from aas_model.resource_instances.stations.loading_station import loading_station
-    from aas_model.resource_instances.stations.robots import KUKA1, KUKA4, ROBOT_TYPE, kuka1, kuka4
+    from aas_model.resource_instances.stations.rejecting_station import rejecting_station
+    from aas_model.resource_instances.stations.robots import KUKA1, KUKA4, KUKA5, ROBOT_TYPE, kuka1, kuka4, kuka5
     from aas_model.resource_instances.stations.unloading_station import unloading_station
 
-    for station, robot, robot_id in ((loading_station(), kuka1(), KUKA1), (unloading_station(), kuka4(), KUKA4)):
+    for station, robot, robot_id in ((loading_station(), kuka1(), KUKA1), (unloading_station(), kuka4(), KUKA4),
+                                     (rejecting_station(), kuka5(), KUKA5)):
         entry = station.hierarchical_structures.EntryNode
         assert station.hierarchical_structures.ArcheType.value == "Full"
         assert {node.global_asset_id for node in entry.Node.values()} == {
@@ -556,6 +561,15 @@ def test_the_loading_and_unloading_modules_are_built_around_their_robots():
         assert base.RelativeTo.value.key[0].value == f"{station.id}/submodels/Variables"
         assert [k.value for k in base.RelativeTo.value.key[1:]] == ["Measurements", "Coordinates", "ModuleBase"]
         module = station.variables.Measurements.value["Coordinates"].coordinate["ModuleBase"]
-        assert float(module.Yaw.value) == 90.0          # so the module's X is the table's Y, its Y the table's -X
-        at = (float(module.X.value) - float(base.Y.value), float(module.Y.value) + float(base.X.value))
-        assert at == {KUKA1: (-125.0, -125.0), KUKA4: (845.0, -125.0)}[robot_id]
+        up = {90.0: 1, -90.0: -1}[float(module.Yaw.value)]       # the module's X along the table's Y or against it
+        at = (float(module.X.value) - up * float(base.Y.value), float(module.Y.value) + up * float(base.X.value))
+        assert at == {KUKA1: (-125.0, -125.0), KUKA4: (845.0, -125.0), KUKA5: (845.0, 1085.0)}[robot_id]
+
+
+def test_a_rejected_unit_ends_in_the_rejecting_modules_bin_and_unloading_only_unloads():
+    unloading, rejecting, held = (FACTORIES[n]() for n in ("unloadingStation", "rejectingStation", "rejectBin"))
+    offered = lambda r: set(r.capability_description.CapabilitySet["OfferedCapabilities"].CapabilityContainer)   # noqa: E731
+    assert (offered(unloading), offered(rejecting)) == ({"Unloading"}, {"Rejecting"})
+    assert not {"Rejecting"} & set(unloading.skills.Skill)
+    assert held.variables.Knowledge.variable["MountedAt"].Initial.value == rejecting.id
+    assert set(held.variables.Knowledge.variable) == {"MountedAt"}               # no purpose, no slots: a bin is for one thing

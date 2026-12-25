@@ -25,7 +25,7 @@ from aas_pydantic.submodel_templates.nameplate import (
 
 from aas_model.constants import (
     CAPABILITIES_SUBMODEL_ID, BASE_URL, CSSX, LAB, MODULE_TYPE, PLANAR_TABLE_TYPE, PRODUCTION_LINE_TYPE, RESOURCE_TYPE, SHUTTLE_ASSET_TYPE, SOFTWARE_TYPE,
-    SYSTEM_TYPE, NEST_TYPE, TYPE_AAS,
+    BIN_TYPE, SYSTEM_TYPE, NEST_TYPE, TYPE_AAS,
 )
 from aas_model.submodel_templates import Aimc, AimcMappingConfigurations
 from aas_model.submodel_templates.learned_durations import learnable
@@ -287,9 +287,11 @@ def on_edge(station, side: str, along: float) -> tuple[float, float]:
 
 
 def in_corner(station, side: str):
-    """A module standing in one of the table's bottom corners (left, right), facing up along the table: the square one
-    flyway wide outside both edges, its base that square's back right corner as every module's (``on_edge``)."""
-    return place(station, {"left": 0.0, "right": TABLE_WIDTH + FLYWAY}[side], -FLYWAY, 90.0)
+    """A module standing in one of the table's corners: the bottom ones (left, right), facing up along the table, or the top
+    right one (top right), facing down along it; the square one flyway wide outside both edges, its base that square's
+    back right corner as every module's (``on_edge``)."""
+    return place(station, *{"left": (0.0, -FLYWAY, 90.0), "right": (TABLE_WIDTH + FLYWAY, -FLYWAY, 90.0),
+                            "top right": (TABLE_WIDTH, TABLE_DEPTH + FLYWAY, -90.0)}[side])
 
 
 def reach(station, x: float, y: float):
@@ -475,13 +477,13 @@ def nest_subject(text: str) -> ExecutionSubject:
     return ExecutionSubject(value=type_reference("Nest"), display_name={"en": text})
 
 
-def _mounted_here(capability: str, capability_set: str = OFFERED_CAPABILITIES) -> dict:
-    return condition(f"{LAB}MountedAt", subject_ref(capability_set, capability, "Nest"), "eq",
-                     subject_ref(capability_set, capability, "Resource"), description="Nest mounted here")
+def _mounted_here(capability: str, capability_set: str = OFFERED_CAPABILITIES, holder: str = "Nest") -> dict:
+    return condition(f"{LAB}MountedAt", subject_ref(capability_set, capability, holder), "eq",
+                     subject_ref(capability_set, capability, "Resource"), description=f"{holder} mounted here")
 
 
 def _nest_for(capability: str, purpose: str, text: str, capability_set: str = OFFERED_CAPABILITIES) -> dict:
-    """The nest is for ``purpose`` (lab:Supply, lab:Delivery, lab:Rejection; vocabulary 0.24): a station takes units from
+    """The nest is for ``purpose`` (lab:Supply, lab:Delivery; vocabulary 0.24): a station takes units from
     and puts them into the nests mounted at it, each for its purpose; no order names a nest (plan D57)."""
     return condition(f"{LAB}NestPurpose", subject_ref(capability_set, capability, "Nest"), "eq", individual(f"{LAB}{purpose}"),
                      description=text)
@@ -492,7 +494,7 @@ class LoadingModule(AtAProcessingPoint):
     Releasing only let a task use it, as every station's (nothing happens physically; its Occupy queues the shuttle to the
     station, as every station's does). Loading takes the unit from a nest mounted here and puts it on the shuttle the task
     occupies, standing at its processing point (custody from the nest to the shuttle, until the unloading station's
-    Unloading or Rejecting takes it off; plan D51 (2)). Loading is auxiliary (vocabulary 0.22): the planner inserts it where a
+    Unloading or the rejecting station's Rejecting takes it off; plan D51 (2)). Loading is auxiliary (vocabulary 0.22): the planner inserts it where a
     step needs the unit on a shuttle. The SkillInvocation is the instance's, whose Operation it is."""
     asset_type: str = f"{MODULE_TYPE}/LoadingModule"
     derived_from: str = f"{TYPE_AAS}LoadingModule"
@@ -543,10 +545,9 @@ class UnloadingModule(AtAProcessingPoint):
     """Where a unit leaves the line (the lab's robot cell, its skills PickFromShuttle and PlaceInTray). Its Occupying and
     Releasing only let a task use it, as every station's (nothing happens physically). Unloading takes a finished unit
     off the shuttle standing at its processing point and puts it into a delivery nest mounted here, marking it delivered
-    (lab:Delivered); Rejecting does so with a rejected one, into a rejection nest (custody from the shuttle to the nest, plan
-    D51 (2)). The nests are the station's own, by their purpose (plan D57), so no order names them. So a unit's plan ends
-    here, and the shuttle is released once Unloading or Rejecting has taken the unit off it. The SkillInvocation is the instance's,
-    whose Operation it is."""
+    (lab:Delivered; custody from the shuttle to the nest, plan D51 (2)). The nests are the station's own, by their purpose
+    (plan D57), so no order names them. So a good unit's plan ends here (a failed one's at the ``RejectingModule``), and the
+    shuttle is released once Unloading has taken the unit off it. The SkillInvocation is the instance's, whose Operation it is."""
     asset_type: str = f"{MODULE_TYPE}/UnloadingModule"
     derived_from: str = f"{TYPE_AAS}UnloadingModule"
     capability_description: ModuleCapabilityDescription = OperationalCapabilityDescription(
@@ -585,32 +586,49 @@ class UnloadingModule(AtAProcessingPoint):
                         Duration=ExecutionDuration(Value=TermValue(value="2.0", value_type="xs:double")),  # nominal, s
                     ),
                 ),
-                # Rejecting (vocabulary 0.19): a unit leaves the line apart from the good ones, into a reject nest; the Rejecting
-                # skill realizes it. Only physics here: which unit is to be rejected is the product's (its disposition, plan
-                # D49 (4)), and the planner adds it.
+            }),
+        },
+    )
+
+
+class RejectingModule(AtAProcessingPoint):
+    """Where a unit that failed leaves the line (vocabulary 0.40): a robot cell like the unloading module, but its robot drops
+    the unit into the bin mounted here. Rejecting takes the unit off the shuttle standing at its processing point into the bin
+    (its HeldBy) and marks it rejected (lab:Rejected). A bin has no slots and nothing is taken out of it by the line. Only physics
+    here: which unit is to be rejected is the product's (its disposition, plan D49 (4)), and the planner adds it. The
+    SkillInvocation is the instance's, whose Operation it is."""
+    asset_type: str = f"{MODULE_TYPE}/RejectingModule"
+    derived_from: str = f"{TYPE_AAS}RejectingModule"
+    capability_description: ModuleCapabilityDescription = OperationalCapabilityDescription(
+        id_short="CapabilityDescription",
+        CapabilitySet={
+            MODULE_CONTROL: ModuleControlCapabilities(id_short=MODULE_CONTROL, CapabilityContainer={
+                "Occupying": occupying_without_handover("This station"),
+                "Releasing": releasing_without_handover("This device", "Unit released"),
+            }),
+            OFFERED_CAPABILITIES: ModuleCapabilitySet(CapabilityContainer={
                 "Rejecting": ModuleCapabilityContainer(
                     Capability=Capability(semantic_id=f"{CSSX}#Rejecting", supplemental_semantic_ids=[f"{LAB}Rejecting"]),
                     SubjectSet=SubjectSet.of(
                         Resource=SelfSubject(display_name={"en": "This station"}),
                         Unit=UnitSubject(display_name={"en": "Unit rejected"}),
                         Task=OccupantSubject(display_name={"en": "Task served"}),
-                        Nest=nest_subject("Nest it is put into"),
+                        Bin=ExecutionSubject(value=type_reference("Bin"), display_name={"en": "Bin it is dropped into"}),
                         Shuttle=CarrierSubject(display_name={"en": "Delivering shuttle"}),
                     ),
                     CapabilityRelations=ModuleCapabilityRelations(
                         ConditionSet=ConditionSet(Pre=PreTerms(term={
                             "Term_00": at_the_point("Rejecting")["unit"],
                             "Term_01": at_the_point("Rejecting")["point"],
-                            "Term_02": _mounted_here("Rejecting"),
-                            "Term_03": _nest_for("Rejecting", "Rejection", "A rejection nest"),
+                            "Term_02": _mounted_here("Rejecting", holder="Bin"),
                         })),
                         EffectSet=EffectSet(End=EndTerms(term={
                             "Term_00": effect(f"{LAB}HeldBy", subject_ref(OFFERED_CAPABILITIES, "Rejecting", "Unit"), "assign",
-                                              subject_ref(OFFERED_CAPABILITIES, "Rejecting", "Nest"), description="Unit in the nest"),
-                            "Term_02": effect(f"{LAB}Occupancy", subject_ref(OFFERED_CAPABILITIES, "Rejecting", "Shuttle"), "decrease",
-                                              TermValue(value="1", value_type="xs:double"), description="One fewer on the shuttle"),
+                                              subject_ref(OFFERED_CAPABILITIES, "Rejecting", "Bin"), description="Unit in the bin"),
                             "Term_01": effect(f"{LAB}Rejected", subject_ref(OFFERED_CAPABILITIES, "Rejecting", "Unit"), "assign",
                                               TermValue(value="true", value_type="xs:boolean"), description="Unit rejected"),
+                            "Term_02": effect(f"{LAB}Occupancy", subject_ref(OFFERED_CAPABILITIES, "Rejecting", "Shuttle"), "decrease",
+                                              TermValue(value="1", value_type="xs:double"), description="One fewer on the shuttle"),
                         })),
                         Duration=ExecutionDuration(Value=TermValue(value="2.0", value_type="xs:double")),  # nominal, s
                     ),
@@ -660,7 +678,7 @@ class InspectionModule(AtAProcessingPoint):
 class Nest(Resource):
     """A passive carrier with slots, mounted at a station whose robot loads from it or unloads into it (vocabulary 0.22,
     plan D51's nest): the units in it are held by it (their HeldBy). The station owns it (plan D57): where it is mounted
-    (MountedAt), what it is for there (NestPurpose: Supply, Delivery or Rejection) and, for a supply nest, what it holds
+    (MountedAt), what it is for there (NestPurpose: Supply or Delivery) and, for a supply nest, what it holds
     (Material: the part's asset, as a product's bill of material names it) are asserted, its instance's Initials; an
     order names no nest. No module control: it is no device. How many slots it has (Parameters' Slots) is the
     scheduler's (D51 (5)), not the planner's."""
@@ -674,6 +692,20 @@ class Nest(Resource):
         return {"MountedAt": StateVariable.own(f"{LAB}MountedAt"),
                 "NestPurpose": StateVariable.own(f"{LAB}NestPurpose"),
                 "Material": StateVariable.own(f"{LAB}Material")}
+
+
+class Bin(Resource):
+    """What a rejecting module drops failed units into (vocabulary 0.40): a holder without slots, mounted at the module
+    (MountedAt, asserted, its instance's Initial), so the units in it are held by it (their HeldBy) and can be counted. No
+    module control: it is no device, and the line takes nothing out of it."""
+    asset_type: str = BIN_TYPE
+    derived_from: str = f"{TYPE_AAS}Bin"
+    capability_description: Optional[ModuleCapabilityDescription] = None
+    variables: Variables = Variables(id_short="Variables")
+
+    @classmethod
+    def knowledge(cls) -> Dict[str, StateVariable]:
+        return {"MountedAt": StateVariable.own(f"{LAB}MountedAt")}
 
 
 class Shuttle(Resource):

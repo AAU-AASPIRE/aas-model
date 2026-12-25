@@ -12,7 +12,7 @@ def aau_filling_line() -> ProductionLine:
     resource_id = f"{BASE_URL}/aas/{identity}"
     children = (
         "StopperingModule", "CappingModule", "FillingModule", "LoadingModule",
-        "UnloadingModule", "InspectionModule", "PlanarTable",
+        "UnloadingModule", "RejectingModule", "InspectionModule", "PlanarTable",
     )
     line = ProductionLine(
         id_short=identity,

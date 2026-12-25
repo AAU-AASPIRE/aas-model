@@ -1,9 +1,9 @@
-"""The lab's robots: the KUKAs the loading and unloading modules are built around (aseptic-line's
+"""The lab's robots: the KUKAs the loading, unloading and rejecting modules are built around (aseptic-line's
 ``cell/modules/python/loading.yaml``: "a KUKA robot (KR C4) takes a container from the tray and places it on a
 shuttle"). Each is a component of its module (its HierarchicalStructures' part), as the filling module's axis, pump and
 scale are of it; its base is a ``lab:RobotBase`` relative to the module's base (the back right corner of the
-module's square, as every module's): (-125, -125) and (845, -125) mm in the table's frame, not measured yet (the web
-UI's live view's KUKA1 and KUKA4)."""
+module's square, as every module's): (-125, -125), (845, -125) and (845, 1085) mm in the table's frame, not measured yet
+(the web UI's live view's KUKA1, KUKA4 and KUKA5)."""
 
 from __future__ import annotations
 
@@ -22,14 +22,15 @@ from aas_model.submodel_templates.variables import MeasurementsGroup, Variables
 ROBOT_TYPE = f"{COMPONENT_TYPE}/Robot"
 KUKA1 = f"{BASE_URL}/aas/KUKA1"
 KUKA4 = f"{BASE_URL}/aas/KUKA4"
+KUKA5 = f"{BASE_URL}/aas/KUKA5"
 
 
-def _kuka(identity: str, module: str, role: str, x: float, y: float) -> Component:
-    """A KUKA KR3 R540 on a KR C4 built into ``module`` (its AAS id), its base at (x, y) mm in the module's frame (X
+def _kuka(identity: str, module: str, role: str, x: float, y: float, model: str = "KUKA KR3 R540 (KR C4)") -> Component:
+    """A KUKA (``model``) built into ``module`` (its AAS id), its base at (x, y) mm in the module's frame (X
     towards the table, Y to the module's left), turned as the module."""
     return Component(
         id_short=identity.rsplit("/", 1)[-1], id=identity, asset_type=ROBOT_TYPE,
-        nameplate=lab_nameplate(f"KUKA KR3 R540 (KR C4), the {role} module's robot"),
+        nameplate=lab_nameplate(f"{model}, the {role} module's robot"),
         # A part of its module (which has it as its part in turn).
         hierarchical_structures=ResourceHierarchicalStructures(ArcheType="OneUp", EntryNode=EntryNode(
             global_asset_id=identity, Node={module.rsplit("/", 1)[-1]: Node(global_asset_id=module)})),
@@ -53,5 +54,10 @@ def kuka4() -> Component:
     return _kuka(KUKA4, f"{BASE_URL}/aas/UnloadingModule", "unloading", 115.0, 115.0)
 
 
-ROBOT_FACTORIES = {"kuka1": kuka1, "kuka4": kuka4}
+def kuka5() -> Component:
+    """KUKA5, the rejecting module's robot, in the table's top right corner."""
+    return _kuka(KUKA5, f"{BASE_URL}/aas/RejectingModule", "rejecting", 115.0, 125.0, model="KUKA KR4 R600 (KR C4 compact)")
+
+
+ROBOT_FACTORIES = {"kuka1": kuka1, "kuka4": kuka4, "kuka5": kuka5}
 """The robots, beside the stations built around them (components, as the filling module's are in MODULE_FACTORIES)."""

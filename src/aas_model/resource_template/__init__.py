@@ -13,7 +13,7 @@ The submodel templates these build on (IDTA templates and our extensions) are in
 from .resources import (
     CappingModule, CompositeResource, FillingModule, InspectionModule, LoadingModule, PlanarShuttle,
     PlanarTable, ProductionLine, Resource, ResourceNameplate, ResourceTypeAAS, Shuttle, SoftwareResource, Station,
-    StopperingModule, System, UnloadingModule,
+    RejectingModule, StopperingModule, System, UnloadingModule,
 )
 from .operational import mqtt_contract, opcua_contract
 from .references import (
@@ -25,7 +25,7 @@ from .references import (
 __all__ = [
     "Resource", "ResourceNameplate", "ResourceTypeAAS",
     "Station", "StopperingModule", "CappingModule", "FillingModule", "LoadingModule", "UnloadingModule",
-    "InspectionModule",
+    "RejectingModule", "InspectionModule",
     "Shuttle", "PlanarShuttle",
     "SoftwareResource",
     "System", "CompositeResource", "ProductionLine", "PlanarTable",

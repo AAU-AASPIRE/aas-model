@@ -49,7 +49,7 @@ def capping_station() -> CappingModule:
     mqtt = resource.asset_interfaces_description.InterfaceTemplateForMQTT["interface_mqtt"]
     mqtt.title.value = "Capping station"
     mqtt.EndpointMetadata.base.value = f"{BROKER}/{SITE}/Capping/"
-    point = on_edge(resource, "top", 600.0)   # the top edge, on the right (N3)
+    point = on_edge(resource, "top", 360.0)   # the top edge, in the middle (N2): N3 shares the rejecting station's flyway
     name = "Capping"
     input_url = f"{SCHEMA_BASE}/command.schema.json"
     output_url = f"{SCHEMA_BASE}/commandResponse.schema.json"

@@ -10,8 +10,8 @@ Written by `python scripts/export_examples.py` from `aas_model.resource_instance
 `aas_model.product_instances` and `aas_model.batch_instances`; do not edit them by hand.
 `tests/test_example_line.py` fails when they are not what the script writes.
 
-`types/` holds the Type AASs (D39, `aas_model.types`): one per kind with a type (Resource, Module, the six AP2030
-stations, Component, Shuttle, PlanarShuttle, System, ProductionSystem, ProductionLine, PlanarTable, SoftwareResource,
+`types/` holds the Type AASs (D39, `aas_model.types`): one per kind with a type (Resource, Module, the line's seven
+stations, Nest, Bin, Component, Shuttle, PlanarShuttle, System, ProductionSystem, ProductionLine, PlanarTable, SoftwareResource,
 Product, LiquidProduct, Part, Process), of kind Type, `SMT/Cardinality` on every element, derived from the type above
 it. Every AAS here names its kind's type as `derivedFrom` and holds what the type marks mandatory at the same path with
 the same semanticId (`aas_model.conformance`, `tests/test_types.py`).

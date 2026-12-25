@@ -32,7 +32,7 @@ from aas_model.submodel_templates.execution import (
 )
 
 OPERATIONAL = ("stopperingStation", "cappingStation", "fillingModule", "loadingStation", "unloadingStation",
-               "inspectionStation", *(f"PlanarShuttle{number}" for number in range(1, 7)))
+               "rejectingStation", "inspectionStation", *(f"PlanarShuttle{number}" for number in range(1, 7)))
 
 
 def _capability_description(store):

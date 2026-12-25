@@ -784,9 +784,9 @@ Inspection   Inspected = true · InspectionResult = lab:Passed
 
 **The product's goal** is the state the steps' Posts reach in the Production Sequence's order (a later Post on the same
 property replaces an earlier one), with the unit delivered where the goal ends a unit's run on the line (`Delivered =
-true`: Unloading put it into a delivery nest), or the unit rejected (`Rejected = true`: Rejecting put it into a rejection nest); a planner plans a batch with no Goal of its own
+true`: Unloading put it into a delivery nest), or the unit rejected (`Rejected = true`: Rejecting dropped it into the rejecting module's bin); a planner plans a batch with no Goal of its own
 to it (D13: the product carries a goal). The batch names no nests: a station owns the nests mounted at it, each for its
-purpose (`NestPurpose`: Supply, Delivery, Rejection), and a supply nest says what it holds (`Material`, the part's asset as
+purpose (`NestPurpose`: Supply, Delivery), and a supply nest says what it holds (`Material`, the part's asset as
 the product's bill of material names it; D57). **The order**: a step's actions need the Posts of the steps right before it. A
 step whose Post is no different from the state before it is an error.
 
@@ -1439,7 +1439,8 @@ goal); what the graph does not foresee stops the unit.
 ### 17.7 Example: the filling slice
 
 The graph a FOND exporter writes for one vial of Vial2mL (the capabilities of section 14; the unit admitted on a shuttle,
-D35). `Rejecting` stands for any reaction to a vial out of tolerance; the example line has no such station yet.
+D35). `Rejecting` stands for any reaction to a vial out of tolerance; on the example line it is the `RejectingModule`'s (vocabulary 0.40),
+which drops the vial into its bin.
 
 ```
 Roles      Shuttle (any planar shuttle) · FillingModule (a module offering Filling)

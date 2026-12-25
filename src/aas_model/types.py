@@ -28,7 +28,7 @@ from aas_model.builder import build_from_model
 from aas_model.constants import (
     COMPONENT_TYPE, LIQUID_PRODUCT_TYPE, MODULE_TYPE, PART_ASSET_TYPE, PLANAR_TABLE_TYPE, PROCESS_ASSET_TYPE,
     PRODUCT_ASSET_TYPE, PRODUCTION_LINE_TYPE, PRODUCTION_SYSTEM_TYPE, RESOURCE_TYPE, SHUTTLE_ASSET_TYPE, SOFTWARE_TYPE,
-    SYSTEM_TYPE, NEST_TYPE, OPERATOR_TYPE, TYPE_AAS,
+    SYSTEM_TYPE, NEST_TYPE, BIN_TYPE, OPERATOR_TYPE, TYPE_AAS,
 )
 from aas_model.process_template import Process
 from aas_model.product_template import LiquidProduct, Part, Product
@@ -138,7 +138,8 @@ STATIONS = {
     "CappingModule": (r.CappingModule, ("Capping",)),
     "FillingModule": (r.FillingModule, ("Filling",)),
     "LoadingModule": (r.LoadingModule, ("Loading",)),
-    "UnloadingModule": (r.UnloadingModule, ("Unloading", "Rejecting")),
+    "UnloadingModule": (r.UnloadingModule, ("Unloading",)),
+    "RejectingModule": (r.RejectingModule, ("Rejecting",)),
     "InspectionModule": (r.InspectionModule, ("Inspection",)),
 }
 
@@ -173,6 +174,7 @@ TYPES: Dict[str, TypeSpec] = {spec.name: spec for spec in (
              tuple(f"CapabilityDescription/AuxiliaryCapabilities/{c}" for c in ("MoveToPosition", "Landing", "Levitating"))),
     TypeSpec("Nest", NEST_TYPE, "Resource", lambda **ids: r.Nest(**ids, **_no_protocol()),
              ("Variables/Knowledge/MountedAt", "Variables/Knowledge/NestPurpose", "Variables/Knowledge/Material")),
+    TypeSpec("Bin", BIN_TYPE, "Resource", lambda **ids: r.Bin(**ids, **_no_protocol()), ("Variables/Knowledge/MountedAt",)),
     TypeSpec("Operator", OPERATOR_TYPE, "Resource",
              lambda **ids: Operator(**ids, **_no_protocol(), skills=_module_control_skills()), OPERATOR_PATHS),
     TypeSpec("System", SYSTEM_TYPE, "Resource", _system(), ("HierarchicalStructures",)),
