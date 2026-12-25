@@ -58,7 +58,7 @@ def inspection_station() -> InspectionModule:
     mqtt = resource.asset_interfaces_description.InterfaceTemplateForMQTT["interface_mqtt"]
     mqtt.title.value = "Inspection station"
     mqtt.EndpointMetadata.base.value = f"{BROKER}/{SITE}/QualityControl/"
-    point = on_edge(resource, "right", 600.0)   # the right edge, row 2 (E3)
+    point = on_edge(resource, "right", 360.0)   # the right edge, row 1 (E2): from E3 it closes the rejecting station's corner with capping
     name = "Inspection"
     interaction = resource.asset_interfaces_description.InterfaceTemplateForMQTT[
         "interface_mqtt"

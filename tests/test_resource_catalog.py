@@ -516,14 +516,14 @@ def test_the_modules_stand_around_the_table_and_their_points_are_where_a_shuttle
 
     expected = {loading_station: ("Process", (120, 90)), filling_module: ("Fill", (30, 600)),
                 stoppering_station: ("Process", (120, 930)), capping_station: ("Process", (360, 930)),
-                inspection_station: ("Process", (690, 600)), unloading_station: ("Process", (600, 90)),
+                inspection_station: ("Process", (690, 360)), unloading_station: ("Process", (600, 90)),
                 rejecting_station: ("Process", (600, 870))}
     # The web UI's Configurator's convention (its moduleBase): a module one flyway wide and deep outside the edge, its
     # base its back right corner, X towards the table; Loading and Unloading in the
     # bottom corners' squares, facing up along the table, Rejecting in the top right one's, facing down.
     bases = {loading_station: (0.0, -240.0, 90.0), filling_module: (-240.0, 480.0, 0.0),
              stoppering_station: (0.0, 1200.0, -90.0), capping_station: (240.0, 1200.0, -90.0),
-             inspection_station: (960.0, 720.0, 180.0), unloading_station: (960.0, -240.0, 90.0),
+             inspection_station: (960.0, 480.0, 180.0), unloading_station: (960.0, -240.0, 90.0),
              rejecting_station: (720.0, 1200.0, -90.0)}
     for factory, (name, (x, y)) in expected.items():
         coordinates = factory().variables.Measurements.value["Coordinates"].coordinate

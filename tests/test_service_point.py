@@ -42,7 +42,7 @@ def test_the_table_has_the_layout_a_line_is_drawn_on():
     assert len(centres) == 12 and "TableBase" in found
     assert (max(x for x, _ in centres) + 120, max(y for _, y in centres) + 120) == (720, 960)
     slots = {(x + dx, y + dy) for x, y in centres for dx in (-60, 60) for dy in (-60, 60)}
-    assert (660.0, 420.0) in slots
+    assert (660.0, 540.0) in slots
     assert "Flyway_0_0" not in type(planar_table()).coordinates()              # an instance's, not the type's
 
 
