@@ -1,5 +1,9 @@
 # The execution model: specification
 
+> **Draft 28, 25 Dec 2026** (plan D84, with Tristan): a formula may read **what the product requires** (a requirement subject as an
+> Argument, 5.1), and an End effect's formula what the call answered: what a module used up is what it measured, over the density
+> the product states. What a call uses up is a **Start** effect (5.6), so that one that fails is counted; a measurement corrects it at the End.
+
 > **Draft 27, 25 Dec 2026** (plan D82 (2) and (3), with Tristan): two rules that a controller held about one kind of plant are read
 > from the AASs. (2) **A derived variable whose value is a reference has a `Derivation`** as a boolean one has (7.2): its value is
 > item 1 of the Derivation's Subjects, exactly when `Holds` does. A carrier's `lab:Location` has one, so that being at a place
@@ -362,6 +366,7 @@ name that says what it is and that the formula's text names by its index `$i` (d
 | an element of this AAS (a PropertySet value, an Operation variable, a step's binding, another capability's `Duration/Value`; in a Metric a Preference) | this AAS (ModelReference to its shell) | the element | none | the AAS, with the model (an Operation variable: when the call is made or answered) |
 | an element of this AAS read as a quantity of it (a coordinate's absolute Z) | this AAS | the element (a Coordinate) | what is read (`lab:AbsoluteZ`: the Z composed along `RelativeTo`) | the AASs |
 | a **subject's element** | the Subjects item, or a quantifier's `Variable` | the element in the subject's **Type AAS** (`…/aas/types/LiquidProduct/submodels/Variables` · `Knowledge/InnerBottomHeight`), mandatory there [`reference.type-element`]; for a fixed subject, the element in its own AAS | the element's meaning, or for a coordinate the component of its absolute pose; it must agree with the element [`reference.meaning`] | the **state store** where the element is in the type's `Variables/Knowledge` (`state`); otherwise the bound AAS (`static`: the shuttle's `Coordinates/Mount`) |
+| what the product requires (draft 28: the density of its liquid) | this AAS | the item of the capability's Subjects, a requirement subject of one value | none | the product, when the tree is built |
 | a metric total (8.3) | this AAS | ExternalReference to `exec:Metric/TotalTime` or `TotalCost` | none | the plan |
 
 **A step's Binding is an operand too** (D40). In a composite skill (ARSO Skills 0.17) each `StepBinding` hands an input of the step's skill
@@ -558,7 +563,12 @@ means **unknown**, not false.
   operator's look at a unit in question has none. Where none is stated a reader may choose by a rule of its own, and a
   specialization may state it where the general capability does not.
 - **Failure.** A call that fails (the Reply returns an error) applies no End effects; the Start effects stay
-  applied. A FOND compilation may model each declared skill error as an outcome with no End effects (D23).
+  applied. What a call uses up is therefore a Start effect (draft 28): the stopper a failed Stoppering took is gone, and a count
+  that is too low stops a line early, where one too high lets it run empty. A resource that measures what it used corrects the
+  count with an End effect: a `decrease` by the measured amount less the one counted. A plan of one unit need not count
+  either: what the line's capabilities only lower and only need a minimum of, no step of it could bring more of (plan D84);
+  whether it lasts for every unit is the order's and the scheduler's question. A FOND compilation may model each declared
+  skill error as an outcome with no End effects (D23).
 - **Effects on observed or derived variables** are expectations, never writes (D36, D37): the behaviour tree waits,
   with a timeout, until the store shows them. For a planner they are effects like any other.
 - **ForAll** in effects applies its Body once per object in range.
