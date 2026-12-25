@@ -1,10 +1,12 @@
-"""The parts of the example line's product; every call returns a newly authored instance. A part is a kind of thing (kind
-Type), named by the product's bill of material and by what a holder holds (``lab:Material``)."""
+"""Concrete parts of the example line's product, and a lot of each a module is loaded with; every call returns a newly
+authored instance. A part is a kind of thing (kind Type), named by the product's bill of material and by what a holder holds
+(``lab:Material``); a lot is what was delivered or made of it at once (kind Instance, derived from the part's AAS), named by
+what a module is loaded with (``lab:MaterialLot``). The lots' numbers and dates are made up."""
 
 from __future__ import annotations
 
 from aas_model.constants import BASE_URL, PART_ASSET_TYPE
-from aas_model.product_template.asset import Part, PartNameplate
+from aas_model.product_template.asset import Lot, Part, PartNameplate
 from aas_pydantic.submodel_templates.nameplate import ManufacturerName, ModelNameOfProduct
 
 # A part's asset is its AAS's id, as every asset of the lab.
@@ -12,6 +14,9 @@ VIAL_2R = f"{BASE_URL}/aas/Vial2R"
 DEMO_LIQUID = f"{BASE_URL}/aas/DemoLiquid"
 RUBBER_STOPPER_13 = f"{BASE_URL}/aas/RubberStopper13"
 CRIMP_CAP_13 = f"{BASE_URL}/aas/CrimpCap13"
+DEMO_LIQUID_LOT = f"{DEMO_LIQUID}LotA"
+RUBBER_STOPPER_13_LOT = f"{RUBBER_STOPPER_13}LotA"
+CRIMP_CAP_13_LOT = f"{CRIMP_CAP_13}LotA"
 
 
 def _part(aas_id: str, kind: str, text: str) -> Part:
@@ -36,7 +41,21 @@ def crimp_cap_13() -> Part:
     return _part(CRIMP_CAP_13, "Closure/Cap", "Crimp cap 13 mm")
 
 
-PART_FACTORIES = {"vial2R": vial_2r, "demoLiquid": demo_liquid, "rubberStopper13": rubber_stopper_13, "crimpCap13": crimp_cap_13}
+def demo_liquid_lot() -> Lot:
+    return Lot.of(demo_liquid(), "A", manufactured="2026-12-01", expires="2027-06-30")
 
-__all__ = ["VIAL_2R", "DEMO_LIQUID", "RUBBER_STOPPER_13", "CRIMP_CAP_13", "vial_2r", "demo_liquid", "rubber_stopper_13",
-           "crimp_cap_13", "PART_FACTORIES"]
+
+def rubber_stopper_13_lot() -> Lot:
+    return Lot.of(rubber_stopper_13(), "A", manufactured="2026-10-01", expires="2028-09-30")
+
+
+def crimp_cap_13_lot() -> Lot:
+    return Lot.of(crimp_cap_13(), "A", manufactured="2026-10-01", expires="2028-09-30")
+
+
+PART_FACTORIES = {"vial2R": vial_2r, "demoLiquid": demo_liquid, "rubberStopper13": rubber_stopper_13, "crimpCap13": crimp_cap_13}
+LOT_FACTORIES = {"demoLiquidLotA": demo_liquid_lot, "rubberStopper13LotA": rubber_stopper_13_lot, "crimpCap13LotA": crimp_cap_13_lot}
+
+__all__ = ["VIAL_2R", "DEMO_LIQUID", "RUBBER_STOPPER_13", "CRIMP_CAP_13", "DEMO_LIQUID_LOT", "RUBBER_STOPPER_13_LOT",
+           "CRIMP_CAP_13_LOT", "vial_2r", "demo_liquid", "rubber_stopper_13", "crimp_cap_13", "demo_liquid_lot",
+           "rubber_stopper_13_lot", "crimp_cap_13_lot", "PART_FACTORIES", "LOT_FACTORIES"]

@@ -1,4 +1,4 @@
-"""The parts of the example line's product; and every asset's id is its AAS's id."""
+"""The parts of the example line's product, and a lot of each it is loaded with; and every asset's id is its AAS's id."""
 
 from __future__ import annotations
 
@@ -9,15 +9,17 @@ from basyx.aas.adapter.json import json_serialization
 
 from aas_model import build_from_model
 from aas_model.batch_instances import BATCH_FACTORIES
+from aas_model.constants import LAB, STATE_VARIABLE
 from aas_model.order_instances import ORDER_FACTORIES
-from aas_model.part_instances import PART_FACTORIES
+from aas_model.part_instances import LOT_FACTORIES, PART_FACTORIES
 from aas_model.process_instances import PROCESS_FACTORIES
 from aas_model.product_instances import PRODUCT_FACTORIES
 from aas_model.resource_instances import RESOURCE_FACTORIES
 from aas_model.resource_instances.modules import MODULE_FACTORIES
+from aas_model.submodel_templates.parameters import ExpiryDate
 
-FACTORIES = {**RESOURCE_FACTORIES, **MODULE_FACTORIES, **PRODUCT_FACTORIES, **PART_FACTORIES, **BATCH_FACTORIES,
-             **ORDER_FACTORIES, **PROCESS_FACTORIES}
+FACTORIES = {**RESOURCE_FACTORIES, **MODULE_FACTORIES, **PRODUCT_FACTORIES, **PART_FACTORIES, **LOT_FACTORIES,
+             **BATCH_FACTORIES, **ORDER_FACTORIES, **PROCESS_FACTORIES}
 
 
 def _document(store) -> dict:
@@ -31,6 +33,20 @@ def test_a_part_is_a_kind_of_thing_the_vials_bill_of_material_names(name):
     assert shell["assetInformation"]["assetKind"] == "Type" and shell["assetInformation"]["globalAssetId"] == part.id
     nodes = PRODUCT_FACTORIES["vial2mL"]().hierarchical_structures.EntryNode.Node
     assert part.id in {node.global_asset_id for node in nodes.values()}
+
+
+@pytest.mark.parametrize("name", sorted(LOT_FACTORIES))
+def test_a_lot_is_an_instance_of_its_part_with_its_number_expiry_and_status(name):
+    lot = LOT_FACTORIES[name]()
+    shell = _document(build_from_model(lot))["assetAdministrationShells"][0]
+    part = next(p for p in (make() for make in PART_FACTORIES.values()) if p.id == lot.derived_from)
+    assert shell["assetInformation"]["assetKind"] == "Instance" and shell["assetInformation"]["assetType"] == part.asset_type
+    assert shell["derivedFrom"]["keys"][-1]["value"] == part.id
+    assert lot.nameplate.ProductBatchOrLotId is not None and lot.nameplate.ProductTypeId.value == part.id
+    expiry = lot.parameters.parameter["ExpiryDate"]
+    assert isinstance(expiry, ExpiryDate) and expiry.value > lot.nameplate.DateOfManufacture.value
+    status = lot.variables.Knowledge.variable["LotStatus"]
+    assert status.semantic_id == STATE_VARIABLE and status.Initial.value == f"{LAB}LotReleased"
 
 
 @pytest.mark.parametrize("name", sorted(FACTORIES))

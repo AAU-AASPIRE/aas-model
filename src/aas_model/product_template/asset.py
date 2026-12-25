@@ -10,7 +10,8 @@
   content, whether it is stoppered), what a unit starts with, and the store the values are kept in.
 
 One per product type: an order of many items uses the same one, and a part with a recipe of its own
-has one too. The recipe bound to a line is a process AAS (``aas_model.process_template``).
+has one too. A part has an AAS of its kind (``Part``), and each lot of it one (``Lot``): its number, until when and whether
+it may be used. The recipe bound to a line is a process AAS (``aas_model.process_template``).
 """
 
 from __future__ import annotations
@@ -23,7 +24,8 @@ from aas_pydantic.submodel_templates.hierarchical_structures import (
     ArcheType, ArcheType_t, EntryNode, HierarchicalStructures, Node,
 )
 from aas_pydantic.submodel_templates.nameplate import (
-    ModelNameOfProduct, ModelNameOfProduct_t, Nameplate, ProductTypeId, ProductTypeId_t, UniqueProductIdentifier_t,
+    DateOfManufacture, ModelNameOfProduct, ModelNameOfProduct_t, Nameplate, ProductBatchOrLotId, ProductTypeId, ProductTypeId_t,
+    UniqueProductIdentifier_t,
 )
 from pydantic import model_validator
 
@@ -32,7 +34,8 @@ from aas_model.resource_template.modules.submodels import LabNameplate
 from aas_model.submodel_templates.product.process_parameters import Processes, ProcessParameters
 from aas_model.submodel_templates.capability_description import ModuleCapabilityDescription
 from aas_model.submodel_templates.product.production_sequence import ProductionSequence
-from aas_model.submodel_templates.knowledge import StateVariable, StateVariableInitial
+from aas_model.submodel_templates.knowledge import Knowledge, StateVariable, StateVariableInitial
+from aas_model.submodel_templates.parameters import ExpiryDate, ResourceParameters
 from aas_model.submodel_templates.variables import Variables
 
 PLANS = f"{BASE_URL}/sm/process-plan"
@@ -190,9 +193,51 @@ class Part(AAS):
         return self
 
 
+class Lot(AAS):
+    """AAS of a lot: what was delivered or made of a part at once (a bag of stoppers, a bottle of liquid), so an instance of
+    the part, its type: derived from the part's AAS, of the part's asset type. What it is never changes: its number and
+    when it was made (Nameplate), until when it may be used (Parameters/ExpiryDate). Whether it may be used is decided on
+    and may change, so it is state (Variables/Knowledge/LotStatus, asserted). How much of it a module has left is the
+    module's (``lab:MaterialAmount``)."""
+    model_config = {"extra": "forbid"}
+    asset_type: str = PART_ASSET_TYPE
+    nameplate: Nameplate = LabNameplate()
+    parameters: ResourceParameters = ResourceParameters(id_short="Parameters", parameter={"ExpiryDate": ExpiryDate()})
+    variables: Variables = Variables(id_short="Variables")
+
+    @classmethod
+    def knowledge(cls) -> Dict[str, StateVariable]:
+        """Whether it may be used: in quarantine until it is decided."""
+        return {"LotStatus": StateVariable.own(f"{LAB}LotStatus", Initial=StateVariableInitial(
+            value=f"{LAB}LotQuarantined", value_type="xs:anyURI"))}
+
+    @model_validator(mode="after")
+    def _declares_what_is_known_of_it(self):
+        if self.variables is not None and self.variables.Knowledge is None:
+            self.variables.Knowledge = Knowledge(variable=self.knowledge())
+        return self
+
+    @classmethod
+    def of(cls, part: Part, number: str, manufactured: str, expires: str, status: str = "LotReleased") -> "Lot":
+        """The lot ``number`` of ``part``, made on ``manufactured`` and usable until ``expires`` (dates, YYYY-MM-DD)."""
+        name = part.nameplate.ModelNameOfProduct.value["en"]
+        lot = cls(id_short=f"{part.id_short}Lot{number}", id=f"{part.id}Lot{number}", asset_type=part.asset_type,
+                  derived_from=part.id, display_name={"en": f"{name}, lot {number}"},
+                  nameplate=LabNameplate(
+                      ManufacturerName=part.nameplate.ManufacturerName.model_copy(deep=True),
+                      ModelNameOfProduct=ModelNameOfProduct(value={"en": name}), ProductTypeId=ProductTypeId(value=part.id),
+                      ProductBatchOrLotId=ProductBatchOrLotId(value="{aas_id}"),
+                      DateOfManufacture=DateOfManufacture(value=manufactured)),
+                  parameters=ResourceParameters(id_short="Parameters", parameter={"ExpiryDate": ExpiryDate(value=expires)}))
+        lot.nameplate.derive_from(lot.asset_type)
+        lot.variables.Knowledge.variable["LotStatus"].Initial.value = f"{LAB}{status}"
+        return lot
+
+
 ProductPart.model_rebuild()
 ProductEntry.model_rebuild()
 BillOfMaterial.model_rebuild()
 Product.model_rebuild()
 LiquidProduct.model_rebuild()
 Part.model_rebuild()
+Lot.model_rebuild()

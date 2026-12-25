@@ -218,6 +218,17 @@ class ResourceParameters(Parameters):
     }
 
 
+# ── Until when a lot may be used ────────────────────────────────────────────
+
+class ExpiryDate(ParamProp):
+    """The last day a lot may be used."""
+    id_short: str = "ExpiryDate"
+    semantic_id: str = f"{BASE_URL}/parameters/ExpiryDate/1/0"
+    description: str = "The last day it may be used."
+    value_type: str = "xs:date"
+    value: str = ""
+
+
 # ── A line's routing on its planar table ──────────────────────────────────────
 
 PLANAR_ROUTING = f"{LAB}PlanarRouting"
