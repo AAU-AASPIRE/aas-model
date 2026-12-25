@@ -14,7 +14,7 @@ from __future__ import annotations
 
 from typing import Dict, Optional, Tuple
 
-from aas_pydantic import AAS, Capability, Key, ModelReference
+from aas_pydantic import AAS, Capability, ExternalReference, Key, ModelReference
 from aas_pydantic.submodel_templates.capability_description import PropertyProperty
 from pydantic import model_validator
 from aas_pydantic.submodel_templates.hierarchical_structures import HierarchicalStructures
@@ -38,9 +38,11 @@ from aas_model.submodel_templates.execution import (
     CarrierSubject, condition, ConditionSet, effect, EffectSet, EndTerms, ExecutionDuration, ExecutionSubject, expected_outcome, individual,
     FormulaOperand, formula_fields, SubjectElement, type_element,
     InvariantTerms, OccupantSubject, PlaceSubject, PostTerms, PreTerms, ServicePointSubject, type_reference,
-    RequirementSubject, SelfSubject, SubjectSet, TermValue, UnitSubject, fluent, OneOfEffects, Outcome, OutcomeCondition,
+    RequirementSubject, SelfSubject, Subjects, SubjectSet, TermValue, UnitSubject, fluent, OneOfEffects, Outcome, OutcomeCondition,
 )
-from aas_model.submodel_templates.knowledge import Knowledge, StateVariable, StateVariableInitial
+from aas_model.submodel_templates.knowledge import (
+    Derivation, DerivationHolds, Knowledge, StateVariable, StateVariableInitial,
+)
 from aas_model.resource_template.calls import packml_call
 from aas_model.submodel_templates.aid import DmpAssetInterfacesDescription
 from aas_model.submodel_templates.skills import ModuleSkills
@@ -59,7 +61,7 @@ from aas_model.resource_template.operational import (
 )
 from aas_model.submodel_templates.capability_description import MODULE_CONTROL_CAPABILITIES as MODULE_CONTROL
 from aas_model.resource_template.references import (
-    capability_ref, coordinate_ref, skill_ref, state_variable_ref, subject_ref,
+    capability_ref, coordinate_ref, derivation_subject_ref, skill_ref, state_variable_ref, subject_ref,
 )
 
 
@@ -708,6 +710,30 @@ class Bin(Resource):
         return {"MountedAt": StateVariable.own(f"{LAB}MountedAt")}
 
 
+# How near a place a carrier has to stand to be at it, in mm along X and along Y (plan D36, D82 (2)).
+AT_A_PLACE = 5
+
+
+def _where_it_stands() -> Derivation:
+    """Which place a carrier is at (draft 27, D82 (2)): the one whose projected position is within ``AT_A_PLACE`` of its own,
+    along X and along Y, both in the line's root frame. Stated by the carrier, since this is what being at a place means
+    for a thing that reports a position; a resource that reports which place it is at states another."""
+    carrier, place = (derivation_subject_ref("Location", i) for i in (0, 1))
+
+    def bound(axis: str, op: str, sign: str, text: str):
+        meaning = f"{LAB}Absolute{axis}"
+        return condition(meaning, carrier, op, FormulaOperand.of(
+            f"Place {sign} {AT_A_PLACE}", Place=SubjectElement(place, place, meaning)).typed(meaning, "mm", text))
+    return Derivation(
+        Subjects=Subjects(value=[
+            SelfSubject(display_name={"en": "This carrier"}, description="The carrier whose place it is."),
+            ExecutionSubject(display_name={"en": "Place"}, description="A place a carrier can stand at.", value=ExternalReference(
+                key=(Key(type_="GlobalReference", value=f"{LAB}CarrierPoint"),)))]),
+        Holds=DerivationHolds(term={f"Term_{i:02d}": term for i, term in enumerate(
+            bound(axis, op, sign, text) for axis in ("X", "Y")
+            for op, sign, text in (("geq", "-", f"Least {axis}"), ("leq", "+", f"Greatest {axis}")))}))
+
+
 class Shuttle(Resource):
     """A carrier: it holds one unit, under module control (Occupy, Release: module control, ``OperationalCapability
     Description``), and is where its reported pose is. The protocol is the instance's."""
@@ -721,7 +747,8 @@ class Shuttle(Resource):
 
     # Who the shuttle serves (the head of its process queue), and where it is: its reported position, sunk into the
     # state store by the mapping that writes its Location series (observed, mm in the table's frame), and the
-    # place that position is at (Location: derived by query from the places' projected positions, never stored; D36).
+    # place that position is at (Location: derived by query from the places' projected positions, never stored; D36,
+    # ``_where_it_stands``).
     # A move's effect on Location is not written; the behaviour tree waits until the reported position confirms it.
     @classmethod
     def knowledge(cls) -> Dict[str, StateVariable]:
@@ -729,7 +756,7 @@ class Shuttle(Resource):
             "OccupiedBy": occupied_by(),
             **readiness(),
             "Occupancy": occupancy(),
-            "Location": StateVariable.own(f"{LAB}Location"),
+            "Location": StateVariable.own(f"{LAB}Location", Derivation=_where_it_stands()),
             # Observed: where its mount is (what it carries stands there, not at its centre), which the Location mapping
             # composes from the reported pose and sinks here, beside its series row (D81).
             **{axis: StateVariable.own(f"{LAB}Absolute{axis}") for axis in ("X", "Y", "Yaw")},

@@ -424,6 +424,14 @@ def inside_knowledge(aas: str, path: str, leaf: str = "ReferenceElement") -> Mod
     return ModelReference(key=(sm_key(aas, "Variables"), smc("Knowledge"), *keys, Key(type_=leaf, value=parts[-1])))
 
 
+def located(aas: str) -> StateVariable:
+    """Location, derived (draft 27): the shuttle is at the place that is occupied by it."""
+    shuttle, target = (inside_knowledge(aas, f"Location/Derivation/Subjects/{i}") for i in (0, 1))
+    return StateVariable.own(LOCATION, Derivation=Derivation(
+        Subjects=Subjects(value=[this("This shuttle"), place("Place")]),
+        Holds=DerivationHolds(term=terms([condition("It stands there", OCCUPIED_BY, target, "eq", shuttle)]))))
+
+
 def dynamics_parts(subjects, if_, then, display: str | None = None) -> dict:
     return dict(Subjects=Subjects(value=list(subjects)), Condition=DynamicsCondition(term=terms(if_)),
                 Effects=DynamicsEffects(term=terms(then)))
@@ -623,7 +631,7 @@ def a13(name):
     cap = Cap(aas_id(name), "MoveToPosition", lab("Transporting"))
     cap.build([this("This shuttle"), place("Target place")], duration=duration(number(3.0)), end=[
         effect("Shuttle at the place", LOCATION, cap.subject(0), "assign", cap.subject(1))])
-    return one(name, cap, variables=knowledge(LOCATION))
+    return one(name, cap, variables=knowledge(Location=located(aas_id(name))))
 
 
 @fixture("a14-duration-formula")
@@ -658,7 +666,7 @@ def a16(name):
     cap = Cap(aas_id(name), "MoveToPosition", lab("Transporting"))
     cap.build([this("This shuttle"), place("Target place")], duration=duration(number(3.0)), cost=cost(number(2.5)), end=[
         effect("Shuttle at the place", LOCATION, cap.subject(0), "assign", cap.subject(1))])
-    return one(name, cap, variables=knowledge(LOCATION))
+    return one(name, cap, variables=knowledge(Location=located(aas_id(name))))
 
 
 @fixture("a17-cost-formula")
@@ -817,7 +825,7 @@ def c01(name):
 def c02(name):
     a = aas_id(name)
     declared = knowledge(
-        LOCATION, measurements=coordinates(),
+        measurements=coordinates(), Location=located(a),
         ContentVolume=StateVariable.own(CV, Initial=StateVariableInitial(value="0.0", value_type="xs:double")),
         TransferPointX=StateVariable.about(lab("AbsoluteX"), transfer_point(a)))
     return [make_aas(a, variables=declared,
@@ -1009,7 +1017,7 @@ def c10(name):
     return open_product(name, dynamics)
 
 
-# Derivations (c11) ---------------------------------------------------------------------------------------------
+# Derivations (c11, c13) ---------------------------------------------------------------------------------------------
 
 def free_station(name: str, derivation: Derivation | None, meaning: str = FREE, **variable_kwargs) -> list:
     return [make_aas(aas_id(name), variables=Variables(id_short="Variables", Knowledge=Knowledge(variable={
@@ -1028,6 +1036,18 @@ def not_held(a: str) -> Derivation:
 @fixture("c11-derivation")
 def c11(name):
     return free_station(name, not_held(aas_id(name)))
+
+
+@fixture("c13-derivation-reference")
+def c13(name):
+    """Location of a carrier: the place whose position is within 5 mm of its own along X (draft 27)."""
+    a, x = aas_id(name), lab("AbsoluteX")
+    shuttle, target = (inside_knowledge(a, f"Location/Derivation/Subjects/{i}") for i in (0, 1))
+    at = Derivation(Subjects=Subjects(value=[this("This shuttle"), place("Place")]), Holds=DerivationHolds(term=terms([
+        condition("Not before it", x, shuttle, "geq", Formula("Place - 5", {"Place": SubjectElement(target, target, x)})),
+        condition("Not beyond it", x, shuttle, "leq", Formula("Place + 5", {"Place": SubjectElement(target, target, x)}))])))
+    return [make_aas(a, variables=Variables(id_short="Variables", Knowledge=Knowledge(variable={
+        "Location": StateVariable.own(LOCATION, Derivation=at), "X": StateVariable.own(x)})))]
 
 
 def specialization(name: str, widen: bool = False, drop_effect: bool = False) -> list:

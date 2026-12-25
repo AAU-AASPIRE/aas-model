@@ -22,9 +22,9 @@ A variable is one of three kinds (plan, D36):
   elements: a Coordinate and the coordinates up its ``RelativeTo`` chain, composed into the line's frame). Each run
   sets every variable the mapping sinks into; one it returns no value for has none. An effect on an observed
   variable is not written: the tree waits until the store shows it;
-- **derived**: its meaning says so (``lab:derived`` in the vocabulary: a carrier's ``lab:Location`` is the place
-  whose projected pose is within tolerance of its own). It is never stored: queries compute it; an effect on it is
-  what the tree waits for, as for an observed one.
+- **derived**: its meaning says so (``lab:derived`` in the vocabulary), and its ``Derivation`` how (a carrier's
+  ``lab:Location`` is the place whose projected pose is within tolerance of its own). It is never stored: queries
+  compute it; an effect on it is what the tree waits for, as for an observed one.
 
 Which kind a variable is, is stated where it is decided: no mapping sinks into an asserted one, exactly one into an
 observed one, and its meaning marks a derived one. A resource's variable names its ``Subject`` explicitly: its own AAS,
@@ -46,8 +46,9 @@ Structure::
         │   ├── ValueType        the meaning's lab:valueType (number, boolean, string, reference), from the vocabulary
         │   ├── Cardinality      the meaning's lab:cardinality (single, set), from the vocabulary
         │   ├── Initial          the value a new subject starts with (for a unit, written when its tree admits it, D35)
-        │   └── Derivation       a boolean derived variable only: its Subjects (item 0 the variable's own) and Holds,
-        │                        condition terms; true exactly when they hold
+        │   └── Derivation       a derived variable only: its Subjects (item 0 the variable's own) and Holds, condition
+        │                        terms; a boolean one is true exactly when they hold, one whose value is a reference is
+        │                        item 1 exactly when they do
         ├── Processes            optional: Process SMCs, each Subjects, Condition, Effects (continuous, with a Rate)
         ├── Events               optional: Event SMCs, the same (instantaneous, once, when the condition becomes true)
         └── Target               SparqlTarget: the state store the values are written to
@@ -81,25 +82,27 @@ from aas_model.submodel_templates.execution import ConditionTerm, EffectTerm, Su
 Subjects_t: TypeAlias = Subjects  # a field may share the class's id_short
 
 
-# ── Derivation: what makes a derived variable true ───────────────────────────
+# ── Derivation: what a derived variable's value follows from ─────────────────
 
 class DerivationHolds(SubmodelElementCollection):
     id_short: str = "Holds"
     semantic_id: str = STATE_DERIVATION_HOLDS
-    description: str = "Condition terms (an implicit And): the variable is true exactly when they hold."
+    description: str = "Condition terms (an implicit And): the variable has the value exactly when they hold."
     term: Dict[str, ConditionTerm] = {}
 
 DerivationHolds_t: TypeAlias = DerivationHolds  # a field may share the class's id_short
 
 
 class Derivation(SubmodelElementCollection):
-    """How a boolean derived variable (its meaning is ``lab:derived``) is computed from other state: it is true
-    exactly when ``Holds`` does. ``Subjects`` are as a capability's; item 0 is the variable's own subject, and
-    the terms in ``Holds`` reference it (or a quantifier's Variable) by index. Never stored: a consumer expands
-    it (PDDL ``:derived`` or inline), the behaviour tree's compiler writes it as SPARQL."""
+    """How a derived variable (its meaning is ``lab:derived``) is computed from other state. A boolean one is true
+    exactly when ``Holds`` does. One whose value is a reference is, exactly when ``Holds`` does, item 1 of its
+    ``Subjects``: a run-time subject, which stands for what the value may be (a carrier's ``lab:Location``: a kind of
+    place; draft 27). ``Subjects`` are as a capability's; item 0 is the variable's own subject, and the terms in
+    ``Holds`` reference them (or a quantifier's Variable) by index. Never stored: a consumer expands it (PDDL
+    ``:derived`` or inline), the behaviour tree's compiler writes it as SPARQL."""
     id_short: str = "Derivation"
     semantic_id: str = STATE_DERIVATION
-    description: str = "How the derived variable is computed: true exactly when Holds does."
+    description: str = "How the derived variable is computed: it is true, or its value is item 1 of the Subjects, exactly when Holds does."
     Subjects: Subjects_t = Subjects()
     Holds: DerivationHolds_t = DerivationHolds()
 

@@ -75,6 +75,13 @@ def state_variable_ref(name: str) -> ModelReference:
                                Key(type_="SubmodelElementCollection", value=name)))
 
 
+def derivation_subject_ref(name: str, index: int) -> ModelReference:
+    """An item of the Subjects of a state variable's Derivation (``Variables/Knowledge/<name>/Derivation/Subjects/<index>``)."""
+    return ModelReference(key=(*state_variable_ref(name).key, *_collections("Derivation"),
+                               Key(type_="SubmodelElementList", value="Subjects"),
+                               Key(type_="ReferenceElement", value=str(index))))
+
+
 def coordinate_ref(name: str, aas_id: str = "{aas_id}") -> ModelReference:
     """A coordinate of an AAS's Variables (``Variables/Measurements/Coordinates/<name>``): what another coordinate is
     relative to. Of this AAS unless ``aas_id`` names another (a shuttle's mover is relative to its table's base)."""

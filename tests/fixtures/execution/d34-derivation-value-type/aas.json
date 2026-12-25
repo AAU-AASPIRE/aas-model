@@ -157,7 +157,7 @@
                   "description": [
                     {
                       "language": "en",
-                      "text": "How the derived variable is computed: true exactly when Holds does."
+                      "text": "How the derived variable is computed: it is true, or its value is item 1 of the Subjects, exactly when Holds does."
                     }
                   ],
                   "idShort": "Derivation",
@@ -241,7 +241,7 @@
                       "description": [
                         {
                           "language": "en",
-                          "text": "Condition terms (an implicit And): the variable is true exactly when they hold."
+                          "text": "Condition terms (an implicit And): the variable has the value exactly when they hold."
                         }
                       ],
                       "idShort": "Holds",

@@ -33,7 +33,14 @@
       "valueType": "reference",
       "cardinality": "single",
       "initial": null,
-      "kind": "derived"
+      "kind": "derived",
+      "derivation": {
+        "subjects": [{"name": "This shuttle", "fixed": "https://smartproductionlab.aau.dk/aas/fixtures/a13-duration-value"}, {"name": "Place", "standsFor": "lab:ProcessingPoint"}],
+        "holds": [
+          {"condition": {"op": "eq", "args": [{"fluent": {"subject": {"subject": 1}, "property": "lab:OccupiedBy"}}, {"subject": 0}]}}
+        ],
+        "features": ["derived"]
+      }
     }
   ],
   "findings": []

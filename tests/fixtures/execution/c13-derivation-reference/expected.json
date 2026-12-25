@@ -1,0 +1,58 @@
+{
+  "capabilities": {},
+  "goal": null,
+  "knowledge": [
+    {
+      "aas": "https://smartproductionlab.aau.dk/aas/fixtures/c13-derivation-reference",
+      "subject": "https://smartproductionlab.aau.dk/aas/fixtures/c13-derivation-reference",
+      "property": "lab:AbsoluteX",
+      "valueType": "number",
+      "cardinality": "single",
+      "initial": null,
+      "kind": "asserted"
+    },
+    {
+      "aas": "https://smartproductionlab.aau.dk/aas/fixtures/c13-derivation-reference",
+      "subject": "https://smartproductionlab.aau.dk/aas/fixtures/c13-derivation-reference",
+      "property": "lab:Location",
+      "valueType": "reference",
+      "cardinality": "single",
+      "initial": null,
+      "kind": "derived",
+      "derivation": {
+        "subjects": [
+          {"name": "This shuttle", "fixed": "https://smartproductionlab.aau.dk/aas/fixtures/c13-derivation-reference"},
+          {"name": "Place", "standsFor": "lab:ProcessingPoint"}
+        ],
+        "holds": [
+          {
+            "condition": {
+              "op": "geq",
+              "args": [
+                {"fluent": {"subject": {"subject": 0}, "property": "lab:AbsoluteX"}},
+                {
+                  "formula": {"-": [{"argument": 0}, {"number": 5.0}]},
+                  "arguments": [{"state": {"subject": 1, "property": "lab:AbsoluteX", "element": "Variables/Knowledge/Location/Derivation/Subjects/1"}}]
+                }
+              ]
+            }
+          },
+          {
+            "condition": {
+              "op": "leq",
+              "args": [
+                {"fluent": {"subject": {"subject": 0}, "property": "lab:AbsoluteX"}},
+                {
+                  "formula": {"+": [{"argument": 0}, {"number": 5.0}]},
+                  "arguments": [{"state": {"subject": 1, "property": "lab:AbsoluteX", "element": "Variables/Knowledge/Location/Derivation/Subjects/1"}}]
+                }
+              ]
+            }
+          }
+        ],
+        "features": ["derived", "numeric"]
+      }
+    }
+  ],
+  "findings": []
+}

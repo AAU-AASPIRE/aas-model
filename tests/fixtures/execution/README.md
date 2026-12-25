@@ -21,7 +21,8 @@ other readers later are tested against the same files. The contract is section 1
   OneOf that says which Outcome is the expected one (b08).
 - **C**: every kind of subject (c01), Knowledge of the three kinds (c02), a batch's Goal (c03), a specialization that
   is a complete superset (c04); since draft 2 a Goal's trajectory constraints, preferences and metrics (c05 to c08, and c12, since draft 9 a metric of one reference), a
-  Process (c09) and an Event (c10) of a product type's Knowledge, and a Derivation (c11).
+  Process (c09) and an Event (c10) of a product type's Knowledge, and a Derivation (c11); since draft 27 one
+  whose value is a reference (c13).
 - **D, invalid** (d01 to d47, with gaps: d40 and d41, the `structure.kind` fixtures of draft 3's Apply, are gone, and d37, draft 2's `preference.weight`, since draft 9): one model per code of section 11's table, named `d<nn>-<code, dots as dashes>[-<variant>]` (d39 is a second one for
   `formula.linear`, `min`/`max` over a changing state in an Invariant; since draft 10 d48 `reference.type-element`, d49 `reference.meaning` and d50
   `declaration.type`; since D40 d26 `call.realized-by`, d27 `call.coverage` and d51 `call.range`; since draft 25 d52 `structure.expected-outcome`; d42 is `structure.kind` for a relation whose operator symbol is none of its kind's; d43, draft 6's `fluent.not-boolean` (a bare Fluent on a number), is gone since draft 8, which has no bare Fluent; since draft 6 d44 is a second `structure.operand`, a unary operator with an operand, and d45 a second `operand.type`, a Fluent operand of another type; since draft 7 d17 is `formula.argument` and d46 `formula.argument-name`; since draft 9 d47 is a third `operand.type`, an `xs:anyURI` Value on a reference-valued property), each breaking that one rule; `expected.json` is `{"findings": [one finding]}`. `level.derived` has none: it is checked

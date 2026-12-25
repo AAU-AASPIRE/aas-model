@@ -1,5 +1,13 @@
 # The execution model: specification
 
+> **Draft 27, 25 Dec 2026** (plan D82 (2) and (3), with Tristan): two rules that a controller held about one kind of plant are read
+> from the AASs. (2) **A derived variable whose value is a reference has a `Derivation`** as a boolean one has (7.2): its value is
+> item 1 of the Derivation's Subjects, exactly when `Holds` does. A carrier's `lab:Location` has one, so that being at a place
+> is what the carrier's AAS says it is; section 13's rule and the vocabulary's `lab:placeTolerance` go, `derivation.missing` has no
+> exception any more, and `derivation.value-type` takes a reference. (3) **Which instances may fill a role now** follows from the
+> Pre of what the role does first (17.5), and so does whether a unit may start towards a resource that another one holds (17.4);
+> neither names a unit mode or a count of units any more.
+
 > **Draft 26, 25 Dec 2026** (plan D82 (1), with Tristan): what a step needs only **by its end** is its **`Post`**, also where another
 > step brings it about (5.6): a shuttle's move needs the station it goes to when it has arrived, not when it sets off. In the
 > graph a Precedes may then have a **`Relation`** (17.1, 17.2): `StartToStart`, second may start once first has started;
@@ -646,8 +654,9 @@ and where they are kept:
   (`lab:cardinality`): `single` or `set`. A property used in a term without both in the vocabulary is an error
   [`declaration.vocabulary`] (D14).
 - **Kinds** (D36). A variable is **observed** if exactly one AIMC mapping of the same AAS sinks into it, **derived**
-  if its meaning is `lab:derived` in the vocabulary (no mapping, no `Initial`), and **asserted** otherwise. Two
-  mappings sinking into one variable, or a mapping sinking into a derived one, is an error [`declaration.kind`].
+  if its meaning is `lab:derived` in the vocabulary (its `Derivation` says how, 7.2; no mapping, no `Initial`), and **asserted**
+  otherwise. Two mappings sinking into one variable, or a mapping sinking into one with a Derivation, is an error
+  [`declaration.kind`]. So a variable whose meaning is `lab:derived` is observed all the same where the resource reports it itself.
 - **Resolution.** Every (subject, property) a Fluent names must resolve to a declaration [`declaration.missing`]: for a
   fixed subject, a StateVariable of its AAS's Knowledge whose Subject is that AAS or element; for a unit, the product type's
   Knowledge (checked when the batch is known); for a run-time resource subject, the Knowledge of each AAS it may be bound to
@@ -695,20 +704,34 @@ The Knowledge says so with two optional collections, `Processes` (`…/state/Pro
 
 ### 7.2 Derivations (draft 2)
 
-A variable whose meaning is `lab:derived` is computed, never stored (D36). A boolean one carries a `Derivation`
+A variable whose meaning is `lab:derived` is computed, never stored (D36). It carries a `Derivation`
 (`…/state/Derivation/1/0`), an SMC of its StateVariable, with:
 
 | Child | Content |
 |---|---|
-| `Subjects` | an SML as in section 4; **item 0 is the variable's own subject** (the same AAS or element as the StateVariable's `Subject`, a unit in a product type); more items as needed |
-| `Holds` (`…/state/Derivation/Holds/1/0`) | condition terms, an implicit And: the variable is **true exactly when they hold, and false otherwise** (never unknown) |
+| `Subjects` | an SML as in section 4; **item 0 is the variable's own subject** (the same AAS or element as the StateVariable's `Subject`, a unit in a product type); for a variable whose value is a reference, **item 1 is its value** (draft 27): a run-time subject, which stands for what the value may be; more items as needed |
+| `Holds` (`…/state/Derivation/Holds/1/0`) | condition terms, an implicit And. A boolean variable is **true exactly when they hold, and false otherwise** (never unknown); one whose value is a reference is **item 1 exactly when they hold** for it, and unknown where they hold for nothing |
 
-`Free` of a station (`lab:Free`) holds a derivation: `Not Exists unit: HeldBy(unit) = S0`. Only boolean derived variables have
-a Derivation [`derivation.target`, `derivation.value-type`], and every derived variable other than `lab:Location` has one
-[`derivation.missing`]. **`lab:Location` stays built in**: its rule is the one of section 13 (a position within a
-tolerance of a place), not terms, and it has no Derivation. Derivations do not refer to one another in a cycle.
-Consumers expand a derivation: PDDL writes it as `:derived`, or inline where the planner has no derived predicates; the
-behaviour tree's compiler writes it as a SPARQL `ASK` / `FILTER (NOT) EXISTS`. Feature `derived`.
+`Free` of a station (`lab:Free`) holds a derivation: `Not Exists unit: HeldBy(unit) = S0`. **`Location` of a carrier** has one with
+the place as its value (draft 27; until then its rule was fixed, with a tolerance per kind of place in the vocabulary):
+
+```
+S0  the carrier                          S1  a lab:CarrierPoint (a processing point, the line's service point)
+AbsoluteX(S0) ≥ AbsoluteX(S1) - 5        AbsoluteX(S0) ≤ AbsoluteX(S1) + 5
+AbsoluteY(S0) ≥ AbsoluteY(S1) - 5        AbsoluteY(S0) ≤ AbsoluteY(S1) + 5
+```
+
+So `Location(shuttle) = Fill` holds when these four do with the shuttle as S0 and the filling station's point as S1. Being at a
+place is thus the carrier's to say: another carrier may need to be nearer, or a robot may report the place it is at, and then no
+Derivation is needed (its `Location` is observed). What reads the variable does not tell the difference.
+
+Only variables whose meaning is `lab:derived` have a Derivation [`derivation.target`], boolean ones and those whose value is a
+reference, item 1 a run-time subject [`derivation.value-type`]; each has one, unless the resource reports it [`derivation.missing`]. Derivations do not refer to one
+another in a cycle. Consumers expand a derivation: PDDL writes it as `:derived`, or inline where the planner has no derived
+predicates; the behaviour tree's compiler writes it as a SPARQL `ASK` / `FILTER (NOT) EXISTS`. Feature `derived`. An effect on a
+derived variable is an expectation (5.6): a planner that plans with places takes a move's `Location := S1` as what the move brings
+about and need not expand the rule; and where a step leaves a carrier at a place, what a later step reads of the carrier's pose is
+the place's (5.7).
 
 ## 8. Goals
 
@@ -910,7 +933,7 @@ path of the element. Fixture group D holds one invalid model per code.
 | `effect.conflict` | error | no two assigns of one variable in one phase | 5.6 |
 | `effect.target` | error | an effect targets a declared state variable | 7 |
 | `declaration.vocabulary` | error | value type and cardinality come from the vocabulary and agree with it | 7 |
-| `declaration.kind` | error | at most one mapping sinks into a variable; none into a derived one | 7 |
+| `declaration.kind` | error | at most one mapping sinks into a variable; none into one with a Derivation | 7 |
 | `declaration.missing` | error | every (subject, property) resolves to a declaration | 7 |
 | `declaration.type` | warning | a Fluent on a capability's run-time subject names a meaning its Type AAS declares as a mandatory element of its `Variables/Knowledge` | 4, 7 |
 | `constraint.state` | error | no BasicConstraint names a state property | 7 |
@@ -918,8 +941,8 @@ path of the element. Fixture group D holds one invalid model per code.
 | `dynamics.operator` | error | a Process's effects are `increase` or `decrease` only | 7.1 |
 | `dynamics.event-rate` | error | an Event's effect has no Rate | 7.1 |
 | `derivation.target` | error | only a variable whose meaning is `lab:derived` has a Derivation | 7.2 |
-| `derivation.value-type` | error | a Derivation is on a boolean variable (so none on `lab:Location`) | 7.2 |
-| `derivation.missing` | error | every derived variable other than `lab:Location` has a Derivation | 7.2 |
+| `derivation.value-type` | error | a Derivation is on a boolean variable, or on one whose value is a reference, item 1 of its Subjects a run-time subject | 7.2 |
+| `derivation.missing` | error | every variable whose meaning is `lab:derived` has a Derivation, unless a mapping sinks into it | 7.2 |
 | `goal.time` | error | a `Within`'s Time is a positive number | 8.1 |
 | `metric.unknown` | error | every Argument of a Metric (or its single ValueReference) is total-time, total-cost, a preference of the Goal, or a subject's state | 8.3 |
 | `call.realized-by` | error | a capability with a SkillInvocation is realized by exactly one Operation | 9 |
@@ -987,9 +1010,8 @@ The store is Oxigraph (execution plan 4.1, chosen 26 Nov), reached with SPARQL 1
   measured result (plan 4.1) are still to be added to both writers.
 - **Writes.** A writer replaces a variable's values as a whole, in one update with its provenance; the behaviour
   tree writes one effect phase as one update (D16), so the store never holds half an effect.
-- **Derived state** is computed by queries, never stored. `lab:Location` of a carrier is the place whose projected
-  position (`lab:AbsoluteX`, `lab:AbsoluteY`) lies within its kind's `lab:placeTolerance` of the carrier's, compared
-  as squared distances; no such place: unknown.
+- **Derived state** is computed by queries, never stored, as its Derivation says (7.2): `lab:Location` of a carrier from the
+  projected positions (`lab:AbsoluteX`, `lab:AbsoluteY`) of the carrier and of the places.
 - **Custody** chains are SPARQL property paths over `lab:HeldBy`.
 - **Open:** the terms for a unit's product type and batch (open question 3), written when a unit is admitted (D35).
 
@@ -1187,7 +1209,7 @@ these paths unique across its AASs (a reader of a whole line keys by AAS id and 
   submodel (`Variables/Knowledge/Processes/OpenClock`; `<AAS id>#<path>` where two AASs share one), terms as a capability's
   (a Process's effect has `rate` and no `operand`), variables numbered across its terms.
 - **Derivations** (draft 2): a Knowledge entry of a derived variable that has one gains `"derivation": {"subjects": […],
-  "holds": [terms], "features": […]}` (always with `"derived"`; absent for `lab:Location` and for any other variable). Capabilities are keyed `<AAS id>#<path>` where two AASs share a path.
+  "holds": [terms], "features": […]}` (always with `"derived"`; absent for any other variable). Capabilities are keyed `<AAS id>#<path>` where two AASs share a path.
 - **Findings:** `[{"code": "…", "severity": "error" | "warning", "path": "<idShort path of the element>"}]`, sorted
   by path, then code. The path is that of the smallest element the rule is about (the relation or effect for its operator, the `Fluent`
   for its meaning and for the declaration it names, its `Subject`, the operand `Term_01`, the term); `effect.conflict` names the later term, `level.incomplete` the specialization's phase. `effect.target`
@@ -1424,11 +1446,12 @@ station's work that takes the unit off.
   leaves it.
 - **When an Occupying has started** (draft 26; what a StartToStart edge from it waits for): when the task is **next** on the
   resource, one task at a time and for good (nobody else is let onto the resource, or becomes its next, until this task is on it or
-  has ended), and the resource is free, or in Production and held by a task that serves a unit, which leaves by itself. So one
+  has ended), and the resource is free, or held by a task that serves a unit, which leaves by itself, and is one that could be
+  claimed but for that (draft 27: the Occupying's Pre holds, in its terms about the resource itself as 17.5 reads them). So one
   carrier at most is on its way to a station that is still occupied, and the one that comes is the one that gets it: with two on
   their way in another order than their claims, the first would stand where the second is served, and neither goes on. A resource
-  held by a task without a unit (a person's session, maintenance), or held and out of Production (its unit has failed there), is
-  not driven to. An executor may look at this once, when the task's turn comes, and otherwise start the Occupying once the resource is its own;
+  held by a task without a unit (a person's session, maintenance), or held and not to be claimed (out of Production: its unit has
+  failed there), is not driven to. An executor may look at this once, when the task's turn comes, and otherwise start the Occupying once the resource is its own;
   one that keeps no order of the tasks on a resource takes the edge for a plain one.
 - **On failure** (the unit has failed: a process failed, 17.6, or the graph ended without the goal, 17.2, as when an
   outcome the plan assumed did not come and the rest was skipped; or its instance is halted): the executor runs Releasing on every resource the
@@ -1459,6 +1482,21 @@ is decided by the Schedule (D44; the order's AAS records it, D51, D53 (5)), the 
 the executor when the role's first leaf becomes ready: the candidate that already holds the unit (`HeldBy`, the shuttle it
 was admitted on), else the first free one; it then fills the role for the rest of the unit. A leaf runs only bound
 [`graph.binding`: every process has a Binding whose Resource, and every Subject's Role, is one of the Roles].
+
+**Usable now** (draft 27) is a candidate that the unit could claim as the store shows it, read from the capability the role does
+**first** on it (its Occupying):
+
+- the store contradicts no term of that capability's Pre about the candidate itself (a shuttle's: in its production cycle, in
+  Production, carrying nothing; a station's the first two). Terms about others (the unit, a carrier) are the plan's to bring about.
+  A variable the store has no value for contradicts nothing; a term on a derived variable, or against a formula, is not asked here:
+  the claim itself asks it;
+- no task holds it (`OccupiedBy`) but one of the units that run now, which leaves it by itself. Of a candidate that one of them
+  holds, a term on what the graph's own processes change is not asked: the shuttle carries the unit now, and no longer when it is
+  released.
+
+So whether a device in Maintenance, in a fault or with something still on it may be planned is said once, by the resource's own
+capability, and a resource that needs more, or less, to be claimed says so there. A task's graph (work that makes no unit) names its
+own resources, and nothing is chosen.
 
 ### 17.6 Failure and outcomes
 
