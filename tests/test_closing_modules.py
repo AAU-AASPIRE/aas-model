@@ -32,18 +32,18 @@ def test_each_module_states_every_property_the_vial_requires_of_it():
 
 def test_stoppering_needs_the_unit_filled_and_open_on_a_shuttle_at_its_point_and_stoppers_it():
     relations = _relations(stoppering_module(), "Stoppering")
-    assert _properties(relations.ConditionSet.Pre.term) == ["ContentVolume", "Stoppered"]
+    assert _properties(relations.ConditionSet.Pre.term) == ["ContentVolume", "Stoppered", "MaterialAmount"]
     # The unit stays on the shuttle, which stands at the module's processing point while it works (12-15).
     assert _properties(relations.ConditionSet.Invariant.term) == ["HeldBy", "Location", "OccupiedBy", "Landed"]
-    assert _properties(relations.EffectSet.End.term) == ["Stoppered"]
+    assert _properties(relations.EffectSet.End.term) == ["Stoppered", "MaterialAmount"]
     assert relations.SkillInvocation is not None and relations.CapabilityRealizedBy
 
 
 def test_capping_needs_the_unit_stoppered_and_not_capped_and_caps_it():
     relations = _relations(capping_module(), "Capping")
-    assert _properties(relations.ConditionSet.Pre.term) == ["Stoppered", "Capped"]
+    assert _properties(relations.ConditionSet.Pre.term) == ["Stoppered", "Capped", "MaterialAmount"]
     assert _properties(relations.ConditionSet.Invariant.term) == ["HeldBy", "Location", "OccupiedBy"]
-    assert _properties(relations.EffectSet.End.term) == ["Capped"]
+    assert _properties(relations.EffectSet.End.term) == ["Capped", "MaterialAmount"]
 
 
 def test_inspection_writes_the_modules_verdict_and_branches_on_it():

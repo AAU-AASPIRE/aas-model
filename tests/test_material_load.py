@@ -1,0 +1,81 @@
+"""What a module is loaded with and how much of it is left (vocabulary 0.42): the part, its lot and the amount loaded in the
+AAS (Parameters/MaterialLoad), the part and the lot mirrored into the state store, the amount left kept there alone by the
+effects of the capability that uses it."""
+
+from __future__ import annotations
+
+import pytest
+
+from aas_model.constants import EXEC_DECREASE, LAB
+from aas_model.part_instances import LOT_FACTORIES, PART_FACTORIES
+from aas_model.product_instances import PRODUCT_FACTORIES
+from aas_model.resource_instances import RESOURCE_FACTORIES
+from aas_model.resource_instances.modules import MODULE_FACTORIES
+from aas_model.resource_template.resources import StopperingModule
+from aas_model.submodel_templates.parameters import MaterialLoad
+
+FACTORIES = {**RESOURCE_FACTORIES, **MODULE_FACTORIES}
+# The module, its capability, the step's part in the vial's bill of material.
+USES = [("fillingModule", "Filling", "Liquid"), ("stopperingModule", "Stoppering", "Stopper"), ("cappingModule", "Capping", "Cap")]
+
+
+def _load(name: str) -> MaterialLoad:
+    return FACTORIES[name]().parameters.parameter["MaterialLoad"]
+
+
+def _mapping(name: str):
+    return next(m for m in FACTORIES[name]().asset_interfaces_mapping_configuration.MappingConfigurations.value
+                if m.id_short == "MaterialLoad")
+
+
+@pytest.mark.parametrize("module, capability, part", USES)
+def test_a_module_is_loaded_with_a_part_of_the_vial_from_a_lot_of_that_part(module, capability, part):
+    load, node = _load(module), PRODUCT_FACTORIES["vial2mL"]().hierarchical_structures.EntryNode.Node[part]
+    parts, lots = ({made.id: made for made in (make() for make in found.values())} for found in (PART_FACTORIES, LOT_FACTORIES))
+    assert load.Material.value == node.global_asset_id and load.Material.value in parts
+    assert lots[load.Lot.value].derived_from == load.Material.value
+    assert load.Unit.value == node.QuantityUnit.value                      # so what is needed and what is left compare
+    assert float(load.Amount.value) >= float(node.Quantity.value)
+
+
+@pytest.mark.parametrize("module, capability, part", USES)
+def test_the_capability_needs_what_one_unit_takes_and_takes_it(module, capability, part):
+    resource = FACTORIES[module]()
+    relations = resource.capability_description.CapabilitySet["OfferedCapabilities"].CapabilityContainer[capability].CapabilityRelations
+    about = lambda terms: [t for t in terms.values()  # noqa: E731
+                           if getattr(getattr(t, "Term_00", None), "supplemental_semantic_ids", None) == [f"{LAB}MaterialAmount"]]
+    (left,), (used,) = about(relations.ConditionSet.Pre.term), about(relations.EffectSet.End.term)
+    assert used.supplemental_semantic_ids == [EXEC_DECREASE]
+    for term in (left, used):
+        assert term.Term_00.Subject.value.key[-1].value == "Resource"
+    use = PRODUCT_FACTORIES["vial2mL"]().process_parameters.Processes.Process[capability].ProcessBoM.MaterialUse[part]
+    if capability == "Filling":          # the volume the product requires, which is the volume the call is given
+        assert left.Term_01.value.key[-1].value == "RequiredFillVolume" and used.Term_01.value.key[-1].value == "Volume"
+        assert use.QuantityParameterReference.value.key[-1].value == "FillVolume"
+    else:
+        assert float(left.Term_01.value) == float(used.Term_01.value) == float(use.Quantity.value) == 1.0
+
+
+@pytest.mark.parametrize("module", [use[0] for use in USES])
+def test_what_was_loaded_is_observed_and_what_is_left_asserted_from_the_amount_loaded(module):
+    known = FACTORIES[module]().variables.Knowledge.variable
+    assert {sink.Sink.value.key[-1].value for sink in _mapping(module).Sinks.value} == {"Material", "MaterialLot"}
+    assert known["Material"].Initial is None and known["MaterialLot"].Initial is None
+    assert known["MaterialAmount"].Initial.value == _load(module).Amount.value
+
+
+def test_the_mapping_mirrors_the_load_and_clears_what_is_not_loaded():
+    pytest.importorskip("lupa.lua52")
+    from test_state_mappings import _load as sandbox, _py, _table
+    mapped = sandbox(_mapping("stopperingModule").Transformation.value.decode("utf-8"), "Transformation").aimc_main
+    assert _py(mapped(_table({"Material": "urn:part", "Lot": "urn:lot"}))) == {"Material": "urn:part", "MaterialLot": "urn:lot"}
+    assert _py(mapped(_table({"Material": "", "Lot": ""}))) == {"Material": None, "MaterialLot": None}
+
+
+def test_a_module_restored_from_json_is_loaded_with_the_same():
+    for name in ("stopperingModule", "fillingModule"):
+        made = FACTORIES[name]()
+        restored = type(made).model_validate_json(made.model_dump_json())
+        load = restored.parameters.parameter["MaterialLoad"]
+        assert isinstance(load, MaterialLoad) and load.Lot.value == _load(name).Lot.value
+    assert StopperingModule(id_short="Empty").parameters.parameter["MaterialLoad"].Material.value == ""      # a type's: nothing

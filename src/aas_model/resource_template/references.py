@@ -9,7 +9,7 @@ from __future__ import annotations
 from aas_pydantic import Key, ModelReference
 
 from aas_model.constants import (
-    AID_SUBMODEL_ID, CAPABILITIES_SUBMODEL_ID, SKILLS_SUBMODEL_ID, VARIABLES_SUBMODEL_ID,
+    AID_SUBMODEL_ID, CAPABILITIES_SUBMODEL_ID, PARAMETERS_SUBMODEL_ID, SKILLS_SUBMODEL_ID, VARIABLES_SUBMODEL_ID,
 )
 
 # The idShorts of an asset's one interface per protocol. No protocol is a default: every reference into the AID
@@ -73,6 +73,13 @@ def state_variable_ref(name: str) -> ModelReference:
     return ModelReference(key=(Key(type_="Submodel", value=VARIABLES_SUBMODEL_ID),
                                Key(type_="SubmodelElementCollection", value="Knowledge"),
                                Key(type_="SubmodelElementCollection", value=name)))
+
+
+def parameter_ref(*path: str) -> ModelReference:
+    """A Property of the resource's Parameters, e.g. ``parameter_ref("MaterialLoad", "Lot")``: the source of a mapping that
+    puts a setting into the state store."""
+    return ModelReference(key=(Key(type_="Submodel", value=PARAMETERS_SUBMODEL_ID), *_collections(*path[:-1]),
+                               Key(type_="Property", value=path[-1])))
 
 
 def derivation_subject_ref(name: str, index: int) -> ModelReference:

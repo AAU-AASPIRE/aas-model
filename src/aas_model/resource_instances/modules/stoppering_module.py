@@ -9,8 +9,9 @@ from aas_model.resource_template.operational import (
     COMMAND_RESPONSE_SCHEMA, COMMAND_RESPONSE_SCHEMA_URL, COMMAND_SCHEMA, COMMAND_SCHEMA_URL,
     OperationalMqttSkills, OperationalMqttInterfaces, OperationalMqttMappings, OperationalVariables,
 )
-from aas_model.resource_template.resources import StopperingModule, locate, on_edge, reach
+from aas_model.resource_template.resources import StopperingModule, load, locate, on_edge, reach
 from aas_model.resource_template.calls import packml_call
+from aas_model.part_instances import RUBBER_STOPPER_13, RUBBER_STOPPER_13_LOT
 from aas_model.resource_template.references import (
     MQTT_INTERFACE, subject_ref, action_member_ref, affordance_ref, capability_ref, operation_variable_ref, skill_ref,
 )
@@ -99,4 +100,6 @@ def stoppering_module() -> StopperingModule:
     container.CapabilityRelations.CapabilityRealizedBy[f"RealizedBy_{name}"] = RealizedBySkill(
         id_short=f"RealizedBy_{name}", first=capability_ref(OFFERED_CAPABILITIES, name), second=skill_ref(name))
     container.CapabilityRelations.SkillInvocation = packml_call(name, {"Uuid": subject_ref(OFFERED_CAPABILITIES, name, "Task")}, uuid=())
+    # The stoppers it starts with: how many its magazine takes is not measured yet.
+    load(resource, RUBBER_STOPPER_13, RUBBER_STOPPER_13_LOT, 100, "piece")
     return reach(locate(resource), *point)

@@ -53,7 +53,7 @@ from aas_pydantic.submodel_templates.time_series import Name
 
 from aas_model.constants import BASE_URL, COMPONENT_TYPE, LAB, MODULE_TYPE, TYPE_AAS
 from aas_model.resource_template.references import coordinate_ref
-from aas_model.resource_template.resources import TABLE, readiness, set_down
+from aas_model.resource_template.resources import TABLE, load, material_left, material_used, readiness, set_down, stock
 from aas_model.resource_template.modules import (
     Component, LocatedEntryNode, LocatedNode, LocatedStructures, Module, ModuleSkill, ModuleSkills, lab_nameplate,
 )
@@ -81,7 +81,9 @@ from aas_model.submodel_templates.time_series import (
 from aas_model.submodel_templates.coordinates import (
     CoordinateRelativeTo, Coordinates, CoordinateX, CoordinateY, CoordinateYaw, CoordinateZ, RelativeCoordinate,
 )
+from aas_model.submodel_templates.parameters import MaterialLoad, ResourceParameters
 from aas_model.submodel_templates.variables import MeasurementsGroup, Variables
+from aas_model.part_instances import DEMO_LIQUID, DEMO_LIQUID_LOT
 
 SKILL = f"{BASE_URL}/skill"                 # a skill's commands and kinds (iec61499-mgmt-py, commands.ttl)
 SKILL_TYPE = f"{BASE_URL}/skills"           # what a skill does (skills.ttl)
@@ -585,7 +587,9 @@ def filling_module() -> Module:
             ConditionSet=ConditionSet(
                 Pre=PreTerms(term={"Term_00": condition(f"{LAB}ContentVolume", fill_unit, "eq",
                                                         TermValue(value="0.0", value_type="xs:double"),
-                                                        description="Unit empty")}),
+                                                        description="Unit empty"),
+                                   "Term_01": material_left(_subject(FILLING, "Resource"), _subject(FILLING, "RequiredFillVolume"),
+                                                            "Enough liquid left")}),
                 # The unit stays on the shuttle under the needle, and the module serves it (D39: custody at the carrier).
                 Invariant=InvariantTerms(term={
                     "Term_00": condition(f"{LAB}HeldBy", fill_unit, "eq", _subject(FILLING, "Shuttle"),
@@ -623,6 +627,9 @@ def filling_module() -> Module:
                     for result, op, text in (("InTolerance", "in", "Fill in tolerance"),
                                              ("OutOfTolerance", "notin", "Fill out of tolerance"))
                 }),
+                # What the unit gained the module has less of, in tolerance or not.
+                "Term_04": material_used(_subject(FILLING, "Resource"), ModelReference(
+                    key=(*DISPENSING_START, Key(type_="Property", value="Volume"))), "Liquid used"),
             })),
             # The steps one after the other: the needle down InsertDepth below the unit's rim and up again at the axis's
             # speed, the dose at the module's flow rate, the weighing.
@@ -700,7 +707,7 @@ def filling_module() -> Module:
         },
     )
 
-    return Module(
+    return load(Module(
         id_short="FillingModule", id=MODULE, asset_type=f"{MODULE_TYPE}/FillingModule",
         derived_from=f"{TYPE_AAS}FillingModule",   # a filling module (its type names its capability Filling, as here)
         nameplate=lab_nameplate("Filling module of the AP2030 filling line"),
@@ -842,7 +849,10 @@ def filling_module() -> Module:
             **readiness(),
             **{f"Fill{axis}": StateVariable.about(f"{LAB}Absolute{axis}", ModelReference(key=FILL_POINT))
                for axis in ("X", "Y", "Yaw")},
+            **stock(),
         })),
+        # What it is loaded with (``load`` below); where it stands is its ModuleBase.
+        parameters=ResourceParameters(id_short="Parameters", parameter={"MaterialLoad": MaterialLoad()}),
 
         capability_description=ModuleCapabilityDescription(id_short="CapabilityDescription", CapabilitySet={
             OFFERED_CAPABILITIES: ModuleCapabilitySet(CapabilityContainer={"Filling": filling}),
@@ -850,4 +860,4 @@ def filling_module() -> Module:
                 "Positioning": positioning, "Dosing": dosing, "Weighing": weighing}),
             MODULE_CONTROL: ModuleCapabilitySet(CapabilityContainer={"Occupying": occupying, "Releasing": releasing}),
         }),
-    )
+    ), DEMO_LIQUID, DEMO_LIQUID_LOT, 250, "mL")

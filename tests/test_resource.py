@@ -135,9 +135,9 @@ def test_build_from_model_resolves_references_without_mutating_resource():
     assert shell.id == f"{BASE_URL}/aas/{resource.id_short}"
     assert len(shell.submodel) == 8
     knowledge = store.get_item(f"{shell.id}/submodels/Variables").get_referable("Knowledge")
-    # What is known: its occupancy, and where its processing point is in the line's frame.
+    # What is known: its occupancy, what it is loaded with, and where its processing point is in the line's frame.
     assert {e.id_short for e in knowledge.value} == {"OccupiedBy", "PackMLState", "UnitMode", "Target", "ProcessX", "ProcessY",
-                                                         "ProcessYaw"}
+                                                     "ProcessYaw", "Material", "MaterialLot", "MaterialAmount"}
     assert all(reference.resolve(store) is not None for reference in shell.submodel)
     submodels = {obj.id_short: obj for obj in store if isinstance(obj, model.Submodel)}
     assert "CapabilityDescription" in submodels

@@ -11,7 +11,7 @@ AAS is, is its asset type: ``.../Resource/System``, ``.../Resource/Module``,
 
 from __future__ import annotations
 
-from typing import Optional
+from typing import Optional, Union
 
 from aas_pydantic.submodel_templates.nameplate import Nameplate
 
@@ -62,8 +62,9 @@ class Module(ArsoResource):
     capability_description: Optional[ModuleCapabilityDescription] = None
     # What was built is the integrator's record, kept outside the AAS (ARSO 0.10).
     control_configuration: Optional[ModuleControlConfiguration] = None
-    # A skill's parameters are with the skill; settings of the module itself, when it has any.
-    parameters: Optional[Parameters] = None
+    # A skill's parameters are with the skill; settings of the module itself, when it has any: ARSO's, or aas-model's, whose
+    # MaterialLoad says what a module that uses up a material was loaded with.
+    parameters: Optional[Union[ResourceParameters, Parameters]] = None
 
 
 class Component(ArsoResource):

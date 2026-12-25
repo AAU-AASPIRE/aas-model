@@ -17,8 +17,9 @@ interface description it is read and written through.
 - **Not a skill's parameters.** A skill's parameters are the input variables of its Start's
   Operation, with their limits and default (see [Skills](Skills.md)); they change with each call.
   Parameters here change when the resource is set up.
-- **Not aas-model's Parameters.** The lab's modules keep a `Location` group there; where a module is,
-  is a coordinate in its Variables (`Measurements/Coordinates`, see `docs/lab-aas.md`).
+- **Not aas-model's Parameters** (`aas_model.submodel_templates.parameters`). The lab's modules keep a `Location` group
+  there and what they were last loaded with (`MaterialLoad`, see `docs/lab-aas.md`); where a module is, is a coordinate in
+  its Variables (`Measurements/Coordinates`). A `Module` may hold either.
 - **Fixed facts of the machine** (a screw's lead, a motor's current) belong in IDTA 02003 Technical
   Data, not here.
 

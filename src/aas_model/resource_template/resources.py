@@ -48,7 +48,7 @@ from aas_model.submodel_templates.aid import DmpAssetInterfacesDescription
 from aas_model.submodel_templates.skills import ModuleSkills
 from aas_model.submodel_templates.hierarchical_structures import ResourceHierarchicalStructures
 from aas_model.submodel_templates.parameters import (
-    PlanarRouting, Position, ResourceParameters, RoutingIdleArea, RoutingPoint,
+    MaterialLoad, PlanarRouting, Position, ResourceParameters, RoutingIdleArea, RoutingPoint,
 )
 from aas_model.submodel_templates.coordinates import (
     Coordinates, CoordinateRelativeTo, CoordinateSource, CoordinateX, CoordinateY, CoordinateYaw, RelativeCoordinate,
@@ -61,7 +61,7 @@ from aas_model.resource_template.operational import (
 )
 from aas_model.submodel_templates.capability_description import MODULE_CONTROL_CAPABILITIES as MODULE_CONTROL
 from aas_model.resource_template.references import (
-    capability_ref, coordinate_ref, derivation_subject_ref, skill_ref, state_variable_ref, subject_ref,
+    capability_ref, coordinate_ref, derivation_subject_ref, parameter_ref, skill_ref, state_variable_ref, subject_ref,
 )
 
 
@@ -207,6 +207,58 @@ def occupancy() -> StateVariable:
     """How many units a carrier holds (D64): asserted, kept by the effects that put a unit on it and take it off; it
     starts empty."""
     return StateVariable.own(f"{LAB}Occupancy", Initial=StateVariableInitial(value="0", value_type="xs:double"))
+
+
+# ── What a module is loaded with ───────────────────────────────────────────────────
+
+def stock() -> Dict[str, StateVariable]:
+    """What is known of the material a module uses up (vocabulary 0.42): the part and the lot it is loaded with, observed
+    (``load``), and how much is left, asserted: what was loaded at first (its Initial), then what the effects of the
+    capabilities that use it leave. What was loaded changes only when somebody loads the module, so the AAS holds it
+    (Parameters/MaterialLoad); what is left changes with every unit, so it is the state store's alone."""
+    return {name: StateVariable.own(f"{LAB}{name}") for name in ("Material", "MaterialLot", "MaterialAmount")}
+
+
+def loadable() -> ResourceParameters:
+    """The Parameters of a module that uses up a material: where it stands and what it is loaded with (nothing yet)."""
+    return ResourceParameters(id_short="Parameters", parameter={"Location": Position(), "MaterialLoad": MaterialLoad()})
+
+
+def material_left(resource, amount, text: str) -> dict:
+    """The module has at least ``amount`` of its material left (a Pre of what uses it)."""
+    return condition(f"{LAB}MaterialAmount", resource, "geq", amount, description=text)
+
+
+def material_used(resource, amount, text: str) -> dict:
+    """``amount`` of the module's material is gone (an End effect of what uses it)."""
+    return effect(f"{LAB}MaterialAmount", resource, "decrease", amount, description=text)
+
+
+# An empty value clears the variable: the module holds nothing.
+MATERIAL_LOAD_TRANSFORMATION = """function aimc_main(sources)
+  local function loaded(value) return (value == nil or value == "") and json.null or value end
+  return { Material = loaded(sources.Material), MaterialLot = loaded(sources.Lot) }
+end
+"""
+
+
+def load(module, material: str, lot: str, amount: float, unit: str):
+    """The module loaded with ``amount`` (in ``unit``) of the part ``material`` (its asset) from ``lot`` (its AAS): its
+    MaterialLoad, the mapping that puts the part and the lot into the state store (static sources, read again when one
+    changes, as ``locate``'s), and the amount left, which starts as the amount loaded."""
+    from aas_pydantic.submodel_templates.asset_interfaces_mapping_configuration import SinksItem, SourcesItem
+    from aas_model.submodel_templates import AimcMappingConfiguration
+    module.parameters.parameter["MaterialLoad"] = MaterialLoad.of(material, lot, amount, unit)
+    module.variables.Knowledge.variable["MaterialAmount"].Initial = StateVariableInitial(
+        value=str(float(amount)), value_type="xs:double")
+    mappings = module.asset_interfaces_mapping_configuration.MappingConfigurations.value
+    if not any(m.id_short == "MaterialLoad" for m in mappings):
+        mappings.append(AimcMappingConfiguration(
+            id_short="MaterialLoad", DefaultPollingInterval="0.0",
+            Sources=[SourcesItem(SourceId=name, Source=parameter_ref("MaterialLoad", name)) for name in ("Material", "Lot")],
+            Sinks=[SinksItem(SinkId=name, Sink=state_variable_ref(name)) for name in ("Material", "MaterialLot")],
+            Transformation=MATERIAL_LOAD_TRANSFORMATION))
+    return module
 
 
 # ── Modules ─────────────────────────────────────────────────────────────────────────────────────
@@ -363,17 +415,24 @@ def set_down(shuttle, landed: bool = True) -> dict:
 
 
 def _closing(name: str, meaning: str, unit_text: str, pre: list, done: str, done_text: str,
-             seconds: float, outcomes: OneOfEffects | None = None, landed: bool = False) -> ModuleCapabilityContainer:
+             seconds: float, outcomes: OneOfEffects | None = None, landed: bool = False,
+             uses: str = "") -> ModuleCapabilityContainer:
     """A module's closing step on the unit a shuttle brought to its processing point (custody stays at the shuttle: no
     processing module takes a unit off, 12-15): the conditions ``pre`` (each (property, op, value, text) on the unit),
     then ``done`` true of the unit; a nominal duration in seconds. While it runs the unit is on the shuttle at the point
     and the module serves the task (the Invariant, as the filling module's Filling). Subjects: the module, the unit (a
     liquid product: what is read of it, LiquidProduct declares), the task it serves (D50), the shuttle holding the unit.
-    ``landed``: the module needs the shuttle set down, which takes its force (D81)."""
+    ``landed``: the module needs the shuttle set down, which takes its force (D81). ``uses``: the part one of which it puts on
+    the unit (a stopper, a cap), from what the module is loaded with (``stock``)."""
     unit = subject_ref(OFFERED_CAPABILITIES, name, "Unit")
     terms = {}
     for i, (prop, op, value, text) in enumerate(pre):
         terms[f"Term_{i:02d}"] = condition(f"{LAB}{prop}", unit, op, value, description=text)
+    used = {}
+    if uses:
+        module, one = subject_ref(OFFERED_CAPABILITIES, name, "Resource"), TermValue(value="1", value_type="xs:double")
+        terms[f"Term_{len(terms):02d}"] = material_left(module, one, f"A {uses} left")
+        used["Term_02" if outcomes is not None else "Term_01"] = material_used(module, one, f"One {uses} used")
     there = at_the_point(name)
     invariant = {"Term_00": there["unit"], "Term_01": there["point"],
                  "Term_02": condition(f"{LAB}OccupiedBy", subject_ref(OFFERED_CAPABILITIES, name, "Resource"), "eq",
@@ -394,7 +453,7 @@ def _closing(name: str, meaning: str, unit_text: str, pre: list, done: str, done
             EffectSet=EffectSet(End=EndTerms(term={
                 "Term_00": effect(f"{LAB}{done}", unit, "assign", TermValue(value="true", value_type="xs:boolean"),
                                   description=done_text),
-                **({"Term_01": outcomes} if outcomes is not None else {})})),
+                **({"Term_01": outcomes} if outcomes is not None else {}), **used})),
             Duration=ExecutionDuration(Value=TermValue(value=str(seconds), value_type="xs:double")),   # nominal, s
         ),
     )
@@ -406,9 +465,16 @@ def _boolean(value: bool) -> TermValue:
 
 class StopperingModule(AtAProcessingPoint):
     """Presses a stopper into the filled unit it holds (the lab's Stoppering, whose vocabulary pre is a container with
-    content): the unit is stoppered. The SkillInvocation is the instance's, whose Operation it is."""
+    content): the unit is stoppered, and the module has one stopper less (``stock``). The SkillInvocation is the
+    instance's, whose Operation it is."""
     asset_type: str = f"{MODULE_TYPE}/StopperingModule"
     derived_from: str = f"{TYPE_AAS}StopperingModule"
+    parameters: ResourceParameters = loadable()
+
+    @classmethod
+    def knowledge(cls) -> Dict[str, StateVariable]:
+        return {**super().knowledge(), **stock()}
+
     capability_description: ModuleCapabilityDescription = OperationalCapabilityDescription(
         id_short="CapabilityDescription",
         CapabilitySet={
@@ -417,7 +483,7 @@ class StopperingModule(AtAProcessingPoint):
                     "Stoppering", f"{LAB}Stoppering", "Unit stoppered",
                     [("ContentVolume", "gt", TermValue(value="0.0", value_type="xs:double"), "Unit filled"),
                      ("Stoppered", "eq", _boolean(False), "Unit open")],
-                    "Stoppered", "Unit stoppered", 5.0, landed=True),
+                    "Stoppered", "Unit stoppered", 5.0, landed=True, uses="stopper"),
             }),
         },
     )
@@ -425,9 +491,16 @@ class StopperingModule(AtAProcessingPoint):
 
 class CappingModule(AtAProcessingPoint):
     """Crimps a cap onto the stoppered unit it holds (the lab's Capping, whose vocabulary pre is a stoppered container): the
-    unit is capped. The SkillInvocation is the instance's, whose Operation it is."""
+    unit is capped, and the module has one cap less (``stock``). The SkillInvocation is the instance's, whose Operation
+    it is."""
     asset_type: str = f"{MODULE_TYPE}/CappingModule"
     derived_from: str = f"{TYPE_AAS}CappingModule"
+    parameters: ResourceParameters = loadable()
+
+    @classmethod
+    def knowledge(cls) -> Dict[str, StateVariable]:
+        return {**super().knowledge(), **stock()}
+
     capability_description: ModuleCapabilityDescription = OperationalCapabilityDescription(
         id_short="CapabilityDescription",
         CapabilitySet={
@@ -436,19 +509,26 @@ class CappingModule(AtAProcessingPoint):
                     "Capping", f"{LAB}Capping", "Unit capped",
                     [("Stoppered", "eq", _boolean(True), "Unit stoppered"),
                      ("Capped", "eq", _boolean(False), "Unit not capped")],
-                    "Capped", "Unit capped", 5.0),
+                    "Capped", "Unit capped", 5.0, uses="cap"),
             }),
         },
     )
 
 
 class FillingModule(Module):
-    """Fills a unit (the lab's Filling): it needs the unit empty. What the unit ends holding, and how a call is built
+    """Fills a unit (the lab's Filling): it needs the unit empty and enough liquid left (``stock``). What the unit ends holding,
+    what that leaves of the liquid and how a call is built
     (the SkillInvocation), is the instance's, whose Operation it is; the volume is what the unit's product requires. Its offered
     capability is named Filling, as the lab's filling module (modreg) names the one it derives: the module is a
     dispensing module and conforms to this type."""
     asset_type: str = f"{MODULE_TYPE}/FillingModule"
     derived_from: str = f"{TYPE_AAS}FillingModule"
+    parameters: ResourceParameters = loadable()
+
+    @classmethod
+    def knowledge(cls) -> Dict[str, StateVariable]:
+        return {**super().knowledge(), **stock()}
+
     capability_description: ModuleCapabilityDescription = OperationalCapabilityDescription(
         id_short="CapabilityDescription",
         CapabilitySet={
@@ -466,7 +546,10 @@ class FillingModule(Module):
                     CapabilityRelations=ModuleCapabilityRelations(
                         ConditionSet=ConditionSet(Pre=PreTerms(term={"Term_00": condition(
                             f"{LAB}ContentVolume", subject_ref(OFFERED_CAPABILITIES, "Filling", "Unit"), "eq",
-                            TermValue(value="0.0", value_type="xs:double"), description="Unit empty")})),
+                            TermValue(value="0.0", value_type="xs:double"), description="Unit empty"),
+                            "Term_01": material_left(
+                                subject_ref(OFFERED_CAPABILITIES, "Filling", "Resource"),
+                                subject_ref(OFFERED_CAPABILITIES, "Filling", "RequiredFillVolume"), "Enough liquid left")})),
                     ),
                 ),
             }),

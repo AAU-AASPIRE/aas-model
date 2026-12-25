@@ -7,10 +7,11 @@ from aas_pydantic.submodel_templates.hierarchical_structures import EntryNode, N
 from aas_model.resource_template.operational import (
     OperationalMqttSkills, OperationalMqttInterfaces, OperationalMqttMappings, OperationalVariables,
 )
-from aas_model.resource_template.resources import CappingModule, locate, on_edge, reach
+from aas_model.resource_template.resources import CappingModule, load, locate, on_edge, reach
 from aas_model.constants import SCHEMA_BASE
 from aas_model.json_schema_aid import datapoint_from_schema, load_schema
 from aas_model.resource_template.calls import packml_call
+from aas_model.part_instances import CRIMP_CAP_13, CRIMP_CAP_13_LOT
 from aas_model.resource_template.references import (
     MQTT_INTERFACE, subject_ref, action_member_ref, affordance_ref, capability_ref, operation_variable_ref, skill_ref,
 )
@@ -97,4 +98,6 @@ def capping_module() -> CappingModule:
     container.CapabilityRelations.CapabilityRealizedBy[f"RealizedBy_{name}"] = RealizedBySkill(
         id_short=f"RealizedBy_{name}", first=capability_ref(OFFERED_CAPABILITIES, name), second=skill_ref(name))
     container.CapabilityRelations.SkillInvocation = packml_call(name, {"Uuid": subject_ref(OFFERED_CAPABILITIES, name, "Task")}, uuid=())
+    # The caps it starts with: how many its magazine takes is not measured yet.
+    load(resource, CRIMP_CAP_13, CRIMP_CAP_13_LOT, 100, "piece")
     return reach(locate(resource), *point)

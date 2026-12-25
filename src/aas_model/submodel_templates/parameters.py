@@ -32,7 +32,7 @@ Both forms live in the same ``parameter`` map, so a submodel can mix them::
 
 from __future__ import annotations
 
-from typing import ClassVar, Dict, List, Optional, Union
+from typing import ClassVar, Dict, List, Optional, TypeAlias, Union
 
 from pydantic import model_validator
 from aas_pydantic import (
@@ -218,7 +218,78 @@ class ResourceParameters(Parameters):
     }
 
 
-# ── Until when a lot may be used ────────────────────────────────────────────
+# ── What a module is loaded with ─────────────────────────────────────────────
+
+MATERIAL_LOAD = f"{BASE_URL}/parameters/MaterialLoad"
+
+
+class LoadedMaterial(Property):
+    id_short: str = "Material"
+    semantic_id: str = f"{MATERIAL_LOAD}/Material/1/0"
+    supplemental_semantic_ids: List[str] = [f"{LAB}Material"]
+    description: str = "The part it is loaded with: its asset, as a product's bill of material names it. Empty: nothing."
+    value_type: str = "xs:anyURI"
+
+
+class LoadedLot(Property):
+    id_short: str = "Lot"
+    semantic_id: str = f"{MATERIAL_LOAD}/Lot/1/0"
+    supplemental_semantic_ids: List[str] = [f"{LAB}MaterialLot"]
+    description: str = "The lot it is loaded with: the lot's AAS. Empty: nothing."
+    value_type: str = "xs:anyURI"
+
+
+class LoadedAmount(Property):
+    id_short: str = "Amount"
+    semantic_id: str = f"{MATERIAL_LOAD}/Amount/1/0"
+    description: str = "How much was loaded, in its Unit. What is left is state (Variables/Knowledge/MaterialAmount)."
+    value_type: str = "xs:double"
+
+
+class LoadedUnit(Property):
+    id_short: str = "Unit"
+    semantic_id: str = f"{MATERIAL_LOAD}/Unit/1/0"
+    description: str = "The unit of the amount, as the bill of material's QuantityUnit: piece, mL."
+
+
+class LoadedAt(Property):
+    id_short: str = "LoadedAt"
+    semantic_id: str = f"{MATERIAL_LOAD}/LoadedAt/1/0"
+    description: str = "When it was loaded."
+    value_type: str = "xs:dateTime"
+
+
+class LoadedBy(Property):
+    id_short: str = "LoadedBy"
+    semantic_id: str = f"{MATERIAL_LOAD}/LoadedBy/1/0"
+    description: str = "Who loaded it."
+
+
+LoadedAt_t: TypeAlias = LoadedAt  # a field may share the class's id_short
+LoadedBy_t: TypeAlias = LoadedBy
+
+
+class MaterialLoad(ParameterItem):
+    """What a module was last loaded with: a part, the lot of it, how much. It changes only when somebody loads the
+    module, so the AAS holds it, and a mapping puts the part and the lot into the state store; how much is left changes
+    with every unit made, so that is state (Variables/Knowledge/MaterialAmount) and never written here."""
+    id_short: str = "MaterialLoad"
+    semantic_id: str = f"{MATERIAL_LOAD}/1/0"
+    description: str = ("What the module was last loaded with. How much of it is left is state: "
+                        "Variables/Knowledge/MaterialAmount.")
+    Material: LoadedMaterial = LoadedMaterial()
+    Lot: LoadedLot = LoadedLot()
+    Amount: LoadedAmount = LoadedAmount()
+    Unit: LoadedUnit = LoadedUnit()
+    LoadedAt: LoadedAt_t = LoadedAt()
+    LoadedBy: LoadedBy_t = LoadedBy()
+
+    @classmethod
+    def of(cls, material: str, lot: str, amount: float, unit: str) -> "MaterialLoad":
+        """A load of ``amount`` (in ``unit``) of the part ``material`` (its asset) from the lot ``lot`` (its AAS)."""
+        return cls(Material=LoadedMaterial(value=material), Lot=LoadedLot(value=lot),
+                   Amount=LoadedAmount(value=str(float(amount))), Unit=LoadedUnit(value=unit))
+
 
 class ExpiryDate(ParamProp):
     """The last day a lot may be used."""

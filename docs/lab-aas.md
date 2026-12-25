@@ -26,6 +26,8 @@ too (`cell/examples/example_line.py`).
 | `Component` | Instance, `.../Resource/Component/<Kind>` | [Skills](lab-submodels/Skills.md): its primitives, which its module carries out |
 | `ProductionSystem` | Instance, `.../Resource/System` | Hierarchical Structures (its modules, each by its asset id); optional [Variables](#variables-and-coordinates) with the coordinates of its own points |
 | `Product` | Type, `.../Product` | Nameplate, Hierarchical Structures (its bill of material; a part states its `Quantity` and `QuantityUnit`), [Process Parameters](lab-submodels/ProcessParameters.md), Capability Description (required), [Production Sequence](lab-submodels/ProductionSequence.md); optional [Variables](#variables-and-coordinates) with its Knowledge alone (the state of its units: asserted, observed or derived, D36) |
+| `Part` | Type, `.../Part/<Kind>` | Nameplate: what the part is; a product's bill of material names it by its asset |
+| `Lot` | Instance, its part's | Nameplate (the lot's number, when it was made), Parameters (`ExpiryDate`), [Variables](#variables-and-coordinates) with its Knowledge alone (`LotStatus`); derived from its part's AAS ([below](#what-a-module-is-loaded-with)) |
 | `Batch` | Instance, `.../Batch` | Batch Information (the product type AAS, the quantity), Goal (Subjects and a condition tree every unit is to reach; the planner reads it, D13). Units are not listed: each BT instance mints the IRI of the unit it makes (`urn:uuid:<uuid>`, D10, D35), whose uuid the modules queue |
 | `Process` | Type, `.../Process` | [Process Information](lab-submodels/ProcessInformation.md), [Bindings](lab-submodels/Bindings.md), [Validation](lab-submodels/Validation.md) |
 
@@ -171,6 +173,37 @@ Variables
 - **Meanings** come from the lab's vocabulary (`https://smartproductionlab.aau.dk/semantics/...`):
   TableBase, ModuleBase, Mount, EndEffector, Mover, Flyway, TransferPoint, ProcessingPoint,
   PickPoint, PlacePoint.
+
+## What a module is loaded with
+
+A module that uses up a material (stoppers, caps, liquid) states what it was loaded with and declares how much is left:
+
+```
+StopperingModule
+├── Parameters
+│   └── MaterialLoad              changes only when somebody loads the module
+│       ├── Material              the part: its asset, as a product's bill of material names it
+│       ├── Lot                   the lot's AAS
+│       ├── Amount, Unit          how much was loaded (piece, mL)
+│       └── LoadedAt, LoadedBy    when and by whom
+└── Variables/Knowledge
+    ├── Material                  observed: the mapping `MaterialLoad` puts it into the state store
+    ├── MaterialLot               observed, by the same mapping
+    └── MaterialAmount            asserted: what is left; its `Initial` is the amount loaded
+```
+
+- **What was loaded is in the AAS, what is left only in the state store.** The first changes at a refill, the second with
+  every unit, and the AAS holds no live values. The mapping goes one way, so each value has one writer: who loads the module
+  writes `MaterialLoad`, the effects of the capabilities lower `MaterialAmount`.
+- **The capability says what it uses.** `Stoppering` and `Capping` need `MaterialAmount ≥ 1` (Pre) and lower it by 1 (End);
+  `Filling` needs `RequiredFillVolume` and lowers it by the volume its call is given.
+- **A lot is an AAS of its own** (`Lot`, kind Instance), derived from its part (`Part`, kind Type). Whether it may be used is
+  state (`LotStatus`: quarantined, released, rejected); until when is fixed (`Parameters/ExpiryDate`). Nothing reads either yet.
+- **Not in the module's Hierarchical Structures:** what a module holds for use is not a part of it, and those structures are
+  also how a line's members are found, so a lot named in two modules would join them. IDTA's `BulkCount` is a whole number without a unit, and only for assets of kind Type, so it
+  fits neither a liquid nor a lot.
+- `aas_model.resource_template.resources`: `stock()` declares the variables, `loadable()` the Parameters, `load(module, ...)`
+  loads an instance. The parts and lots of the example line are in `aas_model.part_instances`.
 
 ## Authoring and building
 

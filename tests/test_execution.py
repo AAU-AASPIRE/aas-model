@@ -141,7 +141,8 @@ def test_dispensing_binds_the_unit_and_the_volume_of_its_operation():
     unit = subjects["Unit"].Subject
     # Draft 10: a run-time subject stands for the Type AAS of its kind; the unit's content is LiquidProduct's.
     assert unit.value.type_ == "ExternalReference" and unit.value.key[0].value == f"{TYPE_AAS}LiquidProduct"
-    (pre,) = relations.ConditionSet.Pre.term.values()
+    pre, left = relations.ConditionSet.Pre.term.values()           # empty, and enough liquid left (tests/test_material_load.py)
+    assert left.Term_00.supplemental_semantic_ids == [f"{LAB}MaterialAmount"]
     assert isinstance(pre, StateRelation) and pre.Term_00.supplemental_semantic_ids == [f"{LAB}ContentVolume"]
     assert (operator_name(pre), pre.Term_01.value) == ("eq", "0.0")
     assert pre.display_name == {"en": "Equals"} and pre.Term_00.display_name == {"en": "ContentVolume"}

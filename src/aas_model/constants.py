@@ -271,6 +271,7 @@ STATE_STORE_GRAPH = f"{BASE_URL}/state"
 AID_SUBMODEL_ID = "{aas_id}/submodels/AssetInterfacesDescription"
 SKILLS_SUBMODEL_ID = "{aas_id}/submodels/Skills"
 VARIABLES_SUBMODEL_ID = "{aas_id}/submodels/Variables"
+PARAMETERS_SUBMODEL_ID = "{aas_id}/submodels/Parameters"
 CAPABILITIES_SUBMODEL_ID = "{aas_id}/submodels/CapabilityDescription"
 HIERARCHICAL_STRUCTURES_SUBMODEL_ID = "{aas_id}/submodels/HierarchicalStructures"
 
