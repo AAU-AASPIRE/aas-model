@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import os
 import subprocess
 import sys
@@ -18,7 +19,8 @@ SUBMODULE = Path(__file__).resolve().parents[1] / "MQTTSchemas"
 @pytest.mark.skipif(not (SUBMODULE / "command.schema.json").is_file(), reason="the submodule MQTTSchemas is not checked out")
 def test_the_package_has_the_submodules_schemas():
     def documents(folder: Path) -> dict[str, str]:
-        return {p.name: p.read_text(encoding="utf-8") for p in folder.glob("*.json")}
+        texts = {p.name: p.read_text(encoding="utf-8") for p in folder.glob("*.json")}
+        return {name: text for name, text in texts.items() if not json.loads(text).get("deprecated")}     # a former name of another
 
     assert documents(PACKAGED) == documents(SUBMODULE), "copy MQTTSchemas/*.json to src/aas_model/mqtt_schemas"
 

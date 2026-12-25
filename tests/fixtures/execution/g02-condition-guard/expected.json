@@ -6,19 +6,19 @@
         "ProcessStructures/Main/Processes/Log": {
           "capability": "lab:Unloading",
           "binding": {
-            "role": "Station"
+            "role": "Module"
           }
         },
         "ProcessStructures/Main/Processes/Pass": {
           "capability": "lab:Unloading",
           "binding": {
-            "role": "Station"
+            "role": "Module"
           }
         },
         "ProcessStructures/Main/Processes/Weigh": {
           "capability": "lab:Weighing",
           "binding": {
-            "role": "Station"
+            "role": "Module"
           }
         }
       },
@@ -64,8 +64,8 @@
         }
       },
       "roles": {
-        "Station": {
-          "type": "https://smartproductionlab.aau.dk/aas/fixtures/g02-condition-guard/types/Station"
+        "Module": {
+          "type": "https://smartproductionlab.aau.dk/aas/fixtures/g02-condition-guard/types/Module"
         }
       }
     }

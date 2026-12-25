@@ -3,7 +3,7 @@ their Operations.
 
 The classes of ARSO's Skills are generated (``submodel_templates.arso.skills``). Declared here is what they leave
 open: ``ModuleSkill``, a skill under a class name of its own (an element is read back as the class its dump names), and
-``command_skill``, a skill of one command (Start) that a device carries out on one action of its interface: a station's
+``command_skill``, a skill of one command (Start) that a device carries out on one action of its interface: a module's
 PackML commands (Occupy, Release, Halt) and its process skill (Loading, Filling, ...).
 
 A command's Operation is delegated to the DMP (its ``invocationDelegation`` qualifier, filled in when the AAS is built,
@@ -39,7 +39,7 @@ MODULE_CONTROL = f"{SKILL}/ModuleControl"
 class ExpectedDuration(Property):
     """How long the skill is expected to take, in seconds: an expression over its parameters (ST arithmetic, ``Volume
     / FlowRate + 6.6``) or a number, as its module's spec gives it (modgen.timing). An agent evaluates it for the
-    values a step asks for, so a station quotes its own time; where a step's time is not known (a sensor ends it)
+    values a step asks for, so a module quotes its own time; where a step's time is not known (a sensor ends it)
     the qualifier Complete is false, and what the module measures has to say."""
     id_short: AasIdString = "ExpectedDuration"
     semantic_id: str = f"{SKILL}/ExpectedDuration"

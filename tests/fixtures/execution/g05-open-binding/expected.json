@@ -9,7 +9,7 @@
             "role": "Shuttle",
             "subjects": {
               "1": {
-                "role": "Station",
+                "role": "Module",
                 "path": "Coordinates#Unload"
               }
             },
@@ -25,7 +25,7 @@
         "ProcessStructures/Main/Processes/Unload": {
           "capability": "lab:Unloading",
           "binding": {
-            "role": "Station"
+            "role": "Module"
           }
         }
       },
@@ -36,15 +36,15 @@
         }
       ],
       "roles": {
+        "Module": {
+          "type": "https://smartproductionlab.aau.dk/aas/fixtures/g05-open-binding/types/Module"
+        },
         "Shuttle": {
           "type": "https://smartproductionlab.aau.dk/aas/fixtures/g05-open-binding/types/Shuttle",
           "only": [
             "https://smartproductionlab.aau.dk/aas/fixtures/g05-open-binding/shuttle1",
             "https://smartproductionlab.aau.dk/aas/fixtures/g05-open-binding/shuttle2"
           ]
-        },
-        "Station": {
-          "type": "https://smartproductionlab.aau.dk/aas/fixtures/g05-open-binding/types/Station"
         }
       }
     }

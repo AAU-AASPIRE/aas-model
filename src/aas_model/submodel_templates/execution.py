@@ -39,7 +39,7 @@ a capability the tree executes has exactly one) and its operand, as the terms ha
 ``ValueReference`` (a subject: the value of the element it is bound to, else its IRI; a property of the capability;
 an element of this AAS), a ``Formula`` over Arguments, or a ``Fluent`` (a subject's state before the call). An input
 with the supplemental semantic id ``EXECUTION_SKILL_INVOCATION_UUID`` is sent the uuid of the IRI its operand gives (a unit's
-claim on a station, D35). The answer: ``Success`` names an output and the value it answers when the call succeeded,
+claim on a module, D35). The answer: ``Success`` names an output and the value it answers when the call succeeded,
 ``ErrorCode`` the output whose code, unless 0, is the value of one of the skill's ``SkillError``s (the call failed
 with it); with neither, the call succeeded when the Operation completed. Nothing in the SkillInvocation writes state: the
 outputs reach the state as operands of End effects (``FillWeight(unit) := Weight``), and where the End effects hold a
@@ -162,7 +162,7 @@ class PlaceSubject(ExecutionSubject):
     (``lab:ProcessingPoint``, the meaning of such a coordinate in a module's Coordinates: where the module's process acts
     on the container), so a module's base or mount is no place to send a shuttle to; which point it is, the behaviour tree
     binds as the planner chose. A transfer point is no target since vocabulary 0.17: the planar table queues the moves to
-    a station's points itself."""
+    a module's points itself."""
     description: str = "A processing point."
     value: ExternalReference = ExternalReference(key=(Key(type_="GlobalReference", value=f"{LAB}ProcessingPoint"),))
 

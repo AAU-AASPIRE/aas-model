@@ -6,12 +6,12 @@ from pydantic import ValidationError
 from aas_model import Resource, build_from_model, inject_ids
 from aas_model.invocation_authoring import OPERATION_PATH, operation_path
 from aas_model.resource_template import MQTT_INTERFACE, affordance_ref
-from aas_model.resource_template import Station as _Station, mqtt_contract
+from aas_model.resource_template import Module as _Module, mqtt_contract
 
 
-def Station(**kwargs):
-    """A station over MQTT: the protocol is the instance's (D39)."""
-    return _Station(**mqtt_contract(), **kwargs)
+def Module(**kwargs):
+    """A module over MQTT: the protocol is the instance's (D39)."""
+    return _Module(**mqtt_contract(), **kwargs)
 
 from aas_model.submodel_templates.control_component_instance import SkillOperation
 from aas_model.submodel_templates.skills import PRIMITIVE, command_skill
@@ -40,7 +40,7 @@ def test_an_operation_is_invoked_at_its_aas_api_path():
 
 
 def test_default_skills_are_delegated_to_the_path_of_their_built_operation():
-    asset = Station(id_short="LineA")
+    asset = Module(id_short="LineA")
     for skill_name, skill in asset.skills.Skill.items():
         # The authored model keeps the template; the built AAS carries the path.
         assert OPERATION_PATH in _delegation(skill)
@@ -50,13 +50,13 @@ def test_default_skills_are_delegated_to_the_path_of_their_built_operation():
 
 
 def test_an_authored_aas_id_is_the_base_of_the_submodel_id():
-    asset = Station(id_short="LineA", id="urn:plant:line-a")
+    asset = Module(id_short="LineA", id="urn:plant:line-a")
     delegation, _ = _built_delegation(asset, "Halt")
     assert _b64("urn:plant:line-a/submodels/Skills") in delegation
 
 
 def test_skills_added_later_are_delegated_when_built():
-    asset = Station(id_short="LineA")
+    asset = Module(id_short="LineA")
     asset.skills.Skill["Weigh"] = command_skill(
         "Weigh", PRIMITIVE, affordance_ref(MQTT_INTERFACE, "actions", "Weigh"), SkillOperation())
     delegation, _ = _built_delegation(asset, "Weigh")
@@ -65,24 +65,24 @@ def test_skills_added_later_are_delegated_when_built():
 
 def test_resource_authoring_does_not_accept_per_resource_origin():
     with pytest.raises(ValidationError, match="extra_forbidden"):
-        Resource(id_short="Station", delegation_base="http://old:8080")
+        Resource(id_short="Module", delegation_base="http://old:8080")
 
 
 def test_building_preserves_concrete_authored_invocation_urls():
-    asset = Station(id_short="Station")
+    asset = Module(id_short="Module")
     qualifier = asset.skills.Skill["Halt"].Start.SkillOperation["Start"].qualifiers[0]
-    qualifier.value = "http://dmp-station:8080/custom/Halt"
+    qualifier.value = "http://dmp-module:8080/custom/Halt"
     inject_ids(asset)
 
-    assert qualifier.value == "http://dmp-station:8080/custom/Halt"
+    assert qualifier.value == "http://dmp-module:8080/custom/Halt"
 
 
 @pytest.mark.parametrize("url", [
-    "http://dmp-station:8080/custom/Halt",
+    "http://dmp-module:8080/custom/Halt",
     "https://example.test/custom/invocation",
 ])
 def test_pydantic_dict_and_json_import_preserve_authored_invocation_urls(url):
-    asset = Station(id_short="Station")
+    asset = Module(id_short="Module")
     asset.skills.Skill["Halt"].Start.SkillOperation["Start"].qualifiers[0].value = url
 
     from_dict = Resource.model_validate(asset.model_dump(mode="json"))

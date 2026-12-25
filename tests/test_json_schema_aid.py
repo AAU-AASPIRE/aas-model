@@ -16,7 +16,7 @@ from aas_pydantic import Qualifier
 
 from test_serde import _roundtrip
 from aas_model.resource_template.operational import (
-    COMMAND_RESPONSE_SCHEMA, COMMAND_RESPONSE_SCHEMA_URL, COMMAND_SCHEMA_URL, STATION_STATE_SCHEMA_URL,
+    COMMAND_RESPONSE_SCHEMA, COMMAND_RESPONSE_SCHEMA_URL, COMMAND_SCHEMA_URL, MODULE_STATE_SCHEMA_URL,
 )
 from aas_pydantic.submodel_templates.asset_interfaces_description import Title
 
@@ -136,7 +136,7 @@ def test_qualifiers_survive_aas_json_serialization_and_parse():
                 "properties": {"Mode": {"type": "string"}},
             },
             key="Status",
-            schema_url=STATION_STATE_SCHEMA_URL,
+            schema_url=MODULE_STATE_SCHEMA_URL,
             title=Title(value="Status"),
             observable="true",
             readOnly="true",

@@ -11,7 +11,7 @@
       "initial": null,
       "kind": "derived",
       "derivation": {
-        "subjects": [{"name": "This station", "fixed": "https://smartproductionlab.aau.dk/aas/fixtures/c11-derivation"}],
+        "subjects": [{"name": "This module", "fixed": "https://smartproductionlab.aau.dk/aas/fixtures/c11-derivation"}],
         "holds": [
           {
             "not": {

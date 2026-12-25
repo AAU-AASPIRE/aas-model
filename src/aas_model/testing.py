@@ -2,7 +2,7 @@
 
 Building the nested pydantic AAS models by hand is verbose. These helpers let
 tests (and small tools) construct a valid AID/AIMC from a terse spec — e.g. an
-MQTT interface with ``StationState -> /DATA/State``, an observable OPC UA node,
+MQTT interface with ``ModuleState -> /DATA/State``, an observable OPC UA node,
 or an AIMC mapping — using the same ``aas_model`` classes the parsers consume
 (ADR-016). Not required at runtime by the management node; test/tool support.
 """

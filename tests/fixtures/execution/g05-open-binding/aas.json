@@ -338,7 +338,7 @@
                       "text": "A resource the process needs: its type; filled per unit by one instance, which every leaf referencing it runs on."
                     }
                   ],
-                  "idShort": "Station",
+                  "idShort": "Module",
                   "modelType": "SubmodelElementCollection",
                   "semanticId": {
                     "keys": [
@@ -394,7 +394,7 @@
                         "keys": [
                           {
                             "type": "AssetAdministrationShell",
-                            "value": "https://smartproductionlab.aau.dk/aas/fixtures/g05-open-binding/types/Station"
+                            "value": "https://smartproductionlab.aau.dk/aas/fixtures/g05-open-binding/types/Module"
                           }
                         ],
                         "type": "ModelReference"
@@ -657,7 +657,7 @@
                                       },
                                       {
                                         "type": "SubmodelElementCollection",
-                                        "value": "Station"
+                                        "value": "Module"
                                       }
                                     ],
                                     "type": "ModelReference"
@@ -953,7 +953,7 @@
                               },
                               {
                                 "type": "SubmodelElementCollection",
-                                "value": "Station"
+                                "value": "Module"
                               }
                             ],
                             "type": "ModelReference"

@@ -133,7 +133,7 @@ def _offered(capability: str) -> str:
     return f"CapabilityDescription/OfferedCapabilities/{capability}"
 
 
-STATIONS = {
+MODULES = {
     "StopperingModule": (r.StopperingModule, ("Stoppering",)),
     "CappingModule": (r.CappingModule, ("Capping",)),
     "FillingModule": (r.FillingModule, ("Filling",)),
@@ -165,7 +165,7 @@ TYPES: Dict[str, TypeSpec] = {spec.name: spec for spec in (
              (*MODULE_CONTROL_PATHS, "HierarchicalStructures")),
     *(TypeSpec(name, f"{MODULE_TYPE}/{name}", "Module", _module(cls),
                tuple(_offered(capability) for capability in capabilities))
-      for name, (cls, capabilities) in STATIONS.items()),
+      for name, (cls, capabilities) in MODULES.items()),
     TypeSpec("Component", COMPONENT_TYPE, "Resource", lambda **ids: Component(**ids), ("Skills",)),
     TypeSpec("Shuttle", SHUTTLE_ASSET_TYPE, "Resource",
              lambda **ids: r.Shuttle(**ids, **_no_protocol(), skills=_module_control_skills()), SHUTTLE_PATHS),

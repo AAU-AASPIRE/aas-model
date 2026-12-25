@@ -33,7 +33,7 @@ The order's submodels (plan D56, 4.16 gap 1): what is asked, and where the order
     │                         step's NodeId), Required (the capability's meaning), Resource, Capability (idShort path), Eligible, Reasons (why not)
     └── Roles                 SML of RoleEligibility: per role of the Process AAS: Role, Instances (the scheduler's choice)
 
-An order names no nests: the stations own theirs, and a unit starts in the supply nest that holds the material its
+An order names no nests: the modules own theirs, and a unit starts in the supply nest that holds the material its
 product's bill of material names (D57). The unit's goal is generated from the product's steps (D51 (3)); an order may
 still carry a hand-written Goal (the batch's, ``submodel_templates.batch.Goal``). Units are not listed: each task mints
 the IRI of the unit it makes (D35).

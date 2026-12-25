@@ -30,15 +30,15 @@ def _series(name: str, fields: dict, target: InfluxDb2Target) -> TimeSeriesColle
     )
 
 
-def _station_state():
-    return _series("Station state", {
+def _module_state():
+    return _series("Module state", {
         "PackMLState": RecordField(value_type="xs:string", supplemental_semantic_ids=[CONCEPT]),
         "Position": RecordGroup(field={"X": RecordField(value_type="xs:double")}),
         "Location": RecordReference(value=ModelReference(key=(
             Key(type_="Submodel", value="{aas_id}/submodels/Parameters"),
             Key(type_="SubmodelElementCollection", value="Location"),
         ))),
-    }, InfluxDb2Target(Measurement="station_state"))
+    }, InfluxDb2Target(Measurement="module_state"))
 
 
 def _publish(variables: Variables) -> dict:
@@ -57,8 +57,8 @@ def _semantic_id(element) -> str:
 
 
 def _published_series():
-    variables = Variables(id_short="Variables", State=StateGroup(value={"Station": _station_state()}))
-    return _children(_publish(variables)["State"])["Station"]
+    variables = Variables(id_short="Variables", State=StateGroup(value={"Module": _module_state()}))
+    return _children(_publish(variables)["State"])["Module"]
 
 
 def test_groups_appear_only_when_authored():
@@ -73,16 +73,16 @@ def test_series_is_exported_to_rest_json():
     from aas_json import element, submodel_json, value
 
     variables = Variables(id_short="Variables", id="urn:sm:Variables",
-                          State=StateGroup(value={"Station": _station_state()}))
+                          State=StateGroup(value={"Module": _module_state()}))
     asset = Resource(id_short="seriesTestAAS", variables=variables)
-    series = element(submodel_json({s.id_short: s for s in build_from_model(asset)}["Variables"]), "State", "Station")
+    series = element(submodel_json({s.id_short: s for s in build_from_model(asset)}["Variables"]), "State", "Module")
     record = element(series, "Metadata", "Record")
     assert element(record, "PackMLState")["valueType"] == "xs:string"
     assert [r["keys"][0]["value"] for r in element(record, "PackMLState")["supplementalSemanticIds"]] == [CONCEPT]
     assert element(record, "Position", "X")["valueType"] == "xs:double"
     assert element(record, "Location")["modelType"] == "ReferenceElement"
     target = element(series, "Segments", "Live", "InfluxDb2Target")
-    assert value(target, "Measurement") == "station_state"
+    assert value(target, "Measurement") == "module_state"
     assert value(target, "Tags", "asset") == "seriesTestAAS"
 
 
@@ -115,10 +115,10 @@ def test_linked_segment_names_its_target_and_the_owning_aas():
     assert parts["State"].value == "InProgress"
     target = _children(parts["InfluxDb2Target"])
     assert target["Bucket"].value == "ap2030"
-    assert target["Measurement"].value == "station_state"
+    assert target["Measurement"].value == "module_state"
     assert {t.id_short: t.value for t in target["Tags"].value} == {"asset": "seriesTestAAS"}
     query = parts["Query"].value
-    assert 'r["_measurement"] == "station_state"' in query
+    assert 'r["_measurement"] == "module_state"' in query
     assert 'r["asset"] == "seriesTestAAS"' in query
     assert '{{y-value}}' in query
     assert "WriteMode" not in target, "absent, the DMP writes synchronously"

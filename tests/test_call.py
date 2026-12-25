@@ -21,18 +21,18 @@ PLACE_X, PLACE_Y, PLACE_YAW = 240.0, 660.0, 180.0
 RIM_HEIGHT = 35.0                     # the 2 mL vial's
 # What the planner resolves and writes into the plan: where the needle goes, 40 mm down its axis (the axis's zero less the
 # Mount of the shuttle holding the vial, absolute Z read through the frame chain the tree does not walk, less the vial's rim,
-# plus the station's insert depth: 100 - 30 - 35 + 5).
+# plus the module's insert depth: 100 - 30 - 35 + 5).
 PLANNED = {"InsertPosition": 40.0}
 
 
 def _stores():
-    """Each resource the example line and the stations name, in a store of its own (the module with its components)."""
+    """Each resource the example line and the modules name, in a store of its own (the module with its components)."""
     module = model.DictIdentifiableStore()
     for factory in MODULE_FACTORIES.values():
         for identifiable in build_from_model(factory()):
             module.add(identifiable)
     yield "fillingModule", module
-    for name in ("stopperingStation", "PlanarShuttle1"):
+    for name in ("stopperingModule", "PlanarShuttle1"):
         store = model.DictIdentifiableStore()
         for identifiable in build_from_model(RESOURCE_FACTORIES[name]()):
             store.add(identifiable)
@@ -143,7 +143,7 @@ IDS = [f"{n}-{c.id_short}" for n, c, *_ in CALLED]
 def test_the_capabilities_the_behaviour_tree_runs_have_calls():
     named = {(name, container.id_short) for name, container, *_ in CALLED}
     assert {("fillingModule", "Filling"), ("fillingModule", "Occupying"), ("fillingModule", "Releasing"),
-            ("stopperingStation", "Occupying"), ("PlanarShuttle1", "MoveToPosition"),
+            ("stopperingModule", "Occupying"), ("PlanarShuttle1", "MoveToPosition"),
             ("PlanarShuttle1", "Occupying")} <= named
 
 
@@ -181,11 +181,11 @@ def test_filling_classifies_the_weight_against_what_the_product_requires():
     assert _reply(relations, store, {"ErrorID": 3, "Weight": 0.0}) == {"ok": False, "error": "PumpFault"}
 
 
-def test_a_station_command_carries_the_task_its_queue_holds():
+def test_a_module_command_carries_the_task_its_queue_holds():
     named = {(n, c.id_short): (r, s) for n, c, r, o, s in CALLED}
-    assert _call(*named["stopperingStation", "Occupying"]) == {"Uuid": TASK}
-    assert _call(*named["stopperingStation", "Stoppering"]) == {"Uuid": TASK}
-    assert _reply(*named["stopperingStation", "Stoppering"], {"Uuid": "x", "State": "ABORTED"}) == {"ok": False}
+    assert _call(*named["stopperingModule", "Occupying"]) == {"Uuid": TASK}
+    assert _call(*named["stopperingModule", "Stoppering"]) == {"Uuid": TASK}
+    assert _reply(*named["stopperingModule", "Stoppering"], {"Uuid": "x", "State": "ABORTED"}) == {"ok": False}
 
 
 def test_a_move_goes_to_the_places_pose_for_the_unit_the_shuttle_serves():

@@ -464,7 +464,7 @@
                       "text": "A resource the process needs: its type; filled per unit by one instance, which every leaf referencing it runs on."
                     }
                   ],
-                  "idShort": "RejectionStation",
+                  "idShort": "RejectionModule",
                   "modelType": "SubmodelElementCollection",
                   "semanticId": {
                     "keys": [
@@ -540,7 +540,7 @@
                             "keys": [
                               {
                                 "type": "AssetAdministrationShell",
-                                "value": "https://smartproductionlab.aau.dk/aas/RejectionStation"
+                                "value": "https://smartproductionlab.aau.dk/aas/RejectionModule"
                               }
                             ],
                             "type": "ModelReference"
@@ -1613,7 +1613,7 @@
                   "displayName": [
                     {
                       "language": "en",
-                      "text": "Occupy the unloading station"
+                      "text": "Occupy the unloading module"
                     }
                   ],
                   "idShort": "OccupyUnloading",
@@ -1957,7 +1957,7 @@
                   "displayName": [
                     {
                       "language": "en",
-                      "text": "Release the unloading station"
+                      "text": "Release the unloading module"
                     }
                   ],
                   "idShort": "ReleaseUnloading",
@@ -2301,7 +2301,7 @@
                   "displayName": [
                     {
                       "language": "en",
-                      "text": "Occupy the rejection station"
+                      "text": "Occupy the rejection module"
                     }
                   ],
                   "idShort": "OccupyRejection",
@@ -2453,7 +2453,7 @@
                               },
                               {
                                 "type": "SubmodelElementCollection",
-                                "value": "RejectionStation"
+                                "value": "RejectionModule"
                               }
                             ],
                             "type": "ModelReference"
@@ -2625,7 +2625,7 @@
                               },
                               {
                                 "type": "SubmodelElementCollection",
-                                "value": "RejectionStation"
+                                "value": "RejectionModule"
                               }
                             ],
                             "type": "ModelReference"
@@ -2645,7 +2645,7 @@
                   "displayName": [
                     {
                       "language": "en",
-                      "text": "Release the rejection station"
+                      "text": "Release the rejection module"
                     }
                   ],
                   "idShort": "ReleaseRejection",
@@ -2797,7 +2797,7 @@
                               },
                               {
                                 "type": "SubmodelElementCollection",
-                                "value": "RejectionStation"
+                                "value": "RejectionModule"
                               }
                             ],
                             "type": "ModelReference"

@@ -1,5 +1,5 @@
-"""What the stations that take a unit off its shuttle share (unloading, rejecting): a skill commanded over MQTT, whose command
-names the task the station serves."""
+"""What the modules that take a unit off its shuttle share (unloading, rejecting): a skill commanded over MQTT, whose command
+names the task the module serves."""
 
 from aas_pydantic import Property
 from aas_pydantic.submodel_templates.asset_interfaces_mapping_configuration import SinksItem, SourcesItem
@@ -59,6 +59,6 @@ def takes_off(resource, name: str) -> None:
         container.CapabilityRelations = ModuleCapabilityRelations()
     container.CapabilityRelations.CapabilityRealizedBy[f"RealizedBy_{name}"] = RealizedBySkill(
         id_short=f"RealizedBy_{name}", first=capability_ref(OFFERED_CAPABILITIES, name), second=skill_ref(name))
-    # The command carries the Session: the task the station serves, whose unit it takes out of the line (D50).
+    # The command carries the Session: the task the module serves, whose unit it takes out of the line (D50).
     container.CapabilityRelations.SkillInvocation = packml_call(
         name, {"Uuid": subject_ref(OFFERED_CAPABILITIES, name, "Task")}, uuid=())

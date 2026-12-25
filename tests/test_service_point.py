@@ -1,4 +1,4 @@
-"""The line's service point (D66 (4)): where a person reaches a shuttle, clear of the stations, for maintenance only."""
+"""The line's service point (D66 (4)): where a person reaches a shuttle, clear of the modules, for maintenance only."""
 
 import math
 
@@ -11,7 +11,7 @@ from aas_model.resource_template.resources import SERVICE_POINT_TRANSFORMATION
 
 
 def _points():
-    """Every station's point in the table's frame."""
+    """Every module's point in the table's frame."""
     for make in [*RESOURCE_FACTORIES.values(), filling_module]:
         measured = make().variables.Measurements
         coordinates = measured.value["Coordinates"].coordinate if measured and "Coordinates" in measured.value else {}
@@ -27,7 +27,7 @@ def _points():
                        number(base, "Y") + x * math.sin(yaw) + y * math.cos(yaw))
 
 
-def test_a_shuttle_at_the_service_point_blocks_no_station():
+def test_a_shuttle_at_the_service_point_blocks_no_module():
     service = aau_filling_line().variables.Measurements.value["Coordinates"].coordinate["Service"]
     x, y = float(service.X.value), float(service.Y.value)
     points = list(_points())

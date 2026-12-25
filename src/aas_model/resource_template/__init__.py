@@ -1,8 +1,8 @@
 """The lab's resource types and the conventions they share.
 
-- ``resources``: the resource types, from ``Resource`` to the concrete station, shuttle and system types, each with
+- ``resources``: the resource types, from ``Resource`` to the concrete module, shuttle and system types, each with
   the submodels and capabilities that hold for its kind.
-- ``operational``: the PackML contract the stations and shuttles speak, per protocol (interfaces, control
+- ``operational``: the PackML contract the modules and shuttles speak, per protocol (interfaces, control
   component, mappings, variables), which an instance picks (``mqtt_contract``, ``opcua_contract``), and the
   command schemas.
 - ``references``: references into a resource's own submodels and the idShorts of its interfaces.
@@ -12,7 +12,7 @@ The submodel templates these build on (IDTA templates and our extensions) are in
 
 from .resources import (
     CappingModule, CompositeResource, FillingModule, InspectionModule, LoadingModule, PlanarShuttle,
-    PlanarTable, ProductionLine, Resource, ResourceNameplate, ResourceTypeAAS, Shuttle, SoftwareResource, Station,
+    PlanarTable, ProductionLine, Resource, ResourceNameplate, ResourceTypeAAS, Shuttle, SoftwareResource, Module,
     RejectingModule, StopperingModule, System, UnloadingModule,
 )
 from .operational import mqtt_contract, opcua_contract
@@ -24,7 +24,7 @@ from .references import (
 
 __all__ = [
     "Resource", "ResourceNameplate", "ResourceTypeAAS",
-    "Station", "StopperingModule", "CappingModule", "FillingModule", "LoadingModule", "UnloadingModule",
+    "Module", "StopperingModule", "CappingModule", "FillingModule", "LoadingModule", "UnloadingModule",
     "RejectingModule", "InspectionModule",
     "Shuttle", "PlanarShuttle",
     "SoftwareResource",

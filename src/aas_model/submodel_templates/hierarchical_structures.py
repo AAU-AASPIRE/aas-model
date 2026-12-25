@@ -57,7 +57,7 @@ class ResourceHierarchicalStructures(HierarchicalStructures):
 def part_with_parts(resource_id: str, above: dict[str, str], below: dict[str, str]) -> ResourceHierarchicalStructures:
     """A resource that is a part of the resources ``above`` and has the parts ``below`` (each node's name to its
     asset's id): archetype Full, its relationships authored (``PartOf_<node>`` up, ``HasPart_<node>`` down) and each
-    node ``SameAs`` the entry node of the related resource's HierarchicalStructures, as the archetypes' are. A station
+    node ``SameAs`` the entry node of the related resource's HierarchicalStructures, as the archetypes' are. A module
     of the line with the robot it is built around (17 Dec 2026)."""
     from aas_pydantic.submodel_templates.hierarchical_structures import Node
     here = HIERARCHICAL_STRUCTURES_SUBMODEL_ID

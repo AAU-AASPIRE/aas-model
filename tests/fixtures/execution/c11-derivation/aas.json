@@ -212,7 +212,7 @@
                           "displayName": [
                             {
                               "language": "en",
-                              "text": "This station"
+                              "text": "This module"
                             }
                           ],
                           "modelType": "ReferenceElement",
@@ -515,7 +515,7 @@
                                           "displayName": [
                                             {
                                               "language": "en",
-                                              "text": "This station"
+                                              "text": "This module"
                                             }
                                           ],
                                           "idShort": "Term_01",

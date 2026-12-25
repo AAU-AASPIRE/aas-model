@@ -2,8 +2,8 @@
 submodels that apply to it.
 
 ``Resource`` declares the typed submodels without claiming a location, interface, skill or observation. Its
-subtypes add what holds for their kind: a station and a shuttle are under module control and state where they are,
-and a station declares its capabilities (``capability_description``):
+subtypes add what holds for their kind: a module and a shuttle are under module control and state where they are,
+and a module declares its capabilities (``capability_description``):
 what each means (the lab vocabulary, as a supplemental semantic id) and, where its type alone says it, what it
 needs and changes (its SubjectSet, ConditionSet and EffectSet). An
 instance (``aas_model.resource_instances``) binds its own skills and observations. A full JSON export restores
@@ -89,7 +89,7 @@ class Resource(AAS):
     Use ``aas_model.build_from_model(resource)`` to produce a BaSyx store.
 
     Resource supplies typed submodels, but does not claim any protocol,
-    station skills, telemetry or physical location. Those are inherited by
+    module skills, telemetry or physical location. Those are inherited by
     the resource types for which they actually apply.
     """
 
@@ -131,7 +131,7 @@ class Resource(AAS):
         id_short="AssetInterfacesMappingConfiguration",
         MappingConfigurations=AimcMappingConfigurations(value=[]),
     )
-    # ── Optional submodels (no defaults — stations opt in) ────────────────
+    # ── Optional submodels (no defaults — modules opt in) ────────────────
     hierarchical_structures: Optional[ResourceHierarchicalStructures] = None
 
     @classmethod
@@ -162,7 +162,7 @@ class Resource(AAS):
             variables.Measurements = MeasurementsGroup(value={"Coordinates": Coordinates(coordinate=declared)})
         return self
 
-    # The Knowledge is added unless authored, not a class default, as a station's series are (``OperationalVariables``):
+    # The Knowledge is added unless authored, not a class default, as a module's series are (``OperationalVariables``):
     # the resource restored from JSON holds what was authored.
     @model_validator(mode="after")
     def _declares_what_is_known_of_it(self):
@@ -179,7 +179,7 @@ ResourceTypeAAS = Resource
 # ── Who a resource serves ────────────────────────────────────────────────────────────────────────────────────────
 
 def occupied_by() -> StateVariable:
-    """Who a resource under module control serves: the head of its process queue. Observed: the station-state mapping
+    """Who a resource under module control serves: the head of its process queue. Observed: the module-state mapping
     sinks it into Variables/Knowledge/OccupiedBy (D36)."""
     return StateVariable.own(f"{LAB}OccupiedBy")
 
@@ -193,7 +193,7 @@ NOMINAL_MODE = f"{LAB}ProductionMode"
 
 
 def readiness() -> Dict[str, StateVariable]:
-    """A resource's PackML state and unit mode (D64), observed: the station-state mapping sinks them beside OccupiedBy.
+    """A resource's PackML state and unit mode (D64), observed: the module-state mapping sinks them beside OccupiedBy.
     Production occupies a resource only in its production cycle and in Production."""
     return {
         "PackMLState": StateVariable.own(f"{LAB}PackMLState",
@@ -209,10 +209,10 @@ def occupancy() -> StateVariable:
     return StateVariable.own(f"{LAB}Occupancy", Initial=StateVariableInitial(value="0", value_type="xs:double"))
 
 
-# ── Modules: the AP2030 stations ─────────────────────────────────────────────────────────────────────────────────────
+# ── Modules ─────────────────────────────────────────────────────────────────────────────────────
 
-class Station(Resource):
-    """What the AP2030 stations share: they are modules (types.ttl: no Station kind), under module control (Occupy,
+class Module(Resource):
+    """What the line's modules share (types.ttl: Module; never "station"): they are under module control (Occupy,
     Release), so their Knowledge declares who they serve, and they state where they stand (Parameters/Location). The
     protocol is the instance's (``operational.mqtt_contract``, ``opcua_contract``)."""
 
@@ -225,11 +225,11 @@ class Station(Resource):
         return {"OccupiedBy": occupied_by(), **readiness()}
 
 
-class AtAProcessingPoint(Station):
-    """A station that works on a unit a shuttle brings: it has a processing point, where the shuttle stands for its
+class AtAProcessingPoint(Module):
+    """A module that works on a unit a shuttle brings: it has a processing point, where the shuttle stands for its
     process (a Target of a move), and knows where that point is in the line's frame (observed: the Process mapping
     ``locate`` adds sinks it, so a query can tell whether a shuttle is at it; D36), as the filling module's Fill point.
-    The unit stays on the shuttle; no station but a robot cell takes it off (Tristan, 12-15). The base is the instance's
+    The unit stays on the shuttle; no module but a robot cell takes it off (Tristan, 12-15). The base is the instance's
     Parameters/Location (``locate``)."""
 
     @classmethod
@@ -242,9 +242,9 @@ class AtAProcessingPoint(Station):
     def coordinates(cls) -> Dict[str, RelativeCoordinate]:
         return {
             "ModuleBase": RelativeCoordinate(id_short="ModuleBase", supplemental_semantic_ids=[f"{LAB}ModuleBase"]),
-            # Its X points at the station, against the base's: a carrier's mount is brought onto it, position and angle (D81).
+            # Its X points at the module, against the base's: a carrier's mount is brought onto it, position and angle (D81).
             "Process": RelativeCoordinate(
-                id_short="Process", display_name={"en": "Where the unit is for the station's process"},
+                id_short="Process", display_name={"en": "Where the unit is for the module's process"},
                 supplemental_semantic_ids=[f"{LAB}ProcessingPoint"],
                 RelativeTo=CoordinateRelativeTo(value=coordinate_ref("ModuleBase")), Y=CoordinateY(value="60.0"),
                 Yaw=CoordinateYaw(value="180.0")),
@@ -259,12 +259,12 @@ TABLE_WIDTH, TABLE_DEPTH, FLYWAY = 720.0, 960.0, 240.0
 """The planar table: X across its 3 flyways, Y along its 4, in mm."""
 
 
-def place(station, x: float, y: float, yaw: float):
+def place(module, x: float, y: float, yaw: float):
     """Where a module's base is in the table's frame (mm, degrees): its Parameters/Location, which ``locate`` copies
     into its ModuleBase."""
-    where = station.parameters.parameter["Location"]
+    where = module.parameters.parameter["Location"]
     where.x.parameter.value, where.y.parameter.value, where.yaw.parameter.value = float(x), float(y), float(yaw)
-    return station
+    return module
 
 
 def _in_frame(x: float, y: float, yaw: float, u: float, v: float) -> tuple[float, float]:
@@ -273,41 +273,41 @@ def _in_frame(x: float, y: float, yaw: float, u: float, v: float) -> tuple[float
     return round(x + u * math.cos(r) - v * math.sin(r), 6) + 0.0, round(y + u * math.sin(r) + v * math.cos(r), 6) + 0.0
 
 
-def on_edge(station, side: str, along: float) -> tuple[float, float]:
+def on_edge(module, side: str, along: float) -> tuple[float, float]:
     """A module standing against one of the table's edges (bottom, top, left, right) with the middle of its front
     ``along`` mm along that edge, placed as the web UI's Configurator places one (its moduleBase): one flyway wide and
     deep, outside the table, its base its back right corner seen from the module towards the table, turned so that X
     points towards the table and Y to its left. Returns its point in the table's frame, 30 mm in: where the unit is on a
-    shuttle that stands against the edge, its centre 60 mm in and its mount 30 mm from that (D81). A station whose unit
+    shuttle that stands against the edge, its centre 60 mm in and its mount 30 mm from that (D81). A module whose unit
     is elsewhere gives ``reach`` its own point."""
     front = {"bottom": (along, 0.0, 0.0), "top": (along, TABLE_DEPTH, 180.0),
              "left": (0.0, along, -90.0), "right": (TABLE_WIDTH, along, 90.0)}[side]
     x, y = _in_frame(*front, FLYWAY / 2, -FLYWAY)
     yaw = (front[2] + 90.0) % 360.0
-    place(station, x, y, yaw - 360.0 if yaw > 180.0 else yaw)
+    place(module, x, y, yaw - 360.0 if yaw > 180.0 else yaw)
     return _in_frame(*front, 0.0, 30.0)
 
 
-def in_corner(station, side: str):
+def in_corner(module, side: str):
     """A module standing in one of the table's corners: the bottom ones (left, right), facing up along the table, or the top
     right one (top right), facing down along it; the square one flyway wide outside both edges, its base that square's
     back right corner as every module's (``on_edge``)."""
-    return place(station, *{"left": (0.0, -FLYWAY, 90.0), "right": (TABLE_WIDTH + FLYWAY, -FLYWAY, 90.0),
+    return place(module, *{"left": (0.0, -FLYWAY, 90.0), "right": (TABLE_WIDTH + FLYWAY, -FLYWAY, 90.0),
                             "top right": (TABLE_WIDTH, TABLE_DEPTH + FLYWAY, -90.0)}[side])
 
 
-def reach(station, x: float, y: float):
-    """A station whose point is not 60 mm in front of its base (one in a corner, whose robot reaches a flyway): its
+def reach(module, x: float, y: float):
+    """A module whose point is not 60 mm in front of its base (one in a corner, whose robot reaches a flyway): its
     Process point set, relative to its base, so that it is at (x, y) mm in the table's frame."""
     import math
-    where = station.parameters.parameter["Location"]
+    where = module.parameters.parameter["Location"]
     bx, by = float(where.x.parameter.value), float(where.y.parameter.value)
     yaw = math.radians(float(where.yaw.parameter.value or 0.0))
     dx, dy = x - bx, y - by
-    point = station.variables.Measurements.value["Coordinates"].coordinate["Process"]
+    point = module.variables.Measurements.value["Coordinates"].coordinate["Process"]
     point.X = CoordinateX(value=str(round(dx * math.cos(yaw) + dy * math.sin(yaw), 6)))
     point.Y = CoordinateY(value=str(round(-dx * math.sin(yaw) + dy * math.cos(yaw), 6)))
-    return station
+    return module
 
 
 PROCESS_POINT_TRANSFORMATION = """function aimc_main(sources)
@@ -324,31 +324,31 @@ end
 """
 
 
-def locate(station: AtAProcessingPoint) -> AtAProcessingPoint:
-    """The station's base where its Parameters/Location says it stands (``place``), relative to the table's base, and the mapping
+def locate(module: AtAProcessingPoint) -> AtAProcessingPoint:
+    """The module's base where its Parameters/Location says it stands (``place``), relative to the table's base, and the mapping
     that puts its processing point's pose in the line's frame into the state store (static sources, read again
     when one changes), as the filling module's Fill mapping."""
     from aas_pydantic.submodel_templates.asset_interfaces_mapping_configuration import SinksItem, SourcesItem
     from aas_model.submodel_templates import AimcMappingConfiguration
-    where = station.parameters.parameter["Location"]
-    measured = station.variables.Measurements.value
-    measured.setdefault("Coordinates", Coordinates(coordinate=station.coordinates()))   # an instance that set its own
+    where = module.parameters.parameter["Location"]
+    measured = module.variables.Measurements.value
+    measured.setdefault("Coordinates", Coordinates(coordinate=module.coordinates()))   # an instance that set its own
     base = measured["Coordinates"].coordinate["ModuleBase"]
     for field, cls, given in (("X", CoordinateX, where.x), ("Y", CoordinateY, where.y), ("Yaw", CoordinateYaw, where.yaw)):
         setattr(base, field, cls(value=str(float(given.parameter.value or 0.0))))
     base.RelativeTo = CoordinateRelativeTo(value=coordinate_ref("TableBase", TABLE))
-    mappings = station.asset_interfaces_mapping_configuration.MappingConfigurations.value
+    mappings = module.asset_interfaces_mapping_configuration.MappingConfigurations.value
     if not any(m.id_short == "Process" for m in mappings):
         mappings.append(AimcMappingConfiguration(
             id_short="Process", DefaultPollingInterval="0.0",
             Sources=[SourcesItem(SourceId=name, Source=coordinate_ref(name)) for name in ("Process", "ModuleBase")],
             Sinks=[SinksItem(SinkId=f"Process{axis}", Sink=state_variable_ref(f"Process{axis}")) for axis in ("X", "Y", "Yaw")],
             Transformation=PROCESS_POINT_TRANSFORMATION))
-    return station
+    return module
 
 
 def at_the_point(capability: str, capability_set: str = OFFERED_CAPABILITIES) -> dict:
-    """The unit on the shuttle, and the shuttle at this station's processing point."""
+    """The unit on the shuttle, and the shuttle at this module's processing point."""
     return {
         "unit": condition(f"{LAB}HeldBy", subject_ref(capability_set, capability, "Unit"), "eq",
                           subject_ref(capability_set, capability, "Shuttle"), description="Unit on the shuttle"),
@@ -364,12 +364,12 @@ def set_down(shuttle, landed: bool = True) -> dict:
 
 def _closing(name: str, meaning: str, unit_text: str, pre: list, done: str, done_text: str,
              seconds: float, outcomes: OneOfEffects | None = None, landed: bool = False) -> ModuleCapabilityContainer:
-    """A station's closing step on the unit a shuttle brought to its processing point (custody stays at the shuttle: no
-    processing station takes a unit off, 12-15): the conditions ``pre`` (each (property, op, value, text) on the unit),
+    """A module's closing step on the unit a shuttle brought to its processing point (custody stays at the shuttle: no
+    processing module takes a unit off, 12-15): the conditions ``pre`` (each (property, op, value, text) on the unit),
     then ``done`` true of the unit; a nominal duration in seconds. While it runs the unit is on the shuttle at the point
-    and the station serves the task (the Invariant, as the filling module's Filling). Subjects: the station, the unit (a
+    and the module serves the task (the Invariant, as the filling module's Filling). Subjects: the module, the unit (a
     liquid product: what is read of it, LiquidProduct declares), the task it serves (D50), the shuttle holding the unit.
-    ``landed``: the station needs the shuttle set down, which takes its force (D81)."""
+    ``landed``: the module needs the shuttle set down, which takes its force (D81)."""
     unit = subject_ref(OFFERED_CAPABILITIES, name, "Unit")
     terms = {}
     for i, (prop, op, value, text) in enumerate(pre):
@@ -383,7 +383,7 @@ def _closing(name: str, meaning: str, unit_text: str, pre: list, done: str, done
     return ModuleCapabilityContainer(
         Capability=Capability(semantic_id=f"{CSSX}#{name}", supplemental_semantic_ids=[meaning]),
         SubjectSet=SubjectSet.of(
-            Resource=SelfSubject(display_name={"en": "This station"}),
+            Resource=SelfSubject(display_name={"en": "This module"}),
             Unit=UnitSubject.of_type("LiquidProduct", display_name={"en": unit_text}),
             Task=OccupantSubject(display_name={"en": "Task served"}),
             Shuttle=CarrierSubject(display_name={"en": "Shuttle holding it"}),
@@ -442,11 +442,11 @@ class CappingModule(AtAProcessingPoint):
     )
 
 
-class FillingModule(Station):
+class FillingModule(Module):
     """Fills a unit (the lab's Filling): it needs the unit empty. What the unit ends holding, and how a call is built
     (the SkillInvocation), is the instance's, whose Operation it is; the volume is what the unit's product requires. Its offered
     capability is named Filling, as the lab's filling module (modreg) names the one it derives: the module is a
-    dispensing station and conforms to this type."""
+    dispensing module and conforms to this type."""
     asset_type: str = f"{MODULE_TYPE}/FillingModule"
     derived_from: str = f"{TYPE_AAS}FillingModule"
     capability_description: ModuleCapabilityDescription = OperationalCapabilityDescription(
@@ -458,7 +458,7 @@ class FillingModule(Station):
                         semantic_id=f"{CSSX}#Filling", supplemental_semantic_ids=[f"{LAB}Filling"],
                     ),
                     SubjectSet=SubjectSet.of(
-                        Resource=SelfSubject(display_name={"en": "This station"}),
+                        Resource=SelfSubject(display_name={"en": "This module"}),
                         Unit=UnitSubject.of_type("LiquidProduct", display_name={"en": "Unit being filled"}),
                         RequiredFillVolume=RequirementSubject.of(f"{LAB}FillVolume", display_name={"en": "Required fill volume"}),
                         Task=OccupantSubject(display_name={"en": "Task served"}),
@@ -475,7 +475,7 @@ class FillingModule(Station):
 
 
 def nest_subject(text: str) -> ExecutionSubject:
-    """A nest, known only at run time: one mounted at the station (its MountedAt), which the planner chooses (D51 (2))."""
+    """A nest, known only at run time: one mounted at the module (its MountedAt), which the planner chooses (D51 (2))."""
     return ExecutionSubject(value=type_reference("Nest"), display_name={"en": text})
 
 
@@ -485,7 +485,7 @@ def _mounted_here(capability: str, capability_set: str = OFFERED_CAPABILITIES, h
 
 
 def _nest_for(capability: str, purpose: str, text: str, capability_set: str = OFFERED_CAPABILITIES) -> dict:
-    """The nest is for ``purpose`` (lab:Supply, lab:Delivery; vocabulary 0.24): a station takes units from
+    """The nest is for ``purpose`` (lab:Supply, lab:Delivery; vocabulary 0.24): a module takes units from
     and puts them into the nests mounted at it, each for its purpose; no order names a nest (plan D57)."""
     return condition(f"{LAB}NestPurpose", subject_ref(capability_set, capability, "Nest"), "eq", individual(f"{LAB}{purpose}"),
                      description=text)
@@ -493,10 +493,10 @@ def _nest_for(capability: str, purpose: str, text: str, capability_set: str = OF
 
 class LoadingModule(AtAProcessingPoint):
     """Where a unit enters the line (the lab's robot cell, its skills PickFromTray and PlaceOnShuttle). Its Occupying and
-    Releasing only let a task use it, as every station's (nothing happens physically; its Occupy queues the shuttle to the
-    station, as every station's does). Loading takes the unit from a nest mounted here and puts it on the shuttle the task
-    occupies, standing at its processing point (custody from the nest to the shuttle, until the unloading station's
-    Unloading or the rejecting station's Rejecting takes it off; plan D51 (2)). Loading is auxiliary (vocabulary 0.22): the planner inserts it where a
+    Releasing only let a task use it, as every module's (nothing happens physically; its Occupy queues the shuttle to the
+    module, as every module's does). Loading takes the unit from a nest mounted here and puts it on the shuttle the task
+    occupies, standing at its processing point (custody from the nest to the shuttle, until the unloading module's
+    Unloading or the rejecting module's Rejecting takes it off; plan D51 (2)). Loading is auxiliary (vocabulary 0.22): the planner inserts it where a
     step needs the unit on a shuttle. The SkillInvocation is the instance's, whose Operation it is."""
     asset_type: str = f"{MODULE_TYPE}/LoadingModule"
     derived_from: str = f"{TYPE_AAS}LoadingModule"
@@ -504,14 +504,14 @@ class LoadingModule(AtAProcessingPoint):
         id_short="CapabilityDescription",
         CapabilitySet={
             MODULE_CONTROL: ModuleControlCapabilities(id_short=MODULE_CONTROL, CapabilityContainer={
-                "Occupying": occupying_without_handover("This station"),
-                "Releasing": releasing_without_handover("This station", "Unit released"),
+                "Occupying": occupying_without_handover("This module"),
+                "Releasing": releasing_without_handover("This module", "Unit released"),
             }),
             OFFERED_CAPABILITIES: ModuleCapabilitySet(CapabilityContainer={
                 "Loading": ModuleCapabilityContainer(
                     Capability=Capability(semantic_id=f"{CSSX}#Loading", supplemental_semantic_ids=[f"{LAB}Loading"]),
                     SubjectSet=SubjectSet.of(
-                        Resource=SelfSubject(display_name={"en": "This station"}),
+                        Resource=SelfSubject(display_name={"en": "This module"}),
                         Unit=UnitSubject(display_name={"en": "Unit loaded"}),
                         Task=OccupantSubject(display_name={"en": "Task served"}),
                         Shuttle=CarrierSubject(display_name={"en": "Receiving shuttle"}),
@@ -545,9 +545,9 @@ class LoadingModule(AtAProcessingPoint):
 
 class UnloadingModule(AtAProcessingPoint):
     """Where a unit leaves the line (the lab's robot cell, its skills PickFromShuttle and PlaceInTray). Its Occupying and
-    Releasing only let a task use it, as every station's (nothing happens physically). Unloading takes a finished unit
+    Releasing only let a task use it, as every module's (nothing happens physically). Unloading takes a finished unit
     off the shuttle standing at its processing point and puts it into a delivery nest mounted here, marking it delivered
-    (lab:Delivered; custody from the shuttle to the nest, plan D51 (2)). The nests are the station's own, by their purpose
+    (lab:Delivered; custody from the shuttle to the nest, plan D51 (2)). The nests are the module's own, by their purpose
     (plan D57), so no order names them. So a good unit's plan ends here (a failed one's at the ``RejectingModule``), and the
     shuttle is released once Unloading has taken the unit off it. The SkillInvocation is the instance's, whose Operation it is."""
     asset_type: str = f"{MODULE_TYPE}/UnloadingModule"
@@ -556,7 +556,7 @@ class UnloadingModule(AtAProcessingPoint):
         id_short="CapabilityDescription",
         CapabilitySet={
             MODULE_CONTROL: ModuleControlCapabilities(id_short=MODULE_CONTROL, CapabilityContainer={
-                "Occupying": occupying_without_handover("This station"),
+                "Occupying": occupying_without_handover("This module"),
                 "Releasing": releasing_without_handover("This device", "Unit released"),
             }),
             OFFERED_CAPABILITIES: ModuleCapabilitySet(CapabilityContainer={
@@ -565,7 +565,7 @@ class UnloadingModule(AtAProcessingPoint):
                         semantic_id=f"{CSSX}#Unloading", supplemental_semantic_ids=[f"{LAB}Unloading"],
                     ),
                     SubjectSet=SubjectSet.of(
-                        Resource=SelfSubject(display_name={"en": "This station"}),
+                        Resource=SelfSubject(display_name={"en": "This module"}),
                         Unit=UnitSubject(display_name={"en": "Unit unloaded"}),
                         Task=OccupantSubject(display_name={"en": "Task served"}),
                         Nest=nest_subject("Nest it is put into"),
@@ -605,14 +605,14 @@ class RejectingModule(AtAProcessingPoint):
         id_short="CapabilityDescription",
         CapabilitySet={
             MODULE_CONTROL: ModuleControlCapabilities(id_short=MODULE_CONTROL, CapabilityContainer={
-                "Occupying": occupying_without_handover("This station"),
+                "Occupying": occupying_without_handover("This module"),
                 "Releasing": releasing_without_handover("This device", "Unit released"),
             }),
             OFFERED_CAPABILITIES: ModuleCapabilitySet(CapabilityContainer={
                 "Rejecting": ModuleCapabilityContainer(
                     Capability=Capability(semantic_id=f"{CSSX}#Rejecting", supplemental_semantic_ids=[f"{LAB}Rejecting"]),
                     SubjectSet=SubjectSet.of(
-                        Resource=SelfSubject(display_name={"en": "This station"}),
+                        Resource=SelfSubject(display_name={"en": "This module"}),
                         Unit=UnitSubject(display_name={"en": "Unit rejected"}),
                         Task=OccupantSubject(display_name={"en": "Task served"}),
                         Bin=ExecutionSubject(value=type_reference("Bin"), display_name={"en": "Bin it is dropped into"}),
@@ -641,8 +641,8 @@ class RejectingModule(AtAProcessingPoint):
 
 
 def _verdict(name: str) -> OneOfEffects:
-    """The inspection's two outcomes, told apart by the verdict the station answers, which the instance's End effect writes
-    to the unit's InspectionResult (its DMP mapping translates the station's answer: Ok is Passed, anything else Failed).
+    """The inspection's two outcomes, told apart by the verdict the module answers, which the instance's End effect writes
+    to the unit's InspectionResult (its DMP mapping translates the module's answer: Ok is Passed, anything else Failed).
     Each outcome restates its value, so the planner, which cannot know the answer, has an effect per branch; a unit normally
     passes (D77 (3))."""
     unit = subject_ref(OFFERED_CAPABILITIES, name, "Unit")
@@ -658,7 +658,7 @@ def _verdict(name: str) -> OneOfEffects:
 
 class InspectionModule(AtAProcessingPoint):
     """Inspects the unit it holds as it is programmed to (the lab's Inspection): the unit is inspected, and passed or failed
-    by the station's own verdict; the product's requirements are not the station's (a resource never reads them). The
+    by the module's own verdict; the product's requirements are not the module's (a resource never reads them). The
     SkillInvocation and the End effect that writes the verdict are the instance's, whose Operation it is."""
     asset_type: str = f"{MODULE_TYPE}/InspectionModule"
     derived_from: str = f"{TYPE_AAS}InspectionModule"
@@ -678,8 +678,8 @@ class InspectionModule(AtAProcessingPoint):
 # ── Shuttles ─────────────────────────────────────────────────────────────────────────────────────────────────────────
 
 class Nest(Resource):
-    """A passive carrier with slots, mounted at a station whose robot loads from it or unloads into it (vocabulary 0.22,
-    plan D51's nest): the units in it are held by it (their HeldBy). The station owns it (plan D57): where it is mounted
+    """A passive carrier with slots, mounted at a module whose robot loads from it or unloads into it (vocabulary 0.22,
+    plan D51's nest): the units in it are held by it (their HeldBy). The module owns it (plan D57): where it is mounted
     (MountedAt), what it is for there (NestPurpose: Supply or Delivery) and, for a supply nest, what it holds
     (Material: the part's asset, as a product's bill of material names it) are asserted, its instance's Initials; an
     order names no nest. No module control: it is no device. How many slots it has (Parameters' Slots) is the
@@ -813,7 +813,7 @@ def _move_property(name: str) -> ModelReference:
 
 # A move takes as long as its distance at the shuttle's speed profile (18 Dec, plan D60): straight from where the shuttle
 # is when the call starts (its reported X and Y) to the target place's absolute pose, at top speed after accelerating
-# and before braking (d / v + v / a, exact for a move longer than v² / a, 125 mm, as every move between stations is),
+# and before braking (d / v + v / a, exact for a move longer than v² / a, 125 mm, as every move between modules is),
 # the turn from its heading to the place's, the shorter way round, and the call's own time. The scheduler evaluates it per
 # move, from the place the move before it left the shuttle at.
 def _move_duration(capability: str) -> dict:
@@ -856,7 +856,7 @@ def _move(capability: str, pre: tuple = (), post: tuple = ()) -> ModuleCapabilit
 
 
 def _height(name: str, skill: str, meaning: str, landed: bool, text: str) -> ModuleCapabilityContainer:
-    """Landing or levitating the shuttle where it stands (D81), by ``skill``, for the task it serves: what a station or a
+    """Landing or levitating the shuttle where it stands (D81), by ``skill``, for the task it serves: what a module or a
     move needs of it (``set_down``), so a plan holds it wherever one does and no rule says where. While running, as every
     skill; in either mode, since a shuttle that failed landed has to levitate to reach the service point."""
     at = lambda s: subject_ref(AUXILIARY_CAPABILITIES, name, s)                                      # noqa: E731
@@ -888,8 +888,8 @@ class PlanarShuttle(Shuttle):
     # follows from custody (the unit is held by the shuttle). The move is made on behalf of the task the shuttle serves
     # (its SkillInvocation sends that task's IRI, the head of the shuttle's queue), so the shuttle has to serve it: Occupying
     # comes first. The place is a coordinate of the line (a module's ProcessingPoint); the pose the device is sent to is
-    # that place's, in the table's frame. In Production only: a shuttle in Maintenance goes to no station (D66 (5)).
-    # The place's station has to serve the task when the shuttle has arrived, not when it sets off (a Post, D82 (1)): it
+    # that place's, in the table's frame. In Production only: a shuttle in Maintenance goes to no module (D66 (5)).
+    # The place's module has to serve the task when the shuttle has arrived, not when it sets off (a Post, D82 (1)): it
     # waits on its way without standing in anyone's, since the table lets it onto a place only once that is free. A
     # carrier that cannot, a robot with the part in its gripper, states the same as a Pre.
     capability_description: ModuleCapabilityDescription = OperationalCapabilityDescription(
@@ -912,7 +912,7 @@ class PlanarShuttle(Shuttle):
                                   individual(f"{LAB}ProductionMode"), description="In Production"),), (
                         condition(f"{LAB}OccupiedBy", subject_ref(AUXILIARY_CAPABILITIES, "MoveToPosition", "Place"), "eq",
                                   subject_ref(AUXILIARY_CAPABILITIES, "MoveToPosition", "Task"),
-                                  description="The place's station serves the task"),)),
+                                  description="The place's module serves the task"),)),
                 ),
                 "Landing": _height("Landing", "Land", "Landing", True, "Shuttle landed"),
                 "Levitating": _height("Levitating", "Levitate", "Levitating", False, "Shuttle levitated"),
@@ -974,7 +974,7 @@ end
 def service_point(line: ProductionLine, x: float, y: float, table: str = TABLE) -> ProductionLine:
     """The line's service point (vocabulary 0.33, D66 (4)) at (x, y) mm in its table's frame: a coordinate of the line,
     which the web UI's Configurator moves, and the mapping that puts where it is into the state store (static sources, read
-    again when one changes), as ``locate`` does for a station's processing point."""
+    again when one changes), as ``locate`` does for a module's processing point."""
     from aas_pydantic.submodel_templates.asset_interfaces_mapping_configuration import SinksItem, SourcesItem
     from aas_model.submodel_templates import AimcMappingConfiguration
     line.variables.Measurements = MeasurementsGroup(value={"Coordinates": Coordinates(coordinate={

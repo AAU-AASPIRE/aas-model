@@ -1,6 +1,6 @@
 {
     "$schema": "https://json-schema.org/draft/2020-12/schema",
-    "title": "Station response state",
+    "title": "Module response state",
     "description": "JSON Schema for the status of a module. The current Uuid is expected when the module is not in a IDLE or RESETTING state",
     "type": "object",
     "allOf": [
@@ -10,12 +10,7 @@
         {
             "type": "object",
             "properties": {
-                "State": {
-                    "type": "string",
-                    "description": "The PackML State the system is in",
-                    "enum": ["IDLE", "STARTING", "EXECUTE","COMPLETING", "COMPLETE", "RESETTING", "HOLDING","HELD","UNHOLDING","SUSPENDING", "SUSPENDED", "UNSUSPENDING", "ABORTING", "ABORTED", "CLEARING", "STOPPING", "STOPPED"]
-                },
-                "ProcessQueue": {
+                "Occupation": {
                     "type": "array",
                     "description": "Array of command UUIDs in the queue and currently executing",
                     "items": {
@@ -23,7 +18,7 @@
                     }
                 }
             },
-            "required": ["State","ProcessQueue"]
+            "required": ["Occupation"]
         }
     ]
 }

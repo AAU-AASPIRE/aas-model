@@ -74,7 +74,7 @@ def vial_2ml() -> LiquidProduct:
         ),
 
         # ── Hierarchical Structures (IDTA 02011): the bill of material ──────────────────────────────────────
-        # Each part a bought material with an asset of its own (a self-managed entity naming it): what a station's holder
+        # Each part a bought material with an asset of its own (a self-managed entity naming it): what a module's holder
         # holds is checked against it (lab:Material, plan D57).
         hierarchical_structures=BillOfMaterial(EntryNode=ProductEntry(
             display_name={"en": "Vial 2 mL"}, global_asset_id=ASSET_ID,

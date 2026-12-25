@@ -2,7 +2,7 @@
 Capability Description — the IDTA template (02020) as the lab's resources state it.
 
 The generated template (``aas_pydantic.submodel_templates.capability_description``) stays pristine. What a
-resource states differently, the stations and the modules (ARSO) alike:
+resource states differently, with components of their own (ARSO) or without:
 
 - a capability is realized by a skill of the same AAS or of a component's (``RealizedBySkill``: a model
   reference, where IDTA leaves an external one);
@@ -21,7 +21,7 @@ ignores the extension. The meaning of a capability (``lab:Filling``) rides as a 
 Capability element.
 
 The classes are named after the modules, where ARSO introduced them (``ModuleCapabilityDescription``); the
-stations state their capabilities with the same ones.
+modules state their capabilities with the same ones.
 """
 
 from __future__ import annotations

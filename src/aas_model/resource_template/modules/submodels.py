@@ -4,8 +4,8 @@ The classes of ARSO's own submodels are generated (``aas_model.submodel_template
 here is what they leave open, and the changes to IDTA templates a module needs:
 
 - **Skills**: a skill under a name of its own (``ModuleSkill``, ``submodel_templates.skills``, shared with the
-  stations).
-- **Capability Description** (IDTA 02020): the lab's extension, shared with the stations
+  modules).
+- **Capability Description** (IDTA 02020): the lab's extension, shared with the modules
   (``aas_model.submodel_templates.capability_description``).
 - **Asset Interfaces Description**: one OPC UA server, no MQTT.
 - **Hierarchical Structures**: parts that have parts in turn.
@@ -32,7 +32,7 @@ from aas_model.constants import BASE_URL
 from aas_model.resource_template.resources import ResourceNameplate
 from aas_model.submodel_templates.aid import DmpAssetInterfacesDescription, DmpOpcuaInterface, MqttInterface
 from aas_model.submodel_templates.arso.control_configuration import ControlConfiguration
-# The Capability Description as the modules state it is the lab's extension of IDTA 02020, which the stations
+# The Capability Description as the modules state it is the lab's extension of IDTA 02020, which the modules
 # use too; imported here, where modreg finds it.
 from aas_model.submodel_templates.capability_description import (  # noqa: F401
     BasicConstraintContainer, ModuleCapabilityContainer, ModuleCapabilityDescription, ModuleCapabilityRelations,
@@ -107,7 +107,7 @@ class LabNameplate(ResourceNameplate):
 
 
 def lab_nameplate(designation: str, **values) -> LabNameplate:
-    """The lab's nameplate of one asset with its designation ("Loading station of the AP2030 filling line"); the
+    """The lab's nameplate of one asset with its designation ("Loading module of the AP2030 filling line"); the
     product hierarchy follows from the asset's type."""
     return LabNameplate(ModelNameOfProduct=ModelNameOfProduct(value={"en": designation}),
                         **values)

@@ -1,7 +1,7 @@
 {
     "$schema": "https://json-schema.org/draft/2020-12/schema",
     "title": "QualityResult",
-    "description": "Per-product quality classification produced by an inspection station (e.g. Camera). The Uuid identifies the product that was inspected.",
+    "description": "Per-product quality classification produced by an inspection module (e.g. Camera). The Uuid identifies the product that was inspected.",
     "type": "object",
     "allOf": [
         {

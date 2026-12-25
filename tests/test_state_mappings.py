@@ -64,13 +64,13 @@ def _py(value):
 
 
 def _stores():
-    """Each resource the example line and the stations name, in a store of its own (the module with its components)."""
+    """Each resource the example line and the modules name, in a store of its own (the module with its components)."""
     module = model.DictIdentifiableStore()
     for factory in MODULE_FACTORIES.values():
         for identifiable in build_from_model(factory()):
             module.add(identifiable)
     yield "fillingModule", module
-    for name in ("stopperingStation", "PlanarShuttle1"):
+    for name in ("stopperingModule", "PlanarShuttle1"):
         store = model.DictIdentifiableStore()
         for identifiable in build_from_model(RESOURCE_FACTORIES[name]()):
             store.add(identifiable)
@@ -92,14 +92,14 @@ def _transform(mapping, sources: dict) -> dict:
     return _py(_load(code, "Transformation").aimc_main(_table(sources)))
 
 
-def test_a_station_sinks_the_head_of_its_queue_as_who_it_serves():
-    """The station-state mapping writes the series row and, into the state store, the unit at the queue's head."""
-    store = dict(_stores())["stopperingStation"]
+def test_a_module_sinks_the_head_of_its_queue_as_who_it_serves():
+    """The module-state mapping writes the series row and, into the state store, the unit at the queue's head."""
+    store = dict(_stores())["stopperingModule"]
     mapping = _mapping(store, "OccupiedBy")
-    out = _transform(mapping, {"StationState": {"State": "EXECUTE", "ProcessQueue": ["7f3a9c2e", "0b1d"]}})
-    assert out["OccupiedBy"] == "7f3a9c2e"                  # the head as the station publishes it
+    out = _transform(mapping, {"ModuleState": {"State": "EXECUTE", "ProcessQueue": ["7f3a9c2e", "0b1d"]}})
+    assert out["OccupiedBy"] == "7f3a9c2e"                  # the head as the module publishes it
     assert out["Live"] == {"PackMLState": "EXECUTE", "OccupationState": '["7f3a9c2e", "0b1d"]'}
-    assert "OccupiedBy" not in _transform(mapping, {"StationState": {"State": "IDLE", "ProcessQueue": []}})    # none: free
+    assert "OccupiedBy" not in _transform(mapping, {"ModuleState": {"State": "IDLE", "ProcessQueue": []}})    # none: free
 
 
 def test_a_shuttle_sinks_its_measured_pose_beside_the_series_row():
@@ -130,7 +130,7 @@ def test_the_mount_is_brought_to_the_place_and_read_back_there(place, side):
 
 
 def test_the_lab_s_shuttles_hold_the_unit_on_their_y_side():
-    """D81: 30 mm from the mover's centre along its Y, turned with it, so at a station west of the table (its point's X
+    """D81: 30 mm from the mover's centre along its Y, turned with it, so at a module west of the table (its point's X
     points there, 180 degrees) a shuttle stands at 90 degrees, as the layouts drawn by hand turn it."""
     from aas_model.resource_instances import RESOURCE_FACTORIES
     for name in ("PlanarShuttle1", "PlanarShuttle2", "PlanarShuttle3"):

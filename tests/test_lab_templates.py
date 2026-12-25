@@ -49,7 +49,7 @@ def test_the_step_bindings_hold_the_inputs_of_the_skill():
     binding = b.InputBinding(id_short="Binding_0000", Name=b.Name(value="Volume"), InputReference=b.InputReference())
     step = b.ProcessStepBinding(
         id_short="Filling", NodeId=b.NodeId(value="Filling"), Step=b.BoundStep(),
-        ExecutionMode=b.ExecutionMode(value="station"),
+        ExecutionMode=b.ExecutionMode(value="module"),
         Bindings=b.InputBindings(Binding={"Binding_0000": binding}))
     made = b.ProcessBindings(id_short="Bindings", StepBinding={"Filling": step})
     assert made.StepBinding["Filling"].Bindings.Binding["Binding_0000"].Name.value == "Volume"

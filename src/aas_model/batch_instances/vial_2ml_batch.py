@@ -35,7 +35,7 @@ def vial_2ml_batch() -> Batch:
             ProductType=BatchProductType(value=ModelReference(key=(
                 Key(type_="AssetAdministrationShell", value=VIAL),))),
             Quantity=BatchQuantity(value=str(QUANTITY)),
-        ),       # no nests: the stations own theirs, and the goal asks for the unit delivered or rejected (plan D57)
+        ),       # no nests: the modules own theirs, and the goal asks for the unit delivered or rejected (plan D57)
         # The unit filled with the vial's fill volume, weighed, and its weight in tolerance, or else rejected; it holds
         # for every unit of the batch. Not yet delivered: the slice's goal (a goal generated from the product's steps asks
         # for the unit delivered, D57).

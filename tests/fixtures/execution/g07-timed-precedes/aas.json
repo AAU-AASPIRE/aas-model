@@ -250,7 +250,7 @@
                       "text": "A resource the process needs: its type; filled per unit by one instance, which every leaf referencing it runs on."
                     }
                   ],
-                  "idShort": "Station",
+                  "idShort": "Module",
                   "modelType": "SubmodelElementCollection",
                   "semanticId": {
                     "keys": [
@@ -306,7 +306,7 @@
                         "keys": [
                           {
                             "type": "AssetAdministrationShell",
-                            "value": "https://smartproductionlab.aau.dk/aas/fixtures/g07-timed-precedes/types/Station"
+                            "value": "https://smartproductionlab.aau.dk/aas/fixtures/g07-timed-precedes/types/Module"
                           }
                         ],
                         "type": "ModelReference"
@@ -413,7 +413,7 @@
                       "text": "A process: requires one capability, run by a role; realises a product step where it refines one."
                     }
                   ],
-                  "idShort": "OccupyStation",
+                  "idShort": "OccupyModule",
                   "modelType": "SubmodelElementCollection",
                   "semanticId": {
                     "keys": [
@@ -562,7 +562,7 @@
                               },
                               {
                                 "type": "SubmodelElementCollection",
-                                "value": "Station"
+                                "value": "Module"
                               }
                             ],
                             "type": "ModelReference"
@@ -579,7 +579,7 @@
                       "text": "A process: requires one capability, run by a role; realises a product step where it refines one."
                     }
                   ],
-                  "idShort": "ToStation",
+                  "idShort": "ToModule",
                   "modelType": "SubmodelElementCollection",
                   "semanticId": {
                     "keys": [
@@ -1060,7 +1060,7 @@
                               },
                               {
                                 "type": "SubmodelElementCollection",
-                                "value": "Station"
+                                "value": "Module"
                               }
                             ],
                             "type": "ModelReference"
@@ -1114,12 +1114,12 @@
                       },
                       {
                         "type": "SubmodelElementCollection",
-                        "value": "ToStation"
+                        "value": "ToModule"
                       }
                     ],
                     "type": "ModelReference"
                   },
-                  "idShort": "ToStation_Fill",
+                  "idShort": "ToModule_Fill",
                   "modelType": "RelationshipElement",
                   "second": {
                     "keys": [
@@ -1220,12 +1220,12 @@
                       },
                       {
                         "type": "SubmodelElementCollection",
-                        "value": "OccupyStation"
+                        "value": "OccupyModule"
                       }
                     ],
                     "type": "ModelReference"
                   },
-                  "idShort": "OccupyStation_ToStation_StartToStart",
+                  "idShort": "OccupyModule_ToModule_StartToStart",
                   "modelType": "AnnotatedRelationshipElement",
                   "second": {
                     "keys": [
@@ -1243,7 +1243,7 @@
                       },
                       {
                         "type": "SubmodelElementCollection",
-                        "value": "ToStation"
+                        "value": "ToModule"
                       }
                     ],
                     "type": "ModelReference"
@@ -1326,12 +1326,12 @@
                       },
                       {
                         "type": "SubmodelElementCollection",
-                        "value": "OccupyStation"
+                        "value": "OccupyModule"
                       }
                     ],
                     "type": "ModelReference"
                   },
-                  "idShort": "OccupyStation_ToStation_EndToEnd",
+                  "idShort": "OccupyModule_ToModule_EndToEnd",
                   "modelType": "AnnotatedRelationshipElement",
                   "second": {
                     "keys": [
@@ -1349,7 +1349,7 @@
                       },
                       {
                         "type": "SubmodelElementCollection",
-                        "value": "ToStation"
+                        "value": "ToModule"
                       }
                     ],
                     "type": "ModelReference"
@@ -1432,12 +1432,12 @@
                       },
                       {
                         "type": "SubmodelElementCollection",
-                        "value": "OccupyStation"
+                        "value": "OccupyModule"
                       }
                     ],
                     "type": "ModelReference"
                   },
-                  "idShort": "OccupyStation_LeaveDepot_StartToStart",
+                  "idShort": "OccupyModule_LeaveDepot_StartToStart",
                   "modelType": "AnnotatedRelationshipElement",
                   "second": {
                     "keys": [

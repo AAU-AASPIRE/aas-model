@@ -1,5 +1,5 @@
 """The lab's AAS types: module, component and production system (ARSO), product and process.
-Authored here, exported, restored and built as BaSyx, as a station is."""
+Authored here, exported, restored and built as BaSyx, as a module is."""
 
 from __future__ import annotations
 
@@ -141,7 +141,7 @@ def test_a_process_binds_a_products_recipe_to_a_line():
             Resource=b.Resource(value=reference(("AssetAdministrationShell", MODULE_ID))),
             Skill=b.BoundSkill(value=reference(("Submodel", f"{MODULE_ID}/submodels/Skills"),
                                           ("SubmodelElementCollection", "Filling"))),
-            ExecutionMode=b.ExecutionMode(value="station"))}),
+            ExecutionMode=b.ExecutionMode(value="module"))}),
         validation=v.Validation(id_short="Validation", Result=v.Result(value="Fits"),
                                 CheckedBy=v.CheckedBy(value="plan_check")))
     doc = document(made)

@@ -6,26 +6,26 @@
         "ProcessStructures/Main/Processes/InspectSide": {
           "capability": "lab:Inspection",
           "binding": {
-            "role": "Station"
+            "role": "Module"
           }
         },
         "ProcessStructures/Main/Processes/InspectTop": {
           "capability": "lab:Inspection",
           "binding": {
-            "role": "Station"
+            "role": "Module"
           }
         },
         "ProcessStructures/Main/Processes/Reject": {
           "capability": "lab:Rejecting",
           "binding": {
-            "role": "Station"
+            "role": "Module"
           },
           "join": "Any"
         },
         "ProcessStructures/Main/Processes/Unload": {
           "capability": "lab:Unloading",
           "binding": {
-            "role": "Station"
+            "role": "Module"
           },
           "join": "All"
         }
@@ -53,8 +53,8 @@
         }
       ],
       "roles": {
-        "Station": {
-          "type": "https://smartproductionlab.aau.dk/aas/fixtures/g06-join/types/Station"
+        "Module": {
+          "type": "https://smartproductionlab.aau.dk/aas/fixtures/g06-join/types/Module"
         }
       }
     }

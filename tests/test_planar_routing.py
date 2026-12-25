@@ -1,4 +1,4 @@
-"""Where a line's free shuttles wait (D71): slots of its table, a queue, clear of the stations."""
+"""Where a line's free shuttles wait (D71): slots of its table, a queue, clear of the modules."""
 
 from aas_model.resource_instances import RESOURCE_FACTORIES, aau_filling_line, planar_table
 from aas_model.resource_template.resources import ProductionLine
@@ -25,7 +25,7 @@ def test_the_waiting_area_is_a_queue_of_slots_with_one_for_every_shuttle():
     assert len(waiting) >= sum(name.startswith("PlanarShuttle") for name in RESOURCE_FACTORIES)
 
 
-def test_a_waiting_shuttle_stands_in_no_stations_place():
+def test_a_waiting_shuttle_stands_in_no_modules_place():
     assert all(max(abs(x - px), abs(y - py)) >= 120.0 for x, y in _waiting() for px, py in _points())
 
 

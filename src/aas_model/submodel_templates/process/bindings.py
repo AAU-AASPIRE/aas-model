@@ -59,7 +59,7 @@ class BoundSkill(ReferenceElement):
 class ExecutionMode(Property):
     id_short: AasIdString = "ExecutionMode"
     semantic_id: str = "https://smartproductionlab.aau.dk/ProductionSequence/ExecutionMode/1/0"
-    description: str = "How the step is carried out: station (by a resource's skill) or manual."
+    description: str = "How the step is carried out: module (by a resource's skill) or manual."
     value_type: str = "xs:string"
 
 class Name(Property):

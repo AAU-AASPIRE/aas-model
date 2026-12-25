@@ -1,4 +1,4 @@
-"""The inspection station (a camera)."""
+"""The inspection module (a camera)."""
 
 from aas_pydantic import Property
 from aas_model.constants import CSSX, LAB, SCHEMA_BASE
@@ -34,14 +34,14 @@ from aas_pydantic.submodel_templates.asset_interfaces_description import Title
 from aas_model.submodel_templates.hierarchical_structures import ResourceHierarchicalStructures
 
 
-def inspection_station() -> InspectionModule:
+def inspection_module() -> InspectionModule:
     identity = "InspectionModule"
     parent = "AAUFillingLine"
     resource_id = f"{BASE_URL}/aas/{identity}"
     resource = InspectionModule(
         id_short=identity,
         id=resource_id,
-        nameplate=lab_nameplate("Inspection station of the AP2030 filling line"),
+        nameplate=lab_nameplate("Inspection module of the AP2030 filling line"),
         hierarchical_structures=ResourceHierarchicalStructures(
             ArcheType="OneUp",
             EntryNode=EntryNode(
@@ -56,9 +56,9 @@ def inspection_station() -> InspectionModule:
         variables=OperationalVariables(),
     )
     mqtt = resource.asset_interfaces_description.InterfaceTemplateForMQTT["interface_mqtt"]
-    mqtt.title.value = "Inspection station"
+    mqtt.title.value = "Inspection module"
     mqtt.EndpointMetadata.base.value = f"{BROKER}/{SITE}/QualityControl/"
-    point = on_edge(resource, "right", 360.0)   # the right edge, row 1 (E2): from E3 it closes the rejecting station's corner with capping
+    point = on_edge(resource, "right", 360.0)   # the right edge, row 1 (E2): from E3 it closes the rejecting module's corner with capping
     name = "Inspection"
     interaction = resource.asset_interfaces_description.InterfaceTemplateForMQTT[
         "interface_mqtt"
@@ -77,9 +77,9 @@ def inspection_station() -> InspectionModule:
             output_variable=[
                 Property(id_short="State", description="The state of the command being executed"),
                 Property(id_short="Outcome", value="0", value_type="xs:integer", qualifiers=[OptionalVariable()]),
-                # The station's verdict, as its DMP mapping translates it: the IRI of lab:Passed or lab:Failed.
+                # The module's verdict, as its DMP mapping translates it: the IRI of lab:Passed or lab:Failed.
                 Property(id_short="Result", value_type="xs:string", supplemental_semantic_ids=[f"{LAB}InspectionResult"],
-                         qualifiers=[OptionalVariable()], description="The station's verdict on the unit"),
+                         qualifiers=[OptionalVariable()], description="The module's verdict on the unit"),
             ],
         ),
     )
@@ -93,7 +93,7 @@ def inspection_station() -> InspectionModule:
             f"function aimc_main(sources) return {{ {name} = {{ Uuid = sources.Uuid }} }} end"
         ),
         ResponseSources=[DmpResponseSource(SourceId="Reply", Source=action_member_ref(MQTT_INTERFACE, name, "output"))],
-        # The station answers Ok or another word; the mapping translates it, no more (it knows no product): Ok is Passed,
+        # The module answers Ok or another word; the mapping translates it, no more (it knows no product): Ok is Passed,
         # anything else Failed, and nothing while the command runs.
         ResponseTransformation=(
             "function aimc_main(sources) local reply = sources.Reply local result = nil "
@@ -116,7 +116,7 @@ def inspection_station() -> InspectionModule:
         id_short=f"RealizedBy_{name}", first=capability_ref(OFFERED_CAPABILITIES, name), second=skill_ref(name))
     relations.EffectSet.End = EndTerms(term={**relations.EffectSet.End.term, "Term_02": effect(
         f"{LAB}InspectionResult", subject_ref(OFFERED_CAPABILITIES, name, "Unit"), "assign",
-        operation_variable_ref(name, "Result"), description="The station's verdict")})
+        operation_variable_ref(name, "Result"), description="The module's verdict")})
     name_capability_terms(relations, container.SubjectSet)                    # the added effect's display names, as when the relations were built
     relations.SkillInvocation = packml_call(name, {"Uuid": subject_ref(OFFERED_CAPABILITIES, name, "Task")}, uuid=())
 

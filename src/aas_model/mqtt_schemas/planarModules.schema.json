@@ -1,19 +1,19 @@
 {
     "$schema": "https://json-schema.org/draft/2020-12/schema",
-    "title": "Station Schema",
-    "description": "The station configuration of the production line",
+    "title": "Module Schema",
+    "description": "The module configuration of the production line",
     "type": "object",
     "properties": {
-        "Stations": {
+        "Modules": {
             "type": "array",
             "items": {
-                "$ref": "#/$defs/Station"
+                "$ref": "#/$defs/Module"
             }
         }
     },
-    "required": ["Stations"],
+    "required": ["Modules"],
     "$defs": {
-        "Station": {
+        "Module": {
             "type": "object",
             "properties": {
                 "Name": {
@@ -22,7 +22,7 @@
                 "Instance Name": {
                     "type": "string"
                 },
-                "StationId": {
+                "ModuleId": {
                     "type": "integer"
                 },
                 "Approach Position": {
@@ -38,7 +38,7 @@
                     }
                 }
             },
-            "required": ["Name", "Instance Name", "StationId", "Approach Position", "Process Position", "Capabilities"]
+            "required": ["Name", "Instance Name", "ModuleId", "Approach Position", "Process Position", "Capabilities"]
         },
         "Position": {
             "type": "array",

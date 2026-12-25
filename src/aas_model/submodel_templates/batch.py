@@ -3,7 +3,7 @@ The batch's submodels (D10, D13, D35): what is made, how many, and the goal ever
 
 A custom (non-IDTA) set of submodels, as the MES writes them::
 
-    BatchInformation          ProductType (the product type AAS), Quantity (how many units); no nests: the stations own
+    BatchInformation          ProductType (the product type AAS), Quantity (how many units); no nests: the modules own
                               theirs, each for its purpose (plan D57)
     Goal
     ├── Subjects              SML, as a capability's: who the goal is about; a UnitSubject is the unit
@@ -18,7 +18,7 @@ A custom (non-IDTA) set of submodels, as the MES writes them::
 
 Units are not listed: products are modelled at batch level only. A behaviour tree describes the flow of one unit
 (D31); each of its instances mints the IRI of the unit it makes (``urn:uuid:<uuid>``, so that the uuid alone, which
-the stations queue, names it) and admits it (D35): it writes the unit's initial state and its batch, until Quantity
+the modules queue, names it) and admits it (D35): it writes the unit's initial state and its batch, until Quantity
 units are admitted. The goal is stated once and holds for every unit: a subject
 that stands for a unit (``UnitSubject``) is the one unit an instance makes. Batches are homogeneous. The goal's
 values may be the product's (a ValueReference to its required FillVolume), so a batch of another product type

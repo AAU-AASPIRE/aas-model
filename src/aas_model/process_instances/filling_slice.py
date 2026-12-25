@@ -2,8 +2,8 @@
 
 On a shuttle (the role Shuttle, any planar shuttle: the one the unit was admitted on, else the first free; D53), to the filling module (occupied
 while the shuttle moves, released after Filling), then by Filling's outcome to unloading or to rejection; the shuttle is
-released once a station has taken the vial off it (Unloading or Rejecting; Occupying moves nothing). Occupying and Releasing are leaves like any other (section 17.4). Rejecting
-stands for any reaction to a vial out of tolerance; the example line has no such station yet, so its leaves name an AAS
+released once a module has taken the vial off it (Unloading or Rejecting; Occupying moves nothing). Occupying and Releasing are leaves like any other (section 17.4). Rejecting
+stands for any reaction to a vial out of tolerance; the example line has no such module yet, so its leaves name an AAS
 that does not exist.
 """
 
@@ -26,13 +26,13 @@ PRODUCT_ID = f"{BASE_URL}/aas/Vial2mL"
 LINE_ID = f"{BASE_URL}/aas/AAUFillingLine"
 SHUTTLES = [f"{BASE_URL}/aas/PlanarShuttle{i}" for i in (1, 2, 3)]
 FILLING_MODULE = f"{BASE_URL}/aas/FillingModule"
-UNLOADING_STATION = f"{BASE_URL}/aas/UnloadingModule"
-REJECTION_STATION = f"{BASE_URL}/aas/RejectionStation"
+UNLOADING_MODULE = f"{BASE_URL}/aas/UnloadingModule"
+REJECTION_MODULE = f"{BASE_URL}/aas/RejectionModule"
 
 TYPES = "https://smartproductionlab.aau.dk/aas/types/"
-# The roles (D53): the resources the process needs, by type; the rejection station has no type yet, so it is the one AAS.
+# The roles (D53): the resources the process needs, by type; the rejection module has no type yet, so it is the one AAS.
 ROLES = {"Shuttle": (f"{TYPES}PlanarShuttle", ()), "FillingModule": (f"{TYPES}Module", ()),
-         "UnloadingModule": (f"{TYPES}UnloadingModule", ()), "RejectionStation": (None, (REJECTION_STATION,))}
+         "UnloadingModule": (f"{TYPES}UnloadingModule", ()), "RejectionModule": (None, (REJECTION_MODULE,))}
 
 # Each leaf: its capability, display name and role.
 LEAVES = {
@@ -42,13 +42,13 @@ LEAVES = {
     "Filling": (f"{LAB}Filling", "Filling", "FillingModule"),
     "ReleaseModule": (f"{LAB}Releasing", "Release the filling module", "FillingModule"),
     "MoveToUnloading": (f"{LAB}Transporting", "MoveToPosition (to unloading)", "Shuttle"),
-    "OccupyUnloading": (f"{LAB}Occupying", "Occupy the unloading station", "UnloadingModule"),
+    "OccupyUnloading": (f"{LAB}Occupying", "Occupy the unloading module", "UnloadingModule"),
     "Unloading": (f"{LAB}Unloading", "Unloading", "UnloadingModule"),
-    "ReleaseUnloading": (f"{LAB}Releasing", "Release the unloading station", "UnloadingModule"),
+    "ReleaseUnloading": (f"{LAB}Releasing", "Release the unloading module", "UnloadingModule"),
     "MoveToRejection": (f"{LAB}Transporting", "MoveToPosition (to rejection)", "Shuttle"),
-    "OccupyRejection": (f"{LAB}Occupying", "Occupy the rejection station", "RejectionStation"),
-    "Rejecting": (f"{LAB}Rejecting", "Rejecting", "RejectionStation"),
-    "ReleaseRejection": (f"{LAB}Releasing", "Release the rejection station", "RejectionStation"),
+    "OccupyRejection": (f"{LAB}Occupying", "Occupy the rejection module", "RejectionModule"),
+    "Rejecting": (f"{LAB}Rejecting", "Rejecting", "RejectionModule"),
+    "ReleaseRejection": (f"{LAB}Releasing", "Release the rejection module", "RejectionModule"),
     "ReleaseShuttle": (f"{LAB}Releasing", "Release the shuttle", "Shuttle"),
 }
 ORDER = [("OccupyShuttle", "MoveToModule"), ("MoveToModule", "Filling"), ("OccupyModule", "Filling"),

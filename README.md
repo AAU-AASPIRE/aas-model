@@ -4,12 +4,12 @@
 
 The lab's AAS model in full: the pydantic types of the product, process and resource AASs, the
 submodel templates (IDTA's and the lab's own, ARSO's among them), building and reading them, and the
-lab's instances (the stations, the planar table and its shuttles, the filling line, products and
+lab's instances (the modules, the planar table and its shuttles, the filling line, products and
 processes). AASPIRE's tools build every AAS with it.
 
 > Since 26 Nov 2026 this is where aas-model is developed: the lab's branch `lab-ppr-models` merged
 > with Tristan Schwörer's line of [aas-model](https://github.com/tristan-schwoerer/aas-model)
-> (`merge-lab-ppr-models`: the execution model, the Skills and Knowledge of every resource, the stations
+> (`merge-lab-ppr-models`: the execution model, the Skills and Knowledge of every resource, the modules
 > named by what they do, the AP2030 nameplate), with both histories.
 
 | Where | What |

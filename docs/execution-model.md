@@ -9,7 +9,7 @@
 > neither names a unit mode or a count of units any more.
 
 > **Draft 26, 25 Dec 2026** (plan D82 (1), with Tristan): what a step needs only **by its end** is its **`Post`**, also where another
-> step brings it about (5.6): a shuttle's move needs the station it goes to when it has arrived, not when it sets off. In the
+> step brings it about (5.6): a shuttle's move needs the module it goes to when it has arrived, not when it sets off. In the
 > graph a Precedes may then have a **`Relation`** (17.1, 17.2): `StartToStart`, second may start once first has started;
 > `EndToEnd`, second has ended only once first has. An edge without one is what it was, and a reader that takes one with a
 > Relation for a plain edge is stricter, never wrong. When an Occupying has started, and whose `OccupiedBy` a place's is: 17.4.
@@ -36,8 +36,8 @@
 > skill's Conditions keep their `Subjects`.
 
 > **Draft 19, 21 Dec 2026**: **Occupying and Releasing never move a unit** (17.4, plan D61). They only let a task use a
-> resource, at every station; custody changes only in the capabilities that work on the unit. The loading station's
-> Loading takes the unit from its supply nest onto the shuttle, the unloading station's Unloading and Rejecting take it off the
+> resource, at every module; custody changes only in the capabilities that work on the unit. The loading module's
+> Loading takes the unit from its supply nest onto the shuttle, the unloading module's Unloading and Rejecting take it off the
 > shuttle into a nest; their Occupying no longer does. So the shuttle is released after Unloading or Rejecting, no longer while they run.
 
 > **Draft 18, 15 Dec 2026** makes the process graph **flat** (section 17, plan D54): the ProcessStructure 2.0 is no longer
@@ -438,7 +438,7 @@ no name occurs twice in the list. The first column is a relation's or effect's k
 | `exec-effects#assign` (lab) | `assign` | single | effects | Fluent, any operand | the value becomes the operand |
 | `exec-effects#increase`, `#decrease` | `increase`, `decrease` | single, number | effects (not During) | Fluent, number | the value changes by the operand |
 | `exec-effects#measured` | `measured` | single | End effects | Fluent | the value becomes known; which value is not known before |
-| `exec-effects#clear` | `clear` | single | effects (not During) | Fluent | the variable has no value afterwards (a station no longer serves anyone) |
+| `exec-effects#clear` | `clear` | single | effects (not During) | Fluent | the variable has no value afterwards (a module no longer serves anyone) |
 | `exec-effects#add`, `#remove` | `add`, `remove` | set | effects (not During) | Fluent, one value | the value joins / leaves the set |
 
 (The lab's symbols have the CDBase `https://smartproductionlab.aau.dk/cd`: `https://smartproductionlab.aau.dk/cd/exec-effects#assign`.)
@@ -536,7 +536,7 @@ means **unknown**, not false.
   holds for a unit whose content is unknown, and `NotEquals(ContentVolume(u), 0)` does not; and likewise
   `Not(Equals(Stoppered(u), True))` holds also where `Stoppered(u)` is **unknown** ("not known to be stoppered") and so **differs from**
   `Equals(Stoppered(u), False)`, which requires the value to be **known false** ("known not to be stoppered"). The author chooses by
-  intent: a unit not yet stoppered, whose state is declared with an initial `false`, is the second; a station that must not be known to
+  intent: a unit not yet stoppered, whose state is declared with an initial `false`, is the second; a module that must not be known to
   hold anything is the first. Both are valid.
 - **Effects.** All effects of one phase are computed from the state before that phase and applied together (as in
   PDDL): Start effects when the action starts, End effects when it ends, each phase as one write (D16). Two effects
@@ -712,7 +712,7 @@ A variable whose meaning is `lab:derived` is computed, never stored (D36). It ca
 | `Subjects` | an SML as in section 4; **item 0 is the variable's own subject** (the same AAS or element as the StateVariable's `Subject`, a unit in a product type); for a variable whose value is a reference, **item 1 is its value** (draft 27): a run-time subject, which stands for what the value may be; more items as needed |
 | `Holds` (`…/state/Derivation/Holds/1/0`) | condition terms, an implicit And. A boolean variable is **true exactly when they hold, and false otherwise** (never unknown); one whose value is a reference is **item 1 exactly when they hold** for it, and unknown where they hold for nothing |
 
-`Free` of a station (`lab:Free`) holds a derivation: `Not Exists unit: HeldBy(unit) = S0`. **`Location` of a carrier** has one with
+`Free` of a module (`lab:Free`) holds a derivation: `Not Exists unit: HeldBy(unit) = S0`. **`Location` of a carrier** has one with
 the place as its value (draft 27; until then its rule was fixed, with a tolerance per kind of place in the vocabulary):
 
 ```
@@ -721,7 +721,7 @@ AbsoluteX(S0) ≥ AbsoluteX(S1) - 5        AbsoluteX(S0) ≤ AbsoluteX(S1) + 5
 AbsoluteY(S0) ≥ AbsoluteY(S1) - 5        AbsoluteY(S0) ≤ AbsoluteY(S1) + 5
 ```
 
-So `Location(shuttle) = Fill` holds when these four do with the shuttle as S0 and the filling station's point as S1. Being at a
+So `Location(shuttle) = Fill` holds when these four do with the shuttle as S0 and the filling module's point as S1. Being at a
 place is thus the carrier's to say: another carrier may need to be nearer, or a robot may report the place it is at, and then no
 Derivation is needed (its `Location` is observed). What reads the variable does not tell the difference.
 
@@ -820,7 +820,7 @@ Inspection   Inspected = true · InspectionResult = lab:Passed
 **The product's goal** is the state the steps' Posts reach in the Production Sequence's order (a later Post on the same
 property replaces an earlier one), with the unit delivered where the goal ends a unit's run on the line (`Delivered =
 true`: Unloading put it into a delivery nest), or the unit rejected (`Rejected = true`: Rejecting dropped it into the rejecting module's bin); a planner plans a batch with no Goal of its own
-to it (D13: the product carries a goal). The batch names no nests: a station owns the nests mounted at it, each for its
+to it (D13: the product carries a goal). The batch names no nests: a module owns the nests mounted at it, each for its
 purpose (`NestPurpose`: Supply, Delivery), and a supply nest says what it holds (`Material`, the part's asset as
 the product's bill of material names it; D57). **The order**: a step's actions need the Posts of the steps right before it. A
 step whose Post is no different from the state before it is an error.
@@ -850,16 +850,16 @@ A capability the behaviour tree runs is realized by exactly one Operation [`call
 |---|---|---|
 | nothing: a `Value` | constant | pinned by this capability, or by the type it was written for |
 | a unit or carrier subject, its element or its Fluent; a requirement | determined | follows from what the planner binds |
-| a property of the capability with one value (a `Property`), an element of an AAS | station constant | changed by reconfiguration |
+| a property of the capability with one value (a `Property`), an element of an AAS | module constant | changed by reconfiguration |
 | a property of the capability that is a `Range` | free | chosen by the planner within the Range |
 
-A Formula is free if one of its Arguments is, else determined if one is, else a station constant if one is, else a
+A Formula is free if one of its Arguments is, else determined if one is, else a module constant if one is, else a
 constant. A planner that weighs time or cost may choose a free input where its property appears in a term, the Duration or the Cost;
 otherwise, and until a planner does, the Operation input's `Default` is sent. A free input's Range lies within
 the Operation input's `Minimum` and `Maximum` (qualifiers) [`call.range`].
 
 An operand the behaviour tree cannot evaluate at run time, as a coordinate's absolute position read through the frame
-chain (Filling's `InsertPosition`, `AxisOrigin − Mount − RimHeight + InsertDepth`: the axis's zero less the Mount of the shuttle holding the unit, less the unit's rim, plus the station's insert depth; the rim, a constant of the product, read from the product's AAS),
+chain (Filling's `InsertPosition`, `AxisOrigin − Mount − RimHeight + InsertDepth`: the axis's zero less the Mount of the shuttle holding the unit, less the unit's rim, plus the module's insert depth; the rim, a constant of the product, read from the product's AAS),
 the planner resolves for the action it plans and writes into the plan as a parameter of the action; the tree sends the
 plan's value in place of the operand. An output of one action handed to an input of a later one goes through the tree's
 blackboard the same way.
@@ -1019,7 +1019,7 @@ The store is Oxigraph (execution plan 4.1, chosen 26 Nov), reached with SPARQL 1
 
 The slice is one filling module and one planar shuttle: the filling module with its linear axis, pump and
 scale, with components, specializations and a OneOf (until 21 Dec aas-model also modelled the AP2030 dispensing
-station, one capability and no components; it is retired, the line has one filling module). One-line view, generated from aas-model's examples (`examples/aas/`, and `PlanarShuttle1` built from
+module, one capability and no components; it is retired, the line has one filling module). One-line view, generated from aas-model's examples (`examples/aas/`, and `PlanarShuttle1` built from
 `RESOURCE_FACTORIES`) on 26 Nov:
 
 ```
@@ -1035,7 +1035,7 @@ FillingModule.Occupying         [S0 This module · S1 Transfer point (fixed, its
                                  · S3 Unit received → Product type]
   Pre        S2.Location = S1 · S3.HeldBy = S2
   End        S0.OccupiedBy := S3                        asserted here (no queue reported, open question 24);
-                                                        observed at a station with a queue; custody stays at
+                                                        observed at a module with a queue; custody stays at
                                                         the shuttle (draft 10)
   Duration   2.0
 
@@ -1414,7 +1414,7 @@ OnlyIf reads the product, decided when its first member becomes ready.
 a unit's production, a changeover, an operator's or a maintenance job's session (the module's preparation). Its IRI is
 `<process AAS id>/tasks/<uuid>`, minted by the executor when it admits the task; it is the `OccupantSubject` of the
 capabilities (standing for `lab:Task`), the Session every call of the task sends (the module keeps it as its owner, the
-station queues it), and what `OccupiedBy` holds. The product is not the occupant: it keeps its own IRI and its custody
+module queues it), and what `OccupiedBy` holds. The product is not the occupant: it keeps its own IRI and its custody
 (`HeldBy`), and the executor asserts `Serves(task) = unit` when it admits a production task. The occupied resource is the one that offers the capability:
 occupying the filling module covers its axis, pump and scale, which it drives itself; a shuttle's move occupies the shuttle,
 not the planar table. The condition is **implied**: the reader adds `OccupiedBy(this resource) = occupant` to the
@@ -1425,8 +1425,8 @@ its capabilities have none: occupying the module covers them. The resource's Occ
 `OccupiedBy`, so `declaration.missing` is not reported for the implied term, and each level occupies its own resource, so
 the comparison of levels (section 10) leaves it out. Capacity is 1: a resource serves one occupant at a time.
 
-**A place is occupied with its resource** (draft 26). `OccupiedBy` of an element of a resource's AAS (a station's processing point)
-is the resource's: whoever occupies the station has its places. A capability that takes something to a place names the station
+**A place is occupied with its resource** (draft 26). `OccupiedBy` of an element of a resource's AAS (a module's processing point)
+is the resource's: whoever occupies the module has its places. A capability that takes something to a place names the module
 so, without knowing which it is: `OccupiedBy(Place) = Task`.
 
 **Occupying and Releasing are processes.** Because of the implied term, a plan holds an Occupying of every resource the
@@ -1434,21 +1434,21 @@ unit runs a skill on, and a Releasing after its last use, and the graph keeps th
 the Precedes the plan's causal links give. Nothing in the graph pairs an Occupying with its Releasing or asks that the
 resources a unit holds nest: a hand-over overlaps, as the plan has it. **Occupying and Releasing never move a unit** (draft
 19, plan D61): they only let a task use a resource, and custody (`HeldBy`) changes only in the capabilities that work on the
-unit, as a robot cell's Loading, Unloading or Rejecting. So the station that takes a unit off a shuttle is occupied before the
+unit, as a robot cell's Loading, Unloading or Rejecting. So the module that takes a unit off a shuttle is occupied before the
 shuttle is released, and the shuttle's Releasing, which needs `HeldBy(unit) ≠ shuttle` (4.14 step 4), waits for the
-station's work that takes the unit off.
+module's work that takes the unit off.
 
 - **Running an Occupying.** It waits until the store shows `OccupiedBy(r)` unknown, nothing or the occupant, then runs its
   call cycle; refused with `NotPermitted` (another took it between the query and the call), it waits and tries again. The
   module decides (open question 24): the store is only a hint, as it lags the device. A Pre that does not hold yet is
   waited for here, not a failure (17.6). How long to wait and how often to retry is the executor's configuration, not the
-  graph's. A station's Occupying enters its queue (its `OccupiedBy` observed at the queue's head, D36), its Releasing
+  graph's. A module's Occupying enters its queue (its `OccupiedBy` observed at the queue's head, D36), its Releasing
   leaves it.
 - **When an Occupying has started** (draft 26; what a StartToStart edge from it waits for): when the task is **next** on the
   resource, one task at a time and for good (nobody else is let onto the resource, or becomes its next, until this task is on it or
   has ended), and the resource is free, or held by a task that serves a unit, which leaves by itself, and is one that could be
   claimed but for that (draft 27: the Occupying's Pre holds, in its terms about the resource itself as 17.5 reads them). So one
-  carrier at most is on its way to a station that is still occupied, and the one that comes is the one that gets it: with two on
+  carrier at most is on its way to a module that is still occupied, and the one that comes is the one that gets it: with two on
   their way in another order than their claims, the first would stand where the second is served, and neither goes on. A resource
   held by a task without a unit (a person's session, maintenance), or held and not to be claimed (out of Production: its unit has
   failed there), is not driven to. An executor may look at this once, when the task's turn comes, and otherwise start the Occupying once the resource is its own;
@@ -1487,7 +1487,7 @@ was admitted on), else the first free one; it then fills the role for the rest o
 **first** on it (its Occupying):
 
 - the store contradicts no term of that capability's Pre about the candidate itself (a shuttle's: in its production cycle, in
-  Production, carrying nothing; a station's the first two). Terms about others (the unit, a carrier) are the plan's to bring about.
+  Production, carrying nothing; a module's the first two). Terms about others (the unit, a carrier) are the plan's to bring about.
   A variable the store has no value for contradicts nothing; a term on a derived variable, or against a formula, is not asked here:
   the claim itself asks it;
 - no task holds it (`OccupiedBy`) but one of the units that run now, which leaves it by itself. Of a candidate that one of them
@@ -1514,7 +1514,7 @@ which drops the vial into its bin.
 
 ```
 Roles      Shuttle (any planar shuttle) · FillingModule (a module offering Filling)
-           UnloadingModule · RejectionStation
+           UnloadingModule · RejectionModule
 Processes  a  OccupyShuttle      Occupying                        role Shuttle
            b  MoveToModule       MoveToPosition (to the module)   role Shuttle
            c  OccupyModule       Occupying                        role FillingModule
@@ -1525,9 +1525,9 @@ Processes  a  OccupyShuttle      Occupying                        role Shuttle
            h  Unloading          Unloading                        role UnloadingModule (the unit leaves the line)
            i  ReleaseUnloading   Releasing                        role UnloadingModule
            j  MoveToRejection    MoveToPosition (to rejection)    role Shuttle
-           k  OccupyRejection    Occupying                        role RejectionStation
-           l  Rejecting          Rejecting                        role RejectionStation
-           m  ReleaseRejection   Releasing                        role RejectionStation
+           k  OccupyRejection    Occupying                        role RejectionModule
+           l  Rejecting          Rejecting                        role RejectionModule
+           m  ReleaseRejection   Releasing                        role RejectionModule
            n  ReleaseShuttle     Releasing                        role Shuttle
 Precedes   a → b · b → d · c → d · d → e
            d → f  Outcome InTolerance · f → g · g → h · h → i · h → n
@@ -1536,13 +1536,13 @@ Precedes   a → b · b → d · c → d · d → e
 
 The module is occupied while the shuttle moves (c has no predecessor) and released right after Filling; it never holds the
 vial, which stays `HeldBy` the shuttle (section 14). The guards sit on the edges out of Filling. The shuttle is released
-once a station has taken the vial off it (h → n, l → n): its Releasing needs `HeldBy(unit) ≠ shuttle`, which Unloading or
-Rejecting makes true. Occupying a station moves nothing (17.4), so the shuttle is held until the vial is off it.
+once a module has taken the vial off it (h → n, l → n): its Releasing needs `HeldBy(unit) ≠ shuttle`, which Unloading or
+Rejecting makes true. Occupying a module moves nothing (17.4), so the shuttle is held until the vial is off it.
 
 - **In tolerance.** a takes the shuttle the unit was admitted on (it holds the vial); b moves it while c waits until the
   store shows the module free and occupies it. d runs Filling; its End shows `FillResult = lab:InTolerance`: d → f is
   true, d → j false, and e releases the module. j is skipped, so are k, l and m, and l → n is false. f, g, h and i run (g
-  enters the unloading station's queue, h takes the vial off the shuttle); h → n is true, so n runs: one true edge into it is enough
+  enters the unloading module's queue, h takes the vial off the shuttle); h → n is true, so n runs: one true edge into it is enough
   (17.2). Every process has ended and the goal holds.
 - **Out of tolerance.** The same to d; then j, k, l, m and n run, and f, g, h and i are skipped.
 - **Filling fails** (its SkillInvocation returns ErrorID ≠ 0). The unit fails; the executor releases the module (occupied by the
@@ -1753,7 +1753,7 @@ resource it concerns in Execute, in Production. It is planned from the state, wi
   shows but no effect states (a plan could end by it, the unit left on the carrier); the recovery claims the carrier
   again (`OccupyingInMaintenance`, the same meaning and skill as Occupying), and a carrier with a unit on it may be Reset in
   Maintenance, but its ToProduction needs it empty;
-- in Maintenance it goes to the service point only (`MoveToServicePoint`), in Production to stations only;
+- in Maintenance it goes to the service point only (`MoveToServicePoint`), in Production to modules only;
 - a person removes the unit (`RemoveUnit`) with the carrier in Maintenance, at rest and at the service point; where it
   cannot get there, in place (`RemoveUnitInPlace`, the same skill), the table then at rest. The planner uses the second
   only where a person asks for it.

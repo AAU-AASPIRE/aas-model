@@ -42,7 +42,7 @@
   <CDDefinition>
     <Name>clear</Name>
     <Role>application</Role>
-    <Description>Display name: Clear. clear(fluent): the property has no value afterwards (a station is occupied by no one). It takes no operand.</Description>
+    <Description>Display name: Clear. clear(fluent): the property has no value afterwards (a module is occupied by no one). It takes no operand.</Description>
   </CDDefinition>
 
   <CDDefinition>

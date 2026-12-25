@@ -10,7 +10,7 @@ from basyx.aas.adapter.json import json_serialization
 
 from aas_model import build_from_model
 from aas_model.resource_instances import RESOURCE_FACTORIES
-from aas_model.resource_instances.stations.robots import ROBOT_FACTORIES
+from aas_model.resource_instances.modules.robots import ROBOT_FACTORIES
 
 
 def _submodels() -> dict:

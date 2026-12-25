@@ -17,7 +17,7 @@ reads an element back as the class its dump names.
   AAS of the module that carries it out (or to a leaf whose resource does: the step runs on the resource that leaf runs on), or `Candidates` lists the
   resources that may (an open binding, execution model 17.5); `Subjects` says, in the order of the capability's
   Subjects, what each is bound to (a place, the shuttle holding the unit; empty for a fixed subject, a requirement and
-  the unit; `Subject_<nn>` after its index), and the input `Bindings` hold the values the planner resolved; `Skill` refers to the skill in that module's [Skills](Skills.md), `ExecutionMode` says `station` (or
+  the unit; `Subject_<nn>` after its index), and the input `Bindings` hold the values the planner resolved; `Skill` refers to the skill in that module's [Skills](Skills.md), `ExecutionMode` says `module` (or
   `manual`, with no resource and skill).
 - **One binding per input the skill is handed something:** `Name` names the input, `SourceElement`
   refers to the product's element whose value it takes (a parameter of its
@@ -63,7 +63,7 @@ the modules of the same names, handed nothing.
 | `{StepBinding}/Subjects` | SMC | 0..1 | `https://smartproductionlab.aau.dk/ProcessBindings/Subjects/1/0` | What the step's capability's run-time subjects are bound to, one Subject_<nn> per subject, nn its index in the capability's Subjects: an AAS, an element (a place's coordinate) or a leaf whose resource it is. A fixed subject, a requirement and the unit are not listed. |
 | `{StepBinding}/Subjects/{Subject}` | Ref | 1..* | `https://smartproductionlab.aau.dk/ProcessBindings/Subject/1/0` | What one subject of the capability is bound to (idShort Subject_<nn>, nn its index in the capability's Subjects). |
 | `{StepBinding}/Skill` | Ref | 0..1 | `https://smartproductionlab.aau.dk/ProductionSequence/Skill/1/0` | The skill of the resource that carries the step out; none for a manual step. |
-| `{StepBinding}/ExecutionMode` | Property (xs:string) | 1 | `https://smartproductionlab.aau.dk/ProductionSequence/ExecutionMode/1/0` | How the step is carried out: station (by a resource's skill) or manual. |
+| `{StepBinding}/ExecutionMode` | Property (xs:string) | 1 | `https://smartproductionlab.aau.dk/ProductionSequence/ExecutionMode/1/0` | How the step is carried out: module (by a resource's skill) or manual. |
 | `{StepBinding}/Bindings` | SMC | 0..1 | `https://smartproductionlab.aau.dk/ProductionSequence/Bindings/1/0` | What the skill's inputs are handed. |
 | `{StepBinding}/Bindings/{Binding}` | SMC | 1..* | `https://smartproductionlab.aau.dk/ProductionSequence/Binding/1/0` | What one input of the skill is handed: a process parameter of the product, or a constant. |
 | `{StepBinding}/Bindings/{Binding}/Name` | Property (xs:string) | 1 | `https://smartproductionlab.aau.dk/ProductionSequence/Name/1/0` | The name of the skill's input. |

@@ -1,4 +1,4 @@
-"""The capping station."""
+"""The capping module."""
 
 from aas_pydantic import Property
 from aas_model.constants import BASE_URL, BROKER, SITE
@@ -25,14 +25,14 @@ from aas_model.submodel_templates.aid import DmpActionInput, DmpActionOutput, Mq
 from aas_model.submodel_templates.hierarchical_structures import ResourceHierarchicalStructures
 
 
-def capping_station() -> CappingModule:
+def capping_module() -> CappingModule:
     identity = "CappingModule"
     parent = "AAUFillingLine"
     resource_id = f"{BASE_URL}/aas/{identity}"
     resource = CappingModule(
         id_short=identity,
         id=resource_id,
-        nameplate=lab_nameplate("Capping station of the AP2030 filling line"),
+        nameplate=lab_nameplate("Capping module of the AP2030 filling line"),
         hierarchical_structures=ResourceHierarchicalStructures(
             ArcheType="OneUp",
             EntryNode=EntryNode(
@@ -47,9 +47,9 @@ def capping_station() -> CappingModule:
         variables=OperationalVariables(),
     )
     mqtt = resource.asset_interfaces_description.InterfaceTemplateForMQTT["interface_mqtt"]
-    mqtt.title.value = "Capping station"
+    mqtt.title.value = "Capping module"
     mqtt.EndpointMetadata.base.value = f"{BROKER}/{SITE}/Capping/"
-    point = on_edge(resource, "top", 360.0)   # the top edge, in the middle (N2): N3 shares the rejecting station's flyway
+    point = on_edge(resource, "top", 360.0)   # the top edge, in the middle (N2): N3 shares the rejecting module's flyway
     name = "Capping"
     input_url = f"{SCHEMA_BASE}/command.schema.json"
     output_url = f"{SCHEMA_BASE}/commandResponse.schema.json"
@@ -93,7 +93,7 @@ def capping_station() -> CappingModule:
     # with (plan D76). Another format is a changeover, or another module.
     container.PropertySet = stated({"ContainerType": ("vial", ""), "GraspDiameter": ("16.0", "mm"), "CapDiameter": ("13.0", "mm")})
     # The type's model stays; the instance adds the skill that realizes it and the SkillInvocation, whose command carries the
-    # Session: the task the station serves (D50).
+    # Session: the task the module serves (D50).
     container.CapabilityRelations.CapabilityRealizedBy[f"RealizedBy_{name}"] = RealizedBySkill(
         id_short=f"RealizedBy_{name}", first=capability_ref(OFFERED_CAPABILITIES, name), second=skill_ref(name))
     container.CapabilityRelations.SkillInvocation = packml_call(name, {"Uuid": subject_ref(OFFERED_CAPABILITIES, name, "Task")}, uuid=())

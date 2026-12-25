@@ -6,10 +6,10 @@ protocol; only its native affordances differ:
 
 - MQTT: ``CMD/<Skill>`` requests answered on ``DATA/<Skill>`` (MQTT 5
   request/reply) and the retained ``DATA/State`` (State + ProcessQueue).
-- OPC UA: the Methods ``ns=2;s=Station.<Skill>`` of the ``ns=2;s=Station``
-  Object and its variables ``Station.State`` and ``Station.ProcessQueue``.
+- OPC UA: the Methods ``ns=2;s=Module.<Skill>`` of the ``ns=2;s=Module``
+  Object and its variables ``Module.State`` and ``Module.ProcessQueue``.
 
-Halt only invokes (``CMD/Halt`` is not answered, ``Station.Halt`` has no
+Halt only invokes (``CMD/Halt`` is not answered, ``Module.Halt`` has no
 OutputArguments). Occupy and Release answer with the commandResponse; their
 mappings name it as ResponseSource and the Operation as ResponseSink.
 
@@ -17,14 +17,14 @@ Module control: Occupy and Release are also capabilities of the device
 (``CapabilityDescription/ModuleControl``: Occupying and Releasing, named as the skills),
 with what they need and change: occupying hands the unit to the device, which
 then serves the unit's task (OccupiedBy, D50); releasing hands it back and frees the
-device. The station's process queue arbitrates between tasks: Occupy answers SUCCESS
-once the task's IRI is at its head. Who the device serves is observed: the station-state
+device. The module's process queue arbitrates between tasks: Occupy answers SUCCESS
+once the task's IRI is at its head. Who the device serves is observed: the module-state
 mapping sinks the queue's head into the state store as well as the series row
 (Variables/Knowledge/OccupiedBy), and the behaviour tree waits for it rather than
 writing it.
 
-State: ``Variables/State/Station`` records the PackML state and the process
-queue over time (measurement ``station_state``); the AAS holds the series, not
+State: ``Variables/State/Module`` records the PackML state and the process
+queue over time (measurement ``module_state``); the AAS holds the series, not
 the current value.
 ``Variables/Log/<skill>`` records every Occupy and Release call (measurement
 ``operation_<skill>``: outcome, duration and the Operation's variables, also
@@ -86,7 +86,7 @@ from pydantic import model_validator
 
 PACKML_SKILLS = ("Halt", "Occupy", "Release")
 
-# Halt only invokes: the station takes the command and answers nothing. Its
+# Halt only invokes: the module takes the command and answers nothing. Its
 # Operation has no outputs, its action no output schema (and over MQTT no
 # response topic) and its mapping no response.
 INVOKE_ONLY_SKILLS = ("Halt",)
@@ -98,29 +98,29 @@ LOGGED_SKILLS = tuple(name for name in PACKML_SKILLS if name not in INVOKE_ONLY_
 MODULE_CONTROL = MODULE_CONTROL_CAPABILITIES
 
 # The OPC UA Object owning the PackML Methods and variables.
-OPCUA_STATION = "ns=2;s=Station"
+OPCUA_MODULE = "ns=2;s=Module"
 
 # A command's request and response (the input and output of every Halt / Occupy / Release / process action), and
-# a station's state. Each URL rides as a supplemental semantic id on the DataSchema built from it.
+# a module's state. Each URL rides as a supplemental semantic id on the DataSchema built from it.
 COMMAND_SCHEMA_URL = f"{SCHEMA_BASE}/command.schema.json"
 COMMAND_RESPONSE_SCHEMA_URL = f"{SCHEMA_BASE}/commandResponse.schema.json"
-STATION_STATE_SCHEMA_URL = f"{SCHEMA_BASE}/stationState.schema.json"
+MODULE_STATE_SCHEMA_URL = f"{SCHEMA_BASE}/moduleState.schema.json"
 COMMAND_SCHEMA = load_schema(COMMAND_SCHEMA_URL)
 COMMAND_RESPONSE_SCHEMA = load_schema(COMMAND_RESPONSE_SCHEMA_URL)
-STATION_STATE_SCHEMA = load_schema(STATION_STATE_SCHEMA_URL)
+MODULE_STATE_SCHEMA = load_schema(MODULE_STATE_SCHEMA_URL)
 
 
-def station_state(occupation: bool = True) -> StateGroup:
-    """``Variables/State/Station``: the PackML state over time and, for a device that is occupied, its process
-    queue (measurement ``station_state``)."""
+def module_state(occupation: bool = True) -> StateGroup:
+    """``Variables/State/Module``: the PackML state over time and, for a device that is occupied, its process
+    queue (measurement ``module_state``)."""
     field = {"PackMLState": RecordField(value_type="xs:string", supplemental_semantic_ids=[STATE_OPERATIONAL])}
     if occupation:
         field["OccupationState"] = RecordField(value_type="xs:string", supplemental_semantic_ids=[STATE_OCCUPIED],
                                                description="The process queue as JSON array text")
-    return StateGroup(value={"Station": TimeSeriesCollection(
-        Metadata=TimeSeriesMetadata(Name=Name(value={"en": "Station state"}), Record=TimeSeriesRecord(field=field)),
+    return StateGroup(value={"Module": TimeSeriesCollection(
+        Metadata=TimeSeriesMetadata(Name=Name(value={"en": "Module state"}), Record=TimeSeriesRecord(field=field)),
         Segments=TimeSeriesSegments(LinkedSegment={
-            "Live": DmpLinkedSegment(InfluxDb2Target=InfluxDb2Target(Measurement="station_state")),
+            "Live": DmpLinkedSegment(InfluxDb2Target=InfluxDb2Target(Measurement="module_state")),
         }),
     )})
 
@@ -142,7 +142,7 @@ def call_log(skills: tuple) -> LogGroup:
 
 
 class OperationalVariables(Variables):
-    """A station's Variables: the history of its PackML state and the logs of the skills that answer.
+    """A module's Variables: the history of its PackML state and the logs of the skills that answer.
 
     The series are added unless authored, not class defaults: a class default is recorded in the AAS, and the
     resource restored from JSON holds a plain Variables without it."""
@@ -150,9 +150,9 @@ class OperationalVariables(Variables):
     logged: ClassVar[tuple] = LOGGED_SKILLS
 
     @model_validator(mode="after")
-    def _series_follow_from_the_station(self):
+    def _series_follow_from_the_module(self):
         if self.State is None:
-            self.State = station_state()
+            self.State = module_state()
         if self.Log is None:
             self.Log = call_log(self.logged)
         return self
@@ -162,7 +162,7 @@ class OperationalVariables(Variables):
 # ── Capabilities: what Occupy and Release need and change ───────────────────
 
 # The PackML states of a device in its production cycle (D64): ready (Idle), working (Starting, Execute), finishing a job
-# and getting ready for the next (Completing, Complete, Resetting: the AP2030 stations run this cycle for every unit), or
+# and getting ready for the next (Completing, Complete, Resetting: the AP2030 modules run this cycle for every unit), or
 # waiting for material (Suspending, Suspended, Unsuspending: it resumes by itself). Not: Stopped, Aborted and the ways
 # into and out of them, Held (something to be put right), Undefined; a restarted device waits there until the line has
 # cleared, reset and started it.
@@ -195,15 +195,15 @@ def in_maintenance(this, description: str = "In Maintenance") -> StateRelation:
 
 
 class ModuleControlCapabilities(ModuleCapabilitySet):
-    """Occupying (Occupy) and Releasing (Release) of a processing station: it starts serving the task whose unit a shuttle
-    brings, and stops. No custody moves: the unit stays on the shuttle from its loading to its unloading, the station
+    """Occupying (Occupy) and Releasing (Release) of a processing module: it starts serving the task whose unit a shuttle
+    brings, and stops. No custody moves: the unit stays on the shuttle from its loading to its unloading, the module
     has no means to take it off (Tristan, 12-15; the filling module's were so already, D39). Who the device serves
     (OccupiedBy, observed: the head of its process queue) is the task the unit is produced by (D50) until it is
-    released. The station's queue makes one task wait for another, so occupying needs no free device. Where the shuttle
-    has to be is said by the capability that works on the unit (the shuttle at the station's processing point), not
-    here. Both calls carry the task's IRI (the SkillInvocation), the claim the station queues. Occupying and Releasing never move a
-    unit, at any station: a robot cell takes the unit in its own capabilities (``resources``: the loading station's
-    Loading, the unloading station's Unloading and Rejecting), and its Occupying and Releasing need no unit on a shuttle."""
+    released. The module's queue makes one task wait for another, so occupying needs no free device. Where the shuttle
+    has to be is said by the capability that works on the unit (the shuttle at the module's processing point), not
+    here. Both calls carry the task's IRI (the SkillInvocation), the claim the module queues. Occupying and Releasing never move a
+    unit, at any module: a robot cell takes the unit in its own capabilities (``resources``: the loading module's
+    Loading, the unloading module's Unloading and Rejecting), and its Occupying and Releasing need no unit on a shuttle."""
     CapabilityContainer: Dict[str, ModuleCapabilityContainer] = {
         "Occupying": ModuleCapabilityContainer(
             Capability=Capability(supplemental_semantic_ids=[f"{LAB}Occupying"]),
@@ -263,8 +263,8 @@ class ModuleControlCapabilities(ModuleCapabilitySet):
 
 def occupying_without_handover(this: str, carrier: bool = False, maintenance: bool = False) -> ModuleCapabilityContainer:
     """Occupying (Occupy) with no unit at hand: the device starts serving the task, the unit staying where it is. A
-    shuttle's (the unit is put on it later), a robot cell's (the loading station's, the unit in a nest; the unloading
-    station's, the unit on the shuttle it unloads). Pre: the device is ready and in Production, a ``carrier`` also empty
+    shuttle's (the unit is put on it later), a robot cell's (the loading module's, the unit in a nest; the unloading
+    module's, the unit on the shuttle it unloads). Pre: the device is ready and in Production, a ``carrier`` also empty
     (D64). End: it serves the task. ``maintenance``: the claim of a maintenance task instead (OccupyingInMaintenance, D66
     (5)), of a device in Maintenance, whatever its state and whatever is on it."""
     name = "OccupyingInMaintenance" if maintenance else "Occupying"
@@ -291,7 +291,7 @@ def occupying_without_handover(this: str, carrier: bool = False, maintenance: bo
 
 def releasing_without_handover(this: str, unit: str) -> ModuleCapabilityContainer:
     """Releasing (Release) where the unit is not handed back: the device stops serving a unit it does not hold. A shuttle
-    is released once the unit has left it (the unloading station's Unloading or Rejecting took it off), a robot cell once its
+    is released once the unit has left it (the unloading module's Unloading or Rejecting took it off), a robot cell once its
     work on the unit is done. Pre: it serves the task, and the unit is not known to be held here (`Not(Equals(HeldBy,
     this))`, true also where custody was cleared, 5.6); End: it is free again."""
     at = lambda s: subject_ref(MODULE_CONTROL, "Releasing", s)                                       # noqa: E731
@@ -320,8 +320,8 @@ def releasing_without_handover(this: str, unit: str) -> ModuleCapabilityContaine
 
 class CarrierControlCapabilities(ModuleCapabilitySet):
     """A carrier's Occupying (Occupy) and Releasing (Release): the shuttle starts serving the unit it carries, and stops
-    once the unit has left it. No custody moves: the unit is put on the shuttle by the loading station's robot and taken
-    off by the unloading station's (its Unloading or Rejecting), so the shuttle's Releasing needs only that it no longer holds
+    once the unit has left it. No custody moves: the unit is put on the shuttle by the loading module's robot and taken
+    off by the unloading module's (its Unloading or Rejecting), so the shuttle's Releasing needs only that it no longer holds
     the unit: the shuttle is released once the unit is off it. Who the shuttle serves
     (OccupiedBy, observed: the head of its queue) is the task its moves are made for (D50)."""
     CapabilityContainer: Dict[str, ModuleCapabilityContainer] = {
@@ -468,12 +468,12 @@ def _packml_skills(interface: str) -> Dict[str, ModuleSkill]:
 
 
 class OperationalMqttSkills(ModuleSkills):
-    """The Skills of a station with the PackML contract over MQTT: Halt, Occupy and Release."""
+    """The Skills of a module with the PackML contract over MQTT: Halt, Occupy and Release."""
     Skill: Dict[str, ModuleSkill] = _packml_skills(MQTT_INTERFACE)
 
 
 class OperationalOpcuaSkills(ModuleSkills):
-    """The Skills of a station with the PackML contract over OPC UA: Halt, Occupy and Release."""
+    """The Skills of a module with the PackML contract over OPC UA: Halt, Occupy and Release."""
     Skill: Dict[str, ModuleSkill] = _packml_skills(OPCUA_INTERFACE)
 
 
@@ -485,13 +485,13 @@ class CommandedOpcuaSkills(ModuleSkills):
 # ── Asset interfaces ─────────────────────────────────────────────────────────
 
 class MqttInterfaces(DmpAssetInterfacesDescription):
-    """An MQTT interface without implied skills or station telemetry."""
+    """An MQTT interface without implied skills or module telemetry."""
 
     InterfaceTemplateForMQTT: dict[str, MqttInterface] = {
         MQTT_INTERFACE: MqttInterface(
             id_short=MQTT_INTERFACE,
             EndpointMetadata=EndpointMetadata(
-                base=Base(value=f"{BROKER}/{SITE}/{{station_name}}/"),
+                base=Base(value=f"{BROKER}/{SITE}/{{module_name}}/"),
                 contentType=ContentType(value="application/json"),
                 security=security_t(), securityDefinitions=securityDefinitions(),
             ),
@@ -503,7 +503,7 @@ class MqttInterfaces(DmpAssetInterfacesDescription):
 
 
 class OperationalMqttInterfaces(MqttInterfaces):
-    """Shared Halt/Occupy/Release and StationState MQTT affordances."""
+    """Shared Halt/Occupy/Release and ModuleState MQTT affordances."""
 
     InterfaceTemplateForMQTT: dict[str, MqttInterface] = {
         MQTT_INTERFACE: MqttInterface(
@@ -524,9 +524,9 @@ class OperationalMqttInterfaces(MqttInterfaces):
                     ) for name in PACKML_SKILLS
                 }),
                 properties=DmpProperties(property_name={
-                    "StationState": datapoint_from_schema(
-                        STATION_STATE_SCHEMA, key="StationState", schema_url=STATION_STATE_SCHEMA_URL,
-                        title=Title(value="StationState"), observable="true", readOnly="true",
+                    "ModuleState": datapoint_from_schema(
+                        MODULE_STATE_SCHEMA, key="ModuleState", schema_url=MODULE_STATE_SCHEMA_URL,
+                        title=Title(value="ModuleState"), observable="true", readOnly="true",
                         forms=MqttForm(href="DATA/State", mqv_retain="true", mqv_qos="0"),
                     ),
                 }),
@@ -536,13 +536,13 @@ class OperationalMqttInterfaces(MqttInterfaces):
 
 
 class OpcuaInterfaces(DmpAssetInterfacesDescription):
-    """An OPC UA interface without implied skills or station telemetry."""
+    """An OPC UA interface without implied skills or module telemetry."""
 
     InterfaceTemplateForOPCUA: dict[str, DmpOpcuaInterface] = {
         OPCUA_INTERFACE: DmpOpcuaInterface(
             id_short=OPCUA_INTERFACE,
             EndpointMetadata=EndpointMetadata(
-                base=Base(value="opc.tcp://{station_name}:4840/"),
+                base=Base(value="opc.tcp://{module_name}:4840/"),
                 # OPC 10101: the binding's default UA serialization
                 contentType=ContentType(value="application/octet-stream"),
                 security=security_t(), securityDefinitions=securityDefinitions(),
@@ -564,21 +564,21 @@ class OperationalOpcuaInterfaces(OpcuaInterfaces):
                 OPCUA_INTERFACE
             ].EndpointMetadata,
             InteractionMetadata=OpcuaInteractionMetadata(
-                # The Methods Station.<skill> of the Object Station; Halt has no OutputArguments.
+                # The Methods Module.<skill> of the Object Module; Halt has no OutputArguments.
                 actions=OpcuaActions(property_name={
                     name: OpcuaAction(
-                        title=name, uav_componentOf=OPCUA_STATION, synchronous="true",
+                        title=name, uav_componentOf=OPCUA_MODULE, synchronous="true",
                         input=datapoint_from_schema(COMMAND_SCHEMA, cls=DmpActionInput, schema_url=COMMAND_SCHEMA_URL),
                         output=None if name in INVOKE_ONLY_SKILLS else datapoint_from_schema(
                             COMMAND_RESPONSE_SCHEMA, cls=DmpActionOutput, schema_url=COMMAND_RESPONSE_SCHEMA_URL),
-                        forms=OpcuaActionForm(href=f"/?id={OPCUA_STATION}.{name}"),
+                        forms=OpcuaActionForm(href=f"/?id={OPCUA_MODULE}.{name}"),
                     ) for name in PACKML_SKILLS
                 }),
                 properties=DmpProperties(property_name={
                     name: datapoint_from_schema(
-                        STATION_STATE_SCHEMA["properties"][name], key=name,
+                        MODULE_STATE_SCHEMA["properties"][name], key=name,
                         title=Title(value=name), observable="true", readOnly="true",
-                        forms=DmpForm(href=f"/?id={OPCUA_STATION}.{name}"),
+                        forms=DmpForm(href=f"/?id={OPCUA_MODULE}.{name}"),
                     ) for name in ("State", "ProcessQueue")
                 }),
             ),
@@ -601,7 +601,7 @@ end
 
 
 # A PackML state as the vocabulary's individual (D64): from its PackTags number (planar-controller, a generated module)
-# or its name (the AP2030 stations' MQTT "IDLE"); and the unit mode, Production where the device reports none (PackML's
+# or its name (the AP2030 modules' MQTT "IDLE"); and the unit mode, Production where the device reports none (PackML's
 # default mode). Lua put before a mapping's aimc_main.
 PACKML_LUA = """local PACKML = { [0] = "Undefined", "Clearing", "Stopped", "Starting", "Idle", "Suspended", "Execute", "Stopping",
     "Aborting", "Aborted", "Holding", "Held", "Unholding", "Suspending", "Unsuspending", "Resetting", "Completing",
@@ -627,7 +627,7 @@ end
 """.replace("@LAB@", LAB)
 
 
-# One row into Variables/State/Station and, into the state store, who the station serves: the task whose IRI is at
+# One row into Variables/State/Module and, into the state store, who the module serves: the task whose IRI is at
 # the head of the queue (the Session its calls carried, D50), none when it is empty. The occupation queue is written as
 # JSON array text: the field is a string, and an empty Lua table would not encode as an array.
 _STATE_TRANSFORMATION = PACKML_LUA.replace("{", "{{").replace("}", "}}") + """function aimc_main(sources)
@@ -644,22 +644,22 @@ _STATE_TRANSFORMATION = PACKML_LUA.replace("{", "{{").replace("}", "}}") + """fu
 end
 """
 
-# The sinks of the station-state mapping: the series, and the state store (Variables/Knowledge/OccupiedBy, PackMLState,
+# The sinks of the module-state mapping: the series, and the state store (Variables/Knowledge/OccupiedBy, PackMLState,
 # UnitMode: D64).
-_STATE_SINKS = [SinksItem(SinkId="Live", Sink=series_segment_ref("State", "Station")),
+_STATE_SINKS = [SinksItem(SinkId="Live", Sink=series_segment_ref("State", "Module")),
                 *[SinksItem(SinkId=name, Sink=state_variable_ref(name)) for name in ("OccupiedBy", "PackMLState", "UnitMode")]]
 
 
 class OperationalMqttMappings(Aimc):
     MappingConfigurations: AimcMappingConfigurations = AimcMappingConfigurations(value=[
         AimcMappingConfiguration(
-            id_short="StationState", DefaultPollingInterval="0.0",
-            Sources=[SourcesItem(SourceId="StationState",
-                                 Source=affordance_ref(MQTT_INTERFACE, "properties", "StationState"))],
+            id_short="ModuleState", DefaultPollingInterval="0.0",
+            Sources=[SourcesItem(SourceId="ModuleState",
+                                 Source=affordance_ref(MQTT_INTERFACE, "properties", "ModuleState"))],
             Sinks=_STATE_SINKS,
             Transformation=_STATE_TRANSFORMATION.format(
-                queue="sources.StationState.ProcessQueue", state="sources.StationState.State",
-                mode="sources.StationState.UnitMode"),
+                queue="sources.ModuleState.ProcessQueue", state="sources.ModuleState.State",
+                mode="sources.ModuleState.UnitMode"),
         ),
         # Each skill: the Operation's Uuid into its action's command; Occupy and Release also answer.
         *[AimcMappingConfiguration(
@@ -689,7 +689,7 @@ class OperationalMqttMappings(Aimc):
 class OperationalOpcuaMappings(Aimc):
     MappingConfigurations: AimcMappingConfigurations = AimcMappingConfigurations(value=[
         AimcMappingConfiguration(
-            id_short="StationState", DefaultPollingInterval="0.0",
+            id_short="ModuleState", DefaultPollingInterval="0.0",
             Sources=[SourcesItem(SourceId=name, Source=affordance_ref(OPCUA_INTERFACE, "properties", name),
                                  PollingInterval=OPCUA_STATE_INTERVAL_S)
                      for name in ("State", "ProcessQueue")],
@@ -724,8 +724,8 @@ class OperationalOpcuaMappings(Aimc):
 # ── The contract per protocol: what an instance passes for the protocol its asset speaks ─────────────────────
 
 def mqtt_contract() -> dict:
-    """The stations' contract over MQTT, as the four submodels a station or shuttle instance passes: the interface
-    (Halt, Occupy and Release, the station state), the skills, the mappings, and the Variables with the state's series
+    """The modules' contract over MQTT, as the four submodels a module or shuttle instance passes: the interface
+    (Halt, Occupy and Release, the module state), the skills, the mappings, and the Variables with the state's series
     and the call logs. New objects on every call."""
     return {
         "asset_interfaces_description": OperationalMqttInterfaces(id_short="AssetInterfacesDescription"),
@@ -736,7 +736,7 @@ def mqtt_contract() -> dict:
 
 
 def opcua_contract() -> dict:
-    """The stations' contract over OPC UA (the Methods and variables of the Station Object), as ``mqtt_contract``."""
+    """The modules' contract over OPC UA (the Methods and variables of the Module Object), as ``mqtt_contract``."""
     return {
         "asset_interfaces_description": OperationalOpcuaInterfaces(id_short="AssetInterfacesDescription"),
         "skills": OperationalOpcuaSkills(id_short="Skills"),

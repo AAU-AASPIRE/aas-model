@@ -90,7 +90,7 @@ def coordinate_ref(name: str, aas_id: str = "{aas_id}") -> ModelReference:
 
 
 def series_segment_ref(group: str, series: str, segment: str = "Live") -> ModelReference:
-    """A TimeSeries LinkedSegment in Variables, e.g. ``.../Variables/State/Station/Segments/Live``: the target
+    """A TimeSeries LinkedSegment in Variables, e.g. ``.../Variables/State/Module/Segments/Live``: the target
     of a history Sink."""
     return ModelReference(key=(Key(type_="Submodel", value=VARIABLES_SUBMODEL_ID),
                                *_collections(group, series, "Segments", segment)))

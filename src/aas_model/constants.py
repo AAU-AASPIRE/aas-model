@@ -19,7 +19,7 @@ SCHEMA_BASE = "https://aau-aaspire.github.io/mqtt_schemas"
 # ═══════════════════════════════════════════════════════════════════════════════
 
 # The MQTT broker the resources' interfaces name: for now the local stack's (deploy's compose service mosquitto, as the
-# DMP and the simulated stations reach it on the Docker network; the lab's broker is mqtt://192.168.0.104:1883).
+# DMP and the simulated modules reach it on the Docker network; the lab's broker is mqtt://192.168.0.104:1883).
 BROKER = "mqtt://mosquitto:1883"
 SITE = "NN/Nybrovej/InnoLab"
 

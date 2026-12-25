@@ -60,4 +60,4 @@ def kuka5() -> Component:
 
 
 ROBOT_FACTORIES = {"kuka1": kuka1, "kuka4": kuka4, "kuka5": kuka5}
-"""The robots, beside the stations built around them (components, as the filling module's are in MODULE_FACTORIES)."""
+"""The robots, beside the modules built around them (components, as the filling module's are in MODULE_FACTORIES)."""

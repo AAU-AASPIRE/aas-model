@@ -10,14 +10,14 @@ from pydantic import ValidationError
 from aas_model import Resource, ResourceTypeAAS, build_from_model, inject_ids
 from aas_model.constants import BASE_URL
 from aas_model.submodel_templates.parameters import Position
-from aas_model.resource_template import Station as _Station, mqtt_contract
+from aas_model.resource_template import Module as _Module, mqtt_contract
 
 
-def Station(**kwargs):
-    """A station over MQTT: the protocol is the instance's (D39)."""
-    return _Station(**mqtt_contract(), **kwargs)
+def Module(**kwargs):
+    """A module over MQTT: the protocol is the instance's (D39)."""
+    return _Module(**mqtt_contract(), **kwargs)
 
-from aas_model.resource_instances import stoppering_station
+from aas_model.resource_instances import stoppering_module
 from aas_model.submodel_templates.control_component_instance import SkillOperation
 from aas_model.submodel_templates.skills import ModuleSkill
 from aas_model.submodel_templates.time_series import TimeSeriesCollection
@@ -52,12 +52,12 @@ def test_resource_keeps_existing_public_type_name():
 
 
 def test_resource_defaults_are_independent_and_their_invocation_urls_resolve_when_built():
-    first = Station(id_short="First")
-    second = Station(id_short="Second")
+    first = Module(id_short="First")
+    second = Module(id_short="Second")
     first.variables.State.value.clear()
     first.parameters.parameter["Location"].x.parameter.value = 100.0
 
-    assert set(second.variables.State.value) == {"Station"}
+    assert set(second.variables.State.value) == {"Module"}
     assert second.parameters.parameter["Location"].x.parameter.value == 480.0
     for resource in (first, second):
         resource = resource.model_copy(deep=True)
@@ -70,25 +70,25 @@ def test_resource_defaults_are_independent_and_their_invocation_urls_resolve_whe
 
 
 def test_resource_aid_defaults_populate_optional_mqtt_containers_and_round_trip():
-    resource = Station(id_short="AIDContainers")
+    resource = Module(id_short="AIDContainers")
     interface = resource.asset_interfaces_description.InterfaceTemplateForMQTT["interface_mqtt"]
     interaction = interface.InteractionMetadata
 
     assert set(interaction.actions.property_name) == {"Halt", "Occupy", "Release"}
-    assert set(interaction.properties.property_name) == {"StationState"}
+    assert set(interaction.properties.property_name) == {"ModuleState"}
 
     restored = Resource.model_validate_json(resource.model_dump_json())
     restored_interaction = restored.asset_interfaces_description.InterfaceTemplateForMQTT[
         "interface_mqtt"
     ].InteractionMetadata
     assert set(restored_interaction.actions.property_name) == {"Halt", "Occupy", "Release"}
-    assert set(restored_interaction.properties.property_name) == {"StationState"}
+    assert set(restored_interaction.properties.property_name) == {"ModuleState"}
 
 
 def test_resolving_one_resource_does_not_change_reference_defaults_for_the_next():
-    first = Station(id_short="FirstIdentity")
+    first = Module(id_short="FirstIdentity")
     inject_ids(first)
-    second = Station(id_short="SecondIdentity")
+    second = Module(id_short="SecondIdentity")
     native = second.skills.Skill["Halt"].Start.InterfaceReference.value
     mapping = second.asset_interfaces_mapping_configuration.MappingConfigurations.value[0]
 
@@ -97,7 +97,7 @@ def test_resolving_one_resource_does_not_change_reference_defaults_for_the_next(
     assert mapping.Sinks.value[0].Sink.value.key[0].value == "{aas_id}/submodels/Variables"
 
 
-@pytest.mark.parametrize("factory", [lambda: Station(id_short="Generic"), stoppering_station])
+@pytest.mark.parametrize("factory", [lambda: Module(id_short="Generic"), stoppering_module])
 def test_complete_resource_json_round_trip(factory):
     resource = factory()
     resource.parameters.parameter["Location"].x.parameter.value = 123.5
@@ -111,7 +111,7 @@ def test_complete_resource_json_round_trip(factory):
     assert restored.parameters.parameter["Location"].x.parameter.value == 123.5
     assert restored.parameters.parameter["Location"].y.parameter.value == 456.5
     assert restored.parameters.parameter["Location"].yaw.parameter.value == 90.0
-    assert isinstance(restored.variables.State.value["Station"], TimeSeriesCollection)
+    assert isinstance(restored.variables.State.value["Module"], TimeSeriesCollection)
     assert isinstance(restored.capability_description, CapabilityDescription)
     halt = restored.skills.Skill["Halt"]
     assert isinstance(halt, ModuleSkill)
@@ -119,14 +119,14 @@ def test_complete_resource_json_round_trip(factory):
 
 
 def test_python_resource_and_restored_config_build_the_same_aas():
-    resource = stoppering_station()
+    resource = stoppering_module()
     restored = Resource.model_validate_json(resource.model_dump_json())
 
     assert _document(build_from_model(resource)) == _document(build_from_model(restored))
 
 
 def test_build_from_model_resolves_references_without_mutating_resource():
-    resource = stoppering_station()
+    resource = stoppering_module()
     before = resource.model_dump_json()
     store = build_from_model(resource)
     shell = next(obj for obj in store if isinstance(obj, model.AssetAdministrationShell))
@@ -161,7 +161,7 @@ def test_json_import_and_model_build_preserve_authored_container_structure():
 
 
 def test_pydantic_dict_and_json_loading_build_the_same_aas():
-    resource = stoppering_station()
+    resource = stoppering_module()
     encoded = resource.model_dump_json()
     expected = _document(build_from_model(resource))
 
@@ -171,7 +171,7 @@ def test_pydantic_dict_and_json_loading_build_the_same_aas():
 
 @pytest.mark.parametrize("source", ["dict", "file"])
 def test_pydantic_loading_preserves_empty_containers_without_default_overlay(source, tmp_path):
-    resource = stoppering_station()
+    resource = stoppering_module()
     resource.variables.State = None
     resource.variables.Log = None
     resource.variables.Knowledge = None
@@ -202,7 +202,7 @@ def test_pydantic_loading_preserves_empty_containers_without_default_overlay(sou
 
 
 def test_pydantic_rejects_invalid_exported_field_types():
-    resource = Station(id_short="Invalid")
+    resource = Module(id_short="Invalid")
     resource.parameters.parameter["Location"].x.parameter.value = "not a float"
 
     with pytest.warns(UserWarning, match="Expected `float`"):
@@ -212,7 +212,7 @@ def test_pydantic_rejects_invalid_exported_field_types():
 
 
 def test_pydantic_import_preserves_explicitly_empty_invocation_qualifiers():
-    resource = stoppering_station()
+    resource = stoppering_module()
     data = json.loads(resource.model_dump_json())
     data["skills"]["Skill"]["Halt"]["Start"]["SkillOperation"]["Start"]["qualifiers"] = []
 
@@ -238,17 +238,17 @@ def test_build_from_model_keeps_resource_subclass_fields():
 
 
 def test_concrete_resources_are_fresh_instances():
-    first = stoppering_station()
+    first = stoppering_module()
     first.nameplate.ModelNameOfProduct.value = {"en": "changed"}
     first.skills.Skill.clear()
-    second = stoppering_station()
+    second = stoppering_module()
 
-    assert second.nameplate.ModelNameOfProduct.value == {"en": "Stoppering station of the AP2030 filling line"}
+    assert second.nameplate.ModelNameOfProduct.value == {"en": "Stoppering module of the AP2030 filling line"}
     assert set(second.skills.Skill) == {"Halt", "Occupy", "Release", "Stoppering"}
 
 
 def test_build_from_model_does_not_revalidate_or_serialize_the_model(monkeypatch):
-    resource = stoppering_station()
+    resource = stoppering_module()
 
     def unexpected_validation(*args, **kwargs):
         raise AssertionError("Building a typed model must not serialize or revalidate it")

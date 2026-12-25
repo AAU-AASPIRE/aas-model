@@ -12,7 +12,7 @@ from aas_model.submodel_templates.control_component_instance import (
     SkillOperation, OptionalVariable,
 )
 from aas_model.submodel_templates.skills import PRIMITIVE, command_skill
-from aas_model.resource_template.operational import station_state
+from aas_model.resource_template.operational import module_state
 from aas_model.submodel_templates import DmpResponseSink, DmpResponseSource
 from aas_model.submodel_templates.aimc import DmpMappingConfiguration
 from aas_pydantic import Capability, Property
@@ -51,19 +51,19 @@ def production_planner() -> SoftwareResource:
         forms=MqttActionForm(href="CMD/Plan", mqv_qos="2", mqv_responseTopic="DATA/Plan"),
     )
     mqtt.InteractionMetadata.actions.property_name["Plan"] = action
-    # Unlike the orchestrator's State schema, the planner reports StationState.
-    state_url = f"{SCHEMA_BASE}/stationState.schema.json"
+    # Unlike the orchestrator's State schema, the planner reports ModuleState.
+    state_url = f"{SCHEMA_BASE}/moduleState.schema.json"
     state = datapoint_from_schema(
         load_schema(state_url),
-        key="StationState",
+        key="ModuleState",
         schema_url=state_url,
-        title=Title(value="StationState"),
+        title=Title(value="ModuleState"),
         observable="true",
         readOnly="true",
         forms=MqttForm(href="DATA/State", mqv_retain="true", mqv_qos="0"),
     )
-    mqtt.InteractionMetadata.properties.property_name["StationState"] = state
-    resource.variables.State = station_state(occupation=False)
+    mqtt.InteractionMetadata.properties.property_name["ModuleState"] = state
+    resource.variables.State = module_state(occupation=False)
     resource.skills.Skill["Plan"] = command_skill("Plan", PRIMITIVE, affordance_ref(MQTT_INTERFACE, "actions", "Plan"),
                                                   SkillOperation(
         input_variable=[
@@ -105,18 +105,18 @@ end
     resource.asset_interfaces_mapping_configuration.MappingConfigurations.value.append(mapping)
     resource.asset_interfaces_mapping_configuration.MappingConfigurations.value.append(
         DmpMappingConfiguration(
-            id_short="StationState",
+            id_short="ModuleState",
             DefaultPollingInterval="0.0",
             Transformation=(
-                "function aimc_main(sources) return { Live = { PackMLState = sources.StationState.State } } end"
+                "function aimc_main(sources) return { Live = { PackMLState = sources.ModuleState.State } } end"
             ),
             Sources=[
                 SourcesItem(
-                    Source=SourceReference(value=affordance_ref(MQTT_INTERFACE, "properties", "StationState")),
-                    SourceId="StationState",
+                    Source=SourceReference(value=affordance_ref(MQTT_INTERFACE, "properties", "ModuleState")),
+                    SourceId="ModuleState",
                 )
             ],
-            Sinks=[SinksItem(Sink=SinkReference(value=series_segment_ref("State", "Station")), SinkId="Live")],
+            Sinks=[SinksItem(Sink=SinkReference(value=series_segment_ref("State", "Module")), SinkId="Live")],
         )
     )
     resource.capability_description.CapabilitySet = {

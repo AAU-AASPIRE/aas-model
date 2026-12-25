@@ -4,7 +4,7 @@ The skills of a resource: what it can do, how each skill is called, and what a s
 skills runs. The resource ontology ARSO's control component (`https://w3id.org/2025/arso`, module
 `skills.ttl`). It takes the place of IDTA 02015's Control Component Instance in every resource of the
 lab: a module and its components (`aas_model.resource_template.modules`), and the MQTT and OPC UA
-stations, the shuttles and the software resources (`aas_model.resource_template.resources`).
+modules, the shuttles and the software resources (`aas_model.resource_template.resources`).
 
 Classes: `aas_model.submodel_templates.arso.skills` (generated), `ModuleSkill`, `ModuleSkills` and
 `command_skill` (`aas_model.submodel_templates.skills`).
@@ -49,7 +49,7 @@ Skills
   parameters.
 - **What a step hands its skill** is a binding per input of that skill: a constant (`Value`) or a
   variable of the command's own Operation (`SourceElement`), and the input itself (`InputReference`).
-- **A station's skill is one command.** A PackML station (or a shuttle, or a software resource) carries
+- **A module's skill is one command.** A PackML module (or a shuttle, or a software resource) carries
   each skill out on one action of its interface: the skill has a Start command whose `InterfaceReference`
   names that action and whose Operation (`Skills/<skill>/Start/Start`) holds the action's variables
   (`Uuid`, `State`, `Outcome` and the parameters); `command_skill` builds it. Occupy, Release and Halt are

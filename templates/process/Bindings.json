@@ -373,7 +373,7 @@
        "description": [
         {
          "language": "en",
-         "text": "How the step is carried out: station (by a resource's skill) or manual."
+         "text": "How the step is carried out: module (by a resource's skill) or manual."
         }
        ],
        "qualifiers": [

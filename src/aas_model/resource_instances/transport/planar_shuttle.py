@@ -80,7 +80,7 @@ def _planar_shuttle(number: int, x: float) -> PlanarShuttle:
     resource.parameters.parameter["Location"].x.parameter.value = x
     # The face a container stands on: the nest's top, 30 mm above the mover on the lab's shuttles.
     # It is about 30 mm off the mover's centre (to be measured), along the mover's Y, and turned with it: the mount's X
-    # points outwards, towards the station (D81).
+    # points outwards, towards the module (D81).
     mount = resource.variables.Measurements.value["Coordinates"].coordinate["Mount"]
     mount.Y, mount.Z, mount.Yaw = CoordinateY(value="30.0"), CoordinateZ(value="30.0"), CoordinateYaw(value="90.0")
 
@@ -113,7 +113,7 @@ def _planar_shuttle(number: int, x: float) -> PlanarShuttle:
         resource.skills.Skill[skill] = command_skill(skill, PRIMITIVE, affordance_ref(OPCUA_INTERFACE, "actions", skill), SkillOperation(
             in_output_variable=[Property(id_short="Uuid", description="The UUID of the command")],
             output_variable=[Property(id_short="State", description="The state of the command being executed")]))
-    # MoveToPosition is one skill, to a station's point or to the line's service point.
+    # MoveToPosition is one skill, to a module's point or to the line's service point.
     for capability, skill in ((name, name), ("MoveToServicePoint", name), ("Landing", "Land"), ("Levitating", "Levitate")):
         container = resource.capability_description.CapabilitySet[AUXILIARY_CAPABILITIES].CapabilityContainer[capability]
         container.CapabilityRelations.CapabilityRealizedBy[f"RealizedBy_{skill}"] = RealizedBySkill(
@@ -134,7 +134,7 @@ def _planar_shuttle(number: int, x: float) -> PlanarShuttle:
 
 
 HEIGHT = 1.0
-"""How high a shuttle levitates, in mm: the controller's own hover height, until a station needs another (D81)."""
+"""How high a shuttle levitates, in mm: the controller's own hover height, until a module needs another (D81)."""
 
 
 def _height_mapping(skill: str) -> AimcMappingConfiguration:

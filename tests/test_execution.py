@@ -31,8 +31,8 @@ from aas_model.submodel_templates.execution import (
     generate_display_names, individual, operator_name,
 )
 
-OPERATIONAL = ("stopperingStation", "cappingStation", "fillingModule", "loadingStation", "unloadingStation",
-               "rejectingStation", "inspectionStation", *(f"PlanarShuttle{number}" for number in range(1, 7)))
+OPERATIONAL = ("stopperingModule", "cappingModule", "fillingModule", "loadingModule", "unloadingModule",
+               "rejectingModule", "inspectionModule", *(f"PlanarShuttle{number}" for number in range(1, 7)))
 
 
 def _capability_description(store):
@@ -102,7 +102,7 @@ def test_every_reference_of_a_capability_resolves_in_the_built_resource(name):
 
 
 def test_module_control_states_what_it_needs_and_changes_in_its_relations():
-    store = build_from_model(FACTORIES["stopperingStation"]())
+    store = build_from_model(FACTORIES["stopperingModule"]())
     relations = _capability_description(store).get_referable([MODULE_CONTROL, "Occupying", "CapabilityRelations"])
     pre = {t.description["en"]: t for t in relations.get_referable(["ConditionSet", "Pre"]).value}
     assert set(pre) == {"Unit on the shuttle", "Ready: in its PackML production cycle", "In Production"}   # D64; where the shuttle
@@ -112,7 +112,7 @@ def test_module_control_states_what_it_needs_and_changes_in_its_relations():
             held.get_referable(["Term_00", "Subject"]).display_name["en"], held.get_referable("Term_01").display_name["en"]] == [
         "Equals", "HeldBy", "Unit served", "Delivering shuttle"]
     end = {t.description["en"]: t for t in relations.get_referable(["EffectSet", "End"]).value}
-    assert set(end) == {"Serves the task"}     # no custody moves: the unit stays on the shuttle (a processing station's)
+    assert set(end) == {"Serves the task"}     # no custody moves: the unit stays on the shuttle (a processing module's)
     served = end["Serves the task"]                                                     # observed: the tree waits
     assert served.get_referable("Term_00").supplemental_semantic_id[0].key[0].value == f"{LAB}OccupiedBy"
     assert served.get_referable(["Term_00", "Subject"]).value.resolve(store).display_name["en"] == "This device"
@@ -123,7 +123,7 @@ def test_module_control_states_what_it_needs_and_changes_in_its_relations():
     end = {t.description["en"]: t for t in releasing.get_referable(["EffectSet", "End"]).value}
     assert _operator(end["Free again"]) == "clear" and len(end["Free again"].value) == 1      # unary: the Fluent only
     # The skill's Operation is the device's command and nothing more; the SkillInvocation builds it from the subjects (D40).
-    occupy = FACTORIES["stopperingStation"]().skills.Skill["Occupy"].Start.SkillOperation["Start"]
+    occupy = FACTORIES["stopperingModule"]().skills.Skill["Occupy"].Start.SkillOperation["Start"]
     assert not occupy.input_variable and [v.id_short for v in occupy.in_output_variable] == ["Uuid"]
     assert [v.id_short for v in occupy.output_variable] == ["State"]
     call = relations.get_referable("SkillInvocation")
@@ -188,7 +188,7 @@ def test_a_shuttle_move_takes_the_shuttle_to_a_place_the_call_names():
     assert [s.display_name["en"] for s in subjects.values()] == ["This shuttle", "Target place", "Task served"]
     pre, mode, up = relations.ConditionSet.Pre.term.values()
     assert up.Term_00.supplemental_semantic_ids == [f"{LAB}Landed"] and up.Term_01.value == "false"   # levitated (D81)
-    assert mode.Term_00.supplemental_semantic_ids == [f"{LAB}UnitMode"]    # to a station in Production only (D66 (5))
+    assert mode.Term_00.supplemental_semantic_ids == [f"{LAB}UnitMode"]    # to a module in Production only (D66 (5))
     assert (operator_name(pre), pre.Term_00.supplemental_semantic_ids) == ("eq", [f"{LAB}OccupiedBy"])
     assert [k.value for k in pre.Term_00.Subject.value.key[-2:]] == ["SubjectSet", "Resource"]
     assert [k.value for k in pre.Term_01.value.key[-2:]] == ["SubjectSet", "Task"]
@@ -284,7 +284,7 @@ def test_one_outcome_of_a_oneof_may_be_the_expected_one():
 
 
 @pytest.mark.parametrize("resource, capability, expected", [
-    ("fillingModule", "Filling", "InTolerance"), ("inspectionStation", "Inspection", "Passed")])
+    ("fillingModule", "Filling", "InTolerance"), ("inspectionModule", "Inspection", "Passed")])
 def test_a_filling_is_expected_in_tolerance_and_an_inspection_to_pass(resource, capability, expected):
     relations = FACTORIES[resource]().capability_description.CapabilitySet["OfferedCapabilities"].CapabilityContainer[
         capability].CapabilityRelations
@@ -443,7 +443,7 @@ def test_the_planar_table_offers_its_packml_commands_and_reports_its_state_and_m
         assert realized.second.key[-1].value in table.skills.Skill
     assert {"PackMLState", "UnitMode", "OccupiedBy"} <= set(type(table).knowledge())
     (state,) = [m for m in table.asset_interfaces_mapping_configuration.MappingConfigurations.value
-                if m.id_short == "StationState"]
+                if m.id_short == "ModuleState"]
     assert {sink.SinkId.value for sink in state.Sinks.value} >= {"PackMLState", "UnitMode"}
 
 

@@ -1,8 +1,8 @@
 """The capabilities' SkillInvocations (``execution.SkillInvocation``, D40) that recur across resources.
 
-A unit's IRI is ``urn:uuid:<uuid>`` (D35). A station queues the commands of the unit it serves by that uuid: Occupy
-puts it in the process queue and answers SUCCESS once it is at the head, every command the station then runs for the
-unit carries it, Release takes it out. So the uuid is both the unit's name and its claim on the station: the SkillInvocation
+A unit's IRI is ``urn:uuid:<uuid>`` (D35). A module queues the commands of the unit it serves by that uuid: Occupy
+puts it in the process queue and answers SUCCESS once it is at the head, every command the module then runs for the
+unit carries it, Release takes it out. So the uuid is both the unit's name and its claim on the module: the SkillInvocation
 sends it as the uuid of the unit's IRI (``EXECUTION_SKILL_INVOCATION_UUID``).
 """
 from __future__ import annotations

@@ -343,7 +343,7 @@ def test_every_state_variable_is_typed_and_a_resources_names_its_subject():
 def test_places_and_shuttles_project_their_positions_and_location_is_derived():
     """Linked projections (D36): the state store is one more sink of a mapping. The filling module's Fill
     mapping composes the coordinate with the base it is relative to into the fill point's position; the shuttle's
-    Location mapping sinks its reported position beside the series row, its station-state mapping who it serves. The
+    Location mapping sinks its reported position beside the series row, its module-state mapping who it serves. The
     shuttle's Location is derived from the positions by query, never sunk."""
     from aas_model.resource_instances import RESOURCE_FACTORIES
     from aas_model.resource_instances.modules.filling_module import MODULE
@@ -597,7 +597,7 @@ SATISFIABLE = {"eq": lambda low, high, b: low <= b <= high, "lt": lambda low, hi
                "geq": lambda low, high, b: high >= b}
 
 
-def test_the_stations_conditions_on_a_component_leave_it_room_within_what_it_offers():
+def test_the_modules_conditions_on_a_component_leave_it_room_within_what_it_offers():
     """Each condition the module sets on a component's property, at the vial's dimensions, is one the component can
     meet: the fill position and the weighing position are within the axis's travel."""
     from aas_model.product_instances.vial_2ml import AAS_ID
@@ -798,48 +798,48 @@ def test_a_shuttle_brings_a_vial_the_module_takes_it_and_fills_it():
     goal = _submodel(store, BATCH, "Goal")
     assert line.holds(goal, [vial]) and not line.holds(goal, ["urn:uuid:00000000-0000-4000-8000-000000000018"])
 
-    # The shuttle lets the vial go only once it no longer holds it (plan D43, D45): the unloading station's Unloading takes
-    # it off at the station's processing point and into a nest mounted there (custody from the shuttle to the nest, D51
-    # (2)). Occupying the station moves nothing (as at every station): the vial stays on the shuttle until Unloading.
+    # The shuttle lets the vial go only once it no longer holds it (plan D43, D45): the unloading module's Unloading takes
+    # it off at the module's processing point and into a nest mounted there (custody from the shuttle to the nest, D51
+    # (2)). Occupying the module moves nothing (as at every module): the vial stays on the shuttle until Unloading.
     released = _submodel(store, shuttle.id, "CapabilityDescription").get_referable(["ModuleControl", "Releasing"])
     with pytest.raises(AssertionError, match="Unit no longer held here"):
         line.apply(released, [shuttle.id, vial, task])                      # the vial is still on it
-    station = RESOURCE_FACTORIES["unloadingStation"]()
-    for identifiable in build_from_model(station):
+    module = RESOURCE_FACTORIES["unloadingModule"]()
+    for identifiable in build_from_model(module):
         store.add(identifiable)
-    unloading = _submodel(store, station.id, "CapabilityDescription")
+    unloading = _submodel(store, module.id, "CapabilityDescription")
     occupy = unloading.get_referable(["ModuleControl", "Occupying"])
     with pytest.raises(AssertionError, match="Ready: in its PackML production cycle"):     # it reports nothing yet (D64)
-        line.apply(occupy, [station.id, task])
-    state[(station.id, f"{LAB}PackMLState")] = f"{LAB}PackMLIdle"
+        line.apply(occupy, [module.id, task])
+    state[(module.id, f"{LAB}PackMLState")] = f"{LAB}PackMLIdle"
     with pytest.raises(AssertionError, match="In Production"):
-        line.apply(occupy, [station.id, task])
-    state[(station.id, f"{LAB}UnitMode")] = f"{LAB}ProductionMode"
-    line.apply(occupy, [station.id, task])
-    assert state[(vial, f"{LAB}HeldBy")] == shuttle.id and state[(station.id, f"{LAB}OccupiedBy")] == task
+        line.apply(occupy, [module.id, task])
+    state[(module.id, f"{LAB}UnitMode")] = f"{LAB}ProductionMode"
+    line.apply(occupy, [module.id, task])
+    assert state[(vial, f"{LAB}HeldBy")] == shuttle.id and state[(module.id, f"{LAB}OccupiedBy")] == task
     with pytest.raises(AssertionError, match="Unit no longer held here"):
-        line.apply(released, [shuttle.id, vial, task])                      # occupying the station took nothing off
+        line.apply(released, [shuttle.id, vial, task])                      # occupying the module took nothing off
     from aas_model.resource_instances.nests import good_nest
     nest = good_nest()
-    state[(nest.id, f"{LAB}MountedAt")] = station.id                         # asserted, the nest's Initial
+    state[(nest.id, f"{LAB}MountedAt")] = module.id                         # asserted, the nest's Initial
     unload = unloading.get_referable(["OfferedCapabilities", "Unloading"])
     with pytest.raises(AssertionError, match="Shuttle at the processing point"):
-        line.apply(unload, [station.id, vial, task, nest.id, shuttle.id])    # its robot reaches only its point
-    point = _reference_key(ModelReference(key=(Key(type_="Submodel", value=f"{station.id}/submodels/Variables"),
+        line.apply(unload, [module.id, vial, task, nest.id, shuttle.id])    # its robot reaches only its point
+    point = _reference_key(ModelReference(key=(Key(type_="Submodel", value=f"{module.id}/submodels/Variables"),
                                                *(Key(type_="SubmodelElementCollection", value=v)
                                                  for v in ("Measurements", "Coordinates", "Process")))))
     line.apply(move, [shuttle.id, point, task])                             # the shuttle drives the vial there
-    with pytest.raises(AssertionError, match="A delivery nest"):             # the station's nests, by purpose (D57)
-        line.apply(unload, [station.id, vial, task, nest.id, shuttle.id])
+    with pytest.raises(AssertionError, match="A delivery nest"):             # the module's nests, by purpose (D57)
+        line.apply(unload, [module.id, vial, task, nest.id, shuttle.id])
     state[(nest.id, f"{LAB}NestPurpose")] = f"{LAB}Delivery"                  # asserted, the nest's Initial
     state[(shuttle.id, f"{LAB}Occupancy")] = 1.0                               # as a Loading would have left it
-    line.apply(unload, [station.id, vial, task, nest.id, shuttle.id])
+    line.apply(unload, [module.id, vial, task, nest.id, shuttle.id])
     assert state[(vial, f"{LAB}HeldBy")] == nest.id                          # in the delivery nest
     assert state[(shuttle.id, f"{LAB}Occupancy")] == 0                        # the shuttle empty again (D64)
     assert state[(vial, f"{LAB}Delivered")] is True
-    line.apply(unloading.get_referable(["ModuleControl", "Releasing"]), [station.id, vial, task])
+    line.apply(unloading.get_referable(["ModuleControl", "Releasing"]), [module.id, vial, task])
     line.apply(released, [shuttle.id, vial, task])
-    assert (station.id, f"{LAB}OccupiedBy") not in state and (shuttle.id, f"{LAB}OccupiedBy") not in state
+    assert (module.id, f"{LAB}OccupiedBy") not in state and (shuttle.id, f"{LAB}OccupiedBy") not in state
 
 
 def test_the_batch_names_its_product_how_many_and_the_goal_each_unit_is_to_reach():

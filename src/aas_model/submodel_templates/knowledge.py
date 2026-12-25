@@ -7,7 +7,7 @@ Knowledge states the statements kept about the asset (each a state variable: a p
 subject) and the state store they are written to. A mapping sinks into a variable as it sinks into a series segment.
 
 The state variables a capability's conditions and effects name are declared once, in the Knowledge of their
-subject's AAS: what the asset reports (a station's occupation, a shuttle's position), and what only effects change (a
+subject's AAS: what the asset reports (a module's occupation, a shuttle's position), and what only effects change (a
 unit's content, who holds it). A product type has a Variables submodel for its Knowledge alone.
 
 A variable is one of three kinds (plan, D36):
@@ -17,7 +17,7 @@ A variable is one of three kinds (plan, D36):
   only while it holds that resource's occupation;
 - **observed**, a *linked projection*: a mapping of the AAS's AIMC sinks into it, as a mapping sinks into a time
   series segment. The state store is one more sink: the mapping's Lua returns the variable's value under the sink's
-  SinkId, beside what it returns for its other sinks (a station's process queue into the series row, and the unit at
+  SinkId, beside what it returns for its other sinks (a module's process queue into the series row, and the unit at
   its head into OccupiedBy), and its Sources are the elements the value is linked to (a data point, or static
   elements: a Coordinate and the coordinates up its ``RelativeTo`` chain, composed into the line's frame). Each run
   sets every variable the mapping sinks into; one it returns no value for has none. An effect on an observed

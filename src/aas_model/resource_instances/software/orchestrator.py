@@ -18,7 +18,7 @@ from aas_model.constants import BASE_URL, BROKER, CSSX, SCHEMA_BASE, SITE, SOFTW
 from aas_model.resource_template.modules import lab_nameplate
 from aas_model.resource_template.operational import MqttInterfaces
 from aas_model.resource_template.resources import SoftwareResource
-from aas_model.resource_template.operational import COMMAND_RESPONSE_SCHEMA, COMMAND_RESPONSE_SCHEMA_URL, station_state
+from aas_model.resource_template.operational import COMMAND_RESPONSE_SCHEMA, COMMAND_RESPONSE_SCHEMA_URL, module_state
 from aas_model.resource_template.references import (
     MQTT_INTERFACE, action_member_ref, affordance_ref, capability_ref, operation_variable_ref, series_segment_ref,
     skill_ref,
@@ -122,7 +122,7 @@ def orchestrator() -> SoftwareResource:
     }
 
     state_url = f"{SCHEMA_BASE}/state.schema.json"
-    resource.variables.State = station_state(occupation=False)
+    resource.variables.State = module_state(occupation=False)
     state = datapoint_from_schema(
         load_schema(state_url),
         key="State",
@@ -133,10 +133,10 @@ def orchestrator() -> SoftwareResource:
         forms=MqttForm(href="DATA/State", mqv_retain="true", mqv_qos="0"),
     )
     interaction.properties.property_name["State"] = state
-    # Software doesn't have station ProcessQueue; declare only actual telemetry.
+    # Software doesn't have module ProcessQueue; declare only actual telemetry.
     mappings.append(
         DmpMappingConfiguration(
-            id_short="StationState",
+            id_short="ModuleState",
             DefaultPollingInterval="0.0",
             Transformation="function aimc_main(sources) return { Live = { PackMLState = sources.State.State } } end",
             Sources=[
@@ -145,7 +145,7 @@ def orchestrator() -> SoftwareResource:
                     SourceId="State",
                 )
             ],
-            Sinks=[SinksItem(Sink=SinkReference(value=series_segment_ref("State", "Station")), SinkId="Live")],
+            Sinks=[SinksItem(Sink=SinkReference(value=series_segment_ref("State", "Module")), SinkId="Live")],
         )
     )
 

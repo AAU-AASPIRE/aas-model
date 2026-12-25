@@ -1,7 +1,7 @@
 # The lab's product, process and resource AASs
 
 aas-model's types and submodels for the AASs of the lab's modules, products and processes, beside
-the stations (`resource_template.stations`, `resource_instances`). The split follows ISA-88's recipe
+the modules (`resource_template.modules`, `resource_instances`). The split follows ISA-88's recipe
 levels:
 
 | AAS | ISA-88 | One per | Says | Type |
@@ -26,14 +26,14 @@ too (`cell/examples/example_line.py`).
 | `Component` | Instance, `.../Resource/Component/<Kind>` | [Skills](lab-submodels/Skills.md): its primitives, which its module carries out |
 | `ProductionSystem` | Instance, `.../Resource/System` | Hierarchical Structures (its modules, each by its asset id); optional [Variables](#variables-and-coordinates) with the coordinates of its own points |
 | `Product` | Type, `.../Product` | Nameplate, Hierarchical Structures (its bill of material; a part states its `Quantity` and `QuantityUnit`), [Process Parameters](lab-submodels/ProcessParameters.md), Capability Description (required), [Production Sequence](lab-submodels/ProductionSequence.md); optional [Variables](#variables-and-coordinates) with its Knowledge alone (the state of its units: asserted, observed or derived, D36) |
-| `Batch` | Instance, `.../Batch` | Batch Information (the product type AAS, the quantity), Goal (Subjects and a condition tree every unit is to reach; the planner reads it, D13). Units are not listed: each BT instance mints the IRI of the unit it makes (`urn:uuid:<uuid>`, D10, D35), whose uuid the stations queue |
+| `Batch` | Instance, `.../Batch` | Batch Information (the product type AAS, the quantity), Goal (Subjects and a condition tree every unit is to reach; the planner reads it, D13). Units are not listed: each BT instance mints the IRI of the unit it makes (`urn:uuid:<uuid>`, D10, D35), whose uuid the modules queue |
 | `Process` | Type, `.../Process` | [Process Information](lab-submodels/ProcessInformation.md), [Bindings](lab-submodels/Bindings.md), [Validation](lab-submodels/Validation.md) |
 
 `Module`, `Component` and `ProductionSystem` are `Resource`s (through `ArsoResource`); a submodel of
 `Resource` a kind does not have is left out (`None`). What changes from IDTA's templates
 (`resource_template/modules/submodels.py`):
 
-- **Capability Description (IDTA 02020):** the lab's extension, shared with the stations
+- **Capability Description (IDTA 02020):** the lab's extension, shared with the modules
   (`submodel_templates.capability_description`): a capability is realized by a skill of the same AAS or a
   component's (`RealizedBySkill`, a model reference where IDTA leaves an external one); a property is
   the variable of the module it is (`SameAs`); a property constraint is a `BasicConstraint` expression. A
@@ -54,7 +54,7 @@ too (`cell/examples/example_line.py`).
     the end).
   - **EffectSet:** what changes, Start, During (definitions while it runs) and End.
   - **Call** (D40; until then a Lua Translation, D34): an operand for each input of the realizing Operation, from
-    the subjects, their state and the capability's properties (the unit's uuid for a station's command, the volume
+    the subjects, their state and the capability's properties (the unit's uuid for a module's command, the volume
     the product requires, the place's projected pose, the vial's rim the filling needle's depth follows from; what the
     tree cannot evaluate, the planner writes into the plan: where the vial's face is on the needle's axis), and which outputs say that the call succeeded (a PackML
     State SUCCESS) or which of the skill's Errors it failed with (an error code). It writes no state: the outputs
@@ -112,7 +112,7 @@ of the package. A generated class named like another one with other fields gets 
 ## Variables and Coordinates
 
 A module's values and where it is: aas-model's `Variables` submodel
-(`submodel_templates/variables.py`), used by the stations and the modules alike. The lab's modules
+(`submodel_templates/variables.py`), used by every module. The modules
 keep no live value in the AAS: their values are fields of time series (`State/Module`,
 `State/<Skill>`, `State/Procedures`, `Measurements/<Item>`), whose rows a mapping writes to the
 time series database and whose segment says where they are; a reader asks the database for the
@@ -154,7 +154,7 @@ Variables
 - **Knowledge is kept as a time series is.** A series states the fields of its rows and the database its
   segment is in; the Knowledge states the statements kept about the asset (each variable a predicate of the
   lab vocabulary about its subject) and the state store they are in. A mapping sinks into a variable as into
-  a series segment (`Variables/Knowledge/<variable>`): such a variable is *observed*, as a station's
+  a series segment (`Variables/Knowledge/<variable>`): such a variable is *observed*, as a module's
   `OccupiedBy` is the head of its process queue; one no mapping sinks into is *asserted* by the behaviour
   tree's effects; one whose meaning is `lab:derived` is computed by query (D36). A product type's Variables
   hold its Knowledge alone: the state of each of its units.
@@ -187,7 +187,7 @@ store = build_from_model(vial)          # a BaSyx object store: the shell and it
 
 Two of them are written out here too, with the execution model: the filling module and its three components
 (`aas_model.resource_instances.modules`: each component offers its capability in its own AAS, in
-`AuxiliaryCapabilities`; the module states what holds of each in this station, a specialization of the
+`AuxiliaryCapabilities`; the module states what holds of each within it, a specialization of the
 component's (GeneralizedBy across the AASs), and the offered Filling derived from them) the 2 mL vial (`aas_model.product_instances`, with the Knowledge
 of its units), a batch of three of them with its goal (`aas_model.batch_instances`), and an order of ten of them,
 every third sampled (`aas_model.order_instances`: the Order AAS, its OrderInformation with its order lines and its

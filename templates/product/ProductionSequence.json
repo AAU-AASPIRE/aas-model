@@ -811,7 +811,7 @@
          "description": [
           {
            "language": "en",
-           "text": "Kind step: station (a resource runs it) or manual."
+           "text": "Kind step: module (a resource runs it) or manual."
           }
          ],
          "qualifiers": [

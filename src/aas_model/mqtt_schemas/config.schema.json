@@ -13,7 +13,7 @@
                         "$ref": "https://aau-aaspire.github.io/mqtt_schemas/order.schema.json"
                     },
                     {
-                        "$ref": "https://aau-aaspire.github.io/mqtt_schemas/planarStations.schema.json"
+                        "$ref": "https://aau-aaspire.github.io/mqtt_schemas/planarModules.schema.json"
                     },
                     {
                         "$ref": "https://aau-aaspire.github.io/mqtt_schemas/planarLimits.schema.json"

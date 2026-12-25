@@ -26,12 +26,12 @@ SCHEMA = {
         "Speed": {"type": "number", "exclusiveMinimum": 0, "exclusiveMaximum": 2.5, "multipleOf": 0.5},
         "Code": {"type": "string", "pattern": "^[A-Z]{3}$", "format": "uuid", "readOnly": True},
         "Image": {"type": "string", "contentEncoding": "base64", "contentMediaType": "image/png"},
-        "Stations": {"type": "array", "minItems": 1, "items": {
+        "Modules": {"type": "array", "minItems": 1, "items": {
             "type": "object",
             "properties": {"Name": {"type": "string"}, "Position": {"type": "array", "items": {"type": "number"}}},
             "required": ["Name"]}},
     },
-    "required": ["State", "Stations"],
+    "required": ["State", "Modules"],
 }
 
 
@@ -130,13 +130,13 @@ def test_dropping_a_keyword_is_explicit():
 
 
 def test_load_schema_inlines_internal_and_nested_references():
-    # planarStations: #/$defs references inside items; the nullable Coordinate becomes oneOf
-    schema = load_schema("planarStations.schema.json")
-    approach = schema["properties"]["Stations"]["items"]["properties"]["Approach Position"]
+    # planarModules: #/$defs references inside items; the nullable Coordinate becomes oneOf
+    schema = load_schema("planarModules.schema.json")
+    approach = schema["properties"]["Modules"]["items"]["properties"]["Approach Position"]
     assert "$ref" not in str(schema)
     assert approach["items"] == {"type": ["number", "null"]}
     built = schema_from_datapoint(datapoint_from_schema(schema))
-    assert built["properties"]["Stations"]["items"]["properties"]["Approach Position"]["items"] == {
+    assert built["properties"]["Modules"]["items"]["properties"]["Approach Position"]["items"] == {
         "oneOf": [{"type": "number"}, {"type": "null"}]}
 
 
@@ -144,5 +144,5 @@ def test_string_list_members_show_their_value_as_display_name():
     serialized, _ = _exported_output(datapoint_from_schema(SCHEMA, cls=DmpActionOutput))
     members = _find(serialized, "required")["value"]
     assert [m["displayName"] for m in members] == [[{"language": "en", "text": "State"}],
-                                                   [{"language": "en", "text": "Stations"}]]
+                                                   [{"language": "en", "text": "Modules"}]]
     assert all("idShort" not in m for m in members), "AASd-120: list members have no idShort"

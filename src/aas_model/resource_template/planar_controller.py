@@ -13,7 +13,7 @@ The controller offers the table and every xbot as a module of its own, in its na
 Run with ANSWER_WHEN_DONE=1, a skill's Start answers when the run has ended, as the DMP calls an action
 (synchronously): Accepted and the run's ErrorID, 0 when it succeeded.
 
-The Skills keep the stations' operations (``OperationalOpcuaSkills``: Uuid in, State out), which the capabilities' Calls
+The Skills keep the modules' operations (``OperationalOpcuaSkills``: Uuid in, State out), which the capabilities' Calls
 name; the mappings translate: the Operation's Uuid is the method's Session (the task's IRI, D50), and its State is
 SUCCESS where the method answered Accepted with ErrorID 0, else FAILURE. Halt is the module's Stop.
 """
@@ -126,7 +126,7 @@ REPLY = """function aimc_main(sources, requestSources)
 end
 """
 
-# One row into Variables/State/Station (the state by its name, as the stations report it) and, into the state store, who
+# One row into Variables/State/Module (the state by its name, as the modules report it) and, into the state store, who
 # the module serves: its occupant's session, the task's IRI (D50); cleared (null) when it is free.
 STATE = PACKML_LUA + """local NAMES = { [0] = "UNDEFINED", "CLEARING", "STOPPED", "STARTING", "IDLE", "SUSPENDED", "EXECUTE", "STOPPING",
     "ABORTING", "ABORTED", "HOLDING", "HELD", "UNHOLDING", "SUSPENDING", "UNSUSPENDING", "RESETTING", "COMPLETING",
@@ -151,11 +151,11 @@ def mappings(extra: list[AimcMappingConfiguration] = ()) -> Aimc:
     """The module's state, and Halt, Occupy and Release, onto the controller; ``extra`` beside them."""
     return Aimc(id_short="AssetInterfacesMappingConfiguration", MappingConfigurations=AimcMappingConfigurations(value=[
         AimcMappingConfiguration(
-            id_short="StationState", DefaultPollingInterval="0.0",
+            id_short="ModuleState", DefaultPollingInterval="0.0",
             Sources=[SourcesItem(SourceId=name, Source=affordance_ref(OPCUA_INTERFACE, "properties", name),
                                  PollingInterval=OPCUA_STATE_INTERVAL_S)
                      for name in ("State", "OccupiedBy", "UnitMode")],
-            Sinks=[SinksItem(SinkId="Live", Sink=series_segment_ref("State", "Station")),
+            Sinks=[SinksItem(SinkId="Live", Sink=series_segment_ref("State", "Module")),
                    *[SinksItem(SinkId=name, Sink=state_variable_ref(name))
                      for name in ("OccupiedBy", "PackMLState", "UnitMode")]],
             Transformation=STATE,

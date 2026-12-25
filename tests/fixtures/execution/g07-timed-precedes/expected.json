@@ -6,7 +6,7 @@
         "ProcessStructures/Main/Processes/Fill": {
           "capability": "lab:Filling",
           "binding": {
-            "role": "Station"
+            "role": "Module"
           }
         },
         "ProcessStructures/Main/Processes/LeaveDepot": {
@@ -15,13 +15,13 @@
             "role": "Depot"
           }
         },
-        "ProcessStructures/Main/Processes/OccupyStation": {
+        "ProcessStructures/Main/Processes/OccupyModule": {
           "capability": "lab:Occupying",
           "binding": {
-            "role": "Station"
+            "role": "Module"
           }
         },
-        "ProcessStructures/Main/Processes/ToStation": {
+        "ProcessStructures/Main/Processes/ToModule": {
           "capability": "lab:Transporting",
           "binding": {
             "role": "Carrier"
@@ -30,22 +30,22 @@
       },
       "precedes": [
         {
-          "first": "ProcessStructures/Main/Processes/OccupyStation",
+          "first": "ProcessStructures/Main/Processes/OccupyModule",
           "second": "ProcessStructures/Main/Processes/LeaveDepot",
           "relation": "StartToStart"
         },
         {
-          "first": "ProcessStructures/Main/Processes/OccupyStation",
-          "second": "ProcessStructures/Main/Processes/ToStation",
+          "first": "ProcessStructures/Main/Processes/OccupyModule",
+          "second": "ProcessStructures/Main/Processes/ToModule",
           "relation": "EndToEnd"
         },
         {
-          "first": "ProcessStructures/Main/Processes/OccupyStation",
-          "second": "ProcessStructures/Main/Processes/ToStation",
+          "first": "ProcessStructures/Main/Processes/OccupyModule",
+          "second": "ProcessStructures/Main/Processes/ToModule",
           "relation": "StartToStart"
         },
         {
-          "first": "ProcessStructures/Main/Processes/ToStation",
+          "first": "ProcessStructures/Main/Processes/ToModule",
           "second": "ProcessStructures/Main/Processes/Fill"
         }
       ],
@@ -56,8 +56,8 @@
         "Depot": {
           "type": "https://smartproductionlab.aau.dk/aas/fixtures/g07-timed-precedes/types/Depot"
         },
-        "Station": {
-          "type": "https://smartproductionlab.aau.dk/aas/fixtures/g07-timed-precedes/types/Station"
+        "Module": {
+          "type": "https://smartproductionlab.aau.dk/aas/fixtures/g07-timed-precedes/types/Module"
         }
       }
     }

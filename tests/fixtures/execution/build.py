@@ -1019,23 +1019,23 @@ def c10(name):
 
 # Derivations (c11, c13) ---------------------------------------------------------------------------------------------
 
-def free_station(name: str, derivation: Derivation | None, meaning: str = FREE, **variable_kwargs) -> list:
+def free_module(name: str, derivation: Derivation | None, meaning: str = FREE, **variable_kwargs) -> list:
     return [make_aas(aas_id(name), variables=Variables(id_short="Variables", Knowledge=Knowledge(variable={
         "Free": StateVariable.own(meaning, Derivation=derivation, **variable_kwargs)})))]
 
 
 def not_held(a: str) -> Derivation:
-    """Free: no unit is held by this station (Not Exists unit: HeldBy = S0)."""
-    station = inside_knowledge(a, "Free/Derivation/Subjects/0")
+    """Free: no unit is held by this module (Not Exists unit: HeldBy = S0)."""
+    module = inside_knowledge(a, "Free/Derivation/Subjects/0")
     any_unit = inside_knowledge(a, "Free/Derivation/Holds/Term_00/Term_00/Variable")
-    return Derivation(Subjects=Subjects(value=[this("This station")]), Holds=DerivationHolds(term=terms([negation(
+    return Derivation(Subjects=Subjects(value=[this("This module")]), Holds=DerivationHolds(term=terms([negation(
         "No unit is held", exists("A unit is held here", variable("Any unit"),
-                                  condition("Unit held here", HELD_BY, any_unit, "eq", station)))])))
+                                  condition("Unit held here", HELD_BY, any_unit, "eq", module)))])))
 
 
 @fixture("c11-derivation")
 def c11(name):
-    return free_station(name, not_held(aas_id(name)))
+    return free_module(name, not_held(aas_id(name)))
 
 
 @fixture("c13-derivation-reference")
@@ -1387,17 +1387,17 @@ def d32(name):
 
 @fixture("d33-derivation-target")
 def d33(name):
-    return free_station(name, not_held(aas_id(name)), meaning=WEIGHED)
+    return free_module(name, not_held(aas_id(name)), meaning=WEIGHED)
 
 
 @fixture("d34-derivation-value-type")
 def d34(name):
-    return free_station(name, not_held(aas_id(name)), meaning=LOCATION)
+    return free_module(name, not_held(aas_id(name)), meaning=LOCATION)
 
 
 @fixture("d35-derivation-missing")
 def d35(name):
-    return free_station(name, None)
+    return free_module(name, None)
 
 
 @fixture("d36-goal-time")
@@ -1574,13 +1574,13 @@ def g01(name):
 
 @fixture("g02-condition-guard")
 def g02(name):
-    station = "Station"
+    module = "Module"
     aas = aas_id(name)
     heavy = ps.Guard(Subjects=Subjects(value=[unit("Unit")]), term=terms([
         condition("Heavy enough", FILL_WEIGHT, g_unit_in(aas, "Heavy"), "geq", number(2.0))]))
     return g_process(name, {"Weigh": g_leaf(lab("Weighing")), "Pass": g_leaf(lab("Unloading")), "Log": g_leaf(lab("Unloading"))},
-                     {"Weigh": station, "Pass": station, "Log": station},
-                     {station: (g_type(name, "Station"), ())},
+                     {"Weigh": module, "Pass": module, "Log": module},
+                     {module: (g_type(name, "Module"), ())},
                      {"Weigh_Pass": g_edge(name, "Weigh", "Pass", condition="Heavy"),
                       "Weigh_Log": g_edge(name, "Weigh", "Log")},
                      {"Heavy": heavy})
@@ -1589,13 +1589,13 @@ def g02(name):
 @fixture("g05-open-binding")
 def g05(name):
     """A move run by either of two shuttles, chosen per unit (the role Shuttle restricted to them, 17.5); its second subject
-    the station's place (an element of the Station role's AAS), its X the value the planner resolved."""
+    the module's place (an element of the Module role's AAS), its X the value the planner resolved."""
     shuttles = (g_resource(name, "shuttle1"), g_resource(name, "shuttle2"))
     return g_process(name, {"Move": g_leaf(lab("Transporting")), "Unload": g_leaf(lab("Unloading"))},
-                     {"Move": {"by": "Shuttle", "subjects": {1: ("Station", "Coordinates#Unload")},
+                     {"Move": {"by": "Shuttle", "subjects": {1: ("Module", "Coordinates#Unload")},
                                "inputs": [("X", "Skills#MoveToPosition.Start.Start.X", "0.36")]},
-                      "Unload": "Station"},
-                     {"Shuttle": (g_type(name, "Shuttle"), shuttles), "Station": (g_type(name, "Station"), ())},
+                      "Unload": "Module"},
+                     {"Shuttle": (g_type(name, "Shuttle"), shuttles), "Module": (g_type(name, "Module"), ())},
                      {"Move_Unload": g_edge(name, "Move", "Unload")})
 
 
@@ -1609,7 +1609,7 @@ def g_inspected(name, unload=None, reject=None, rejecting=True):
     ends = {"Unload": "Passed"}
     if rejecting:
         processes["Reject"], ends["Reject"] = joined("Rejecting", reject), "Failed"
-    return g_process(name, processes, {p: "Station" for p in processes}, {"Station": (g_type(name, "Station"), ())},
+    return g_process(name, processes, {p: "Module" for p in processes}, {"Module": (g_type(name, "Module"), ())},
                      {f"{first}_{second}": g_edge(name, first, second, when=lab(outcome))
                       for first in ("InspectSide", "InspectTop") for second, outcome in ends.items()})
 
@@ -1622,25 +1622,25 @@ def g06(name):
 
 @fixture("g07-timed-precedes")
 def g07(name):
-    """A carrier that may set off before its station is free (17.1, D82): ToStation starts once OccupyStation has started and ends
-    once it has ended; LeaveDepot starts once OccupyStation has started; Fill after ToStation, plain."""
-    carrier, station, depot = "Carrier", "Station", "Depot"
-    return g_process(name, {"OccupyStation": g_leaf(lab("Occupying")), "ToStation": g_leaf(lab("Transporting")),
+    """A carrier that may set off before its module is free (17.1, D82): ToModule starts once OccupyModule has started and ends
+    once it has ended; LeaveDepot starts once OccupyModule has started; Fill after ToModule, plain."""
+    carrier, module, depot = "Carrier", "Module", "Depot"
+    return g_process(name, {"OccupyModule": g_leaf(lab("Occupying")), "ToModule": g_leaf(lab("Transporting")),
                             "LeaveDepot": g_leaf(lab("Releasing")), "Fill": g_leaf(lab("Filling"))},
-                     {"OccupyStation": station, "ToStation": carrier, "LeaveDepot": depot, "Fill": station},
-                     {carrier: (g_type(name, "Shuttle"), ()), station: (g_type(name, "Station"), ()), depot: (g_type(name, "Depot"), ())},
-                     {"OccupyStation_ToStation_StartToStart": g_edge(name, "OccupyStation", "ToStation", relation=ps.START_TO_START),
-                      "OccupyStation_ToStation_EndToEnd": g_edge(name, "OccupyStation", "ToStation", relation=ps.END_TO_END),
-                      "OccupyStation_LeaveDepot_StartToStart": g_edge(name, "OccupyStation", "LeaveDepot", relation=ps.START_TO_START),
-                      "ToStation_Fill": g_edge(name, "ToStation", "Fill")})
+                     {"OccupyModule": module, "ToModule": carrier, "LeaveDepot": depot, "Fill": module},
+                     {carrier: (g_type(name, "Shuttle"), ()), module: (g_type(name, "Module"), ()), depot: (g_type(name, "Depot"), ())},
+                     {"OccupyModule_ToModule_StartToStart": g_edge(name, "OccupyModule", "ToModule", relation=ps.START_TO_START),
+                      "OccupyModule_ToModule_EndToEnd": g_edge(name, "OccupyModule", "ToModule", relation=ps.END_TO_END),
+                      "OccupyModule_LeaveDepot_StartToStart": g_edge(name, "OccupyModule", "LeaveDepot", relation=ps.START_TO_START),
+                      "ToModule_Fill": g_edge(name, "ToModule", "Fill")})
 
 
 def g_two(name, a=None, b=None, bound=True, edges=None, guards=None):
-    """Two processes a and b at one station (the base of the invalid graphs)."""
-    station = "Station"
+    """Two processes a and b at one module (the base of the invalid graphs)."""
+    module = "Module"
     processes = {"A": a or g_leaf(lab("Filling")), "B": b or g_leaf(lab("Unloading"))}
-    bound_ = {"A": station, "B": station} if bound else {"A": station}
-    return g_process(name, processes, bound_, {station: (g_type(name, "Station"), ())}, edges, guards)
+    bound_ = {"A": module, "B": module} if bound else {"A": module}
+    return g_process(name, processes, bound_, {module: (g_type(name, "Module"), ())}, edges, guards)
 
 
 @fixture("g11-graph-leaf")
@@ -1691,7 +1691,7 @@ def g17(name):
 def g18(name):
     """B runs on a role Roles does not have (17.5)."""
     return g_process(name, {"A": g_leaf(lab("Filling")), "B": g_leaf(lab("Unloading"))},
-                     {"A": "Station", "B": "Elsewhere"}, {"Station": (g_type(name, "Station"), ())})
+                     {"A": "Module", "B": "Elsewhere"}, {"Module": (g_type(name, "Module"), ())})
 
 
 @fixture("g19-graph-join")

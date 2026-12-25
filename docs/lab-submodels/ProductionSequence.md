@@ -63,7 +63,7 @@ Capping, Inspection, in that order.
 | `Steps/{Step}/Resource` | Ref | 0..1 | `https://smartproductionlab.aau.dk/ProductionSequence/Resource/1/0` | Kind step: the AAS of the resource the step is assigned to. |
 | `Steps/{Step}/SkillId` | Property (xs:string) | 0..1 | `https://smartproductionlab.aau.dk/ProductionSequence/SkillId/1/0` | Kind step: the name of the skill that runs the step. |
 | `Steps/{Step}/Skill` | Ref | 0..1 | `https://smartproductionlab.aau.dk/ProductionSequence/Skill/1/0` | Kind step: the skill, in the resource's Skills submodel. |
-| `Steps/{Step}/ExecutionMode` | Property (xs:string) | 0..1 | `https://smartproductionlab.aau.dk/ProductionSequence/ExecutionMode/1/0` | Kind step: station (a resource runs it) or manual. |
+| `Steps/{Step}/ExecutionMode` | Property (xs:string) | 0..1 | `https://smartproductionlab.aau.dk/ProductionSequence/ExecutionMode/1/0` | Kind step: module (a resource runs it) or manual. |
 | `Steps/{Step}/Bindings` | SMC | 0..1 | `https://smartproductionlab.aau.dk/ProductionSequence/Bindings/1/0` | Kind step: what is bound to the parameters of the skill. |
 | `Steps/{Step}/Bindings/{Binding}` | SMC | 0..* | `https://smartproductionlab.aau.dk/ProductionSequence/Binding/1/0` | What one parameter of the step's skill gets: a constant, or a process parameter. |
 | `Steps/{Step}/Bindings/{Binding}/Name` | Property (xs:string) | 1 | `https://smartproductionlab.aau.dk/ProductionSequence/Name/1/0` | The parameter of the skill. |

@@ -11,9 +11,9 @@ Who says what:
   realized by its primitive, with what holds wherever it is built in: the axis ends where it was
   sent, at its speed; the pump adds the volume it was given to the unit, at the flow rate; the scale makes the
   unit's weight known.
-- **The module** states, per component capability, what holds in this station (its own
+- **The module** states, per component capability, what holds in this module (its own
   ``AuxiliaryCapabilities``): each generalized by the component's (``CapabilityGeneralizedBy``, into the
-  component's AAS), with the station's values (fill position, insert depth, clearance) and the
+  component's AAS), with the module's values (fill position, insert depth, clearance) and the
   conditions they set: where the needle has to be, how deep it is in the liquid while dosing,
   and that nothing moves it while the scale weighs. These relate the components to one another and to the
   container under the needle, which stands on the shuttle's mount, which is why they are the module's. Since draft
@@ -40,7 +40,7 @@ IDTA 02020 relations between capabilities (ComposedOf, GeneralizedBy) relate ele
 submodels (§1.8.1); nothing in it keeps them to one submodel, so the module's capabilities name the components'
 across their AASs.
 
-Values follow the module spec, where the fill position and the axis origin are placeholders until the station is
+Values follow the module spec, where the fill position and the axis origin are placeholders until the module is
 measured.
 """
 
@@ -131,7 +131,7 @@ DISPENSING = (MODULE_SKILLS, Key(type_=SMC, value="Filling"))
 DISPENSING_START = (*DISPENSING, Key(type_=SMC, value="Start"), Key(type_="Operation", value="Start"))
 DISPENSING_STEPS = (*DISPENSING, Key(type_=SMC, value="Start"), Key(type_=SMC, value="Steps"))
 
-# The module's capabilities: what holds of each component's in this station, and what the module offers.
+# The module's capabilities: what holds of each component's in this module, and what the module offers.
 POSITIONING = (MODULE_CAPABILITIES, Key(type_=SMC, value=AUXILIARY), Key(type_=SMC, value="Positioning"))
 DOSING = (MODULE_CAPABILITIES, Key(type_=SMC, value=AUXILIARY), Key(type_=SMC, value="Dosing"))
 WEIGHING = (MODULE_CAPABILITIES, Key(type_=SMC, value=AUXILIARY), Key(type_=SMC, value="Weighing"))
@@ -212,7 +212,7 @@ def _seconds(kind, value: float):
     return kind(Value=TermValue(value=repr(float(value)), value_type="xs:double"))
 
 
-def _station_value(value: str, meaning: str) -> StatedProperty:
+def _module_value(value: str, meaning: str) -> StatedProperty:
     return StatedProperty(PropertyProperty={"Value": PropertyProperty(
         value=value, value_type="xs:double", supplemental_semantic_ids=[meaning])})
 
@@ -407,8 +407,8 @@ def filling_scale() -> Component:
 
 def filling_module() -> Module:
     # ── Capability Description ──────────────────────────────────────────────────────────────────────────────
-    # Per component capability, what holds of it in this station: generalized by the component's own (in its AAS,
-    # with what the component does anywhere), it adds the station's values and the conditions they set. A
+    # Per component capability, what holds of it in this module: generalized by the component's own (in its AAS,
+    # with what the component does anywhere), it adds the module's values and the conditions they set. A
     # property of a subject in a formula is an Argument referencing the subject, its meaning the property's.
     axis = ExecutionSubject(display_name={"en": "Needle axis"},
                             value=ModelReference(key=(Key(type_="AssetAdministrationShell", value=LINEAR_AXIS),)))
@@ -443,7 +443,7 @@ def filling_module() -> Module:
     positioning = ModuleCapabilityContainer(
         Capability=Capability(supplemental_semantic_ids=[f"{LAB}Positioning"]),
         PropertySet={"PropertySet": StatedPropertySet(PropertyContainer={
-            "BottomClearance": _station_value("1.0", f"{LAB}BottomClearance"),
+            "BottomClearance": _module_value("1.0", f"{LAB}BottomClearance"),
         })},
         SubjectSet=SubjectSet.of(Axis=axis,
                                  Unit=container,
@@ -476,8 +476,8 @@ def filling_module() -> Module:
     dosing = ModuleCapabilityContainer(
         Capability=Capability(supplemental_semantic_ids=[f"{LAB}Dosing"]),
         PropertySet={"PropertySet": StatedPropertySet(PropertyContainer={
-            "FillPosition": _station_value("40.0", f"{LAB}FillPosition"),
-            "InsertDepth": _station_value("5.0", f"{LAB}InsertDepth"),
+            "FillPosition": _module_value("40.0", f"{LAB}FillPosition"),
+            "InsertDepth": _module_value("5.0", f"{LAB}InsertDepth"),
         })},
         SubjectSet=SubjectSet.of(Axis=axis,
                                  Unit=container,
@@ -541,7 +541,7 @@ def filling_module() -> Module:
     # What the module offers: Filling, realized by its composite skill Filling and composed of the three capabilities above. What
     # it needs and changes is derived from theirs (and so from the components' they specialize) and from the steps:
     # what they add up to for the unit, the components' state hidden (every cycle starts and ends at rest): the
-    # unit empty and in the module's custody, then holding the volume it was given, dosed at the station's flow
+    # unit empty and in the module's custody, then holding the volume it was given, dosed at the module's flow
     # rate (the step's constant), and its weight known, which classifies the fill against what the product requires
     # (the outcomes: in or out of tolerance, each with the Condition that selects it). Written by hand until modplan's
     # compose derives it; the validator re-derives it from the parts (ComposedOf) and the steps (RealizedBy) and
@@ -625,7 +625,7 @@ def filling_module() -> Module:
                 }),
             })),
             # The steps one after the other: the needle down InsertDepth below the unit's rim and up again at the axis's
-            # speed, the dose at the station's flow rate, the weighing.
+            # speed, the dose at the module's flow rate, the weighing.
             Duration=ExecutionDuration(**formula_fields(FormulaOperand.of(
                 "2 * (AxisOrigin - Mount - RimHeight + InsertDepth) / Speed + Volume / FlowRate + Weighing",
                 AxisOrigin=origin_z(), Mount=mount_z(FILLING), RimHeight=vial(FILLING, "RimHeight"),
@@ -641,7 +641,7 @@ def filling_module() -> Module:
             ),
             # The module is sent the volume the unit's product requires and where the needle goes: InsertDepth below
             # the unit's rim, the axis's zero less the Mount of the shuttle that holds it, less the rim, plus the
-            # station's insert depth (D40; vocabulary 0.23). The planner resolves it, read through the frames; the module
+            # module's insert depth (D40; vocabulary 0.23). The planner resolves it, read through the frames; the module
             # knows neither shuttles nor vials (12-15). It fails where it answers an error code.
             SkillInvocation=SkillInvocation.of([(start("Volume"), _subject(FILLING, "RequiredFillVolume")),
                           (start("InsertPosition"), FormulaOperand.of(
@@ -702,7 +702,7 @@ def filling_module() -> Module:
 
     return Module(
         id_short="FillingModule", id=MODULE, asset_type=f"{MODULE_TYPE}/FillingModule",
-        derived_from=f"{TYPE_AAS}FillingModule",   # a filling station (its type names its capability Filling, as here)
+        derived_from=f"{TYPE_AAS}FillingModule",   # a filling module (its type names its capability Filling, as here)
         nameplate=lab_nameplate("Filling module of the AP2030 filling line"),
         # The fill point's position in the line's frame, into the state store: the coordinate and the base it is
         # relative to are the mapping's sources (static elements, read again when one changes), composed in its Lua.
@@ -724,7 +724,7 @@ def filling_module() -> Module:
         })),
 
         # ── Skills: the composite the module offers ──────────────────────────────────────────────────────────
-        # Needle down to the fill position, dispense the volume at the station's flow rate, needle up (by
+        # Needle down to the fill position, dispense the volume at the module's flow rate, needle up (by
         # homing, so every cycle starts from the switch), weigh. The unit is not sent to the module: the behaviour
         # tree applies the effects of Filling to it. The errors its answer can carry are ERRORS.
         skills=ModuleSkills(Errors=s.Errors(SkillError={
@@ -809,7 +809,7 @@ def filling_module() -> Module:
                     RelativeTo=CoordinateRelativeTo(value=ModelReference(key=MODULE_BASE)),
                     X=CoordinateX(value="270.0"), Y=CoordinateY(value="120.0"), Yaw=CoordinateYaw(value="180.0")),
                 # Where the needle's axis is fixed, at its zero (the limit switch), above the fill point: the
-                # needle's tip is Position mm below it (a placeholder until the station is measured): 100 mm above
+                # needle's tip is Position mm below it (a placeholder until the module is measured): 100 mm above
                 # the table, so 70 mm above the face the container stands on (a shuttle's Mount, 30 mm).
                 "LinearAxisOrigin": RelativeCoordinate(
                     id_short="LinearAxisOrigin", display_name={"en": "Needle axis origin"},
