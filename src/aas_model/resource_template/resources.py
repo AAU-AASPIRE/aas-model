@@ -37,7 +37,7 @@ from aas_model.submodel_templates.capability_description import (
 from aas_model.submodel_templates.execution import (
     CarrierSubject, condition, ConditionSet, effect, EffectSet, EndTerms, ExecutionDuration, ExecutionSubject, expected_outcome, individual,
     FormulaOperand, formula_fields, SubjectElement, type_element,
-    InvariantTerms, OccupantSubject, PlaceSubject, PreTerms, ServicePointSubject, type_reference,
+    InvariantTerms, OccupantSubject, PlaceSubject, PostTerms, PreTerms, ServicePointSubject, type_reference,
     RequirementSubject, SelfSubject, SubjectSet, TermValue, UnitSubject, fluent, OneOfEffects, Outcome, OutcomeCondition,
 )
 from aas_model.submodel_templates.knowledge import Knowledge, StateVariable, StateVariableInitial
@@ -811,14 +811,16 @@ def _move_subjects(target: ExecutionSubject) -> SubjectSet:
                          Task=OccupantSubject(display_name={"en": "Task served"}))
 
 
-def _move(capability: str, pre: tuple = ()) -> ModuleCapabilityRelations:
+def _move(capability: str, pre: tuple = (), post: tuple = ()) -> ModuleCapabilityRelations:
     """A move of the shuttle to its Place (``_move_subjects``), by MoveToPosition, for the task it serves; ``pre``: what
-    more it needs of the shuttle. Its duration from the distance (D60); learned durations replace it (D11)."""
+    more it needs of the shuttle; ``post``: what has to hold once it has arrived. Its duration from the distance (D60);
+    learned durations replace it (D11)."""
     at = lambda s: subject_ref(AUXILIARY_CAPABILITIES, capability, s)                                # noqa: E731
     terms = (condition(f"{LAB}OccupiedBy", at("Resource"), "eq", at("Task"), description="Serves the task"), *pre,
              set_down(at("Resource"), False))
     return ModuleCapabilityRelations(
-        ConditionSet=ConditionSet(Pre=PreTerms(term={f"Term_{i:02d}": t for i, t in enumerate(terms)})),
+        ConditionSet=ConditionSet(Pre=PreTerms(term={f"Term_{i:02d}": t for i, t in enumerate(terms)}),
+                                  Post=PostTerms(term={f"Term_{i:02d}": t for i, t in enumerate(post)}) if post else None),
         EffectSet=EffectSet(End=EndTerms(term={"Term_00": effect(
             f"{LAB}Location", at("Resource"), "assign", at("Place"), description="Shuttle at the target place")})),
         Duration=ExecutionDuration(**_move_duration(capability)),
@@ -860,6 +862,9 @@ class PlanarShuttle(Shuttle):
     # (its SkillInvocation sends that task's IRI, the head of the shuttle's queue), so the shuttle has to serve it: Occupying
     # comes first. The place is a coordinate of the line (a module's ProcessingPoint); the pose the device is sent to is
     # that place's, in the table's frame. In Production only: a shuttle in Maintenance goes to no station (D66 (5)).
+    # The place's station has to serve the task when the shuttle has arrived, not when it sets off (a Post, D82 (1)): it
+    # waits on its way without standing in anyone's, since the table lets it onto a place only once that is free. A
+    # carrier that cannot, a robot with the part in its gripper, states the same as a Pre.
     capability_description: ModuleCapabilityDescription = OperationalCapabilityDescription(
         id_short="CapabilityDescription",
         CapabilitySet={
@@ -877,7 +882,10 @@ class PlanarShuttle(Shuttle):
                     SubjectSet=_move_subjects(PlaceSubject(display_name={"en": "Target place"})),
                     CapabilityRelations=_move("MoveToPosition", (
                         condition(f"{LAB}UnitMode", subject_ref(AUXILIARY_CAPABILITIES, "MoveToPosition", "Resource"), "eq",
-                                  individual(f"{LAB}ProductionMode"), description="In Production"),)),
+                                  individual(f"{LAB}ProductionMode"), description="In Production"),), (
+                        condition(f"{LAB}OccupiedBy", subject_ref(AUXILIARY_CAPABILITIES, "MoveToPosition", "Place"), "eq",
+                                  subject_ref(AUXILIARY_CAPABILITIES, "MoveToPosition", "Task"),
+                                  description="The place's station serves the task"),)),
                 ),
                 "Landing": _height("Landing", "Land", "Landing", True, "Shuttle landed"),
                 "Levitating": _height("Levitating", "Levitate", "Levitating", False, "Shuttle levitated"),
