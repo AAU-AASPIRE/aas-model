@@ -1,5 +1,12 @@
 # The execution model: specification
 
+> **Draft 29, 26 Dec 2026** (plan D86, with Tristan): **what an action undoes when it starts is a Start effect also where it is
+> observed or derived** (5.6): a carrier is at no place from when it sets off until it arrives. Nothing waits for such an effect, neither
+> before the call, which is what brings it about, nor at its end. What needs it is a process that may start **with** this one (a StartToStart edge):
+> it **waits for its own Pre** while the other runs (17.2). So a module is released once the carrier has left its place, which its
+> Releasing says as a Pre, and no planner or controller has a rule about places. After a failure a Releasing's Pre is asked only about
+> the resource and the unit (17.4).
+
 > **Draft 28, 25 Dec 2026** (plan D84, with Tristan): a formula may read **what the product requires** (a requirement subject as an
 > Argument, 5.1), and an End effect's formula what the call answered: what a module used up is what it measured, over the density
 > the product states. What a call uses up is a **Start** effect (5.6), so that one that fails is counted; a measurement corrects it at the End.
@@ -570,7 +577,9 @@ means **unknown**, not false.
   whether it lasts for every unit is the order's and the scheduler's question. A FOND compilation may model each declared
   skill error as an outcome with no End effects (D23).
 - **Effects on observed or derived variables** are expectations, never writes (D36, D37): the behaviour tree waits,
-  with a timeout, until the store shows them. For a planner they are effects like any other.
+  with a timeout, until the store shows them. For a planner they are effects like any other. A **Start** effect of this kind
+  shows only once the call is under way (draft 29: the place a carrier has left), so it is not waited for: a process that needs it
+  starts with this one and waits for its own Pre (17.2). An End effect on the same variable then says what it is afterwards.
 - **ForAll** in effects applies its Body once per object in range.
 
 ### 5.7 Duration
@@ -1400,7 +1409,9 @@ Per unit, every process is **waiting**, **running**, **succeeded**, **failed** o
    There it must be stated (17.8).
 4. **A process** runs its capability's call cycle on its bound resource (Pre, Start effects, SkillInvocation, End effects or failure,
    the awaited observed effects, Post; sections 5.6 and 9), with its Invariant checked while it runs. Before its Post is checked it
-   waits until the first process of every EndToEnd edge into it has ended or was skipped.
+   waits until the first process of every EndToEnd edge into it has ended or was skipped. Where the first process of a StartToStart edge
+   changes something observed or derived when it starts, the second **waits for its Pre** while the first runs, since the change may show
+   only then (5.6); once the first has ended, the Pre has to hold (draft 29).
 5. **The unit succeeds** when every process has succeeded or been skipped and the Batch's Goal (section 8) holds for it
    on the store; a graph that ends without the goal is a failed unit (one that skipped what the goal needs).
 
@@ -1466,7 +1477,9 @@ module's work that takes the unit off.
 - **On failure** (the unit has failed: a process failed, 17.6, or the graph ended without the goal, 17.2, as when an
   outcome the plan assumed did not come and the rest was skipped; or its instance is halted): the executor runs Releasing on every resource the
   store shows `OccupiedBy` the unit, **unless the resource holds the product** (`HeldBy(unit) = r` on the store): then it
-  is not released and the unit is quarantined (plan phase 8). A Releasing that fails is retried, then the unit and the
+  is not released and the unit is quarantined (plan phase 8). Of the Releasing's Pre only what is about the resource, the unit and
+  the task is asked then, not what is about another resource (draft 29: the carrier with the failed unit has not left and will not by
+  itself, and nothing can come to its place while it stands there). A Releasing that fails is retried, then the unit and the
   resource are quarantined. This is the executor's rule, read from the store; the graph has no failure branch for it.
 - **Deadlock.** Units of one process occupy resources in the order its graph gives, so two of them wait for one another only
   where their graphs take the same resources in different orders. Nothing checks this yet, within one process or across
@@ -1510,7 +1523,7 @@ own resources, and nothing is chosen.
 
 ### 17.6 Failure and outcomes
 
-A leaf **fails** when its call fails (its Reply returns an error, 5.6), its Pre does not hold, its Invariant breaks, its
+A leaf **fails** when its call fails (its Reply returns an error, 5.6), its Pre does not hold (17.2 says when it is waited for), its Invariant breaks, its
 Post does not hold, or an observed effect is not shown in time. A failed process fails the unit: no edge is decided, and the resources it occupies are released but the one holding it (17.4). **An outcome is never a failure**: a OneOf's
 Outcome decides the guarded edges. A skill error that a FOND compilation models as an outcome (D23) is an outcome where a
 guard names it, and a failure everywhere else. Recovery belongs in the graph (a planner's branch, which it proves reaches the
@@ -1539,20 +1552,23 @@ Processes  a  OccupyShuttle      Occupying                        role Shuttle
            l  Rejecting          Rejecting                        role RejectionModule
            m  ReleaseRejection   Releasing                        role RejectionModule
            n  ReleaseShuttle     Releasing                        role Shuttle
-Precedes   a → b · b → d · c → d · d → e
+Precedes   a → b · b → d · c → d
            d → f  Outcome InTolerance · f → g · g → h · h → i · h → n
            d → j  Outcome OutOfTolerance · j → k · k → l · l → m · l → n
+           f → e  StartToStart · j → e  StartToStart
 ```
 
-The module is occupied while the shuttle moves (c has no predecessor) and released right after Filling; it never holds the
+The module is occupied while the shuttle moves (c has no predecessor) and released once the shuttle has left it (draft 29: its
+Releasing needs `Not(Location(shuttle) = Fill)`, which the move away makes true as it starts, f → e or j → e); it never holds the
 vial, which stays `HeldBy` the shuttle (section 14). The guards sit on the edges out of Filling. The shuttle is released
 once a module has taken the vial off it (h → n, l → n): its Releasing needs `HeldBy(unit) ≠ shuttle`, which Unloading or
 Rejecting makes true. Occupying a module moves nothing (17.4), so the shuttle is held until the vial is off it.
 
 - **In tolerance.** a takes the shuttle the unit was admitted on (it holds the vial); b moves it while c waits until the
   store shows the module free and occupies it. d runs Filling; its End shows `FillResult = lab:InTolerance`: d → f is
-  true, d → j false, and e releases the module. j is skipped, so are k, l and m, and l → n is false. f, g, h and i run (g
-  enters the unloading module's queue, h takes the vial off the shuttle); h → n is true, so n runs: one true edge into it is enough
+  true, d → j false. j is skipped, so are k, l and m, and l → n and j → e are false. f, g, h and i run (g
+  enters the unloading module's queue, h takes the vial off the shuttle), and e with f: it waits until the shuttle has left the
+  Fill point and releases the module; h → n is true, so n runs: one true edge into it is enough
   (17.2). Every process has ended and the goal holds.
 - **Out of tolerance.** The same to d; then j, k, l, m and n run, and f, g, h and i are skipped.
 - **Filling fails** (its SkillInvocation returns ErrorID ≠ 0). The unit fails; the executor releases the module (occupied by the
