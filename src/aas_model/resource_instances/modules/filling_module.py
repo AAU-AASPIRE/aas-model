@@ -69,7 +69,7 @@ from aas_model.submodel_templates.execution import (
     CarrierSubject, condition, ConditionSet, DuringTerms, effect, EffectSet, EndTerms, ExecutionDuration,
     ExecutionSubject, expected_outcome, FormulaOperand, formula_fields, InvariantTerms, OneOfEffects, Outcome, PostTerms, PreTerms,
     RequirementSubject, SelfSubject, SubjectElement, Subjects, SubjectSet, TermValue, THIS_AAS, SkillInvocation, OutcomeCondition,
-    OccupantSubject, UnitSubject, formula_term, individual, type_element,
+    OccupantSubject, StartTerms, UnitSubject, formula_term, individual, type_element,
 )
 from aas_model.submodel_templates import Aimc, AimcMappingConfiguration, AimcMappingConfigurations
 from aas_pydantic.submodel_templates.asset_interfaces_mapping_configuration import SinksItem, SourcesItem
@@ -601,7 +601,11 @@ def filling_module() -> Module:
                     "Term_03": set_down(_subject(FILLING, "Shuttle")),     # on the scale, which weighs it (D81)
                 }),
             ),
-            EffectSet=EffectSet(End=EndTerms(term={
+            # The volume ordered is counted when the call starts, so a fill that fails is counted too.
+            EffectSet=EffectSet(Start=StartTerms(term={
+                "Term_00": material_used(_subject(FILLING, "Resource"), ModelReference(
+                    key=(*DISPENSING_START, Key(type_="Property", value="Volume"))), "Liquid used"),
+            }), End=EndTerms(term={
                 "Term_00": effect(
                     f"{LAB}ContentVolume", fill_unit, "increase",
                     ModelReference(key=(*DISPENSING_START, Key(type_="Property", value="Volume"))),
@@ -627,9 +631,6 @@ def filling_module() -> Module:
                     for result, op, text in (("InTolerance", "in", "Fill in tolerance"),
                                              ("OutOfTolerance", "notin", "Fill out of tolerance"))
                 }),
-                # What the unit gained the module has less of, in tolerance or not.
-                "Term_04": material_used(_subject(FILLING, "Resource"), ModelReference(
-                    key=(*DISPENSING_START, Key(type_="Property", value="Volume"))), "Liquid used"),
             })),
             # The steps one after the other: the needle down InsertDepth below the unit's rim and up again at the axis's
             # speed, the dose at the module's flow rate, the weighing.

@@ -44,7 +44,8 @@ def test_the_capability_needs_what_one_unit_takes_and_takes_it(module, capabilit
     relations = resource.capability_description.CapabilitySet["OfferedCapabilities"].CapabilityContainer[capability].CapabilityRelations
     about = lambda terms: [t for t in terms.values()  # noqa: E731
                            if getattr(getattr(t, "Term_00", None), "supplemental_semantic_ids", None) == [f"{LAB}MaterialAmount"]]
-    (left,), (used,) = about(relations.ConditionSet.Pre.term), about(relations.EffectSet.End.term)
+    # Counted when the call starts: one that fails has no End effects, and what it took is gone.
+    (left,), (used,) = about(relations.ConditionSet.Pre.term), about(relations.EffectSet.Start.term)
     assert used.supplemental_semantic_ids == [EXEC_DECREASE]
     for term in (left, used):
         assert term.Term_00.Subject.value.key[-1].value == "Resource"

@@ -396,9 +396,9 @@ def test_display_names_are_generated_from_the_terms():
     filling = description.get_referable(["OfferedCapabilities", "Filling", "CapabilityRelations"])
     end = {t.id_short: t for t in filling.get_referable(["EffectSet", "End"]).value}
     assert [end[k].display_name["en"] for k in sorted(end)] == [
-        "Increase", "Assign", "Assign", "OneOf", "Decrease"]
-    assert end["Term_04"].description["en"] == "Liquid used"
-    assert end["Term_04"].get_referable("Term_00").display_name["en"] == "MaterialAmount"
+        "Increase", "Assign", "Assign", "OneOf"]
+    (used,) = filling.get_referable(["EffectSet", "Start"]).value
+    assert (used.display_name["en"], used.description["en"]) == ("Decrease", "Liquid used")
     assert end["Term_00"].description["en"] == "Unit holds the fill volume"          # what the author says, kept
     assert end["Term_00"].get_referable("Term_00").display_name["en"] == "ContentVolume"
     assert end["Term_00"].get_referable(["Term_00", "Subject"]).display_name["en"] == "Unit being filled"
@@ -420,7 +420,8 @@ def test_the_offered_filling_is_derived_and_bound_to_its_skill():
     assert _is_unit(filling.get_referable(["SubjectSet", "Unit", "Subject"]))
     effects = {_term_meaning(term): (when, term) for when, term in _terms(filling, "EffectSet")
                if _semantic_id(term) == EXECUTION_EFFECT}
-    assert {when for when, _ in effects.values()} == {"End"}
+    assert {when for meaning, (when, _) in effects.items() if meaning != f"{LAB}MaterialAmount"} == {"End"}
+    assert [_term_meaning(term) for when, term in _terms(filling, "EffectSet") if when == "Start"] == [f"{LAB}MaterialAmount"]
     rate = effects[f"{LAB}ContentVolume"][1].get_referable("Rate").value.resolve(store)
     assert rate.value == "1.0"                                        # the step's constant flow rate
     # Pre: empty, enough liquid left; Invariant: on the shuttle under the needle, served by the module (draft 10: custody
@@ -703,9 +704,10 @@ class _Ground:
             return _reference_key(target)
         return self._literal(resolved)
 
-    def apply(self, container, grounding: list, parameters: dict | None = None, outcome: str | None = None) -> None:
-        """Checks Pre and Invariant, then applies the End effects, those of ``outcome`` where they hold a OneOf (what
-        the SkillInvocation's answer selected). Observed variables (OccupiedBy) are applied here as the DMP's mapping's next
+    def apply(self, container, grounding: list, parameters: dict | None = None, outcome: str | None = None,
+              fails: bool = False) -> None:
+        """Checks Pre and Invariant, then applies the Start effects and, unless the call ``fails``, the End effects, those of
+        ``outcome`` where they hold a OneOf (what the SkillInvocation's answer selected). Observed variables (OccupiedBy) are applied here as the DMP's mapping's next
         observation would show them."""
         parameters = parameters or {}
         subjects = subject_references(container)
@@ -715,8 +717,8 @@ class _Ground:
                 continue
             assert self._holds(subjects, grounding, term, parameters), (
                 f"{container.id_short}: {term.description['en']} ({term.display_name['en']})")
-        for when, term in _terms(container, "EffectSet"):
-            if when != "End":
+        for when, term in sorted(_terms(container, "EffectSet"), key=lambda found: found[0] != "Start"):
+            if when not in ("Start", "End") or (fails and when == "End"):
                 continue
             effects = [e for e in term.get_referable(outcome).value if e.id_short != "Condition"] \
                 if _semantic_id(term) == EXECUTION_ONE_OF else [term]                      # D40: the Condition selects it
@@ -795,6 +797,10 @@ def test_a_shuttle_brings_a_vial_the_module_takes_it_and_fills_it():
                    "InTolerance")
     height = _submodel(store, shuttle.id, "CapabilityDescription").get_referable("AuxiliaryCapabilities")
     line.apply(height.get_referable("Landing"), [shuttle.id, task])
+    before = dict(state)
+    line.apply(module.get_referable(["OfferedCapabilities", "Filling"]), filling, {"Volume": 2.0}, fails=True)
+    assert state[left] == 248.0 and state == {**before, left: 248.0}        # a fill that fails: the liquid ordered counts as gone
+    state.update(before)
     line.apply(module.get_referable(["OfferedCapabilities", "Filling"]), filling, {"Volume": 2.0, "Weight": 1.95},
                "InTolerance")                                               # the call sent 2.0 mL; it answered 1.95 g
     assert state[(vial, f"{LAB}ContentVolume")] == 2.0 and state[(vial, f"{LAB}FillWeight")] == 1.95

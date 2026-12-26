@@ -195,8 +195,9 @@ StopperingModule
 - **What was loaded is in the AAS, what is left only in the state store.** The first changes at a refill, the second with
   every unit, and the AAS holds no live values. The mapping goes one way, so each value has one writer: who loads the module
   writes `MaterialLoad`, the effects of the capabilities lower `MaterialAmount`.
-- **The capability says what it uses.** `Stoppering` and `Capping` need `MaterialAmount ≥ 1` (Pre) and lower it by 1 (End);
-  `Filling` needs `RequiredFillVolume` and lowers it by the volume its call is given.
+- **The capability says what it uses.** `Stoppering` and `Capping` need `MaterialAmount ≥ 1` (Pre) and lower it by 1;
+  `Filling` needs `RequiredFillVolume` and lowers it by the volume its call is given. They do so when the call starts (Start),
+  so a call that fails is counted too: the count is then rather too low than too high.
 - **A lot is an AAS of its own** (`Lot`, kind Instance), derived from its part (`Part`, kind Type). Whether it may be used is
   state (`LotStatus`: quarantined, released, rejected); until when is fixed (`Parameters/ExpiryDate`). Nothing reads either yet.
 - **Not in the module's Hierarchical Structures:** what a module holds for use is not a part of it, and those structures are

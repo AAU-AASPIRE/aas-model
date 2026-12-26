@@ -38,7 +38,8 @@ from aas_model.submodel_templates.execution import (
     CarrierSubject, condition, ConditionSet, effect, EffectSet, EndTerms, ExecutionDuration, ExecutionSubject, expected_outcome, individual,
     FormulaOperand, formula_fields, SubjectElement, type_element,
     InvariantTerms, OccupantSubject, PlaceSubject, PostTerms, PreTerms, ServicePointSubject, type_reference,
-    RequirementSubject, SelfSubject, Subjects, SubjectSet, TermValue, UnitSubject, fluent, OneOfEffects, Outcome, OutcomeCondition,
+    RequirementSubject, SelfSubject, StartTerms, Subjects, SubjectSet, TermValue, UnitSubject, fluent, OneOfEffects, Outcome,
+    OutcomeCondition,
 )
 from aas_model.submodel_templates.knowledge import (
     Derivation, DerivationHolds, Knowledge, StateVariable, StateVariableInitial,
@@ -230,7 +231,9 @@ def material_left(resource, amount, text: str) -> dict:
 
 
 def material_used(resource, amount, text: str) -> dict:
-    """``amount`` of the module's material is gone (an End effect of what uses it)."""
+    """``amount`` of the module's material is gone. The module's program does not report it, so what the capability says is
+    counted, as a Start effect: a call that fails applies no End effects, and the stopper it took is gone all the same. The
+    count is then too low rather than too high."""
     return effect(f"{LAB}MaterialAmount", resource, "decrease", amount, description=text)
 
 
@@ -428,11 +431,11 @@ def _closing(name: str, meaning: str, unit_text: str, pre: list, done: str, done
     terms = {}
     for i, (prop, op, value, text) in enumerate(pre):
         terms[f"Term_{i:02d}"] = condition(f"{LAB}{prop}", unit, op, value, description=text)
-    used = {}
+    start = None
     if uses:
         module, one = subject_ref(OFFERED_CAPABILITIES, name, "Resource"), TermValue(value="1", value_type="xs:double")
         terms[f"Term_{len(terms):02d}"] = material_left(module, one, f"A {uses} left")
-        used["Term_02" if outcomes is not None else "Term_01"] = material_used(module, one, f"One {uses} used")
+        start = StartTerms(term={"Term_00": material_used(module, one, f"One {uses} used")})
     there = at_the_point(name)
     invariant = {"Term_00": there["unit"], "Term_01": there["point"],
                  "Term_02": condition(f"{LAB}OccupiedBy", subject_ref(OFFERED_CAPABILITIES, name, "Resource"), "eq",
@@ -450,10 +453,10 @@ def _closing(name: str, meaning: str, unit_text: str, pre: list, done: str, done
         CapabilityRelations=ModuleCapabilityRelations(
             ConditionSet=ConditionSet(Pre=PreTerms(term=terms) if terms else None,
                                       Invariant=InvariantTerms(term=invariant)),
-            EffectSet=EffectSet(End=EndTerms(term={
+            EffectSet=EffectSet(Start=start, End=EndTerms(term={
                 "Term_00": effect(f"{LAB}{done}", unit, "assign", TermValue(value="true", value_type="xs:boolean"),
                                   description=done_text),
-                **({"Term_01": outcomes} if outcomes is not None else {}), **used})),
+                **({"Term_01": outcomes} if outcomes is not None else {})})),
             Duration=ExecutionDuration(Value=TermValue(value=str(seconds), value_type="xs:double")),   # nominal, s
         ),
     )
