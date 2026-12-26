@@ -37,9 +37,9 @@ instance picks them for the protocol its asset speaks, all four at once with
 constructed model; the contracts are made anew per call.
 """
 
-from typing import ClassVar, Dict
+from typing import ClassVar, Dict, Optional
 
-from aas_pydantic import Capability, Property
+from aas_pydantic import Capability, ModelReference, Property
 from aas_model.submodel_templates.capability_description import (
     MODULE_CONTROL_CAPABILITIES, ModuleCapabilityContainer, ModuleCapabilityDescription, ModuleCapabilityRelations,
     ModuleCapabilitySet, RealizedBySkill,
@@ -194,6 +194,45 @@ def in_maintenance(this, description: str = "In Maintenance") -> StateRelation:
     return condition(f"{LAB}UnitMode", this, "eq", individual(f"{LAB}MaintenanceMode"), description=description)
 
 
+def left(shuttle, point: ModelReference) -> Not:
+    """The shuttle no longer stands at ``point`` (D86): what a device needs before it lets another task use it, since the
+    next shuttle would come to a place that is still taken. True as well where nothing is known of where the shuttle is
+    (between two places), as every Not (5.6)."""
+    return Not(description="Shuttle has left the point", term={"Term_00": condition(
+        f"{LAB}Location", shuttle, "eq", point, description="Shuttle at the point")})
+
+
+def releasing(point: Optional[ModelReference] = None, this: str = "This device") -> ModuleCapabilityContainer:
+    """Releasing (Release) of a device a shuttle brings the unit to and takes it away from: it stops serving the task. Pre: the
+    unit is on the shuttle, the device serves the task and, with the ``point`` where the shuttle stands for it, the shuttle
+    has ``left`` it. Not where the unit leaves the line (its empty shuttle stays: ``releasing_without_handover``)."""
+    at = lambda s: subject_ref(MODULE_CONTROL, "Releasing", s)                                       # noqa: E731
+    return ModuleCapabilityContainer(
+        Capability=Capability(supplemental_semantic_ids=[f"{LAB}Releasing"]),
+        SubjectSet=SubjectSet.of(
+            Resource=SelfSubject(display_name={"en": this}),
+            Shuttle=CarrierSubject(display_name={"en": "Collecting shuttle"}),
+            Unit=UnitSubject(display_name={"en": "Unit released"}),
+            Task=OccupantSubject(display_name={"en": "Task served"}),
+        ),
+        CapabilityRelations=ModuleCapabilityRelations(
+            CapabilityRealizedBy={"RealizedBy_Release": RealizedBySkill(
+                first=capability_ref(MODULE_CONTROL, "Releasing"), second=skill_ref("Release"),
+            )},
+            ConditionSet=ConditionSet(Pre=PreTerms(term={
+                "Term_00": condition(f"{LAB}HeldBy", at("Unit"), "eq", at("Shuttle"), description="Unit on the shuttle"),
+                "Term_01": condition(f"{LAB}OccupiedBy", at("Resource"), "eq", at("Task"), description="Serves the task"),
+                **({"Term_02": left(at("Shuttle"), point)} if point is not None else {}),
+            })),
+            EffectSet=EffectSet(End=EndTerms(term={
+                "Term_00": effect(f"{LAB}OccupiedBy", at("Resource"), "clear", description="Free again"),
+            })),
+            Duration=ExecutionDuration(Value=TermValue(value="2.0", value_type="xs:double")),   # nominal, s
+            SkillInvocation=packml_call("Release", {"Uuid": at("Task")}, uuid=()),
+        ),
+    )
+
+
 class ModuleControlCapabilities(ModuleCapabilitySet):
     """Occupying (Occupy) and Releasing (Release) of a processing module: it starts serving the task whose unit a shuttle
     brings, and stops. No custody moves: the unit stays on the shuttle from its loading to its unloading, the module
@@ -232,32 +271,7 @@ class ModuleControlCapabilities(ModuleCapabilitySet):
                 SkillInvocation=packml_call("Occupy", {"Uuid": subject_ref(MODULE_CONTROL, "Occupying", "Task")}, uuid=()),
             ),
         ),
-        "Releasing": ModuleCapabilityContainer(
-            Capability=Capability(supplemental_semantic_ids=[f"{LAB}Releasing"]),
-            SubjectSet=SubjectSet.of(
-                Resource=SelfSubject(display_name={"en": "This device"}),
-                Shuttle=CarrierSubject(display_name={"en": "Collecting shuttle"}),
-                Unit=UnitSubject(display_name={"en": "Unit released"}),
-                Task=OccupantSubject(display_name={"en": "Task served"}),
-            ),
-            CapabilityRelations=ModuleCapabilityRelations(
-                CapabilityRealizedBy={"RealizedBy_Release": RealizedBySkill(
-                    first=capability_ref(MODULE_CONTROL, "Releasing"), second=skill_ref("Release"),
-                )},
-                ConditionSet=ConditionSet(Pre=PreTerms(term={
-                    "Term_00": condition(f"{LAB}HeldBy", subject_ref(MODULE_CONTROL, "Releasing", "Unit"), "eq",
-                                         subject_ref(MODULE_CONTROL, "Releasing", "Shuttle"), description="Unit on the shuttle"),
-                    "Term_01": condition(f"{LAB}OccupiedBy", subject_ref(MODULE_CONTROL, "Releasing", "Resource"), "eq",
-                                         subject_ref(MODULE_CONTROL, "Releasing", "Task"), description="Serves the task"),
-                })),
-                EffectSet=EffectSet(End=EndTerms(term={
-                    "Term_00": effect(f"{LAB}OccupiedBy", subject_ref(MODULE_CONTROL, "Releasing", "Resource"), "clear",
-                                      description="Free again"),
-                })),
-                Duration=ExecutionDuration(Value=TermValue(value="2.0", value_type="xs:double")),   # nominal, s
-                SkillInvocation=packml_call("Release", {"Uuid": subject_ref(MODULE_CONTROL, "Releasing", "Task")}, uuid=()),
-            ),
-        ),
+        "Releasing": releasing(),
     }
 
 
@@ -289,17 +303,19 @@ def occupying_without_handover(this: str, carrier: bool = False, maintenance: bo
     )
 
 
-def releasing_without_handover(this: str, unit: str) -> ModuleCapabilityContainer:
+def releasing_without_handover(this: str, unit: str, point: Optional[ModelReference] = None) -> ModuleCapabilityContainer:
     """Releasing (Release) where the unit is not handed back: the device stops serving a unit it does not hold. A shuttle
     is released once the unit has left it (the unloading module's Unloading or Rejecting took it off), a robot cell once its
     work on the unit is done. Pre: it serves the task, and the unit is not known to be held here (`Not(Equals(HeldBy,
-    this))`, true also where custody was cleared, 5.6); End: it is free again."""
+    this))`, true also where custody was cleared, 5.6); with a ``point``, where the task's shuttle takes the unit away from, the
+    shuttle that serves the same task has ``left`` it; End: it is free again."""
     at = lambda s: subject_ref(MODULE_CONTROL, "Releasing", s)                                       # noqa: E731
     return ModuleCapabilityContainer(
         Capability=Capability(supplemental_semantic_ids=[f"{LAB}Releasing"]),
         SubjectSet=SubjectSet.of(Resource=SelfSubject(display_name={"en": this}),
                                  Unit=UnitSubject(display_name={"en": "Unit released"}),
-                                 Task=OccupantSubject(display_name={"en": "Task served"})),
+                                 Task=OccupantSubject(display_name={"en": "Task served"}),
+                                 **({"Shuttle": CarrierSubject(display_name={"en": "Collecting shuttle"})} if point is not None else {})),
         CapabilityRelations=ModuleCapabilityRelations(
             CapabilityRealizedBy={"RealizedBy_Release": RealizedBySkill(
                 first=capability_ref(MODULE_CONTROL, "Releasing"), second=skill_ref("Release"),
@@ -308,6 +324,8 @@ def releasing_without_handover(this: str, unit: str) -> ModuleCapabilityContaine
                 "Term_00": condition(f"{LAB}OccupiedBy", at("Resource"), "eq", at("Task"), description="Serves the task"),
                 "Term_01": Not(description="Unit no longer held here", term={
                     "Term_00": condition(f"{LAB}HeldBy", at("Unit"), "eq", at("Resource"), description="Unit held here")}),
+                **({"Term_02": condition(f"{LAB}OccupiedBy", at("Shuttle"), "eq", at("Task"), description="Shuttle serves the task"),
+                    "Term_03": left(at("Shuttle"), point)} if point is not None else {}),
             })),
             EffectSet=EffectSet(End=EndTerms(term={
                 "Term_00": effect(f"{LAB}OccupiedBy", at("Resource"), "clear", description="Free again"),

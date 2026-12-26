@@ -3239,78 +3239,6 @@
                       },
                       {
                         "type": "SubmodelElementCollection",
-                        "value": "Filling"
-                      }
-                    ],
-                    "type": "ModelReference"
-                  },
-                  "idShort": "Filling_ReleaseModule",
-                  "modelType": "RelationshipElement",
-                  "second": {
-                    "keys": [
-                      {
-                        "type": "Submodel",
-                        "value": "https://smartproductionlab.aau.dk/aas/Vial2mLFillingSlice/submodels/ProcessStructures"
-                      },
-                      {
-                        "type": "SubmodelElementCollection",
-                        "value": "Main"
-                      },
-                      {
-                        "type": "SubmodelElementCollection",
-                        "value": "Processes"
-                      },
-                      {
-                        "type": "SubmodelElementCollection",
-                        "value": "ReleaseModule"
-                      }
-                    ],
-                    "type": "ModelReference"
-                  },
-                  "semanticId": {
-                    "keys": [
-                      {
-                        "type": "GlobalReference",
-                        "value": "https://smartproductionlab.aau.dk/ProcessStructure/Precedes/1/0"
-                      }
-                    ],
-                    "type": "ExternalReference"
-                  },
-                  "supplementalSemanticIds": [
-                    {
-                      "keys": [
-                        {
-                          "type": "GlobalReference",
-                          "value": "https://w3id.org/2025/pprl#directlyPrecedes"
-                        }
-                      ],
-                      "type": "ExternalReference"
-                    }
-                  ]
-                },
-                {
-                  "description": [
-                    {
-                      "language": "en",
-                      "text": "First ends before second starts."
-                    }
-                  ],
-                  "first": {
-                    "keys": [
-                      {
-                        "type": "Submodel",
-                        "value": "https://smartproductionlab.aau.dk/aas/Vial2mLFillingSlice/submodels/ProcessStructures"
-                      },
-                      {
-                        "type": "SubmodelElementCollection",
-                        "value": "Main"
-                      },
-                      {
-                        "type": "SubmodelElementCollection",
-                        "value": "Processes"
-                      },
-                      {
-                        "type": "SubmodelElementCollection",
                         "value": "MoveToUnloading"
                       }
                     ],
@@ -4065,6 +3993,218 @@
                       {
                         "type": "SubmodelElementCollection",
                         "value": "MoveToRejection"
+                      }
+                    ],
+                    "type": "ModelReference"
+                  },
+                  "semanticId": {
+                    "keys": [
+                      {
+                        "type": "GlobalReference",
+                        "value": "https://smartproductionlab.aau.dk/ProcessStructure/Precedes/1/0"
+                      }
+                    ],
+                    "type": "ExternalReference"
+                  },
+                  "supplementalSemanticIds": [
+                    {
+                      "keys": [
+                        {
+                          "type": "GlobalReference",
+                          "value": "https://w3id.org/2025/pprl#directlyPrecedes"
+                        }
+                      ],
+                      "type": "ExternalReference"
+                    }
+                  ]
+                },
+                {
+                  "annotations": [
+                    {
+                      "description": [
+                        {
+                          "language": "en",
+                          "text": "Which ends of the two the edge orders: StartToStart, second starts once first has started; EndToEnd, second ends once first has ended. An edge without it is EndToStart."
+                        }
+                      ],
+                      "idShort": "Relation",
+                      "modelType": "Property",
+                      "semanticId": {
+                        "keys": [
+                          {
+                            "type": "GlobalReference",
+                            "value": "https://smartproductionlab.aau.dk/ProcessStructure/Precedes/Relation/1/0"
+                          }
+                        ],
+                        "type": "ExternalReference"
+                      },
+                      "supplementalSemanticIds": [
+                        {
+                          "keys": [
+                            {
+                              "type": "GlobalReference",
+                              "value": "https://w3id.org/2025/pprl#orderRelation"
+                            }
+                          ],
+                          "type": "ExternalReference"
+                        }
+                      ],
+                      "value": "StartToStart",
+                      "valueType": "xs:string"
+                    }
+                  ],
+                  "description": [
+                    {
+                      "language": "en",
+                      "text": "Second may overlap first: it starts once first has started, or ends once first has ended (Relation)."
+                    }
+                  ],
+                  "first": {
+                    "keys": [
+                      {
+                        "type": "Submodel",
+                        "value": "https://smartproductionlab.aau.dk/aas/Vial2mLFillingSlice/submodels/ProcessStructures"
+                      },
+                      {
+                        "type": "SubmodelElementCollection",
+                        "value": "Main"
+                      },
+                      {
+                        "type": "SubmodelElementCollection",
+                        "value": "Processes"
+                      },
+                      {
+                        "type": "SubmodelElementCollection",
+                        "value": "MoveToUnloading"
+                      }
+                    ],
+                    "type": "ModelReference"
+                  },
+                  "idShort": "MoveToUnloading_ReleaseModule",
+                  "modelType": "AnnotatedRelationshipElement",
+                  "second": {
+                    "keys": [
+                      {
+                        "type": "Submodel",
+                        "value": "https://smartproductionlab.aau.dk/aas/Vial2mLFillingSlice/submodels/ProcessStructures"
+                      },
+                      {
+                        "type": "SubmodelElementCollection",
+                        "value": "Main"
+                      },
+                      {
+                        "type": "SubmodelElementCollection",
+                        "value": "Processes"
+                      },
+                      {
+                        "type": "SubmodelElementCollection",
+                        "value": "ReleaseModule"
+                      }
+                    ],
+                    "type": "ModelReference"
+                  },
+                  "semanticId": {
+                    "keys": [
+                      {
+                        "type": "GlobalReference",
+                        "value": "https://smartproductionlab.aau.dk/ProcessStructure/Precedes/1/0"
+                      }
+                    ],
+                    "type": "ExternalReference"
+                  },
+                  "supplementalSemanticIds": [
+                    {
+                      "keys": [
+                        {
+                          "type": "GlobalReference",
+                          "value": "https://w3id.org/2025/pprl#directlyPrecedes"
+                        }
+                      ],
+                      "type": "ExternalReference"
+                    }
+                  ]
+                },
+                {
+                  "annotations": [
+                    {
+                      "description": [
+                        {
+                          "language": "en",
+                          "text": "Which ends of the two the edge orders: StartToStart, second starts once first has started; EndToEnd, second ends once first has ended. An edge without it is EndToStart."
+                        }
+                      ],
+                      "idShort": "Relation",
+                      "modelType": "Property",
+                      "semanticId": {
+                        "keys": [
+                          {
+                            "type": "GlobalReference",
+                            "value": "https://smartproductionlab.aau.dk/ProcessStructure/Precedes/Relation/1/0"
+                          }
+                        ],
+                        "type": "ExternalReference"
+                      },
+                      "supplementalSemanticIds": [
+                        {
+                          "keys": [
+                            {
+                              "type": "GlobalReference",
+                              "value": "https://w3id.org/2025/pprl#orderRelation"
+                            }
+                          ],
+                          "type": "ExternalReference"
+                        }
+                      ],
+                      "value": "StartToStart",
+                      "valueType": "xs:string"
+                    }
+                  ],
+                  "description": [
+                    {
+                      "language": "en",
+                      "text": "Second may overlap first: it starts once first has started, or ends once first has ended (Relation)."
+                    }
+                  ],
+                  "first": {
+                    "keys": [
+                      {
+                        "type": "Submodel",
+                        "value": "https://smartproductionlab.aau.dk/aas/Vial2mLFillingSlice/submodels/ProcessStructures"
+                      },
+                      {
+                        "type": "SubmodelElementCollection",
+                        "value": "Main"
+                      },
+                      {
+                        "type": "SubmodelElementCollection",
+                        "value": "Processes"
+                      },
+                      {
+                        "type": "SubmodelElementCollection",
+                        "value": "MoveToRejection"
+                      }
+                    ],
+                    "type": "ModelReference"
+                  },
+                  "idShort": "MoveToRejection_ReleaseModule",
+                  "modelType": "AnnotatedRelationshipElement",
+                  "second": {
+                    "keys": [
+                      {
+                        "type": "Submodel",
+                        "value": "https://smartproductionlab.aau.dk/aas/Vial2mLFillingSlice/submodels/ProcessStructures"
+                      },
+                      {
+                        "type": "SubmodelElementCollection",
+                        "value": "Main"
+                      },
+                      {
+                        "type": "SubmodelElementCollection",
+                        "value": "Processes"
+                      },
+                      {
+                        "type": "SubmodelElementCollection",
+                        "value": "ReleaseModule"
                       }
                     ],
                     "type": "ModelReference"

@@ -52,6 +52,7 @@ from aas_pydantic.submodel_templates.capability_description import (
 from aas_pydantic.submodel_templates.time_series import Name
 
 from aas_model.constants import BASE_URL, COMPONENT_TYPE, LAB, MODULE_TYPE, TYPE_AAS
+from aas_model.resource_template.operational import left
 from aas_model.resource_template.references import coordinate_ref
 from aas_model.resource_template.resources import (
     TABLE, load, material_left, material_measured, material_used, readiness, set_down, stock,
@@ -713,6 +714,7 @@ def filling_module() -> Module:
                                  description="Unit on the shuttle"),
             "Term_01": condition(f"{LAB}OccupiedBy", _subject(RELEASING, "Resource"), "eq", _subject(RELEASING, "Task"),
                                  description="Serves the task"),
+            "Term_02": left(_subject(RELEASING, "Shuttle"), ModelReference(key=FILL_POINT)),
         },
         end={
             "Term_00": effect(f"{LAB}OccupiedBy", _subject(RELEASING, "Resource"), "clear", description="Free again"),

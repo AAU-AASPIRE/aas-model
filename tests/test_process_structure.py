@@ -15,7 +15,7 @@ from aas_model.submodel_templates.process_structure import (
 def test_an_unguarded_precedes_is_a_relationship_and_a_guarded_one_an_annotated_relationship():
     sm = convert_model_to_submodel(filling_slice().process_structures).get_referable("Main")
     edges = sm.get_referable("Precedes")
-    plain, guarded = edges.get_referable("Filling_ReleaseModule"), edges.get_referable("Filling_MoveToUnloading")
+    plain, guarded = edges.get_referable("OccupyModule_Filling"), edges.get_referable("Filling_MoveToUnloading")
     assert type(plain) is model.RelationshipElement
     assert isinstance(guarded, model.AnnotatedRelationshipElement)
     assert {a.id_short for a in guarded.annotation} == {"Outcome"}

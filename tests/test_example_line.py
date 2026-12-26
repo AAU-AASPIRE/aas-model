@@ -385,7 +385,7 @@ def test_every_term_has_a_generated_display_name_and_says_what_it_states_in_its_
                     assert term.description and term.display_name["en"] in SYMBOL_LABELS.values()
                     assert term.get_referable("Term_00").display_name["en"] == _term_meaning(term).rsplit("/", 1)[-1]
                 terms += 1
-    assert terms == 32
+    assert terms == 33
 
 
 def test_display_names_are_generated_from_the_terms():
@@ -817,6 +817,10 @@ def test_a_shuttle_brings_a_vial_the_module_takes_it_and_fills_it():
     with pytest.raises(AssertionError, match="Shuttle levitated"):
         line.apply(move, [shuttle.id, place, task])                         # nor does it drive landed
     line.apply(height.get_referable("Levitating"), [shuttle.id, task])
+    with pytest.raises(AssertionError, match="Shuttle has left the point"):
+        line.apply(module.get_referable(["ModuleControl", "Releasing"]), handover)      # the next one could not come yet (D86)
+    line.apply(move, [shuttle.id, place, task], fails=True)                 # a move has begun: at no place until it arrives
+    assert (shuttle.id, f"{LAB}Location") not in state
     line.apply(module.get_referable(["ModuleControl", "Releasing"]), handover)
     assert state[(vial, f"{LAB}HeldBy")] == shuttle.id and (MODULE, f"{LAB}OccupiedBy") not in state
     # The batch's goal, applied to this unit, now holds; for a unit that was not filled, it does not.

@@ -58,7 +58,7 @@ from aas_model.submodel_templates.variables import MeasurementsGroup, Variables
 from aas_model.resource_template.operational import (
     CarrierControlCapabilities, ModuleControlCapabilities, OperationalCapabilityDescription, module_command,
     PlanarCarrierControlCapabilities, TableControlCapabilities,
-    occupying_without_handover, releasing_without_handover,
+    occupying_without_handover, releasing, releasing_without_handover,
 )
 from aas_model.submodel_templates.capability_description import MODULE_CONTROL_CAPABILITIES as MODULE_CONTROL
 from aas_model.resource_template.references import (
@@ -418,6 +418,14 @@ def at_the_point(capability: str, capability_set: str = OFFERED_CAPABILITIES) ->
     }
 
 
+def handing_on(**control: ModuleCapabilityContainer) -> ModuleControlCapabilities:
+    """Module control of a module the unit leaves on its shuttle: as every module's, but released only once the shuttle has
+    left its processing point (D86; the next shuttle would find it taken). ``control``: what else differs."""
+    return ModuleControlCapabilities(id_short=MODULE_CONTROL, CapabilityContainer={
+        **ModuleControlCapabilities(id_short=MODULE_CONTROL).CapabilityContainer,
+        "Releasing": releasing(coordinate_ref("Process")), **control})
+
+
 def set_down(shuttle, landed: bool = True) -> dict:
     """The shuttle landed (still switched on), or levitated (D81)."""
     return condition(f"{LAB}Landed", shuttle, "eq", _boolean(landed), description="Shuttle landed" if landed else "Shuttle levitated")
@@ -494,6 +502,7 @@ class StopperingModule(AtAProcessingPoint):
                      ("Stoppered", "eq", _boolean(False), "Unit open")],
                     "Stoppered", "Unit stoppered", 5.0, landed=True, uses="stopper"),
             }),
+            MODULE_CONTROL: handing_on(),
         },
     )
 
@@ -520,6 +529,7 @@ class CappingModule(AtAProcessingPoint):
                      ("Capped", "eq", _boolean(False), "Unit not capped")],
                     "Capped", "Unit capped", 5.0, uses="cap"),
             }),
+            MODULE_CONTROL: handing_on(),
         },
     )
 
@@ -595,10 +605,9 @@ class LoadingModule(AtAProcessingPoint):
     capability_description: ModuleCapabilityDescription = OperationalCapabilityDescription(
         id_short="CapabilityDescription",
         CapabilitySet={
-            MODULE_CONTROL: ModuleControlCapabilities(id_short=MODULE_CONTROL, CapabilityContainer={
-                "Occupying": occupying_without_handover("This module"),
-                "Releasing": releasing_without_handover("This module", "Unit released"),
-            }),
+            MODULE_CONTROL: handing_on(
+                Occupying=occupying_without_handover("This module"),
+                Releasing=releasing_without_handover("This module", "Unit released", coordinate_ref("Process"))),
             OFFERED_CAPABILITIES: ModuleCapabilitySet(CapabilityContainer={
                 "Loading": ModuleCapabilityContainer(
                     Capability=Capability(semantic_id=f"{CSSX}#Loading", supplemental_semantic_ids=[f"{LAB}Loading"]),
@@ -763,6 +772,7 @@ class InspectionModule(AtAProcessingPoint):
                     [("Inspected", "eq", _boolean(False), "Unit not inspected")],
                     "Inspected", "Unit inspected", 3.0, outcomes=_verdict("Inspection")),
             }),
+            MODULE_CONTROL: handing_on(),
         },
     )
 
@@ -940,8 +950,13 @@ def _move(capability: str, pre: tuple = (), post: tuple = ()) -> ModuleCapabilit
     return ModuleCapabilityRelations(
         ConditionSet=ConditionSet(Pre=PreTerms(term={f"Term_{i:02d}": t for i, t in enumerate(terms)}),
                                   Post=PostTerms(term={f"Term_{i:02d}": t for i, t in enumerate(post)}) if post else None),
-        EffectSet=EffectSet(End=EndTerms(term={"Term_00": effect(
-            f"{LAB}Location", at("Resource"), "assign", at("Place"), description="Shuttle at the target place")})),
+        # It is at no place from when it sets off until it arrives (D86): what waits for the place it leaves (its module's
+        # Releasing) goes beside the move, not after it.
+        EffectSet=EffectSet(
+            Start=StartTerms(term={"Term_00": effect(
+                f"{LAB}Location", at("Resource"), "clear", description="Shuttle leaves its place")}),
+            End=EndTerms(term={"Term_00": effect(
+                f"{LAB}Location", at("Resource"), "assign", at("Place"), description="Shuttle at the target place")})),
         Duration=ExecutionDuration(**_move_duration(capability)),
         SkillInvocation=_move_to_place_call(capability),
     )

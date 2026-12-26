@@ -1,7 +1,7 @@
 """The filling slice as a Process AAS: the graph of the execution model's section 17.7 for one vial of Vial2mL.
 
 On a shuttle (the role Shuttle, any planar shuttle: the one the unit was admitted on, else the first free; D53), to the filling module (occupied
-while the shuttle moves, released after Filling), then by Filling's outcome to unloading or to rejection; the shuttle is
+while the shuttle moves, released once it has left again), then by Filling's outcome to unloading or to rejection; the shuttle is
 released once a module has taken the vial off it (Unloading or Rejecting; Occupying moves nothing). Occupying and Releasing are leaves like any other (section 17.4). Rejecting
 stands for any reaction to a vial out of tolerance; the example line has no such module yet, so its leaves name an AAS
 that does not exist.
@@ -17,7 +17,7 @@ from aas_model.process_template import Process
 from aas_model.submodel_templates.process import process_information as pi, validation as v
 from aas_model.submodel_templates.process_structure import (
     MAIN, GraphProcess, NodeRequiredCapability, Processes, ProcessStructure, ProcessStructures, Roles, binding, precedes,
-    precedes_set, role, PROCESS_STRUCTURES_SUBMODEL_ID,
+    precedes_set, role, PROCESS_STRUCTURES_SUBMODEL_ID, START_TO_START,
 )
 
 LAB = "https://smartproductionlab.aau.dk/semantics/"
@@ -52,7 +52,9 @@ LEAVES = {
     "ReleaseShuttle": (f"{LAB}Releasing", "Release the shuttle", "Shuttle"),
 }
 ORDER = [("OccupyShuttle", "MoveToModule"), ("MoveToModule", "Filling"), ("OccupyModule", "Filling"),
-         ("Filling", "ReleaseModule"), ("Filling", "MoveToUnloading", "InTolerance"),
+         ("Filling", "MoveToUnloading", "InTolerance"),
+         # The module is released once the shuttle has left it, by whichever way it goes (D86)
+         ("MoveToUnloading", "ReleaseModule", START_TO_START), ("MoveToRejection", "ReleaseModule", START_TO_START),
          ("MoveToUnloading", "OccupyUnloading"), ("OccupyUnloading", "Unloading"), ("Unloading", "ReleaseUnloading"),
          ("Unloading", "ReleaseShuttle"), ("Filling", "MoveToRejection", "OutOfTolerance"),
          ("MoveToRejection", "OccupyRejection"), ("OccupyRejection", "Rejecting"), ("Rejecting", "ReleaseRejection"),
@@ -68,8 +70,11 @@ def leaf(meaning: str, **kwargs) -> GraphProcess:
     return GraphProcess(RequiredCapability=NodeRequiredCapability(Capability=required_capability(meaning).Capability), **kwargs)
 
 
-def _edge(first: str, second: str, outcome: str = "", submodel_id: str = PROCESS_STRUCTURES_SUBMODEL_ID):
-    return precedes(first, second, when=f"{LAB}{outcome}" if outcome else None, submodel_id=submodel_id)
+def _edge(first: str, second: str, how: str = "", submodel_id: str = PROCESS_STRUCTURES_SUBMODEL_ID):
+    """``how``: the outcome of first that guards the edge, or START_TO_START."""
+    if how == START_TO_START:
+        return precedes(first, second, relation=how, submodel_id=submodel_id)
+    return precedes(first, second, when=f"{LAB}{how}" if how else None, submodel_id=submodel_id)
 
 
 def structures(aas_id: str = AAS_ID) -> ProcessStructures:
