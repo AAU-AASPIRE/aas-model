@@ -124,6 +124,8 @@ def stated(properties: Dict[str, tuple[str, str]]) -> Dict[str, "StatedPropertyS
 
 OFFERED_CAPABILITIES = "OfferedCapabilities"
 AUXILIARY_CAPABILITIES = "AuxiliaryCapabilities"
+# What sets the line up for an order: done between orders, never for a unit (D85).
+CHANGEOVER_CAPABILITIES = "ChangeoverCapabilities"
 MODULE_CONTROL_CAPABILITIES = "ModuleControl"
 
 

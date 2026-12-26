@@ -13,14 +13,16 @@ They are reached over REST, by an AID and an AIMC like any other resource. The s
 It holds an action until the person has answered it in the web UI (Occupy: accepted; a skill: done or could not be done), as
 planar-controller answers when a run has ended, so the DMP and bt-controller call a person as they call a device. Release
 answers at once. What the person did is asserted: its End effects are written when the call succeeds; ClearFault's is
-the device's own state, so the store shows it when the device does.
+the device's own state, so the store shows it when the device does. Where a module is and what it was loaded with is what its
+AAS says (Parameters' Installation and MaterialLoad, D84, D85): the person's page has it written there before it answers, so
+the store shows that too.
 """
 
 from __future__ import annotations
 
 from typing import Dict, Optional
 
-from aas_pydantic import Capability, Property
+from aas_pydantic import Capability, Key, ModelReference, Property
 from aas_pydantic.submodel_templates import asset_interfaces_description as wot
 from aas_pydantic.submodel_templates.asset_interfaces_description import (
     Base, ContentType, EndpointMetadata, HtvMethodName, Title, securityDefinitions, security_t,
@@ -28,7 +30,7 @@ from aas_pydantic.submodel_templates.asset_interfaces_description import (
 from aas_pydantic.submodel_templates.asset_interfaces_mapping_configuration import SinksItem, SourcesItem
 from aas_pydantic.submodel_templates.nameplate import Nameplate
 
-from aas_model.constants import LAB, OPERATOR_TYPE, TYPE_AAS
+from aas_model.constants import CAPABILITIES_SUBMODEL_ID, LAB, OPERATOR_TYPE, TYPE_AAS
 from aas_model.json_schema_aid import datapoint_from_schema
 from aas_model.resource_template.calls import packml_call
 from aas_model.resource_template.references import (
@@ -46,14 +48,15 @@ from aas_model.submodel_templates.aid import (
 )
 from aas_model.submodel_templates.aid.affordances import DmpInteractionMetadata
 from aas_model.submodel_templates.capability_description import (
-    MODULE_CONTROL_CAPABILITIES as MODULE_CONTROL, OFFERED_CAPABILITIES, ModuleCapabilityContainer,
+    CHANGEOVER_CAPABILITIES, MODULE_CONTROL_CAPABILITIES as MODULE_CONTROL, OFFERED_CAPABILITIES, ModuleCapabilityContainer,
     ModuleCapabilityDescription, ModuleCapabilityRelations, ModuleCapabilitySet, RealizedBySkill,
 )
 from aas_model.submodel_templates.control_component_instance import OptionalVariable, ParameterVariable, SkillOperation
 from aas_model.submodel_templates.execution import (
-    CarrierSubject, ConditionSet, EffectSet, EndTerms, ExecutionDuration, ExecutionSubject, OccupantSubject, OneOfEffects,
-    Or, Outcome, OutcomeCondition, PreTerms, SelfSubject, ServicePointSubject, SubjectSet, TermValue, UnitSubject, condition,
-    effect, individual, type_reference,
+    Body, CarrierSubject, ConditionSet, EffectSet, EndTerms, ExecutionDuration, ExecutionSubject, Exists, ModulePlaceSubject,
+    Not, OccupantSubject, OneOfEffects, Or, Outcome, OutcomeCondition, PostTerms, PreTerms, QuantifiedVariable, SelfSubject,
+    ServicePointSubject, StoragePlaceSubject, SubjectSet, TermValue, UnitSubject, condition, effect, fluent, individual,
+    type_reference,
 )
 from aas_model.submodel_templates.knowledge import StateVariable, StateVariableInitial
 from aas_model.submodel_templates.skills import (
@@ -70,8 +73,15 @@ STATE_POLLING_S = "1.0"
 TRUE = TermValue(value="true", value_type="xs:boolean")
 CONDITIONS = {"Intact": "Found intact", "Damaged": "Found damaged"}
 
-# What a person does, by skill: its parameters (the Operation's input -> the index of the subject it is given).
-TASKS = {"RemoveUnit": {"Unit": 1, "Carrier": 3}, "ClearFault": {"Resource": 2}, "InspectUnit": {"Unit": 1}}
+# What a person does, by skill: its parameters, each an IRI but those in NUMBERS (the Operation's inputs).
+TASKS = {"RemoveUnit": ("Unit", "Carrier"), "ClearFault": ("Resource",), "InspectUnit": ("Unit",),
+         "MountModule": ("Module", "Place"), "DismountModule": ("Module",),
+         "Replenish": ("Module", "Material", "Amount"), "RemoveMaterial": ("Module",)}
+NUMBERS = {"Amount", "Loaded"}
+# What a person says beside having done it (the Operation's outputs), each with what it means.
+ANSWERS = {"InspectUnit": {"Result": ("UnitCondition", "What the unit was found to be")},
+           "Replenish": {"Lot": ("MaterialLot", "The lot loaded (its AAS)"),
+                         "Loaded": ("MaterialAmount", "How much the module holds now, what was left in it counted too")}}
 CONTROL = ("Occupy", "Release")
 
 
@@ -82,16 +92,17 @@ def _at(capability: str, subject: str, capability_set: str = OFFERED_CAPABILITIE
 
 
 def _capability(name: str, meaning: str, skill: str, subjects: dict, pre: list, end: list, seconds: float, inputs: dict,
-                capability_set: str = OFFERED_CAPABILITIES) -> ModuleCapabilityContainer:
+                capability_set: str = OFFERED_CAPABILITIES, post: list = ()) -> ModuleCapabilityContainer:
     """A capability the person carries out, by its SkillInvocation to ``skill``; ``seconds``: how long it nominally takes."""
+    numbered = lambda terms: {f"Term_{i:02d}": t for i, t in enumerate(terms)}                       # noqa: E731
     return ModuleCapabilityContainer(
         Capability=Capability(supplemental_semantic_ids=[f"{LAB}{meaning}"]),
         SubjectSet=SubjectSet.of(**subjects),
         CapabilityRelations=ModuleCapabilityRelations(
             CapabilityRealizedBy={f"RealizedBy_{skill}": RealizedBySkill(
                 first=capability_ref(capability_set, name), second=skill_ref(skill))},
-            ConditionSet=ConditionSet(Pre=PreTerms(term={f"Term_{i:02d}": t for i, t in enumerate(pre)})),
-            EffectSet=EffectSet(End=EndTerms(term={f"Term_{i:02d}": t for i, t in enumerate(end)})),
+            ConditionSet=ConditionSet(Pre=PreTerms(term=numbered(pre)), Post=PostTerms(term=numbered(post)) if post else None),
+            EffectSet=EffectSet(End=EndTerms(term=numbered(end))),
             Duration=ExecutionDuration(Value=TermValue(value=str(seconds), value_type="xs:double")),
             SkillInvocation=packml_call(skill, inputs, uuid=()),
         ),
@@ -188,18 +199,117 @@ def inspect_unit() -> ModuleCapabilityContainer:
         60.0, {"Uuid": at("Task"), "Unit": at("Unit")})
 
 
+# ── The line changed over (D85) ─────────────────────────────────────────────────────────────────────────────────────
+# How long each takes is a guess until it has been done a few times.
+
+def _set_up(name: str, subject: str):
+    return subject_ref(CHANGEOVER_CAPABILITIES, name, subject)
+
+
+def _no(name: str, term: int, stands_for: str, what: str, body, description: str) -> Not:
+    """No object of the kind ``stands_for`` for which ``body`` holds, as the Pre's term ``term`` of the capability ``name``; ``body``
+    makes the condition from a reference to it."""
+    path = (name, "CapabilityRelations", "ConditionSet", "Pre", f"Term_{term:02d}", "Term_00")
+    variable = ModelReference(key=(Key(type_="Submodel", value=CAPABILITIES_SUBMODEL_ID),
+                                   *(Key(type_="SubmodelElementCollection", value=v) for v in (CHANGEOVER_CAPABILITIES, *path)),
+                                   Key(type_="ReferenceElement", value="Variable")))
+    return Not(description=description, term={"Term_00": Exists(
+        Variable=QuantifiedVariable.over(stands_for, display_name={"en": what}), Body=Body(term={"Term_00": body(variable)}))})
+
+
+def _serves_nobody(name: str, term: int) -> Not:
+    """The module serves no task: whoever works on it by hand is alone with it."""
+    return _no(name, term, f"{LAB}Task", "Any task",
+               lambda task: condition(f"{LAB}OccupiedBy", _set_up(name, "Module"), "eq", task), "The module serves no task")
+
+
+def _with_a_module(**others) -> dict:
+    return {"Resource": SelfSubject(display_name={"en": "This operator"}),
+            "Module": ExecutionSubject(display_name={"en": "The module"}, value=type_reference("Module")),
+            **others, "Task": OccupantSubject(display_name={"en": "Task served"})}
+
+
+def mount_module() -> ModuleCapabilityContainer:
+    """MountModule: a module is taken from storage to a place of the line where none stands, plugged in and started. End: it is
+    there (observed: what its AAS says)."""
+    at = lambda s: _set_up("MountModule", s)                                                         # noqa: E731
+    return _capability(
+        "MountModule", "MountModule", "MountModule",
+        _with_a_module(Place=ModulePlaceSubject(display_name={"en": "Where it goes"}),
+                       Storage=StoragePlaceSubject(display_name={"en": "Where it is kept"})),
+        [condition(f"{LAB}InstalledAt", at("Module"), "eq", at("Storage"), description="In storage"),
+         _no("MountModule", 1, f"{TYPE_AAS}Module", "Any module",
+             lambda other: condition(f"{LAB}InstalledAt", other, "eq", at("Place")), "No module stands there")],
+        [effect(f"{LAB}InstalledAt", at("Module"), "assign", at("Place"), description="On the line")],
+        300.0, {"Uuid": at("Task"), "Module": at("Module"), "Place": at("Place")}, CHANGEOVER_CAPABILITIES)
+
+
+def dismount_module() -> ModuleCapabilityContainer:
+    """DismountModule: a module that serves no task is stopped, unplugged and taken to storage. End: it is there."""
+    at = lambda s: _set_up("DismountModule", s)                                                      # noqa: E731
+    return _capability(
+        "DismountModule", "DismountModule", "DismountModule",
+        _with_a_module(Place=ModulePlaceSubject(display_name={"en": "Where it stands"}),
+                       Storage=StoragePlaceSubject(display_name={"en": "Where it is kept"})),
+        [condition(f"{LAB}InstalledAt", at("Module"), "eq", at("Place"), description="On the line"),
+         _serves_nobody("DismountModule", 1)],
+        [effect(f"{LAB}InstalledAt", at("Module"), "assign", at("Storage"), description="In storage")],
+        180.0, {"Uuid": at("Task"), "Module": at("Module")}, CHANGEOVER_CAPABILITIES)
+
+
+def replenish() -> ModuleCapabilityContainer:
+    """Replenish: a module that serves no task is loaded with a part, from one lot. It holds none, or the same part already (what is
+    left of another is taken out first, RemoveMaterial). End: the part, the lot and how much it holds now, as the person
+    says. Post: at least what is wanted of it (AmountWanted), which is what a plan counts on."""
+    at = lambda s: _set_up("Replenish", s)                                                           # noqa: E731
+    held = f"{LAB}MaterialAmount"
+    return _capability(
+        "Replenish", "Replenish", "Replenish",
+        _with_a_module(Material=ExecutionSubject(display_name={"en": "What it is loaded with"}, value=type_reference("Part"))),
+        [Or(description="Empty, or loaded with the same", term={
+            "Term_00": Not(description="Empty", term={"Term_00": condition(
+                held, at("Module"), "gt", TermValue(value="0", value_type="xs:double"))}),
+            "Term_01": condition(f"{LAB}Material", at("Module"), "eq", at("Material"), description="Loaded with the same")}),
+         _serves_nobody("Replenish", 1)],
+        [effect(f"{LAB}Material", at("Module"), "assign", at("Material"), description="Loaded with it"),
+         effect(f"{LAB}MaterialLot", at("Module"), "assign", operation_variable_ref("Replenish", "Lot"), description="From this lot"),
+         effect(held, at("Module"), "assign", operation_variable_ref("Replenish", "Loaded"), description="How much it holds now")],
+        120.0, {"Uuid": at("Task"), "Module": at("Module"), "Material": at("Material"),
+                "Amount": fluent(f"{LAB}AmountWanted", at("Module"))}, CHANGEOVER_CAPABILITIES,
+        post=[condition(held, at("Module"), "geq", fluent(f"{LAB}AmountWanted", at("Module")), description="As much as is wanted")])
+
+
+def remove_material() -> ModuleCapabilityContainer:
+    """RemoveMaterial: what is left in a module that serves no task is taken out. End: it holds nothing."""
+    at = lambda s: _set_up("RemoveMaterial", s)                                                      # noqa: E731
+    return _capability(
+        "RemoveMaterial", "RemoveMaterial", "RemoveMaterial", _with_a_module(),
+        [_serves_nobody("RemoveMaterial", 0)],
+        [effect(f"{LAB}Material", at("Module"), "clear", description="Loaded with nothing"),
+         effect(f"{LAB}MaterialLot", at("Module"), "clear", description="From no lot"),
+         effect(f"{LAB}MaterialAmount", at("Module"), "assign", TermValue(value="0", value_type="xs:double"), description="None left")],
+        120.0, {"Uuid": at("Task"), "Module": at("Module")}, CHANGEOVER_CAPABILITIES)
+
+
 OFFERED = {"RemoveUnit": remove_unit, "ClearFault": clear_fault, "InspectUnit": inspect_unit}
+CHANGEOVER = {"MountModule": mount_module, "DismountModule": dismount_module, "Replenish": replenish,
+              "RemoveMaterial": remove_material}
+QUALIFICATIONS = (*OFFERED, *CHANGEOVER)
 
 
-def capabilities(qualified_for: tuple = tuple(OFFERED)) -> ModuleCapabilityDescription:
-    """What an operator offers: accepting and leaving a task, and what they are qualified for (names of ``OFFERED``; who
-    removes a unit at the service point does so in place too)."""
+def capabilities(qualified_for: tuple = QUALIFICATIONS) -> ModuleCapabilityDescription:
+    """What an operator offers: accepting and leaving a task, and what they are qualified for (names of ``QUALIFICATIONS``; who
+    removes a unit at the service point does so in place too). What sets the line up for an order is a set of its own: a
+    plan of an order's units does not use it, and a changeover's uses nothing else."""
     sets = {MODULE_CONTROL: ModuleCapabilitySet(id_short=MODULE_CONTROL, CapabilityContainer={
         "Occupying": occupying(), "Releasing": releasing()})}
-    if qualified_for:
-        sets[OFFERED_CAPABILITIES] = ModuleCapabilitySet(CapabilityContainer={
-            **{n: OFFERED[n]() for n in qualified_for},
-            **({"RemoveUnitInPlace": remove_unit(in_place=True)} if "RemoveUnit" in qualified_for else {})})
+    offered = {n: OFFERED[n]() for n in qualified_for if n in OFFERED}
+    if "RemoveUnit" in offered:
+        offered["RemoveUnitInPlace"] = remove_unit(in_place=True)
+    if offered:
+        sets[OFFERED_CAPABILITIES] = ModuleCapabilitySet(CapabilityContainer=offered)
+    if changeover := {n: CHANGEOVER[n]() for n in qualified_for if n in CHANGEOVER}:
+        sets[CHANGEOVER_CAPABILITIES] = ModuleCapabilitySet(CapabilityContainer=changeover)
     return ModuleCapabilityDescription(id_short="CapabilityDescription", CapabilitySet=sets)
 
 
@@ -228,15 +338,19 @@ STATE = {"type": "object", "properties": {
     "Available": {"type": "boolean", "title": "Available", "description": "Takes tasks now"}}}
 
 
+NUMBER = {"type": "number"}
+
+
 def _answer(skill: str) -> dict:
-    result = {"Result": {"type": "string", "enum": list(CONDITIONS)}} if skill == "InspectUnit" else {}
-    return {"type": "object", "properties": {"State": {"type": "string", "enum": ["SUCCESS", "FAILURE"]}, **result}}
+    said = {name: {"type": "string", "enum": list(CONDITIONS)} if skill == "InspectUnit" else NUMBER if name in NUMBERS else PARAMETER
+            for name in ANSWERS.get(skill, {})}
+    return {"type": "object", "properties": {"State": {"type": "string", "enum": ["SUCCESS", "FAILURE"]}, **said}}
 
 
 def interface(operator_id: str, title: str, skills: tuple) -> DmpAssetInterfacesDescription:
     """The AID: one HTTP interface to the work list, under the person's id."""
     def action(name: str) -> DmpAction:
-        parameters = {p: PARAMETER | {"title": p} for p in TASKS.get(name, {})}
+        parameters = {p: (NUMBER if p in NUMBERS else PARAMETER) | {"title": p} for p in TASKS.get(name, ())}
         return DmpAction(
             id_short=name, title=Title(value=name), synchronous=Synchronous(value="true"),
             forms=HttpActionForm(href=f"/operators/{operator_id}/{name}", htv_methodName="POST"),
@@ -258,13 +372,14 @@ def interface(operator_id: str, title: str, skills: tuple) -> DmpAssetInterfaces
 
 def _skills(skills: tuple) -> ModuleSkills:
     def operation(name: str) -> SkillOperation:
-        result = [Property(id_short="Result", value_type="xs:string", supplemental_semantic_ids=[f"{LAB}UnitCondition"],
-                           qualifiers=[OptionalVariable()], description="What the unit was found to be")]
+        kind = lambda variable: "xs:double" if variable in NUMBERS else "xs:string"                  # noqa: E731
         return SkillOperation(
             in_output_variable=[Property(id_short="Uuid", description="The task's IRI (D50)")],
-            input_variable=[ParameterVariable(id_short=p, value_type="xs:string", value="") for p in TASKS.get(name, {})],
+            input_variable=[ParameterVariable(id_short=p, value_type=kind(p), value="0" if p in NUMBERS else "") for p in TASKS.get(name, ())],
             output_variable=[Property(id_short="State", description="SUCCESS once the person has done it, else FAILURE"),
-                             *(result if name == "InspectUnit" else [])])
+                             *(Property(id_short=v, value_type=kind(v), supplemental_semantic_ids=[f"{LAB}{meaning}"],
+                                        qualifiers=[OptionalVariable()], description=text)
+                               for v, (meaning, text) in ANSWERS.get(name, {}).items())])
     return ModuleSkills(id_short="Skills", Skill={
         name: command_skill(name, MODULE_CONTROL_SKILL if name in CONTROL else PRIMITIVE,
                             affordance_ref(HTTP_INTERFACE, "actions", name), operation(name)) for name in skills})
@@ -279,7 +394,8 @@ REPLY = """function aimc_main(sources, requestSources)
     return { Uuid = requestSources.Uuid, State = reply.State, @RESULT@Log = log }
 end
 """
-RESULT = f'Result = reply.Result and "{LAB}" .. reply.Result or nil, '
+RESULTS = {"InspectUnit": f'Result = reply.Result and "{LAB}" .. reply.Result or nil, ',        # one of the vocabulary's
+           "Replenish": "Lot = reply.Lot, Loaded = reply.Loaded, "}
 
 # Observed from the work list: the task the person serves, cleared (null) when free, and whether they take tasks.
 STATE_LUA = """function aimc_main(sources)
@@ -291,16 +407,16 @@ end
 
 def mappings(skills: tuple) -> Aimc:
     def call(name: str) -> AimcMappingConfiguration:
-        parameters = tuple(TASKS.get(name, {}))
+        parameters = TASKS.get(name, ())
         sent = ", ".join(["Session = sources.Uuid", *(f"{p} = sources.{p}" for p in parameters)])
-        answered = ("Uuid", "State", *(("Result",) if name == "InspectUnit" else ()))
+        answered = ("Uuid", "State", *ANSWERS.get(name, ()))
         return AimcMappingConfiguration(
             id_short=name, DefaultPollingInterval="0.0", InvocationTimeout=ANSWER_WITHIN,
             Sources=[SourcesItem(SourceId=v, Source=operation_variable_ref(name, v)) for v in ("Uuid", *parameters)],
             Sinks=[SinksItem(SinkId=name, Sink=action_member_ref(HTTP_INTERFACE, name, "input"))],
             Transformation=f"function aimc_main(sources) return {{ {name} = {{ {sent} }} }} end",
             ResponseSources=[DmpResponseSource(SourceId="Reply", Source=action_member_ref(HTTP_INTERFACE, name, "output"))],
-            ResponseTransformation=REPLY.replace("@RESULT@", RESULT if name == "InspectUnit" else ""),
+            ResponseTransformation=REPLY.replace("@RESULT@", RESULTS.get(name, "")),
             ResponseSinks=[*(DmpResponseSink(SinkId=v, Sink=operation_variable_ref(name, v)) for v in answered),
                            DmpResponseSink(SinkId="Log", Sink=series_segment_ref("Log", name))])
     return Aimc(id_short="AssetInterfacesMappingConfiguration", MappingConfigurations=AimcMappingConfigurations(value=[
@@ -312,7 +428,7 @@ def mappings(skills: tuple) -> Aimc:
         *(call(name) for name in skills)]))
 
 
-def operator_contract(operator_id: str, title: str, qualified_for: tuple = tuple(OFFERED)) -> dict:
+def operator_contract(operator_id: str, title: str, qualified_for: tuple = QUALIFICATIONS) -> dict:
     """The submodels of an operator who is qualified for ``qualified_for``: what they offer, how they are reached, and the
     log of their calls."""
     skills = (*CONTROL, *qualified_for)

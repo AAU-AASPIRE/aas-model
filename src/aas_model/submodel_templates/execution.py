@@ -174,6 +174,18 @@ class ServicePointSubject(ExecutionSubject):
     value: ExternalReference = ExternalReference(key=(Key(type_="GlobalReference", value=f"{LAB}ServicePoint"),))
 
 
+class ModulePlaceSubject(ExecutionSubject):
+    """A place of the line where a module can stand (``lab:ModulePlace``), known only at run time; no point a carrier goes to."""
+    description: str = "A place for a module."
+    value: ExternalReference = ExternalReference(key=(Key(type_="GlobalReference", value=f"{LAB}ModulePlace"),))
+
+
+class StoragePlaceSubject(ExecutionSubject):
+    """Where the line's modules are kept while they are off it (``lab:StoragePlace``)."""
+    description: str = "Where modules are kept."
+    value: ExternalReference = ExternalReference(key=(Key(type_="GlobalReference", value=f"{LAB}StoragePlace"),))
+
+
 class RequirementSubject(ExecutionSubject):
     """What the unit's product requires: a property of one of its required capabilities, whose meaning is the
     reference's (the vial's required ``lab:FillWeight``). Known once the batch is: the behaviour tree binds it, when it
@@ -196,13 +208,13 @@ class Subjects(SubmodelElementList):
     semantic_id_list_element: str = EXECUTION_SUBJECT
     item_type: ClassVar = ExecutionSubject
     value: List[Union[SelfSubject, UnitSubject, OccupantSubject, CarrierSubject, PlaceSubject, ServicePointSubject,
-                      RequirementSubject,
+                      ModulePlaceSubject, StoragePlaceSubject, RequirementSubject,
                       ExecutionSubject]] = []
 
 Subjects_t: TypeAlias = Subjects  # a field may share the class's id_short
 
 ExecutionSubject_t: TypeAlias = Union[SelfSubject, UnitSubject, OccupantSubject, CarrierSubject, PlaceSubject,
-                                      ServicePointSubject, RequirementSubject, ExecutionSubject]
+                                      ServicePointSubject, ModulePlaceSubject, StoragePlaceSubject, RequirementSubject, ExecutionSubject]
 
 
 class SubjectContainer(SubmodelElementCollection):
