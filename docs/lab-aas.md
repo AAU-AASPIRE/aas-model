@@ -204,7 +204,8 @@ StopperingModule
 - **A module's program does not know its stock**, so modreg, which describes a module from its spec, does not write it. For the
   modules of the lab's line, deploy's `slice/generate_modules.py` adds this part from the modules here.
 - **A lot is an AAS of its own** (`Lot`, kind Instance), derived from its part (`Part`, kind Type). Whether it may be used is
-  state (`LotStatus`: quarantined, released, rejected); until when is fixed (`Parameters/ExpiryDate`). Nothing reads either yet.
+  state (`LotStatus`: quarantined, released, rejected); until when is fixed (`Parameters/ExpiryDate`). The order manager
+  reads both before it releases an order.
 - **Not in the module's Hierarchical Structures:** what a module holds for use is not a part of it, and those structures are
   also how a line's members are found, so a lot named in two modules would join them. IDTA's `BulkCount` is a whole number without a unit, and only for assets of kind Type, so it
   fits neither a liquid nor a lot.
