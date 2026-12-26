@@ -7,11 +7,13 @@ and Production after a restart (the line's Clear, Reset and Start, D64 (4)).
 """
 from __future__ import annotations
 
-from typing import ClassVar, Iterable, Optional
+from dataclasses import dataclass
+from typing import ClassVar, Iterable, Mapping, Optional, Tuple
 
 from aas_pydantic import AAS, Key, ModelReference
 
 from aas_model.constants import LAB, TASK_ASSET_TYPE
+from aas_model.resource_template.references import coordinate_ref
 from aas_model.submodel_templates.batch import Goal, GoalCondition
 from aas_model.submodel_templates.execution import (
     ExecutionSubject, Subjects, TermValue, UnitSubject, condition, individual,
@@ -98,4 +100,53 @@ def recovery_task(task_id: str, id_short: str, resources: Iterable[str], unit_on
     )
 
 
-__all__ = ["READY_STATE", "Task", "readiness_task", "recovery_task"]
+@dataclass(frozen=True)
+class Hold:
+    """What a module is to hold: at least ``amount`` of the part ``material`` (its AAS), of any lot but ``not_lot`` (the AAS of
+    one that may not be used)."""
+    material: str
+    amount: float
+    not_lot: Optional[str] = None
+
+
+def changeover_task(task_id: str, id_short: str, line: str, places: Mapping[str, str], holds: Mapping[str, Hold]) -> Task:
+    """The task that makes the line ready for an order (D85). The goal: every module of ``places`` (its AAS -> the coordinate of
+    the line's AAS, ``Place_W2`` or ``Storage``) there, and every module of ``holds`` loaded with what the order takes of it.
+    What leaves the line comes first, then what comes onto it, then the materials: a planner that reaches the goals one after
+    another then clears the line before it builds it up again."""
+    from aas_model.resource_template.resources import STORAGE
+    shell = lambda aas: ModelReference(key=(Key(type_="AssetAdministrationShell", value=aas),))      # noqa: E731
+    name = lambda r: r.rsplit("/", 1)[-1]                                                            # noqa: E731
+    goal = Key(type_="Submodel", value=f"{task_id}/submodels/Goal")
+    placed = sorted(places.items(), key=lambda p: (p[1] != STORAGE, p[1], p[0]))
+    subjects: dict[Tuple[str, str], ExecutionSubject] = {}
+
+    def subject(kind: str, what: str) -> ModelReference:
+        if (kind, what) not in subjects:
+            subjects[kind, what] = ExecutionSubject(display_name={"en": name(what)}, value=coordinate_ref(what, line)
+                                                    if kind == "place" else shell(what))
+        return ModelReference(key=(goal, Key(type_="SubmodelElementList", value="Subjects"),
+                                   Key(type_="ReferenceElement", value=str(list(subjects).index((kind, what))))))
+    terms = [condition(f"{LAB}InstalledAt", subject("aas", module), "eq", subject("place", place),
+                       description=f"{name(module)} " + ("in storage" if place == STORAGE else f"at {place.removeprefix('Place_')}"))
+             for module, place in placed]
+    for module, hold in sorted(holds.items()):
+        at = subject("aas", module)
+        if hold.not_lot:
+            terms.append(condition(f"{LAB}MaterialLot", at, "neq", subject("aas", hold.not_lot),
+                                   description=f"{name(module)} without {name(hold.not_lot)}"))
+        terms += [condition(f"{LAB}Material", at, "eq", subject("aas", hold.material),
+                            description=f"{name(module)} loaded with {name(hold.material)}"),
+                  condition(f"{LAB}MaterialAmount", at, "geq", TermValue(value=str(float(hold.amount)), value_type="xs:double"),
+                            description=f"{name(module)} holds {hold.amount:g} or more")]
+    return Task(
+        id_short=id_short, id=task_id, display_name={"en": "Make the line ready for the order"},
+        goal=Goal(
+            description="Every module where the order needs it, or in storage, and loaded with what the order takes of it.",
+            Subjects=Subjects(value=list(subjects.values())),
+            Condition=GoalCondition(term={f"Term_{i:02d}": t for i, t in enumerate(terms)}),
+        ),
+    )
+
+
+__all__ = ["READY_STATE", "Hold", "Task", "changeover_task", "readiness_task", "recovery_task"]

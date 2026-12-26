@@ -183,6 +183,33 @@
           "valueType": "xs:int"
         },
         {
+          "idShort": "Configuration",
+          "description": [
+            {
+              "language": "en",
+              "text": "The line configuration the order is made on (its AAS); left out: the one the line has when its turn comes."
+            }
+          ],
+          "modelType": "ReferenceElement",
+          "semanticId": {
+            "type": "ExternalReference",
+            "keys": [
+              {
+                "type": "GlobalReference",
+                "value": "https://smartproductionlab.aau.dk/order/Configuration/1/0"
+              }
+            ]
+          },
+          "qualifiers": [
+            {
+              "value": "ZeroToOne",
+              "kind": "TemplateQualifier",
+              "valueType": "xs:string",
+              "type": "SMT/Cardinality"
+            }
+          ]
+        },
+        {
           "idShort": "OrderGoal",
           "modelType": "SubmodelElementCollection",
           "semanticId": {

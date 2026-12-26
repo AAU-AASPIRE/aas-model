@@ -1616,7 +1616,7 @@
           "description": [
             {
               "language": "en",
-              "text": "Where the order stands: Created, Planning, Checked, Scheduled, Released, Running, Finished, Refused, Aborted, Held."
+              "text": "Where the order stands: Created, Planning, Checked, Scheduled, Queued, ChangingOver, Released, Running, Finished, Refused, Aborted, Held."
             }
           ],
           "idShort": "State",

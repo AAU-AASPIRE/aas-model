@@ -7,6 +7,7 @@ The order's submodels (plan D56, 4.16 gap 1): what is asked, and where the order
     ├── DueDate               optional: by when (xs:dateTime)
     ├── Priority              optional: a higher one first (xs:int, 0 the default)
     ├── Instances             optional: how many units at once (xs:int, 0: the backend's choice)
+    ├── Configuration         optional: the line configuration it is made on (its AAS, D85; none: the one the line has then)
     ├── OrderGoal             optional: when the order is done and fulfilled (4.16 gap 6): Target (AllUnitsEnded, the
     │                         default: every unit ended, delivered or rejected, D51 (6); GoodUnits: as many delivered as
     │                         the Quantity, more started for the rejects), MaxRejectRate, Objective (the scheduler's)
@@ -14,7 +15,9 @@ The order's submodels (plan D56, 4.16 gap 1): what is asked, and where the order
         └── OrderLine         ProductType (its AAS), Quantity, optionally the Process AAS it runs (pinned, with its
                               RecipeRevision; else the order manager plans one, D56 (1)) and its Sampling (D56 (3))
     OrderStatus               where the order stands; only the order manager writes it (D56 (1))
-    ├── State                 Created, Planning, Checked, Scheduled, Released, Running, Finished; Refused, Aborted, Held
+    ├── State                 Created, Planning, Checked, Scheduled, Released, Running, Finished; Refused, Aborted, Held;
+    │                         behind other orders: Queued, and ChangingOver while the line is made ready for it (D85)
+    ├── Position              while it is queued: its place in the queue, 1 the next to run
     ├── Progress              Admitted, Running, Finished, Failed, and of the finished Delivered and Rejected
     ├── Outcome               once ended: Fulfilled or NotFulfilled against the OrderGoal (the Reasons say why not)
     ├── Late                  once ended: whether it ended after its DueDate
@@ -27,6 +30,8 @@ The order's submodels (plan D56, 4.16 gap 1): what is asked, and where the order
     └── Tasks                 SML of Task: Index (the unit's place in its order line, from 0), OrderLine (from 0),
                               Sampled, Status, and once known Task (its IRI, D50), Unit (the unit's IRI, D35),
                               SourceSlot, Bindings (role → instance, D53 (5)), PlannedStart and PlannedEnd (the schedule)
+
+    Changeover                what is done to the line before it (D85): ``submodel_templates.changeover``
 
     Eligibility               who can make it (plan D76): written when the order is checked, by the one matcher
     ├── Steps                 SML of StepEligibility: per product step and resource offering its capability: Step (the
@@ -53,7 +58,8 @@ def _sid(name: str) -> str:
     return f"{ORDER}/{name}/1/0"
 
 
-STATES = ("Created", "Planning", "Checked", "Scheduled", "Released", "Running", "Finished", "Refused", "Aborted", "Held")
+STATES = ("Created", "Planning", "Checked", "Scheduled", "Queued", "ChangingOver", "Released", "Running", "Finished", "Refused",
+          "Aborted", "Held")
 SAMPLING_KINDS = ("All", "Every", "Rate")
 SAMPLING_METHODS = ("Systematic", "Random")
 TASK_STATES = ("Scheduled", "Released", "Running", "Delivered", "Rejected", "Finished", "Failed", "Aborted")
@@ -97,6 +103,12 @@ class OrderInstances(Property):
     semantic_id: str = _sid("Instances")
     description: str = "How many units are made at once; 0: the backend's choice."
     value_type: str = "xs:int"
+
+
+class OrderConfiguration(ReferenceElement):
+    id_short: str = "Configuration"
+    semantic_id: str = _sid("Configuration")
+    description: str = "The line configuration the order is made on (its AAS); left out: the one the line has when its turn comes."
 
 
 class OrderLineProductType(ReferenceElement):
@@ -250,6 +262,7 @@ class OrderInformation(Submodel):
     DueDate: Optional[OrderDueDate] = None
     Priority: Optional[OrderPriority] = None
     Instances: Optional[OrderInstances] = None
+    Configuration: Optional[OrderConfiguration] = None
     OrderGoal: Optional[OrderGoal_t] = None
     OrderLines: OrderLines_t = OrderLines()
 
@@ -263,6 +276,13 @@ class OrderState(Property):
     value: str = "Created"
 
 OrderState_t: TypeAlias = OrderState
+
+
+class OrderPosition(Property):
+    id_short: str = "Position"
+    semantic_id: str = _sid("Position")
+    description: str = "While the order is queued: its place in the queue, 1 the next to run."
+    value_type: str = "xs:int"
 
 
 class ProgressAdmitted(Property):
@@ -390,6 +410,7 @@ class OrderStatus(Submodel):
     semantic_id: str = SM_ORDER_STATUS
     description: str = "Where the order stands; only the order manager writes it (plan D56 (1))."
     State: OrderState_t = OrderState()
+    Position: Optional[OrderPosition] = None
     Progress: OrderProgress_t = OrderProgress()
     Outcome: Optional[OrderOutcome] = None
     Late: Optional[OrderLate] = None

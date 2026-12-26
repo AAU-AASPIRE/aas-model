@@ -39,6 +39,8 @@ TEMPLATES = (
     "aas_model.submodel_templates.order:ControlRecipe",
     "aas_model.submodel_templates.order:Eligibility",
     "aas_model.submodel_templates.deviations:Deviations",
+    "aas_model.submodel_templates.changeover:Changeover",
+    "aas_model.configuration_template:LineLayout",
 )
 
 
