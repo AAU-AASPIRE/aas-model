@@ -385,7 +385,7 @@ def test_every_term_has_a_generated_display_name_and_says_what_it_states_in_its_
                     assert term.description and term.display_name["en"] in SYMBOL_LABELS.values()
                     assert term.get_referable("Term_00").display_name["en"] == _term_meaning(term).rsplit("/", 1)[-1]
                 terms += 1
-    assert terms == 31
+    assert terms == 32
 
 
 def test_display_names_are_generated_from_the_terms():
@@ -396,7 +396,9 @@ def test_display_names_are_generated_from_the_terms():
     filling = description.get_referable(["OfferedCapabilities", "Filling", "CapabilityRelations"])
     end = {t.id_short: t for t in filling.get_referable(["EffectSet", "End"]).value}
     assert [end[k].display_name["en"] for k in sorted(end)] == [
-        "Increase", "Assign", "Assign", "OneOf"]
+        "Increase", "Assign", "Assign", "OneOf", "Decrease"]
+    assert end["Term_04"].description["en"] == "Liquid used as weighed"
+    assert end["Term_04"].get_referable("Term_00").display_name["en"] == "MaterialAmount"
     (used,) = filling.get_referable(["EffectSet", "Start"]).value
     assert (used.display_name["en"], used.description["en"]) == ("Decrease", "Liquid used")
     assert end["Term_00"].description["en"] == "Unit holds the fill volume"          # what the author says, kept
@@ -420,7 +422,7 @@ def test_the_offered_filling_is_derived_and_bound_to_its_skill():
     assert _is_unit(filling.get_referable(["SubjectSet", "Unit", "Subject"]))
     effects = {_term_meaning(term): (when, term) for when, term in _terms(filling, "EffectSet")
                if _semantic_id(term) == EXECUTION_EFFECT}
-    assert {when for meaning, (when, _) in effects.items() if meaning != f"{LAB}MaterialAmount"} == {"End"}
+    assert {when for when, _ in effects.values()} == {"End"}
     assert [_term_meaning(term) for when, term in _terms(filling, "EffectSet") if when == "Start"] == [f"{LAB}MaterialAmount"]
     rate = effects[f"{LAB}ContentVolume"][1].get_referable("Rate").value.resolve(store)
     assert rate.value == "1.0"                                        # the step's constant flow rate
@@ -690,9 +692,15 @@ class _Ground:
         operand = _operand(term)
         if _semantic_id(operand) == EXECUTION_FLUENT:
             return self.state.get(self._key(subjects, grounding, operand))
+        if _semantic_id(operand) == EXECUTION_TERM_FORMULA:
+            text, arguments = _formula(term)
+            values = {f"a{i}": self._referred(subjects, grounding, a.second, parameters) for i, a in enumerate(arguments)}
+            return eval(text.replace("$", "a"), {"__builtins__": {}}, values)
         if _semantic_id(operand) != EXECUTION_TERM_VALUE_REFERENCE:
             return self._literal(operand)
-        target = operand.value
+        return self._referred(subjects, grounding, operand.value, parameters)
+
+    def _referred(self, subjects, grounding: list, target, parameters: dict):
         if isinstance(target, model.ExternalReference):                           # a vocabulary individual (draft 9): its IRI
             return target.key[-1].value
         if target.key[-2].value in ("Subjects", "SubjectSet"):
@@ -775,7 +783,7 @@ def test_a_shuttle_brings_a_vial_the_module_takes_it_and_fills_it():
     assert state[(vial, f"{LAB}HeldBy")] == shuttle.id and state[(MODULE, f"{LAB}OccupiedBy")] == task
     # Filling's subjects include what the vial requires (bound when the tree is built: 2.0 mL) and the shuttle holding it;
     # the reply chose the outcome.
-    filling = [MODULE, vial, 2.0, "vial:RequiredFillWeight", shuttle.id, task]
+    filling = [MODULE, vial, 2.0, "vial:RequiredFillWeight", shuttle.id, task, 1.0]     # the last: the liquid's density
     left = (MODULE, f"{LAB}MaterialAmount")
     for amount in (None, 1.5):                                              # nothing loaded, or less than the vial requires
         state[left] = amount
@@ -805,7 +813,7 @@ def test_a_shuttle_brings_a_vial_the_module_takes_it_and_fills_it():
                "InTolerance")                                               # the call sent 2.0 mL; it answered 1.95 g
     assert state[(vial, f"{LAB}ContentVolume")] == 2.0 and state[(vial, f"{LAB}FillWeight")] == 1.95
     assert state[(vial, f"{LAB}FillResult")] == f"{LAB}InTolerance"
-    assert state[left] == 248.0                                             # what the vial has the module has less
+    assert state[left] == pytest.approx(248.05)                             # less by what the scale says, at 1 g/mL
     with pytest.raises(AssertionError, match="Shuttle levitated"):
         line.apply(move, [shuttle.id, place, task])                         # nor does it drive landed
     line.apply(height.get_referable("Levitating"), [shuttle.id, task])

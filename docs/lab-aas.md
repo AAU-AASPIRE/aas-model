@@ -198,6 +198,11 @@ StopperingModule
 - **The capability says what it uses.** `Stoppering` and `Capping` need `MaterialAmount ≥ 1` (Pre) and lower it by 1;
   `Filling` needs `RequiredFillVolume` and lowers it by the volume its call is given. They do so when the call starts (Start),
   so a call that fails is counted too: the count is then rather too low than too high.
+- **A module that measures what it used corrects the count.** `Filling` weighs the unit, so its End effect replaces the volume
+  ordered by the volume weighed: `MaterialAmount −= Weight / Density − Volume`, the density as the product states it. Nothing
+  measures a stopper or a cap; if their count is wrong too often, the module needs a sensor.
+- **A module's program does not know its stock**, so modreg, which describes a module from its spec, does not write it. For the
+  modules of the lab's line, deploy's `slice/generate_modules.py` adds this part from the modules here.
 - **A lot is an AAS of its own** (`Lot`, kind Instance), derived from its part (`Part`, kind Type). Whether it may be used is
   state (`LotStatus`: quarantined, released, rejected); until when is fixed (`Parameters/ExpiryDate`). Nothing reads either yet.
 - **Not in the module's Hierarchical Structures:** what a module holds for use is not a part of it, and those structures are

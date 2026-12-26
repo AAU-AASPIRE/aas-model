@@ -45,15 +45,22 @@ def test_the_capability_needs_what_one_unit_takes_and_takes_it(module, capabilit
     about = lambda terms: [t for t in terms.values()  # noqa: E731
                            if getattr(getattr(t, "Term_00", None), "supplemental_semantic_ids", None) == [f"{LAB}MaterialAmount"]]
     # Counted when the call starts: one that fails has no End effects, and what it took is gone.
-    (left,), (used,) = about(relations.ConditionSet.Pre.term), about(relations.EffectSet.Start.term)
+    (left,), (used,), corrected = (about(terms) for terms in (
+        relations.ConditionSet.Pre.term, relations.EffectSet.Start.term, relations.EffectSet.End.term))
     assert used.supplemental_semantic_ids == [EXEC_DECREASE]
-    for term in (left, used):
+    for term in (left, used, *corrected):
         assert term.Term_00.Subject.value.key[-1].value == "Resource"
     use = PRODUCT_FACTORIES["vial2mL"]().process_parameters.Processes.Process[capability].ProcessBoM.MaterialUse[part]
     if capability == "Filling":          # the volume the product requires, which is the volume the call is given
         assert left.Term_01.value.key[-1].value == "RequiredFillVolume" and used.Term_01.value.key[-1].value == "Volume"
         assert use.QuantityParameterReference.value.key[-1].value == "FillVolume"
+        # The module weighs what it filled, and the count follows the scale: less by what it used beyond the volume.
+        (measured,) = corrected
+        assert measured.supplemental_semantic_ids == [EXEC_DECREASE] and measured.Term_01.Text.value == "$0 / $1 - $2"
+        assert [a.second.key[-1].value for a in measured.Term_01.Arguments.value] == ["Weight", "RequiredDensity", "Volume"]
+        assert [q.value for q in measured.Term_01.qualifiers] == [_load(module).Unit.value]
     else:
+        assert not corrected                                                # nothing measures a stopper or a cap
         assert float(left.Term_01.value) == float(used.Term_01.value) == float(use.Quantity.value) == 1.0
 
 

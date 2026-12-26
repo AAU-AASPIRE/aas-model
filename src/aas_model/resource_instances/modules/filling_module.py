@@ -53,7 +53,9 @@ from aas_pydantic.submodel_templates.time_series import Name
 
 from aas_model.constants import BASE_URL, COMPONENT_TYPE, LAB, MODULE_TYPE, TYPE_AAS
 from aas_model.resource_template.references import coordinate_ref
-from aas_model.resource_template.resources import TABLE, load, material_left, material_used, readiness, set_down, stock
+from aas_model.resource_template.resources import (
+    TABLE, load, material_left, material_measured, material_used, readiness, set_down, stock,
+)
 from aas_model.resource_template.modules import (
     Component, LocatedEntryNode, LocatedNode, LocatedStructures, Module, ModuleSkill, ModuleSkills, lab_nameplate,
 )
@@ -559,6 +561,8 @@ def filling_module() -> Module:
             RequiredFillWeight=RequirementSubject.of(f"{LAB}FillWeight", display_name={"en": "Required fill weight"}),
             Shuttle=CarrierSubject(display_name={"en": "Shuttle holding it"}),
             Task=OccupantSubject(display_name={"en": "Task served"}),
+            # What turns the weight of the fill into the volume that left the module.
+            RequiredDensity=RequirementSubject.of(f"{LAB}Density", display_name={"en": "Density of the liquid"}),
         ),
         PropertySet={"PropertySet": StatedPropertySet(PropertyContainer={
             "FillVolume": StatedProperty(PropertyRange={"Value": PropertyRange(
@@ -631,6 +635,13 @@ def filling_module() -> Module:
                     for result, op, text in (("InTolerance", "in", "Fill in tolerance"),
                                              ("OutOfTolerance", "notin", "Fill out of tolerance"))
                 }),
+                # What the scale says left the module, in tolerance or not, in place of the volume counted at the start.
+                "Term_04": material_measured(_subject(FILLING, "Resource"), FormulaOperand.of(
+                    "Weight / Density - Volume",
+                    Weight=ModelReference(key=(*DISPENSING_START, Key(type_="Property", value="Weight"))),
+                    Density=_subject(FILLING, "RequiredDensity"),
+                    Volume=ModelReference(key=(*DISPENSING_START, Key(type_="Property", value="Volume"))),
+                ).typed(f"{LAB}MaterialAmount", "mL", "Liquid used beyond the volume ordered"), "Liquid used as weighed"),
             })),
             # The steps one after the other: the needle down InsertDepth below the unit's rim and up again at the axis's
             # speed, the dose at the module's flow rate, the weighing.

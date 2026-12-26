@@ -233,8 +233,14 @@ def material_left(resource, amount, text: str) -> dict:
 def material_used(resource, amount, text: str) -> dict:
     """``amount`` of the module's material is gone. The module's program does not report it, so what the capability says is
     counted, as a Start effect: a call that fails applies no End effects, and the stopper it took is gone all the same. The
-    count is then too low rather than too high."""
+    count is then too low rather than too high. A module that measures what it used corrects it (``material_measured``)."""
     return effect(f"{LAB}MaterialAmount", resource, "decrease", amount, description=text)
+
+
+def material_measured(resource, beyond: FormulaOperand, text: str) -> dict:
+    """What the module measured it used, less what was counted when the call started (``material_used``): ``beyond`` is that
+    difference, over what the call answered (an End effect; negative where it used less)."""
+    return effect(f"{LAB}MaterialAmount", resource, "decrease", beyond, description=text)
 
 
 # An empty value clears the variable: the module holds nothing.
