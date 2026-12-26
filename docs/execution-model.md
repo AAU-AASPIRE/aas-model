@@ -3,8 +3,9 @@
 > **Draft 29, 26 Dec 2026** (plan D86, with Tristan): **what an action undoes when it starts is a Start effect also where it is
 > observed or derived** (5.6): a carrier is at no place from when it sets off until it arrives. Nothing waits for such an effect, neither
 > before the call, which is what brings it about, nor at its end. What needs it is a process that may start **with** this one (a StartToStart edge):
-> it **waits for its own Pre** while the other runs (17.2). So a module is released once the carrier has left its place, which its
-> Releasing says as a Pre, and no planner or controller has a rule about places. After a failure a Releasing's Pre is asked only about
+> it **waits for its own Pre** while the other runs (17.2). So a module is released once the carrier is off its point, which its
+> Releasing says as a Pre, and no planner or controller has a rule about places. That is as the carrier begins to leave, not when
+> the place is clear (17.7). After a failure a Releasing's Pre is asked only about
 > the resource and the unit (17.4).
 
 > **Draft 28, 25 Dec 2026** (plan D84, with Tristan): a formula may read **what the product requires** (a requirement subject as an
@@ -1558,9 +1559,12 @@ Precedes   a → b · b → d · c → d
            f → e  StartToStart · j → e  StartToStart
 ```
 
-The module is occupied while the shuttle moves (c has no predecessor) and released once the shuttle has left it (draft 29: its
+The module is occupied while the shuttle moves (c has no predecessor) and released once the shuttle is off its point (draft 29: its
 Releasing needs `Not(Location(shuttle) = Fill)`, which the move away makes true as it starts, f → e or j → e); it never holds the
-vial, which stays `HeldBy` the shuttle (section 14). The guards sit on the edges out of Filling. The shuttle is released
+vial, which stays `HeldBy` the shuttle (section 14). Off its point means that the shuttle's own Location (its holder's measured
+position, within a tolerance) is not the point any more: the shuttle has begun to turn or drive away and still stands over most of the
+place. That is enough where the transport keeps carriers apart by itself and the module works only with a carrier at its point; a
+module that must have its place empty (a door, a lock) states that as a Pre of what needs it. The guards sit on the edges out of Filling. The shuttle is released
 once a module has taken the vial off it (h → n, l → n): its Releasing needs `HeldBy(unit) ≠ shuttle`, which Unloading or
 Rejecting makes true. Occupying a module moves nothing (17.4), so the shuttle is held until the vial is off it.
 
