@@ -212,6 +212,37 @@ StopperingModule
 - `aas_model.resource_template.resources`: `stock()` declares the variables, `loadable()` the Parameters, `load(module, ...)`
   loads an instance. The parts and lots of the example line are in `aas_model.part_instances`.
 
+## Where a module stands, and who changes the line over
+
+A module that can be moved states at which place of the line it is; the line states its places, each the pose a module's base has there:
+
+```
+StopperingModule
+├── Parameters/Installation       changes only when somebody moves the module
+│   ├── Place                     `<the line's Variables>#Measurements.Coordinates.Place_N1`, or `…Storage`
+│   └── PlacedAt, PlacedBy        when and by whom
+└── Variables/Knowledge
+    ├── InstalledAt               observed: the mapping `Installation` puts it into the state store
+    └── AmountWanted              asserted: how much it is to hold for the order to come, set by who plans the changeover
+AAUFillingLine
+└── Variables/Measurements/Coordinates
+    ├── Place_W2, Place_W3, …     `ModulePlace`: X, Y and Yaw of a module's base there, from the table's base
+    └── Storage                   `StoragePlace`: where the modules are that are not on the line; no pose
+```
+
+- **`Installation` and the base go together.** Who moves a module writes both: the order manager when an operator confirms it, the
+  lab's registration from the switch port the module is plugged into, the web UI's Configurator. A module without power still
+  stands where it is, so the registration does not take its place from it.
+- **A robot's module is bolted down** and has no `Installation`.
+- **An operator changes the line over**, by four skills in the set `ChangeoverCapabilities`: `MountModule` (from the storage to a place where no
+  module stands), `DismountModule` (one that serves no task, to the storage), `Replenish` (from one lot, at least `AmountWanted`;
+  the operator answers which lot and how much is in it now) and `RemoveMaterial`. A module that changes places goes by way of the
+  storage: two can only change places if one makes room. How long each takes (300, 180, 120, 120 s) is a guess.
+- **A line configuration** (`aas_model.configuration_template`) is an AAS of its own: which module at which place. It changes nothing by itself; an
+  order names it, and the changeover to it is planned. A module it does not name goes into the storage.
+- **The changeover is a task** (`aas_model.task_template.changeover_task`) whose Goal is the whole line as it is to be: each module at its place,
+  each with its material and at least the amount wanted.
+
 ## Authoring and building
 
 Write an instance with the classes, element by element, and build the AAS:

@@ -1,5 +1,11 @@
 # The execution model: specification
 
+> **Draft 30, 26 Dec 2026** (plan D85): **what changes the line over between two orders** is described as everything else is, in a
+> capability set of its own, `ChangeoverCapabilities`: a plan of an order's units uses none of it, and a plan of a changeover nothing
+> else (with who takes the task and leaves it). The first quantifiers in use, and what their `Body` has to name at run time (5.3). A
+> condition may compare a number with another state variable (as much as is wanted). A role's `Only` may name a type AAS: the part a
+> module is loaded with (17.1).
+
 > **Draft 29, 26 Dec 2026** (plan D86, with Tristan): **what an action undoes when it starts is a Start effect also where it is
 > observed or derived** (5.6): a carrier is at no place from when it sets off until it arrives. Nothing waits for such an effect, neither
 > before the call, which is what brings it about, nor at its end. What needs it is a process that may start **with** this one (a StartToStart edge):
@@ -431,10 +437,12 @@ does not enclose the term is an error [`reference.scope`].
 
 The variable ranges over the objects of that kind **in the problem**: for a planner, the objects of its problem; at
 run time, the subjects the state store knows of that kind. The behaviour tree never binds a quantifier's variable;
-the compiled query does.
+the compiled query does. The store does not say what kind of thing a subject is, so at run time the `Body` has to name what it
+holds of: by a value it has or as the value of another's variable, in a relation other than `NotEquals` (draft 30). The first ones in use are the
+changeover's (plan D85): a module goes to a place where *no module* is installed, and is worked on by hand while it serves
+*no task*. `ForAll` and `When` are compiled by nobody yet.
 
-This replaces aas-model's current `QuantifiedVariable`, which references an item of Subjects (section 16). No
-example uses a quantifier yet.
+This replaces aas-model's current `QuantifiedVariable`, which references an item of Subjects (section 16).
 
 ### 5.4 Operators
 
@@ -1498,7 +1506,7 @@ executor cannot evaluate, such as Filling's InsertPosition), each `Name`, `Varia
 resource's AAS) and a `Value` or a `SourceElement` (the product's element whose value it takes).
 
 A **role** (`Role`) is a resource the process needs, by type: its `Type` references the type AAS its instances are
-derived from, `Only` (optional) the instances it is restricted to, `DistinctFrom` (optional) the roles that must be other
+derived from, `Only` (optional) the instances it is restricted to, or the one type AAS it is (draft 30: a part), `DistinctFrom` (optional) the roles that must be other
 instances. Every leaf and subject that references one role runs on, or is, the same instance. A role's **candidates** are
 the line's instances whose `derivedFrom` is its Type (or a subtype), that offer every capability its leaves require, within
 Only, and usable: asked when a decider needs them, never written into the Process AAS. Which candidate fills a role per unit
