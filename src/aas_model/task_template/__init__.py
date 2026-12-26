@@ -82,10 +82,10 @@ def recovery_task(task_id: str, id_short: str, resources: Iterable[str], unit_on
                             description="Unit rejected"),
                   condition(f"{LAB}Occupancy", subject(1), "eq", TermValue(value="0", value_type="xs:double"),
                             description=f"{name(unit_on)} empty")]
-    for i, r in enumerate(resources, first):
-        terms += [condition(f"{LAB}PackMLState", subject(i), "eq", individual(READY_STATE), description=f"{name(r)} running"),
-                  condition(f"{LAB}UnitMode", subject(i), "eq", individual(f"{LAB}ProductionMode"),
-                            description=f"{name(r)} in Production")]
+    for i, r in enumerate(resources, first):        # the mode first: it changes only while the resource does not run
+        terms += [condition(f"{LAB}UnitMode", subject(i), "eq", individual(f"{LAB}ProductionMode"),
+                            description=f"{name(r)} in Production"),
+                  condition(f"{LAB}PackMLState", subject(i), "eq", individual(READY_STATE), description=f"{name(r)} running")]
     return Task(
         id_short=id_short, id=task_id, display_name={"en": "Recover from a deviation"},
         goal=Goal(
