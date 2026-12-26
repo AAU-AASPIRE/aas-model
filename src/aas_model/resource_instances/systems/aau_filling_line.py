@@ -3,7 +3,7 @@
 from aas_model.constants import BASE_URL, SYSTEM_TYPE
 from aas_pydantic.submodel_templates.hierarchical_structures import EntryNode, Node
 from aas_model.resource_template.modules import lab_nameplate
-from aas_model.resource_template.resources import ProductionLine, service_point, waiting_area
+from aas_model.resource_template.resources import MODULE_PLACES, ProductionLine, module_places, service_point, waiting_area
 from aas_model.submodel_templates.hierarchical_structures import ResourceHierarchicalStructures
 
 
@@ -31,4 +31,5 @@ def aau_filling_line() -> ProductionLine:
     waiting_area(line, (300, 60), (420, 60), (420, 180), (300, 180), (300, 300), (420, 300))
     # The right edge between inspection and the rejecting module, a slot's centre: no module's point, and no module in a person's way.
     # The unit is 30 mm nearer the edge than the shuttle's centre, as at a module (D81).
-    return service_point(line, 690.0, 540.0)
+    service_point(line, 690.0, 540.0)
+    return module_places(line, MODULE_PLACES)          # where the modules can stand, and be kept (D85)

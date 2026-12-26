@@ -55,7 +55,7 @@ from aas_model.constants import BASE_URL, COMPONENT_TYPE, LAB, MODULE_TYPE, TYPE
 from aas_model.resource_template.operational import left
 from aas_model.resource_template.references import coordinate_ref
 from aas_model.resource_template.resources import (
-    TABLE, load, material_left, material_measured, material_used, readiness, set_down, stock,
+    TABLE, installed, load, material_left, material_measured, material_used, readiness, set_down, stock,
 )
 from aas_model.resource_template.modules import (
     Component, LocatedEntryNode, LocatedNode, LocatedStructures, Module, ModuleSkill, ModuleSkills, lab_nameplate,
@@ -721,7 +721,7 @@ def filling_module() -> Module:
         },
     )
 
-    return load(Module(
+    return installed(load(Module(
         id_short="FillingModule", id=MODULE, asset_type=f"{MODULE_TYPE}/FillingModule",
         derived_from=f"{TYPE_AAS}FillingModule",   # a filling module (its type names its capability Filling, as here)
         nameplate=lab_nameplate("Filling module of the AP2030 filling line"),
@@ -874,4 +874,4 @@ def filling_module() -> Module:
                 "Positioning": positioning, "Dosing": dosing, "Weighing": weighing}),
             MODULE_CONTROL: ModuleCapabilitySet(CapabilityContainer={"Occupying": occupying, "Releasing": releasing}),
         }),
-    ), DEMO_LIQUID, DEMO_LIQUID_LOT, 250, "mL")
+    ), DEMO_LIQUID, DEMO_LIQUID_LOT, 250, "mL"), "W3")

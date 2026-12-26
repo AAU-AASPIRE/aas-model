@@ -114,6 +114,14 @@ SM_DEVIATIONS = f"{BASE_URL}/submodels/Deviations/1/0"          # what went wron
 DEVIATION = f"{BASE_URL}/deviation"    # its elements' semantic ids: f"{DEVIATION}/<Name>/1/0"
 SM_ELIGIBILITY = f"{BASE_URL}/submodels/Eligibility/1/0"       # who can carry out what (plan D76)
 ORDER = f"{BASE_URL}/order"            # the elements' semantic ids: f"{ORDER}/<Name>/1/0"
+SM_CHANGEOVER = f"{BASE_URL}/submodels/Changeover/1/0"         # what is done to the line before the order (D85)
+CHANGEOVER = f"{BASE_URL}/changeover"  # its elements' semantic ids: f"{CHANGEOVER}/<Name>/1/0"
+
+# The line configuration AAS (D85): which module stands at which place of a line, chosen from a simulation; what an order
+# is made on, and what a changeover brings about.
+LINE_CONFIGURATION_TYPE = f"{BASE_URL}/LineConfiguration"
+SM_LINE_LAYOUT = f"{BASE_URL}/submodels/LineLayout/1/0"
+LINE_LAYOUT = f"{BASE_URL}/lineLayout"  # its elements' semantic ids: f"{LINE_LAYOUT}/<Name>/1/0"
 
 # The batch AAS (D10, D13): what is made, how many, and the goal every unit is to reach. Units are not listed: each
 # BT instance mints the IRI of the unit it makes (urn:uuid:<uuid>, D35).

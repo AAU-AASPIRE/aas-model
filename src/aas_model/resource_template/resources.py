@@ -49,7 +49,7 @@ from aas_model.submodel_templates.aid import DmpAssetInterfacesDescription
 from aas_model.submodel_templates.skills import ModuleSkills
 from aas_model.submodel_templates.hierarchical_structures import ResourceHierarchicalStructures
 from aas_model.submodel_templates.parameters import (
-    MaterialLoad, PlanarRouting, Position, ResourceParameters, RoutingIdleArea, RoutingPoint,
+    InstalledPlace, Installation, MaterialLoad, PlanarRouting, Position, ResourceParameters, RoutingIdleArea, RoutingPoint,
 )
 from aas_model.submodel_templates.coordinates import (
     Coordinates, CoordinateRelativeTo, CoordinateSource, CoordinateX, CoordinateY, CoordinateYaw, RelativeCoordinate,
@@ -216,8 +216,9 @@ def stock() -> Dict[str, StateVariable]:
     """What is known of the material a module uses up (vocabulary 0.42): the part and the lot it is loaded with, observed
     (``load``), and how much is left, asserted: what was loaded at first (its Initial), then what the effects of the
     capabilities that use it leave. What was loaded changes only when somebody loads the module, so the AAS holds it
-    (Parameters/MaterialLoad); what is left changes with every unit, so it is the state store's alone."""
-    return {name: StateVariable.own(f"{LAB}{name}") for name in ("Material", "MaterialLot", "MaterialAmount")}
+    (Parameters/MaterialLoad); what is left changes with every unit, so it is the state store's alone. And how much it is to
+    hold for the orders to come (0.43), asserted by who plans them: what a person who replenishes it is asked for."""
+    return {name: StateVariable.own(f"{LAB}{name}") for name in ("Material", "MaterialLot", "MaterialAmount", "AmountWanted")}
 
 
 def loadable() -> ResourceParameters:
@@ -270,6 +271,70 @@ def load(module, material: str, lot: str, amount: float, unit: str):
     return module
 
 
+# ── Where a module stands ──────────────────────────────────────────────────────────
+
+TABLE = f"{BASE_URL}/aas/PlanarTable"
+"""The planar table the line's modules stand around: their bases are relative to its TableBase (the line's frame)."""
+LINE = f"{BASE_URL}/aas/AAUFillingLine"
+MODULE_PLACES = {"W2": ("left", 360.0), "W3": ("left", 600.0), "N1": ("top", 120.0), "N2": ("top", 360.0),
+                 "E2": ("right", 360.0), "E3": ("right", 600.0)}
+"""The places of the lab's line where a module can stand (deploy's places.yaml: those with a cable and power), by the names
+the web UI gives them: the table's edge and how far along it (mm) the module's front has its middle."""
+STORAGE = "Storage"
+
+
+def place_name(place: str) -> str:
+    """The coordinate of the line that a place (``W2``) or its storage is."""
+    return place if place == STORAGE else f"Place_{place}"
+
+
+def place_iri(place: str, line: str = LINE) -> str:
+    """A place of the line as the state store names it: ``<submodel id>#<idShortPath>``."""
+    return f"{line}/submodels/Variables#Measurements.Coordinates.{place_name(place)}"
+
+
+INSTALLATION_TRANSFORMATION = """function aimc_main(sources)
+  local place = sources.Place
+  return { InstalledAt = (place == nil or place == "") and json.null or place }
+end
+"""
+
+
+def installed(module, place: str, line: str = LINE):
+    """A module that can be moved, at ``place`` of the line or in its storage (D85): its Installation, what is known of it
+    (InstalledAt, observed) and the mapping that puts the one into the other (a static source, read again when it changes, as
+    ``load``'s). Its pose there is its ModuleBase, which whoever moves the module sets with it."""
+    from aas_pydantic.submodel_templates.asset_interfaces_mapping_configuration import SinksItem, SourcesItem
+    from aas_model.submodel_templates import AimcMappingConfiguration
+    module.parameters.parameter["Installation"] = Installation(Place=InstalledPlace(value=place_iri(place, line)))
+    module.variables.Knowledge.variable["InstalledAt"] = StateVariable.own(f"{LAB}InstalledAt")
+    mappings = module.asset_interfaces_mapping_configuration.MappingConfigurations.value
+    if not any(m.id_short == "Installation" for m in mappings):
+        mappings.append(AimcMappingConfiguration(
+            id_short="Installation", DefaultPollingInterval="0.0",
+            Sources=[SourcesItem(SourceId="Place", Source=parameter_ref("Installation", "Place"))],
+            Sinks=[SinksItem(SinkId="InstalledAt", Sink=state_variable_ref("InstalledAt"))],
+            Transformation=INSTALLATION_TRANSFORMATION))
+    return module
+
+
+def module_places(line: "ProductionLine", places: Dict[str, Tuple[str, float]], table: str = TABLE) -> "ProductionLine":
+    """The places where a module can stand at the line, each the pose a module's base has there, and where the others are
+    kept (D85): coordinates of the line, beside its service point."""
+    about = lambda name, meaning, title, pose: RelativeCoordinate(                                    # noqa: E731
+        id_short=place_name(name), display_name={"en": title}, supplemental_semantic_ids=[f"{LAB}{meaning}"],
+        RelativeTo=CoordinateRelativeTo(value=coordinate_ref("TableBase", table)), **pose)
+    if "Coordinates" not in line.variables.Measurements.value:
+        line.variables.Measurements.value["Coordinates"] = Coordinates(coordinate={})
+    coordinates = line.variables.Measurements.value["Coordinates"].coordinate
+    for name, (side, along) in places.items():
+        x, y, yaw = edge_pose(side, along)
+        coordinates[place_name(name)] = about(name, "ModulePlace", f"Place {name} for a module", {
+            "X": CoordinateX(value=str(x)), "Y": CoordinateY(value=str(y)), "Yaw": CoordinateYaw(value=str(yaw))})
+    coordinates[STORAGE] = about(STORAGE, "StoragePlace", "Where modules are kept that are not on the line", {})
+    return line
+
+
 # ── Modules ─────────────────────────────────────────────────────────────────────────────────────
 
 class Module(Resource):
@@ -312,10 +377,6 @@ class AtAProcessingPoint(Module):
         }
 
 
-TABLE = f"{BASE_URL}/aas/PlanarTable"
-"""The planar table the line's modules stand around: their bases are relative to its TableBase (the line's frame)."""
-
-
 TABLE_WIDTH, TABLE_DEPTH, FLYWAY = 720.0, 960.0, 240.0
 """The planar table: X across its 3 flyways, Y along its 4, in mm."""
 
@@ -334,6 +395,26 @@ def _in_frame(x: float, y: float, yaw: float, u: float, v: float) -> tuple[float
     return round(x + u * math.cos(r) - v * math.sin(r), 6) + 0.0, round(y + u * math.sin(r) + v * math.cos(r), 6) + 0.0
 
 
+def edge_pose(side: str, along: float) -> tuple[float, float, float]:
+    """The pose of a module's base that stands as ``on_edge`` says."""
+    front = _front(side, along)
+    x, y = _in_frame(*front, FLYWAY / 2, -FLYWAY)
+    yaw = (front[2] + 90.0) % 360.0
+    return x, y, yaw - 360.0 if yaw > 180.0 else yaw
+
+
+def _front(side: str, along: float) -> tuple[float, float, float]:
+    return {"bottom": (along, 0.0, 0.0), "top": (along, TABLE_DEPTH, 180.0),
+            "left": (0.0, along, -90.0), "right": (TABLE_WIDTH, along, 90.0)}[side]
+
+
+def at_place(module, place: str) -> tuple[float, float]:
+    """A module at one of the line's ``MODULE_PLACES``: standing there (``on_edge``) and known to (``installed``). Returns its
+    point, as ``on_edge`` does."""
+    installed(module, place)
+    return on_edge(module, *MODULE_PLACES[place])
+
+
 def on_edge(module, side: str, along: float) -> tuple[float, float]:
     """A module standing against one of the table's edges (bottom, top, left, right) with the middle of its front
     ``along`` mm along that edge, placed as the web UI's Configurator places one (its moduleBase): one flyway wide and
@@ -341,12 +422,8 @@ def on_edge(module, side: str, along: float) -> tuple[float, float]:
     points towards the table and Y to its left. Returns its point in the table's frame, 30 mm in: where the unit is on a
     shuttle that stands against the edge, its centre 60 mm in and its mount 30 mm from that (D81). A module whose unit
     is elsewhere gives ``reach`` its own point."""
-    front = {"bottom": (along, 0.0, 0.0), "top": (along, TABLE_DEPTH, 180.0),
-             "left": (0.0, along, -90.0), "right": (TABLE_WIDTH, along, 90.0)}[side]
-    x, y = _in_frame(*front, FLYWAY / 2, -FLYWAY)
-    yaw = (front[2] + 90.0) % 360.0
-    place(module, x, y, yaw - 360.0 if yaw > 180.0 else yaw)
-    return _in_frame(*front, 0.0, 30.0)
+    place(module, *edge_pose(side, along))
+    return _in_frame(*_front(side, along), 0.0, 30.0)
 
 
 def in_corner(module, side: str):

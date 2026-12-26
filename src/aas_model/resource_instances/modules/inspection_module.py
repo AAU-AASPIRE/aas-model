@@ -8,7 +8,7 @@ from aas_pydantic.submodel_templates.hierarchical_structures import EntryNode, N
 from aas_model.resource_template.operational import (
     OperationalMqttSkills, OperationalMqttInterfaces, OperationalMqttMappings, OperationalVariables,
 )
-from aas_model.resource_template.resources import InspectionModule, locate, on_edge, reach
+from aas_model.resource_template.resources import InspectionModule, at_place, locate, reach
 from aas_pydantic.submodel_templates.asset_interfaces_mapping_configuration import SourcesItem, SinksItem
 from aas_model.submodel_templates import AimcMappingConfiguration, DmpResponseSink, DmpResponseSource
 from aas_model.resource_template.calls import packml_call
@@ -58,7 +58,7 @@ def inspection_module() -> InspectionModule:
     mqtt = resource.asset_interfaces_description.InterfaceTemplateForMQTT["interface_mqtt"]
     mqtt.title.value = "Inspection module"
     mqtt.EndpointMetadata.base.value = f"{BROKER}/{SITE}/QualityControl/"
-    point = on_edge(resource, "right", 360.0)   # the right edge, row 1 (E2): from E3 it closes the rejecting module's corner with capping
+    point = at_place(resource, "E2")   # the right edge, row 1 (E2): from E3 it closes the rejecting module's corner with capping
     name = "Inspection"
     interaction = resource.asset_interfaces_description.InterfaceTemplateForMQTT[
         "interface_mqtt"

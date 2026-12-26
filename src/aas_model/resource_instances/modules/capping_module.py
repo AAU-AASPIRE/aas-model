@@ -7,7 +7,7 @@ from aas_pydantic.submodel_templates.hierarchical_structures import EntryNode, N
 from aas_model.resource_template.operational import (
     OperationalMqttSkills, OperationalMqttInterfaces, OperationalMqttMappings, OperationalVariables,
 )
-from aas_model.resource_template.resources import CappingModule, load, locate, on_edge, reach
+from aas_model.resource_template.resources import CappingModule, at_place, load, locate, reach
 from aas_model.constants import SCHEMA_BASE
 from aas_model.json_schema_aid import datapoint_from_schema, load_schema
 from aas_model.resource_template.calls import packml_call
@@ -50,7 +50,7 @@ def capping_module() -> CappingModule:
     mqtt = resource.asset_interfaces_description.InterfaceTemplateForMQTT["interface_mqtt"]
     mqtt.title.value = "Capping module"
     mqtt.EndpointMetadata.base.value = f"{BROKER}/{SITE}/Capping/"
-    point = on_edge(resource, "top", 360.0)   # the top edge, in the middle (N2): N3 shares the rejecting module's flyway
+    point = at_place(resource, "N2")   # the top edge, in the middle (N2): N3 shares the rejecting module's flyway
     name = "Capping"
     input_url = f"{SCHEMA_BASE}/command.schema.json"
     output_url = f"{SCHEMA_BASE}/commandResponse.schema.json"

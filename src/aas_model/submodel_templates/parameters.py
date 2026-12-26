@@ -252,6 +252,13 @@ class LoadedUnit(Property):
     description: str = "The unit of the amount, as the bill of material's QuantityUnit: piece, mL."
 
 
+class LoadCapacity(Property):
+    id_short: str = "Capacity"
+    semantic_id: str = f"{MATERIAL_LOAD}/Capacity/1/0"
+    description: str = "The most the module takes at once, in the same Unit. Left out where nobody has measured it."
+    value_type: str = "xs:double"
+
+
 class LoadedAt(Property):
     id_short: str = "LoadedAt"
     semantic_id: str = f"{MATERIAL_LOAD}/LoadedAt/1/0"
@@ -281,6 +288,7 @@ class MaterialLoad(ParameterItem):
     Lot: LoadedLot = LoadedLot()
     Amount: LoadedAmount = LoadedAmount()
     Unit: LoadedUnit = LoadedUnit()
+    Capacity: Optional[LoadCapacity] = None
     LoadedAt: LoadedAt_t = LoadedAt()
     LoadedBy: LoadedBy_t = LoadedBy()
 
@@ -289,6 +297,49 @@ class MaterialLoad(ParameterItem):
         """A load of ``amount`` (in ``unit``) of the part ``material`` (its asset) from the lot ``lot`` (its AAS)."""
         return cls(Material=LoadedMaterial(value=material), Lot=LoadedLot(value=lot),
                    Amount=LoadedAmount(value=str(float(amount))), Unit=LoadedUnit(value=unit))
+
+
+# ── Where a module is ────────────────────────────────────────────────────────
+
+INSTALLATION = f"{BASE_URL}/parameters/Installation"
+
+
+class InstalledPlace(Property):
+    id_short: str = "Place"
+    semantic_id: str = f"{INSTALLATION}/Place/1/0"
+    supplemental_semantic_ids: List[str] = [f"{LAB}InstalledAt"]
+    description: str = ("Where the module is: a place of its line, or where it is kept meanwhile (the element of the line's "
+                        "AAS, as the state store names it: <submodel id>#<idShortPath>).")
+    value_type: str = "xs:anyURI"
+
+
+class PlacedAt(Property):
+    id_short: str = "PlacedAt"
+    semantic_id: str = f"{INSTALLATION}/PlacedAt/1/0"
+    description: str = "When it was put there."
+    value_type: str = "xs:dateTime"
+
+
+class PlacedBy(Property):
+    id_short: str = "PlacedBy"
+    semantic_id: str = f"{INSTALLATION}/PlacedBy/1/0"
+    description: str = "Who put it there, or what found it there (its switch port)."
+
+
+PlacedAt_t: TypeAlias = PlacedAt
+PlacedBy_t: TypeAlias = PlacedBy
+
+
+class Installation(ParameterItem):
+    """Where a module that can be moved is: at a place of its line, or in storage. It changes only when somebody moves the
+    module, so the AAS holds it, and a mapping puts it into the state store (Variables/Knowledge/InstalledAt). Its pose
+    there is its ModuleBase, set with it. A module that is bolted down has none."""
+    id_short: str = "Installation"
+    semantic_id: str = f"{INSTALLATION}/1/0"
+    description: str = "Where the module is: at a place of its line or in storage."
+    Place: InstalledPlace = InstalledPlace()
+    PlacedAt: PlacedAt_t = PlacedAt()
+    PlacedBy: PlacedBy_t = PlacedBy()
 
 
 class ExpiryDate(ParamProp):

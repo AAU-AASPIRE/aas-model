@@ -9,7 +9,7 @@ from aas_model.resource_template.operational import (
     COMMAND_RESPONSE_SCHEMA, COMMAND_RESPONSE_SCHEMA_URL, COMMAND_SCHEMA, COMMAND_SCHEMA_URL,
     OperationalMqttSkills, OperationalMqttInterfaces, OperationalMqttMappings, OperationalVariables,
 )
-from aas_model.resource_template.resources import StopperingModule, load, locate, on_edge, reach
+from aas_model.resource_template.resources import StopperingModule, at_place, load, locate, reach
 from aas_model.resource_template.calls import packml_call
 from aas_model.part_instances import RUBBER_STOPPER_13, RUBBER_STOPPER_13_LOT
 from aas_model.resource_template.references import (
@@ -51,7 +51,7 @@ def stoppering_module() -> StopperingModule:
     mqtt = resource.asset_interfaces_description.InterfaceTemplateForMQTT[MQTT_INTERFACE]
     mqtt.title.value = "Stoppering module"
     mqtt.EndpointMetadata.base.value = f"{BROKER}/{SITE}/Stoppering/"
-    point = on_edge(resource, "top", 120.0)   # the top edge, on the left (N1)
+    point = at_place(resource, "N1")   # the top edge, on the left (N1)
 
     # Stoppering: CMD/Stoppering answered on DATA/Stoppering (command / commandResponse).
     name = "Stoppering"
