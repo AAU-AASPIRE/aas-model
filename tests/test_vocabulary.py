@@ -108,3 +108,13 @@ def test_the_posts_and_conforming_values_aas_model_generates_are_the_vocabularys
         classifications[str(prop)] = (frozenset(str(c) for c in graph.objects(prop, LAB.characterizes)),
                                       str(classifies) if classifies else None, str(conforming))
     assert CLASSIFICATIONS == classifications
+
+
+def test_the_states_a_step_says_the_value_of_are_the_vocabularys():
+    """lab:setBy (0.46, plan D91): what a step puts in and whether it closes the unit, taken from the step's own requirement."""
+    from aas_model.required_posts import SET_BY
+
+    graph = rdflib.Graph().parse(VOCABULARY)
+    stated = {str(s): (frozenset(str(c) for c in graph.objects(s, LAB.characterizes)), str(o))
+              for s, o in graph.subject_objects(LAB.setBy)}
+    assert {k: (v.capabilities, f"{LAB}{v.property}") for k, v in SET_BY.items()} == stated

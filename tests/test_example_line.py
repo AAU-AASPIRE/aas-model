@@ -313,9 +313,11 @@ def _state_sinks(store, aas: str) -> dict:
 def test_every_state_variable_is_typed_and_a_resources_names_its_subject():
     """A StateVariable carries its meaning's value type and cardinality; a resource's names its subject (its own AAS,
     or an element of it), which resolves; a product type's are about each unit and name none."""
+    from aas_model.product_instances.dual_chamber import dual_chamber_syringe
     from aas_model.product_instances.vial_2ml import AAS_ID as VIAL
     from aas_model.resource_instances import RESOURCE_FACTORIES
 
+    DUAL = dual_chamber_syringe().id
     store = _store()
     for identifiable in build_from_model(RESOURCE_FACTORIES["PlanarShuttle1"]()):
         store.add(identifiable)
@@ -330,7 +332,7 @@ def test_every_state_variable_is_typed_and_a_resources_names_its_subject():
             named = {e.id_short: e for e in variable.value}
             assert named["ValueType"].value in {"number", "boolean", "string", "reference"}, variable.id_short
             assert named["Cardinality"].value in {"single", "set"}, variable.id_short
-            if submodel.id.startswith(VIAL):
+            if submodel.id.startswith((VIAL, DUAL)):
                 assert "Subject" not in named, variable.id_short
             else:
                 reference, owner = named["Subject"].value, submodel.id.split("/submodels/")[0]
@@ -385,7 +387,7 @@ def test_every_term_has_a_generated_display_name_and_says_what_it_states_in_its_
                     assert term.description and term.display_name["en"] in SYMBOL_LABELS.values()
                     assert term.get_referable("Term_00").display_name["en"] == _term_meaning(term).rsplit("/", 1)[-1]
                 terms += 1
-    assert terms == 33
+    assert terms == 35
 
 
 def test_display_names_are_generated_from_the_terms():
@@ -396,7 +398,7 @@ def test_display_names_are_generated_from_the_terms():
     filling = description.get_referable(["OfferedCapabilities", "Filling", "CapabilityRelations"])
     end = {t.id_short: t for t in filling.get_referable(["EffectSet", "End"]).value}
     assert [end[k].display_name["en"] for k in sorted(end)] == [
-        "Increase", "Assign", "Assign", "OneOf", "Decrease"]
+        "Assign", "Assign", "Assign", "OneOf", "Decrease", "Add"]
     assert end["Term_04"].description["en"] == "Liquid used as weighed"
     assert end["Term_04"].get_referable("Term_00").display_name["en"] == "MaterialAmount"
     (used,) = filling.get_referable(["EffectSet", "Start"]).value
@@ -404,8 +406,8 @@ def test_display_names_are_generated_from_the_terms():
     assert end["Term_00"].description["en"] == "Unit holds the fill volume"          # what the author says, kept
     assert end["Term_00"].get_referable("Term_00").display_name["en"] == "ContentVolume"
     assert end["Term_00"].get_referable(["Term_00", "Subject"]).display_name["en"] == "Unit being filled"
-    assert end["Term_00"].get_referable("Term_01").display_name["en"] == "Volume"      # the Operation variable's idShort
-    assert end["Term_00"].get_referable("Rate").display_name["en"] == "Binding_0001"
+    assert end["Term_00"].get_referable("Term_01").display_name["en"] == "Required fill volume"
+    assert end["Term_01"].get_referable("Term_01").display_name["en"] == "Weight"      # the Operation variable's idShort
     assert end["Term_02"].get_referable("Term_01").display_name["en"] == "True"         # a literal: its value as text
     dosing = description.get_referable(["AuxiliaryCapabilities", "Dosing", "CapabilityRelations"])
     assert dosing.get_referable(["ConditionSet", "Pre", "Term_00"]).display_name["en"] == "GreaterOrEqual"
@@ -424,11 +426,11 @@ def test_the_offered_filling_is_derived_and_bound_to_its_skill():
                if _semantic_id(term) == EXECUTION_EFFECT}
     assert {when for when, _ in effects.values()} == {"End"}
     assert [_term_meaning(term) for when, term in _terms(filling, "EffectSet") if when == "Start"] == [f"{LAB}MaterialAmount"]
-    rate = effects[f"{LAB}ContentVolume"][1].get_referable("Rate").value.resolve(store)
-    assert rate.value == "1.0"                                        # the step's constant flow rate
-    # Pre: empty, enough liquid left; Invariant: on the shuttle under the needle, served by the module (draft 10: custody
+    # What it put in, whatever was in the unit before (D91): the volume the product requires, no increase.
+    assert _operator(effects[f"{LAB}ContentVolume"][1]) == "assign" and not _has(effects[f"{LAB}ContentVolume"][1], "Rate")
+    # Pre: open, enough liquid left, this liquid not in it yet; Invariant: on the shuttle under the needle, served by the module (draft 10: custody
     # at the shuttle).
-    assert sorted(when for when, _ in _terms(filling, "ConditionSet")) == ["Invariant"] * 4 + ["Pre"] * 2
+    assert sorted(when for when, _ in _terms(filling, "ConditionSet")) == ["Invariant"] * 4 + ["Pre"] * 3
     parts = filling.get_referable(["CapabilityRelations", "ComposedOfSet", "ComposedOf"])
     assert {part.second.resolve(store).parent.id_short for part in parts.value
             if isinstance(part, model.RelationshipElement)} == {"Positioning", "Dosing", "Weighing"}
@@ -685,6 +687,8 @@ class _Ground:
             return have is True
         operator = _operator(term)
         want = self._operand(subjects, grounding, term, parameters) if operator != "unchanged" else have
+        if operator in ("in", "notin"):                                       # of a set: nothing in it where nothing was said
+            return (want in (have or set())) == (operator == "in")
         return {"eq": have == want, "lt": have is not None and have < want, "geq": have is not None and have >= want,
                 "gt": have is not None and have > want, "unchanged": True}[operator]
 
@@ -742,7 +746,9 @@ class _Ground:
             self.state.pop(key, None)
             return
         value = self._operand(subjects, grounding, term, parameters)
-        if operator == "assign":
+        if operator == "add":
+            self.state[key] = {*(self.state.get(key) or ()), value}
+        elif operator == "assign":
             self.state[key] = value
         else:
             self.state[key] = (self.state.get(key) or 0) + (value if operator == "increase" else -value)
@@ -765,7 +771,7 @@ def test_a_shuttle_brings_a_vial_the_module_takes_it_and_fills_it():
         store.add(identifiable)
     vial, place = "urn:uuid:7f3a9c2e-5b1d-4e8a-9f60-2d4c8b1a0e57", _reference_key(ModelReference(key=FILL_POINT))
     task = "https://smartproductionlab.aau.dk/aas/Vial2mLProcess/tasks/1"    # the occupant: the vial's task (D50)
-    state_initial = {(vial, f"{LAB}Weighed"): False}
+    state_initial = {(vial, f"{LAB}Weighed"): False, (vial, f"{LAB}Closed"): False}
     module = _submodel(store, MODULE, "CapabilityDescription")
     move = _submodel(store, shuttle.id, "CapabilityDescription").get_referable(["AuxiliaryCapabilities", "MoveToPosition"])
     state = {(vial, f"{LAB}HeldBy"): shuttle.id, (vial, f"{LAB}ContentVolume"): 0.0, **state_initial}
@@ -783,7 +789,8 @@ def test_a_shuttle_brings_a_vial_the_module_takes_it_and_fills_it():
     assert state[(vial, f"{LAB}HeldBy")] == shuttle.id and state[(MODULE, f"{LAB}OccupiedBy")] == task
     # Filling's subjects include what the vial requires (bound when the tree is built: 2.0 mL) and the shuttle holding it;
     # the reply chose the outcome.
-    filling = [MODULE, vial, 2.0, "vial:RequiredFillWeight", shuttle.id, task, 1.0]     # the last: the liquid's density
+    liquid = "vial:EntryNode.Liquid"                      # the entry of the bill of material the step puts in (D91)
+    filling = [MODULE, vial, 2.0, "vial:RequiredFillWeight", shuttle.id, task, 1.0, liquid]     # before it: the liquid's density
     left = (MODULE, f"{LAB}MaterialAmount")
     for amount in (None, 1.5):                                              # nothing loaded, or less than the vial requires
         state[left] = amount
@@ -812,7 +819,9 @@ def test_a_shuttle_brings_a_vial_the_module_takes_it_and_fills_it():
     line.apply(module.get_referable(["OfferedCapabilities", "Filling"]), filling, {"Volume": 2.0, "Weight": 1.95},
                "InTolerance")                                               # the call sent 2.0 mL; it answered 1.95 g
     assert state[(vial, f"{LAB}ContentVolume")] == 2.0 and state[(vial, f"{LAB}FillWeight")] == 1.95
-    assert state[(vial, f"{LAB}FillResult")] == f"{LAB}InTolerance"
+    assert state[(vial, f"{LAB}FillResult")] == f"{LAB}InTolerance" and state[(vial, f"{LAB}Incorporated")] == {liquid}
+    with pytest.raises(AssertionError, match="Not in the unit yet"):        # the same liquid a second time
+        line.apply(module.get_referable(["OfferedCapabilities", "Filling"]), filling, {"Volume": 2.0, "Weight": 1.95}, "InTolerance")
     assert state[left] == pytest.approx(248.05)                             # less by what the scale says, at 1 g/mL
     with pytest.raises(AssertionError, match="Shuttle levitated"):
         line.apply(move, [shuttle.id, place, task])                         # nor does it drive landed

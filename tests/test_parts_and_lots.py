@@ -27,12 +27,12 @@ def _document(store) -> dict:
 
 
 @pytest.mark.parametrize("name", sorted(PART_FACTORIES))
-def test_a_part_is_a_kind_of_thing_the_vials_bill_of_material_names(name):
+def test_a_part_is_a_kind_of_thing_a_products_bill_of_material_names(name):
     part = PART_FACTORIES[name]()
     shell = _document(build_from_model(part))["assetAdministrationShells"][0]
     assert shell["assetInformation"]["assetKind"] == "Type" and shell["assetInformation"]["globalAssetId"] == part.id
-    nodes = PRODUCT_FACTORIES["vial2mL"]().hierarchical_structures.EntryNode.Node
-    assert part.id in {node.global_asset_id for node in nodes.values()}
+    named = [n.global_asset_id for make in PRODUCT_FACTORIES.values() for n in make().hierarchical_structures.EntryNode.Node.values()]
+    assert part.id in named
 
 
 @pytest.mark.parametrize("name", sorted(LOT_FACTORIES))

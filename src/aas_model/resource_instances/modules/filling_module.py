@@ -55,7 +55,7 @@ from aas_model.constants import BASE_URL, COMPONENT_TYPE, LAB, MODULE_TYPE, TYPE
 from aas_model.resource_template.operational import left
 from aas_model.resource_template.references import coordinate_ref
 from aas_model.resource_template.resources import (
-    TABLE, installed, liquid_measured, load, material_left, material_used, readiness, set_down, stock,
+    TABLE, installed, liquid_measured, load, material_left, material_used, put_in, readiness, required_component, set_down, stock,
 )
 from aas_model.resource_template.modules import (
     Component, LocatedEntryNode, LocatedNode, LocatedStructures, Module, ModuleSkill, ModuleSkills, lab_nameplate,
@@ -546,8 +546,8 @@ def filling_module() -> Module:
     # What the module offers: Filling, realized by its composite skill Filling and composed of the three capabilities above. What
     # it needs and changes is derived from theirs (and so from the components' they specialize) and from the steps:
     # what they add up to for the unit, the components' state hidden (every cycle starts and ends at rest): the
-    # unit empty and in the module's custody, then holding the volume it was given, dosed at the module's flow
-    # rate (the step's constant), and its weight known, which classifies the fill against what the product requires
+    # unit open, this liquid not in it yet and in the module's custody, then holding the volume its product requires, and
+    # its weight known, which classifies the fill against what the product requires
     # (the outcomes: in or out of tolerance, each with the Condition that selects it). Written by hand until modplan's
     # compose derives it; the validator re-derives it from the parts (ComposedOf) and the steps (RealizedBy) and
     # compares. The volume and the weight the product requires are subjects, bound when the behaviour tree is built.
@@ -564,6 +564,7 @@ def filling_module() -> Module:
             Task=OccupantSubject(display_name={"en": "Task served"}),
             # What turns the weight of the fill into the volume that left the module.
             RequiredDensity=RequirementSubject.of(f"{LAB}Density", display_name={"en": "Density of the liquid"}),
+            RequiredComponent=required_component("Filling"),
         ),
         PropertySet={"PropertySet": StatedPropertySet(PropertyContainer={
             "FillVolume": StatedProperty(PropertyRange={"Value": PropertyRange(
@@ -590,11 +591,11 @@ def filling_module() -> Module:
                 for part, path in (("Positioning", POSITIONING), ("Dosing", DOSING), ("Weighing", WEIGHING))
             })}),
             ConditionSet=ConditionSet(
-                Pre=PreTerms(term={"Term_00": condition(f"{LAB}ContentVolume", fill_unit, "eq",
-                                                        TermValue(value="0.0", value_type="xs:double"),
-                                                        description="Unit empty"),
-                                   "Term_01": material_left(_subject(FILLING, "Resource"), _subject(FILLING, "RequiredFillVolume"),
-                                                            "Enough liquid left")}),
+                Pre=PreTerms(term={"Term_00": material_left(_subject(FILLING, "Resource"), _subject(FILLING, "RequiredFillVolume"),
+                                                            "Enough liquid left"),
+                                   "Term_01": condition(f"{LAB}Closed", fill_unit, "eq",
+                                                        TermValue(value="false", value_type="xs:boolean"), description="Unit open"),
+                                   "Term_02": put_in("Filling")[0]}),
                 # The unit stays on the shuttle under the needle, and the module serves it (D39: custody at the carrier).
                 Invariant=InvariantTerms(term={
                     "Term_00": condition(f"{LAB}HeldBy", fill_unit, "eq", _subject(FILLING, "Shuttle"),
@@ -611,13 +612,10 @@ def filling_module() -> Module:
                 "Term_00": material_used(_subject(FILLING, "Resource"), ModelReference(
                     key=(*DISPENSING_START, Key(type_="Property", value="Volume"))), "Liquid used"),
             }), End=EndTerms(term={
+                # What this filling put in, not what is in the unit in all: a unit may be filled more than once (D91).
                 "Term_00": effect(
-                    f"{LAB}ContentVolume", fill_unit, "increase",
-                    ModelReference(key=(*DISPENSING_START, Key(type_="Property", value="Volume"))),
-                    description="Unit holds the fill volume",
-                    rate=ModelReference(key=(*DISPENSING_STEPS, Key(type_=SMC, value="Step_0001"),
-                                             Key(type_=SMC, value="Bindings"), Key(type_=SMC, value="Binding_0001"),
-                                             Key(type_="Property", value="Value")))),
+                    f"{LAB}ContentVolume", fill_unit, "assign", _subject(FILLING, "RequiredFillVolume"),
+                    description="Unit holds the fill volume"),
                 "Term_02": effect(f"{LAB}Weighed", fill_unit, "assign",
                                   TermValue(value="true", value_type="xs:boolean"), description="Unit weighed"),
                 # The weight the module answers (D40: an output reaches the state as an End effect's operand).
@@ -640,6 +638,7 @@ def filling_module() -> Module:
                 "Term_04": liquid_measured(
                     _subject(FILLING, "Resource"), ModelReference(key=(*DISPENSING_START, Key(type_="Property", value="Weight"))),
                     _subject(FILLING, "RequiredDensity"), ModelReference(key=(*DISPENSING_START, Key(type_="Property", value="Volume")))),
+                "Term_05": put_in("Filling")[1],
             })),
             # The steps one after the other: the needle down InsertDepth below the unit's rim and up again at the axis's
             # speed, the dose at the module's flow rate, the weighing.

@@ -71,17 +71,19 @@ def _operation(relations, store) -> model.Operation:
     raise AssertionError(f"{relations.parent.id_short}: its skill has no Operation")
 
 
-def _required(meaning: str):
-    """What the vial requires of its filling, with this meaning: a number, or a Range as {min, max}."""
+def _required(meaning: str, capability: str = "Filling"):
+    """What the vial requires of its step (its filling), with this meaning: a number, a boolean, what a reference names, or a
+    Range as {min, max}."""
     store = model.DictIdentifiableStore()
     for identifiable in build_from_model(PRODUCT_FACTORIES["vial2mL"]()):
         store.add(identifiable)
     description = next(s for s in store if isinstance(s, model.Submodel) and s.id_short == "CapabilityDescription")
-    for entry in description.get_referable(["RequiredCapabilities", "Filling", "PropertySet"]).value:
+    for entry in description.get_referable(["RequiredCapabilities", capability, "PropertySet"]).value:
         value = entry.get_referable("Value")
         if value.supplemental_semantic_id and value.supplemental_semantic_id[0].key[0].value == meaning:
-            return {"min": float(value.min), "max": float(value.max)} if isinstance(value, model.Range) \
-                else float(value.value)
+            if isinstance(value, model.Range):
+                return {"min": float(value.min), "max": float(value.max)}
+            return value.value if isinstance(value.value, bool) else str(value.value) if "#" in str(value.value) else float(value.value)
     raise AssertionError(f"the vial requires nothing with meaning {meaning}")
 
 
@@ -101,7 +103,7 @@ def _subjects(relations) -> list[dict]:
         if isinstance(reference, model.ExternalReference) and meaning == f"{LAB}Task":   # the occupant (D50)
             entry["id"] = TASK
         if any(k.value == EXECUTION_SUBJECT_REQUIREMENT for r in subject.supplemental_semantic_id for k in r.key):
-            entry["value"] = _required(meaning)
+            entry["value"] = _required(meaning, relations.parent.id_short)
         subjects.append(entry)
     return subjects
 

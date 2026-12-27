@@ -6,7 +6,8 @@ from aas_pydantic import Capability
 from aas_model import build_from_model
 from aas_model.constants import LAB
 from aas_model.product_instances.vial_2ml import vial_2ml
-from aas_model.required_posts import NoSuchRequirement, with_posts
+from aas_model.product_instances.dual_chamber import dual_chamber_syringe
+from aas_model.required_posts import NoSuchRequirement, components, with_posts
 from aas_model.submodel_templates.capability_description import ModuleCapabilityContainer
 
 
@@ -34,9 +35,13 @@ def test_each_step_of_the_vial_leaves_its_capabilitys_post_on_the_unit():
     required = _required()
     assert _post(required["Filling"]) == [
         (f"{LAB}ContentVolume", "RequiredCapabilities/Filling/PropertySet/FillVolume/Value"),
+        (f"{LAB}Incorporated", "RequiredCapabilities/Filling/PropertySet/Component/Value"),
         (f"{LAB}FillResult", f"{LAB}InTolerance")]
-    assert _post(required["Stoppering"]) == [(f"{LAB}Stoppered", True)]
-    assert _post(required["Capping"]) == [(f"{LAB}Capped", True)]
+    assert _post(required["Stoppering"]) == [
+        (f"{LAB}Stoppered", True), (f"{LAB}Incorporated", "RequiredCapabilities/Stoppering/PropertySet/Component/Value"),
+        (f"{LAB}Closed", "RequiredCapabilities/Stoppering/PropertySet/Closes/Value")]
+    assert _post(required["Capping"]) == [
+        (f"{LAB}Capped", True), (f"{LAB}Incorporated", "RequiredCapabilities/Capping/PropertySet/Component/Value")]
     assert _post(required["Inspection"]) == [(f"{LAB}Inspected", True), (f"{LAB}InspectionResult", f"{LAB}Passed")]
     for container in required.values():
         ((name, unit),) = container.SubjectSet.SubjectContainer.items()
@@ -53,7 +58,7 @@ def test_a_classification_whose_measured_property_the_step_does_not_state_is_lef
         PropertySet={"PropertySet": _required()["Filling"].PropertySet["PropertySet"].model_copy(deep=True)})
     del container.PropertySet["PropertySet"].PropertyContainer["FillWeight"]
     with_posts("urn:p", "RequiredCapabilities", {"Filling": container})
-    assert [p for p, _ in _post(container)] == [f"{LAB}ContentVolume"]
+    assert [p for p, _ in _post(container)] == [f"{LAB}ContentVolume", f"{LAB}Incorporated"]
 
 
 def test_a_post_whose_value_the_step_does_not_state_is_refused():
@@ -68,7 +73,34 @@ def test_a_specialized_capability_leaves_what_its_general_one_does():
         Capability=Capability(semantic_id="x", supplemental_semantic_ids=[f"{LAB}BottomUpFilling"]),
         PropertySet={"PropertySet": _required()["Filling"].PropertySet["PropertySet"].model_copy(deep=True)})
     with_posts("urn:p", "RequiredCapabilities", {"Filling": container})
-    assert [p for p, _ in _post(container)] == [f"{LAB}ContentVolume", f"{LAB}FillResult"]
+    assert [p for p, _ in _post(container)] == [f"{LAB}ContentVolume", f"{LAB}Incorporated", f"{LAB}FillResult"]
+
+
+def test_what_a_step_puts_into_the_unit_is_the_entry_its_own_bill_of_material_names():
+    """Not typed a second time (D91): the required capability's Component is the ProcessBoM's incorporated entry of the bill of
+    material. Two steps of one capability put in two entries, also where both are the same part; only the last stopper closes."""
+    product = dual_chamber_syringe()
+    bill = f"{product.id}/submodels/HierarchicalStructures#EntryNode."
+    assert components(product.process_parameters) == {
+        "FrontFilling": bill + "FrontCompound", "MiddleStoppering": bill + "MiddleStopper",
+        "RearFilling": bill + "RearCompound", "EndStoppering": bill + "EndStopper"}
+    required = product.capability_description.CapabilitySet["RequiredCapabilities"].CapabilityContainer
+    stated = {step: {n: p.PropertyProperty["Value"].value for n, p in c.PropertySet["PropertySet"].PropertyContainer.items()
+                     if n in ("Component", "Closes")} for step, c in required.items()}
+    assert stated == {"FrontFilling": {"Component": bill + "FrontCompound"}, "RearFilling": {"Component": bill + "RearCompound"},
+                      "MiddleStoppering": {"Component": bill + "MiddleStopper", "Closes": "false"},
+                      "EndStoppering": {"Component": bill + "EndStopper", "Closes": "true"}, "Inspection": {}}
+    assert [c.Capability.supplemental_semantic_ids for c in required.values()] == [
+        [f"{LAB}{name}"] for name in ("Filling", "Stoppering", "Filling", "Stoppering", "Inspection")]
+    assert build_from_model(product)
+
+
+def test_a_step_that_puts_in_two_entries_is_refused():
+    parameters = dual_chamber_syringe().process_parameters
+    steps = parameters.Processes.Process
+    steps["FrontFilling"].ProcessBoM.MaterialUse.update(steps["RearFilling"].ProcessBoM.MaterialUse)
+    with pytest.raises(ValueError, match="FrontFilling: puts 2 entries"):
+        components(parameters)
 
 
 def test_a_post_set_to_a_range_is_refused():

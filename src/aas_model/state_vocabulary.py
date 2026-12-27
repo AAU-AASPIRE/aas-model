@@ -46,6 +46,8 @@ STATE_PROPERTIES: dict[str, tuple[str, str]] = {
         ("Stoppered", "boolean", "single"),
         ("StopperLoaded", "boolean", "single"),
         ("ApproachPosition", "number", "single"),
+        ("Incorporated", "reference", "set"),
+        ("Closed", "boolean", "single"),
         ("Capped", "boolean", "single"),
         ("Inspected", "boolean", "single"),
         ("Rejected", "boolean", "single"),

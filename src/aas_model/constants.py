@@ -81,6 +81,7 @@ PRODUCT_ASSET_TYPE = f"{BASE_URL}/Product"
 # A liquid filled into a container and closed (the container's geometry is the product's), and in a vial.
 LIQUID_PRODUCT_TYPE = f"{PRODUCT_ASSET_TYPE}/LiquidProduct"
 VIAL_PRODUCT_TYPE = f"{PRODUCT_ASSET_TYPE}/VialProduct"
+SYRINGE_PRODUCT_TYPE = f"{PRODUCT_ASSET_TYPE}/SyringeProduct"
 # What goes into a product (a container, a closure, the liquid), beside Product, not below it.
 PART_ASSET_TYPE = f"{BASE_URL}/Part"
 # A product's recipe bound to a production system (the asset of a process AAS).

@@ -17,12 +17,13 @@ def _properties(terms):
 
 
 def test_each_module_states_every_property_the_vial_requires_of_it():
-    """What the matcher compares (plan D76): a property a module does not state would leave it out."""
+    """What the matcher compares (plan D76): a property a module does not state would leave it out. What the step puts into the unit
+    and whether that closes it is the product's own (D91): no module states it."""
     from aas_model.product_instances.vial_2ml import vial_2ml
     required = vial_2ml().capability_description.CapabilitySet["RequiredCapabilities"].CapabilityContainer
     for module, name in ((stoppering_module(), "Stoppering"), (capping_module(), "Capping"), (inspection_module(), "Inspection")):
         offered = module.capability_description.CapabilitySet[OFFERED_CAPABILITIES].CapabilityContainer[name].PropertySet
-        wanted = required[name].PropertySet["PropertySet"].PropertyContainer
+        wanted = {n: p for n, p in required[name].PropertySet["PropertySet"].PropertyContainer.items() if n not in ("Component", "Closes")}
         given = offered["PropertySet"].PropertyContainer
         assert set(given) == set(wanted)
         for prop, container in wanted.items():
@@ -32,19 +33,19 @@ def test_each_module_states_every_property_the_vial_requires_of_it():
 
 def test_stoppering_needs_the_unit_filled_and_open_on_a_shuttle_at_its_point_and_stoppers_it():
     relations = _relations(stoppering_module(), "Stoppering")
-    assert _properties(relations.ConditionSet.Pre.term) == ["ContentVolume", "Stoppered", "MaterialAmount"]
+    assert _properties(relations.ConditionSet.Pre.term) == ["ContentVolume", "Closed", "MaterialAmount", "Incorporated"]
     # The unit stays on the shuttle, which stands at the module's processing point while it works (12-15).
     assert _properties(relations.ConditionSet.Invariant.term) == ["HeldBy", "Location", "OccupiedBy", "Landed"]
-    assert _properties(relations.EffectSet.End.term) == ["Stoppered"]
+    assert _properties(relations.EffectSet.End.term) == ["Stoppered", "Incorporated", "Closed"]
     assert _properties(relations.EffectSet.Start.term) == ["MaterialAmount"]         # gone also where the call fails
     assert relations.SkillInvocation is not None and relations.CapabilityRealizedBy
 
 
 def test_capping_needs_the_unit_stoppered_and_not_capped_and_caps_it():
     relations = _relations(capping_module(), "Capping")
-    assert _properties(relations.ConditionSet.Pre.term) == ["Stoppered", "Capped", "MaterialAmount"]
+    assert _properties(relations.ConditionSet.Pre.term) == ["Stoppered", "Closed", "Capped", "MaterialAmount", "Incorporated"]
     assert _properties(relations.ConditionSet.Invariant.term) == ["HeldBy", "Location", "OccupiedBy"]
-    assert _properties(relations.EffectSet.End.term) == ["Capped"]
+    assert _properties(relations.EffectSet.End.term) == ["Capped", "Incorporated"]
     assert _properties(relations.EffectSet.Start.term) == ["MaterialAmount"]
 
 

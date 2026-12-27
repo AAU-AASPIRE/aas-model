@@ -141,15 +141,17 @@ def test_dispensing_binds_the_unit_and_the_volume_of_its_operation():
     unit = subjects["Unit"].Subject
     # Draft 10: a run-time subject stands for the Type AAS of its kind; the unit's content is LiquidProduct's.
     assert unit.value.type_ == "ExternalReference" and unit.value.key[0].value == f"{TYPE_AAS}LiquidProduct"
-    pre, left = relations.ConditionSet.Pre.term.values()           # empty, and enough liquid left (tests/test_material_load.py)
+    # Enough liquid left (tests/test_material_load.py), the unit open, and this liquid not in it yet (D91).
+    left, pre, not_yet = relations.ConditionSet.Pre.term.values()
     assert left.Term_00.supplemental_semantic_ids == [f"{LAB}MaterialAmount"]
-    assert isinstance(pre, StateRelation) and pre.Term_00.supplemental_semantic_ids == [f"{LAB}ContentVolume"]
-    assert (operator_name(pre), pre.Term_01.value) == ("eq", "0.0")
-    assert pre.display_name == {"en": "Equals"} and pre.Term_00.display_name == {"en": "ContentVolume"}
-    assert pre.Term_00.Subject.display_name == {"en": "Unit being filled"} and pre.Term_01.display_name == {"en": "0.0"}
-    end = relations.EffectSet.End.term["Term_00"]                  # the module's others assign what the weighing leaves
-    assert isinstance(end, StateEffect) and operator_name(end) == "increase"
-    assert [key.value for key in end.Term_01.value.key[-2:]] == ["Start", "Volume"]
+    assert isinstance(pre, StateRelation) and pre.Term_00.supplemental_semantic_ids == [f"{LAB}Closed"]
+    assert (operator_name(pre), pre.Term_01.value) == ("eq", "false")
+    assert pre.display_name == {"en": "Equals"} and pre.Term_00.display_name == {"en": "Closed"}
+    assert pre.Term_00.Subject.display_name == {"en": "Unit being filled"} and pre.Term_01.display_name == {"en": "False"}
+    assert operator_name(not_yet) == "notin" and not_yet.Term_01.value.key[-1].value == "RequiredComponent"
+    end = relations.EffectSet.End.term["Term_00"]                  # what this filling put in; the others, what the weighing leaves
+    assert isinstance(end, StateEffect) and operator_name(end) == "assign"
+    assert end.Term_01.value.key[-1].value == "RequiredFillVolume"
     assert relations.CapabilityRealizedBy                              # the instance added its skill
 
     required = subjects["RequiredFillVolume"].Subject                    # the volume the product requires

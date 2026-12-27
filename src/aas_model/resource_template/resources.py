@@ -529,16 +529,31 @@ def set_down(shuttle, landed: bool = True) -> dict:
     return condition(f"{LAB}Landed", shuttle, "eq", _boolean(landed), description="Shuttle landed" if landed else "Shuttle levitated")
 
 
+def required_component(capability: str) -> RequirementSubject:
+    """The entry of the unit's bill of material that the step puts into it (D91): what a term calls it, the product says."""
+    return RequirementSubject.of(f"{LAB}Component", display_name={"en": "What the step puts in"})
+
+
+def put_in(capability: str) -> tuple[dict, dict]:
+    """The step's component is not in the unit yet, and it is in it afterwards (D91; the product's bill of material says what goes
+    in, not the module): the condition and the effect. So the same capability serves a unit as often as its product has something
+    for it to put in, each once."""
+    unit, component = (subject_ref(OFFERED_CAPABILITIES, capability, s) for s in ("Unit", "RequiredComponent"))
+    return (condition(f"{LAB}Incorporated", unit, "notin", component, description="Not in the unit yet"),
+            effect(f"{LAB}Incorporated", unit, "add", component, description="In the unit"))
+
+
 def _closing(name: str, meaning: str, unit_text: str, pre: list, done: str, done_text: str,
              seconds: float, outcomes: OneOfEffects | None = None, landed: bool = False,
-             uses: str = "") -> ModuleCapabilityContainer:
+             uses: str = "", closes: bool = False) -> ModuleCapabilityContainer:
     """A module's closing step on the unit a shuttle brought to its processing point (custody stays at the shuttle: no
     processing module takes a unit off, 12-15): the conditions ``pre`` (each (property, op, value, text) on the unit),
     then ``done`` true of the unit; a nominal duration in seconds. While it runs the unit is on the shuttle at the point
     and the module serves the task (the Invariant, as the filling module's Filling). Subjects: the module, the unit (a
     liquid product: what is read of it, LiquidProduct declares), the task it serves (D50), the shuttle holding the unit.
     ``landed``: the module needs the shuttle set down, which takes its force (D81). ``uses``: the part one of which it puts on
-    the unit (a stopper, a cap), from what the module is loaded with (``stock``)."""
+    the unit (a stopper, a cap), from what the module is loaded with (``stock``), an entry of the unit's bill of material
+    (``put_in``). ``closes``: the product's step says whether the container is closed then: of two stoppers only the last closes it."""
     unit = subject_ref(OFFERED_CAPABILITIES, name, "Unit")
     terms = {}
     for i, (prop, op, value, text) in enumerate(pre):
@@ -548,6 +563,16 @@ def _closing(name: str, meaning: str, unit_text: str, pre: list, done: str, done
         module = subject_ref(OFFERED_CAPABILITIES, name, "Resource")
         terms[f"Term_{len(terms):02d}"] = material_left(module, ONE, f"A {uses} left")
         start = StartTerms(term={"Term_00": material_used(module, ONE, f"One {uses} used")})
+    end = [effect(f"{LAB}{done}", unit, "assign", TermValue(value="true", value_type="xs:boolean"), description=done_text)]
+    if uses:
+        not_yet, then = put_in(name)
+        terms[f"Term_{len(terms):02d}"] = not_yet
+        end.append(then)
+    if closes:
+        end.append(effect(f"{LAB}Closed", unit, "assign", subject_ref(OFFERED_CAPABILITIES, name, "RequiredCloses"),
+                          description="Unit closed, where the step says so"))
+    if outcomes is not None:
+        end.append(outcomes)
     there = at_the_point(name)
     invariant = {"Term_00": there["unit"], "Term_01": there["point"],
                  "Term_02": condition(f"{LAB}OccupiedBy", subject_ref(OFFERED_CAPABILITIES, name, "Resource"), "eq",
@@ -561,14 +586,13 @@ def _closing(name: str, meaning: str, unit_text: str, pre: list, done: str, done
             Unit=UnitSubject.of_type("LiquidProduct", display_name={"en": unit_text}),
             Task=OccupantSubject(display_name={"en": "Task served"}),
             Shuttle=CarrierSubject(display_name={"en": "Shuttle holding it"}),
+            **({"RequiredComponent": required_component(name)} if uses else {}),
+            **({"RequiredCloses": RequirementSubject.of(f"{LAB}Closes", display_name={"en": "Whether it closes the unit"})} if closes else {}),
         ),
         CapabilityRelations=ModuleCapabilityRelations(
             ConditionSet=ConditionSet(Pre=PreTerms(term=terms) if terms else None,
                                       Invariant=InvariantTerms(term=invariant)),
-            EffectSet=EffectSet(Start=start, End=EndTerms(term={
-                "Term_00": effect(f"{LAB}{done}", unit, "assign", TermValue(value="true", value_type="xs:boolean"),
-                                  description=done_text),
-                **({"Term_01": outcomes} if outcomes is not None else {})})),
+            EffectSet=EffectSet(Start=start, End=EndTerms(term={f"Term_{i:02d}": term for i, term in enumerate(end)})),
             Duration=ExecutionDuration(Value=TermValue(value=str(seconds), value_type="xs:double")),   # nominal, s
         ),
     )
@@ -597,8 +621,8 @@ class StopperingModule(AtAProcessingPoint):
                 "Stoppering": _closing(
                     "Stoppering", f"{LAB}Stoppering", "Unit stoppered",
                     [("ContentVolume", "gt", TermValue(value="0.0", value_type="xs:double"), "Unit filled"),
-                     ("Stoppered", "eq", _boolean(False), "Unit open")],
-                    "Stoppered", "Unit stoppered", 5.0, landed=True, uses="stopper"),
+                     ("Closed", "eq", _boolean(False), "Unit open")],
+                    "Stoppered", "Unit stoppered", 5.0, landed=True, uses="stopper", closes=True),
             }),
             MODULE_CONTROL: handing_on(),
         },
@@ -623,7 +647,7 @@ class CappingModule(AtAProcessingPoint):
             OFFERED_CAPABILITIES: ModuleCapabilitySet(CapabilityContainer={
                 "Capping": _closing(
                     "Capping", f"{LAB}Capping", "Unit capped",
-                    [("Stoppered", "eq", _boolean(True), "Unit stoppered"),
+                    [("Stoppered", "eq", _boolean(True), "Unit stoppered"), ("Closed", "eq", _boolean(True), "Unit closed"),
                      ("Capped", "eq", _boolean(False), "Unit not capped")],
                     "Capped", "Unit capped", 5.0, uses="cap"),
             }),
@@ -633,7 +657,7 @@ class CappingModule(AtAProcessingPoint):
 
 
 class FillingModule(AtAProcessingPoint):
-    """Fills the empty unit it holds (the lab's Filling) with the volume the unit's product requires, and has that much less of the
+    """Fills the open unit it holds (the lab's Filling) with the volume the unit's product requires, and has that much less of the
     liquid it is loaded with (``stock``), counted when the call starts. The shuttle is set down at its processing point (D81). What a
     module measures of the fill (the weight, in tolerance or not, the liquid used as weighed: ``liquid_measured``) is the instance's,
     as is the SkillInvocation, whose Operation it is: a module without a scale fills too. Its offered capability is named Filling,
@@ -660,14 +684,16 @@ class FillingModule(AtAProcessingPoint):
                         RequiredFillVolume=RequirementSubject.of(f"{LAB}FillVolume", display_name={"en": "Required fill volume"}),
                         Task=OccupantSubject(display_name={"en": "Task served"}),
                         Shuttle=CarrierSubject(display_name={"en": "Shuttle holding it"}),
+                        RequiredComponent=required_component("Filling"),
                     ),
                     CapabilityRelations=ModuleCapabilityRelations(
                         ConditionSet=ConditionSet(Pre=PreTerms(term={"Term_00": condition(
-                            f"{LAB}ContentVolume", subject_ref(OFFERED_CAPABILITIES, "Filling", "Unit"), "eq",
-                            TermValue(value="0.0", value_type="xs:double"), description="Unit empty"),
+                            f"{LAB}Closed", subject_ref(OFFERED_CAPABILITIES, "Filling", "Unit"), "eq",
+                            _boolean(False), description="Unit open"),
                             "Term_01": material_left(
                                 subject_ref(OFFERED_CAPABILITIES, "Filling", "Resource"),
-                                subject_ref(OFFERED_CAPABILITIES, "Filling", "RequiredFillVolume"), "Enough liquid left")}),
+                                subject_ref(OFFERED_CAPABILITIES, "Filling", "RequiredFillVolume"), "Enough liquid left"),
+                            "Term_02": put_in("Filling")[0]}),
                             Invariant=InvariantTerms(term={
                                 "Term_00": at_the_point("Filling")["unit"],
                                 "Term_01": at_the_point("Filling")["point"],
@@ -681,6 +707,7 @@ class FillingModule(AtAProcessingPoint):
                             "Term_00": effect(f"{LAB}ContentVolume", subject_ref(OFFERED_CAPABILITIES, "Filling", "Unit"), "assign",
                                               subject_ref(OFFERED_CAPABILITIES, "Filling", "RequiredFillVolume"),
                                               description="Unit holds the fill volume"),
+                            "Term_01": put_in("Filling")[1],
                         })),
                         Duration=ExecutionDuration(Value=TermValue(value="10.0", value_type="xs:double")),   # nominal, s
                     ),

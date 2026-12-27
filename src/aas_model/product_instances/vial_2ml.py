@@ -31,7 +31,7 @@ from aas_model.submodel_templates.capability_description import (
     role,
 )
 from aas_model.submodel_templates.product import process_parameters as pp, production_sequence as ps
-from aas_model.required_posts import with_posts
+from aas_model.required_posts import components, with_posts
 from aas_model.submodel_templates.knowledge import Knowledge, StateVariable, StateVariableInitial
 from aas_model.submodel_templates.variables import Variables
 
@@ -61,6 +61,114 @@ def _liquid_product_knowledge(**geometry: str) -> dict:
 
 
 def vial_2ml() -> LiquidProduct:
+    parameters = pp.ProcessParameters(
+        id_short="ProcessParameters", Processes=pp.Processes(Process={
+            "Filling": pp.Process(
+                ProcessId=pp.ProcessId(value="Filling"), ProcessName=pp.ProcessName(value="Filling"),
+                ProcessDescription=pp.ProcessDescription(value={"en": "Fill 2 mL of liquid into the open vial"}),
+                PlannedProcessTime=pp.PlannedProcessTime(value="PT10S"),
+                ProductParameters=pp.ProductParameters(Parameter={
+                    "ContainerType": pp.Parameter(
+                        semantic_id=f"{LAB}ContainerType", value="vial"),
+                    "GraspDiameter": pp.Parameter(
+                        semantic_id=f"{LAB}GraspDiameter", value="16.0", value_type="xs:double",
+                        qualifiers=[Qualifier(type_="Unit", value=MM, kind="ConceptQualifier")]),
+                    "FillVolume": pp.Parameter(
+                        semantic_id=f"{LAB}FillVolume", value="2.0", value_type="xs:double",
+                        qualifiers=[Qualifier(type_="Unit", value=ML, kind="ConceptQualifier")]),
+                }),
+                ProcessParameters=pp.ProcessParameterGroup(), ResourceParameters=pp.ResourceParameters(),
+                ProcessBoM=pp.ProcessBoM(MaterialUse={
+                    # The vial is what is worked on; the liquid goes into it, as much as FillVolume.
+                    "Vial": pp.MaterialUse(
+                        MaterialReference=pp.MaterialReference(value=ModelReference(
+                            key=(*BILL_ENTRY, Key(type_="Entity", value="Vial")))),
+                        Role=pp.Role(value="workpiece"), Quantity=pp.Quantity(value="1.0"),
+                        Unit=pp.Unit(value="piece")),
+                    "Liquid": pp.MaterialUse(
+                        MaterialReference=pp.MaterialReference(value=ModelReference(
+                            key=(*BILL_ENTRY, Key(type_="Entity", value="Liquid")))),
+                        Role=pp.Role(value="incorporated"),
+                        QuantityParameterReference=pp.QuantityParameterReference(value=ModelReference(key=(
+                            PROCESSES, Key(type_=SMC, value="Processes"), Key(type_=SMC, value="Filling"),
+                            Key(type_=SMC, value="ProductParameters"),
+                            Key(type_="Property", value="FillVolume"))))),
+                }),
+                RequiredCapability=pp.RequiredCapability(value=ModelReference(
+                    key=(*REQUIRED_SET, Key(type_=SMC, value="Filling"), CAPABILITY_KEY))),
+            ),
+            "Stoppering": pp.Process(
+                ProcessId=pp.ProcessId(value="Stoppering"), ProcessName=pp.ProcessName(value="Stoppering"),
+                ProcessDescription=pp.ProcessDescription(
+                    value={"en": "Place the stopper on the filled vial and press it in"}),
+                PlannedProcessTime=pp.PlannedProcessTime(value="PT5S"),
+                ProductParameters=pp.ProductParameters(Parameter={
+                    "ContainerType": pp.Parameter(
+                        semantic_id=f"{LAB}ContainerType", value="vial"),
+                    "GraspDiameter": pp.Parameter(
+                        semantic_id=f"{LAB}GraspDiameter", value="16.0", value_type="xs:double",
+                        qualifiers=[Qualifier(type_="Unit", value=MM, kind="ConceptQualifier")]),
+                    "StopperDiameter": pp.Parameter(
+                        semantic_id=f"{LAB}StopperDiameter", value="13.0", value_type="xs:double",
+                        qualifiers=[Qualifier(type_="Unit", value=MM, kind="ConceptQualifier")]),
+                }),
+                ProcessParameters=pp.ProcessParameterGroup(), ResourceParameters=pp.ResourceParameters(),
+                ProcessBoM=pp.ProcessBoM(MaterialUse={
+                    "Stopper": pp.MaterialUse(
+                        MaterialReference=pp.MaterialReference(value=ModelReference(
+                            key=(*BILL_ENTRY, Key(type_="Entity", value="Stopper")))),
+                        Role=pp.Role(value="incorporated"), Quantity=pp.Quantity(value="1.0"),
+                        Unit=pp.Unit(value="piece")),
+                }),
+                RequiredCapability=pp.RequiredCapability(value=ModelReference(
+                    key=(*REQUIRED_SET, Key(type_=SMC, value="Stoppering"), CAPABILITY_KEY))),
+            ),
+            "Capping": pp.Process(
+                ProcessId=pp.ProcessId(value="Capping"), ProcessName=pp.ProcessName(value="Capping"),
+                ProcessDescription=pp.ProcessDescription(
+                    value={"en": "Put the cap on the stoppered vial and crimp it"}),
+                PlannedProcessTime=pp.PlannedProcessTime(value="PT5S"),
+                ProductParameters=pp.ProductParameters(Parameter={
+                    "ContainerType": pp.Parameter(
+                        semantic_id=f"{LAB}ContainerType", value="vial"),
+                    "GraspDiameter": pp.Parameter(
+                        semantic_id=f"{LAB}GraspDiameter", value="16.0", value_type="xs:double",
+                        qualifiers=[Qualifier(type_="Unit", value=MM, kind="ConceptQualifier")]),
+                    "CapDiameter": pp.Parameter(
+                        semantic_id=f"{LAB}CapDiameter", value="13.0", value_type="xs:double",
+                        qualifiers=[Qualifier(type_="Unit", value=MM, kind="ConceptQualifier")]),
+                }),
+                ProcessParameters=pp.ProcessParameterGroup(), ResourceParameters=pp.ResourceParameters(),
+                ProcessBoM=pp.ProcessBoM(MaterialUse={
+                    "Cap": pp.MaterialUse(
+                        MaterialReference=pp.MaterialReference(value=ModelReference(
+                            key=(*BILL_ENTRY, Key(type_="Entity", value="Cap")))),
+                        Role=pp.Role(value="incorporated"), Quantity=pp.Quantity(value="1.0"),
+                        Unit=pp.Unit(value="piece")),
+                }),
+                RequiredCapability=pp.RequiredCapability(value=ModelReference(
+                    key=(*REQUIRED_SET, Key(type_=SMC, value="Capping"), CAPABILITY_KEY))),
+            ),
+            "Inspection": pp.Process(
+                ProcessId=pp.ProcessId(value="Inspection"), ProcessName=pp.ProcessName(value="Inspection"),
+                ProcessDescription=pp.ProcessDescription(
+                    value={"en": "Inspect the closed vial and decide whether it passes"}),
+                PlannedProcessTime=pp.PlannedProcessTime(value="PT3S"),
+                ProductParameters=pp.ProductParameters(Parameter={
+                    "ContainerType": pp.Parameter(
+                        semantic_id=f"{LAB}ContainerType", value="vial"),
+                    "GraspDiameter": pp.Parameter(
+                        semantic_id=f"{LAB}GraspDiameter", value="16.0", value_type="xs:double",
+                        qualifiers=[Qualifier(type_="Unit", value=MM, kind="ConceptQualifier")]),
+                    "InspectionMethod": pp.Parameter(
+                        semantic_id=f"{LAB}InspectionMethod", value="vision"),
+                }),
+                ProcessParameters=pp.ProcessParameterGroup(), ResourceParameters=pp.ResourceParameters(),
+                ProcessBoM=pp.ProcessBoM(),
+                RequiredCapability=pp.RequiredCapability(value=ModelReference(
+                    key=(*REQUIRED_SET, Key(type_=SMC, value="Inspection"), CAPABILITY_KEY))),
+            ),
+        }))
     return LiquidProduct(
         id_short="Vial2mL", id=AAS_ID, asset_type=VIAL_PRODUCT_TYPE,
         description="A 2 mL vial, filled, stoppered, capped and inspected",
@@ -96,114 +204,7 @@ def vial_2ml() -> LiquidProduct:
         )),
 
         # ── Process Parameters (IDTA 02031-1 and the lab's extension) ───────────────────────────────────────
-        process_parameters=pp.ProcessParameters(
-            id_short="ProcessParameters", Processes=pp.Processes(Process={
-                "Filling": pp.Process(
-                    ProcessId=pp.ProcessId(value="Filling"), ProcessName=pp.ProcessName(value="Filling"),
-                    ProcessDescription=pp.ProcessDescription(value={"en": "Fill 2 mL of liquid into the open vial"}),
-                    PlannedProcessTime=pp.PlannedProcessTime(value="PT10S"),
-                    ProductParameters=pp.ProductParameters(Parameter={
-                        "ContainerType": pp.Parameter(
-                            semantic_id=f"{LAB}ContainerType", value="vial"),
-                        "GraspDiameter": pp.Parameter(
-                            semantic_id=f"{LAB}GraspDiameter", value="16.0", value_type="xs:double",
-                            qualifiers=[Qualifier(type_="Unit", value=MM, kind="ConceptQualifier")]),
-                        "FillVolume": pp.Parameter(
-                            semantic_id=f"{LAB}FillVolume", value="2.0", value_type="xs:double",
-                            qualifiers=[Qualifier(type_="Unit", value=ML, kind="ConceptQualifier")]),
-                    }),
-                    ProcessParameters=pp.ProcessParameterGroup(), ResourceParameters=pp.ResourceParameters(),
-                    ProcessBoM=pp.ProcessBoM(MaterialUse={
-                        # The vial is what is worked on; the liquid goes into it, as much as FillVolume.
-                        "Vial": pp.MaterialUse(
-                            MaterialReference=pp.MaterialReference(value=ModelReference(
-                                key=(*BILL_ENTRY, Key(type_="Entity", value="Vial")))),
-                            Role=pp.Role(value="workpiece"), Quantity=pp.Quantity(value="1.0"),
-                            Unit=pp.Unit(value="piece")),
-                        "Liquid": pp.MaterialUse(
-                            MaterialReference=pp.MaterialReference(value=ModelReference(
-                                key=(*BILL_ENTRY, Key(type_="Entity", value="Liquid")))),
-                            Role=pp.Role(value="incorporated"),
-                            QuantityParameterReference=pp.QuantityParameterReference(value=ModelReference(key=(
-                                PROCESSES, Key(type_=SMC, value="Processes"), Key(type_=SMC, value="Filling"),
-                                Key(type_=SMC, value="ProductParameters"),
-                                Key(type_="Property", value="FillVolume"))))),
-                    }),
-                    RequiredCapability=pp.RequiredCapability(value=ModelReference(
-                        key=(*REQUIRED_SET, Key(type_=SMC, value="Filling"), CAPABILITY_KEY))),
-                ),
-                "Stoppering": pp.Process(
-                    ProcessId=pp.ProcessId(value="Stoppering"), ProcessName=pp.ProcessName(value="Stoppering"),
-                    ProcessDescription=pp.ProcessDescription(
-                        value={"en": "Place the stopper on the filled vial and press it in"}),
-                    PlannedProcessTime=pp.PlannedProcessTime(value="PT5S"),
-                    ProductParameters=pp.ProductParameters(Parameter={
-                        "ContainerType": pp.Parameter(
-                            semantic_id=f"{LAB}ContainerType", value="vial"),
-                        "GraspDiameter": pp.Parameter(
-                            semantic_id=f"{LAB}GraspDiameter", value="16.0", value_type="xs:double",
-                            qualifiers=[Qualifier(type_="Unit", value=MM, kind="ConceptQualifier")]),
-                        "StopperDiameter": pp.Parameter(
-                            semantic_id=f"{LAB}StopperDiameter", value="13.0", value_type="xs:double",
-                            qualifiers=[Qualifier(type_="Unit", value=MM, kind="ConceptQualifier")]),
-                    }),
-                    ProcessParameters=pp.ProcessParameterGroup(), ResourceParameters=pp.ResourceParameters(),
-                    ProcessBoM=pp.ProcessBoM(MaterialUse={
-                        "Stopper": pp.MaterialUse(
-                            MaterialReference=pp.MaterialReference(value=ModelReference(
-                                key=(*BILL_ENTRY, Key(type_="Entity", value="Stopper")))),
-                            Role=pp.Role(value="incorporated"), Quantity=pp.Quantity(value="1.0"),
-                            Unit=pp.Unit(value="piece")),
-                    }),
-                    RequiredCapability=pp.RequiredCapability(value=ModelReference(
-                        key=(*REQUIRED_SET, Key(type_=SMC, value="Stoppering"), CAPABILITY_KEY))),
-                ),
-                "Capping": pp.Process(
-                    ProcessId=pp.ProcessId(value="Capping"), ProcessName=pp.ProcessName(value="Capping"),
-                    ProcessDescription=pp.ProcessDescription(
-                        value={"en": "Put the cap on the stoppered vial and crimp it"}),
-                    PlannedProcessTime=pp.PlannedProcessTime(value="PT5S"),
-                    ProductParameters=pp.ProductParameters(Parameter={
-                        "ContainerType": pp.Parameter(
-                            semantic_id=f"{LAB}ContainerType", value="vial"),
-                        "GraspDiameter": pp.Parameter(
-                            semantic_id=f"{LAB}GraspDiameter", value="16.0", value_type="xs:double",
-                            qualifiers=[Qualifier(type_="Unit", value=MM, kind="ConceptQualifier")]),
-                        "CapDiameter": pp.Parameter(
-                            semantic_id=f"{LAB}CapDiameter", value="13.0", value_type="xs:double",
-                            qualifiers=[Qualifier(type_="Unit", value=MM, kind="ConceptQualifier")]),
-                    }),
-                    ProcessParameters=pp.ProcessParameterGroup(), ResourceParameters=pp.ResourceParameters(),
-                    ProcessBoM=pp.ProcessBoM(MaterialUse={
-                        "Cap": pp.MaterialUse(
-                            MaterialReference=pp.MaterialReference(value=ModelReference(
-                                key=(*BILL_ENTRY, Key(type_="Entity", value="Cap")))),
-                            Role=pp.Role(value="incorporated"), Quantity=pp.Quantity(value="1.0"),
-                            Unit=pp.Unit(value="piece")),
-                    }),
-                    RequiredCapability=pp.RequiredCapability(value=ModelReference(
-                        key=(*REQUIRED_SET, Key(type_=SMC, value="Capping"), CAPABILITY_KEY))),
-                ),
-                "Inspection": pp.Process(
-                    ProcessId=pp.ProcessId(value="Inspection"), ProcessName=pp.ProcessName(value="Inspection"),
-                    ProcessDescription=pp.ProcessDescription(
-                        value={"en": "Inspect the closed vial and decide whether it passes"}),
-                    PlannedProcessTime=pp.PlannedProcessTime(value="PT3S"),
-                    ProductParameters=pp.ProductParameters(Parameter={
-                        "ContainerType": pp.Parameter(
-                            semantic_id=f"{LAB}ContainerType", value="vial"),
-                        "GraspDiameter": pp.Parameter(
-                            semantic_id=f"{LAB}GraspDiameter", value="16.0", value_type="xs:double",
-                            qualifiers=[Qualifier(type_="Unit", value=MM, kind="ConceptQualifier")]),
-                        "InspectionMethod": pp.Parameter(
-                            semantic_id=f"{LAB}InspectionMethod", value="vision"),
-                    }),
-                    ProcessParameters=pp.ProcessParameterGroup(), ResourceParameters=pp.ResourceParameters(),
-                    ProcessBoM=pp.ProcessBoM(),
-                    RequiredCapability=pp.RequiredCapability(value=ModelReference(
-                        key=(*REQUIRED_SET, Key(type_=SMC, value="Inspection"), CAPABILITY_KEY))),
-                ),
-            })),
+        process_parameters=parameters,
 
         # ── Capability Description (IDTA 02020, role Required) ──────────────────────────────────────────────
         # What each process requires of a resource, with the product's values: a resource offers a capability
@@ -254,6 +255,9 @@ def vial_2ml() -> LiquidProduct:
                         "StopperDiameter": StatedProperty(PropertyProperty={"Value": PropertyProperty(
                             value="13.0", value_type="xs:double", supplemental_semantic_ids=[f"{LAB}StopperDiameter"],
                             qualifiers=[Qualifier(type_="Unit", value=MM, kind="ConceptQualifier")])}),
+                        # The vial's one stopper closes it (D91).
+                        "Closes": StatedProperty(PropertyProperty={"Value": PropertyProperty(
+                            value="true", value_type="xs:boolean", supplemental_semantic_ids=[f"{LAB}Closes"])}),
                     })},
                 ),
                 "Capping": ModuleCapabilityContainer(
@@ -285,7 +289,7 @@ def vial_2ml() -> LiquidProduct:
                             value="vision", supplemental_semantic_ids=[f"{LAB}InspectionMethod"])}),
                     })},
                 ),
-            }, unit_type="LiquidProduct")),
+            }, unit_type="LiquidProduct", puts_in=components(parameters))),
         }),
 
         # ── Production Sequence (the planner's recipe): four steps in order, no equipment ───────────────────

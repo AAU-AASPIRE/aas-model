@@ -14,6 +14,12 @@ VIAL_2R = f"{BASE_URL}/aas/Vial2R"
 DEMO_LIQUID = f"{BASE_URL}/aas/DemoLiquid"
 RUBBER_STOPPER_13 = f"{BASE_URL}/aas/RubberStopper13"
 CRIMP_CAP_13 = f"{BASE_URL}/aas/CrimpCap13"
+# The dual-chamber syringe's, made up (D91).
+DUAL_CHAMBER_BARREL = f"{BASE_URL}/aas/DualChamberBarrel"
+COMPOUND_A = f"{BASE_URL}/aas/CompoundA"
+COMPOUND_B = f"{BASE_URL}/aas/CompoundB"
+MIDDLE_STOPPER = f"{BASE_URL}/aas/MiddleStopper"
+END_STOPPER = f"{BASE_URL}/aas/EndStopper"
 VIAL_2R_LOT = f"{VIAL_2R}LotA"
 DEMO_LIQUID_LOT = f"{DEMO_LIQUID}LotA"
 RUBBER_STOPPER_13_LOT = f"{RUBBER_STOPPER_13}LotA"
@@ -42,6 +48,26 @@ def crimp_cap_13() -> Part:
     return _part(CRIMP_CAP_13, "Closure/Cap", "Crimp cap 13 mm")
 
 
+def dual_chamber_barrel() -> Part:
+    return _part(DUAL_CHAMBER_BARREL, "Container/Syringe", "Dual-chamber syringe barrel")
+
+
+def compound_a() -> Part:
+    return _part(COMPOUND_A, "Liquid", "Compound A")
+
+
+def compound_b() -> Part:
+    return _part(COMPOUND_B, "Liquid", "Compound B")
+
+
+def middle_stopper() -> Part:
+    return _part(MIDDLE_STOPPER, "Closure/Stopper", "Middle stopper 8 mm")
+
+
+def end_stopper() -> Part:
+    return _part(END_STOPPER, "Closure/Stopper", "End stopper 8 mm")
+
+
 def vial_2r_lot() -> Lot:
     return Lot.of(vial_2r(), "A", manufactured="2026-10-01", expires="2028-09-30")
 
@@ -58,9 +84,12 @@ def crimp_cap_13_lot() -> Lot:
     return Lot.of(crimp_cap_13(), "A", manufactured="2026-10-01", expires="2028-09-30")
 
 
-PART_FACTORIES = {"vial2R": vial_2r, "demoLiquid": demo_liquid, "rubberStopper13": rubber_stopper_13, "crimpCap13": crimp_cap_13}
+PART_FACTORIES = {"vial2R": vial_2r, "demoLiquid": demo_liquid, "rubberStopper13": rubber_stopper_13, "crimpCap13": crimp_cap_13,
+                  "dualChamberBarrel": dual_chamber_barrel, "compoundA": compound_a, "compoundB": compound_b,
+                  "middleStopper": middle_stopper, "endStopper": end_stopper}
 LOT_FACTORIES = {"vial2RLotA": vial_2r_lot, "demoLiquidLotA": demo_liquid_lot, "rubberStopper13LotA": rubber_stopper_13_lot, "crimpCap13LotA": crimp_cap_13_lot}
 
 __all__ = ["VIAL_2R", "DEMO_LIQUID", "RUBBER_STOPPER_13", "CRIMP_CAP_13", "VIAL_2R_LOT", "DEMO_LIQUID_LOT", "RUBBER_STOPPER_13_LOT",
            "CRIMP_CAP_13_LOT", "vial_2r", "demo_liquid", "rubber_stopper_13", "crimp_cap_13", "vial_2r_lot", "demo_liquid_lot",
-           "rubber_stopper_13_lot", "crimp_cap_13_lot", "PART_FACTORIES", "LOT_FACTORIES"]
+           "rubber_stopper_13_lot", "crimp_cap_13_lot", "DUAL_CHAMBER_BARREL", "COMPOUND_A", "COMPOUND_B", "MIDDLE_STOPPER", "END_STOPPER",
+           "dual_chamber_barrel", "compound_a", "compound_b", "middle_stopper", "end_stopper", "PART_FACTORIES", "LOT_FACTORIES"]
