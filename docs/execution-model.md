@@ -1,5 +1,11 @@
 # The execution model: specification
 
+> **Draft 31, 27 Dec 2026** (plan D87): **a resource's state tells whether it takes the next call** (17.6): after a fault it takes none
+> until it is reset, so it does not say Execute then but goes to Aborted by itself, with its error. **A failed task brings back what a fault
+> stopped before it lets it go** (17.4), by the PackML commands the resource offers: who offers them says that a program may clear
+> its faults. A resource that fails again and again is left out for the rest of the batch (17.5), and a recovery brings back what
+> else stands still (17.12).
+
 > **Draft 30, 26 Dec 2026** (plan D85): **what changes the line over between two orders** is described as everything else is, in a
 > capability set of its own, `ChangeoverCapabilities`: a plan of an order's units uses none of it, and a plan of a changeover nothing
 > else (with who takes the task and leaves it). The first quantifiers in use, and what their `Body` has to name at run time (5.3). A
@@ -1489,7 +1495,13 @@ module's work that takes the unit off.
   is not released and the unit is quarantined (plan phase 8). Of the Releasing's Pre only what is about the resource, the unit and
   the task is asked then, not what is about another resource (draft 29: the carrier with the failed unit has not left and will not by
   itself, and nothing can come to its place while it stands there). A Releasing that fails is retried, then the unit and the
-  resource are quarantined. This is the executor's rule, read from the store; the graph has no failure branch for it.
+  resource are quarantined. **Before that, what a fault stopped is brought back** (draft 31): each candidate of the graph's
+  roles, occupied by the task or by nobody, that the store shows in a state its Clearing takes and that nothing but its state
+  keeps from being claimed (17.5: in Production, nothing on it), by its Clearing, Resetting and Starting, where it offers all three. So
+  also one that the fault of another stopped (a carrier that ran into it). What a person stopped stays stopped, and what does not
+  come back is released as it is. To offer
+  `lab:Clearing` is to say that a program may clear the resource's faults: where a person must look first, it is left out, and
+  the operator offers `lab:ClearFault` instead. This is the executor's rule, read from the store; the graph has no failure branch for it.
 - **Deadlock.** Units of one process occupy resources in the order its graph gives, so two of them wait for one another only
   where their graphs take the same resources in different orders. Nothing checks this yet, within one process or across
   processes on one line (18).
@@ -1526,6 +1538,10 @@ was admitted on), else the first free one; it then fills the role for the rest o
   holds, a term on what the graph's own processes change is not asked: the shuttle carries the unit now, and no longer when it is
   released.
 
+- no two units of the batch in a row have failed on it, with none in between that it did well for and that let it go (draft 31): what a resource says of
+  itself can be wrong, and the next unit would be lost to it too. An executor that several units in a row fail on, on whatever,
+  ends the batch: what is wrong is then not known (bt-controller: three).
+
 So whether a device in Maintenance, in a fault or with something still on it may be planned is said once, by the resource's own
 capability, and a resource that needs more, or less, to be claimed says so there. A task's graph (work that makes no unit) names its
 own resources, and nothing is chosen.
@@ -1537,6 +1553,13 @@ Post does not hold, or an observed effect is not shown in time. A failed process
 Outcome decides the guarded edges. A skill error that a FOND compilation models as an outcome (D23) is an outcome where a
 guard names it, and a failure everywhere else. Recovery belongs in the graph (a planner's branch, which it proves reaches the
 goal); what the graph does not foresee stops the unit.
+
+**A resource's state tells whether it takes the next call** (draft 31). Who plans, schedules or recovers knows a resource by what it
+reports. One whose skill failed and that can start the next one at once stays in Execute: the failure was that call's. One
+that takes no further call until it is reset must not say Execute: it goes to **Aborted by itself, with its `ErrorID`**, whether or not
+anybody commanded it. Everything else follows from that: it is no candidate any more (17.5), an order's readiness and a recovery bring
+it back (17.12), and a person sees it. *(The case: a shuttle that refused every Start after a motion that did not arrive, but
+said Execute. Each next unit of the batch was given it, being free and empty, and failed on it: seven of eight.)*
 
 ### 17.7 Example: the filling slice
 
@@ -1784,7 +1807,10 @@ writes the submodel, from both. A task halted by a Stop or an Abort did not fail
 
 **Recovery** (plan D66 (5)). A deviation is put right by a task of its own (a task AAS, as the readiness task), whose goal
 is what the deviation left in question back in order: the unit off the line and rejected, if a carrier still holds it; each
-resource it concerns in Execute, in Production. It is planned from the state, with what the resources offer:
+resource it concerns in Execute, in Production. Beside that it brings back what else stands still, by the rule of an order's readiness
+(draft 31): what offers the commands, is in Production and not in Execute, and that no task and no unit has. It may stand in
+the way of the carrier to be emptied, and nobody has to know where. That is help, not the goal: where no plan has it, or an earlier
+recovery failed on it, the recovery is planned without. It is planned from the state, with what the resources offer:
 
 - a failed task takes the carrier out by Stopping (an auxiliary capability, the executor's: no plan stops a carrier in
   Production, only one in Maintenance, by `StoppingInMaintenance`), then ToMaintenance; the device then frees its claim, which the state
