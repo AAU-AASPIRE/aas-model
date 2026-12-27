@@ -291,6 +291,14 @@ class LoadCapacity(Property):
     value_type: str = "xs:double"
 
 
+class LoadReserve(Property):
+    id_short: str = "Reserve"
+    semantic_id: str = f"{MATERIAL_LOAD}/Reserve/1/0"
+    description: str = ("How much more than its units take an order has to find in the module, in the same Unit: pieces that drop or jam, "
+                        "what cannot be drawn from a container and its tubing. Left out: nothing more.")
+    value_type: str = "xs:double"
+
+
 class LoadedAt(Property):
     id_short: str = "LoadedAt"
     semantic_id: str = f"{MATERIAL_LOAD}/LoadedAt/1/0"
@@ -321,14 +329,17 @@ class MaterialLoad(ParameterItem):
     Amount: LoadedAmount = LoadedAmount()
     Unit: LoadedUnit = LoadedUnit()
     Capacity: Optional[LoadCapacity] = None
+    Reserve: Optional[LoadReserve] = None
     LoadedAt: LoadedAt_t = LoadedAt()
     LoadedBy: LoadedBy_t = LoadedBy()
 
     @classmethod
-    def of(cls, material: str, lot: str, amount: float, unit: str) -> "MaterialLoad":
-        """A load of ``amount`` (in ``unit``) of the part ``material`` (its asset) from the lot ``lot`` (its AAS)."""
+    def of(cls, material: str, lot: str, amount: float, unit: str, reserve: float | None = None) -> "MaterialLoad":
+        """A load of ``amount`` (in ``unit``) of the part ``material`` (its asset) from the lot ``lot`` (its AAS); ``reserve``: what an
+        order has to find in it beyond what its units take."""
         return cls(Material=LoadedMaterial(value=material), Lot=LoadedLot(value=lot),
-                   Amount=LoadedAmount(value=str(float(amount))), Unit=LoadedUnit(value=unit))
+                   Amount=LoadedAmount(value=str(float(amount))), Unit=LoadedUnit(value=unit),
+                   Reserve=None if reserve is None else LoadReserve(value=str(float(reserve))))
 
 
 # ── Where a module is ────────────────────────────────────────────────────────

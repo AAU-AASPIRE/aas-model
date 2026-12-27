@@ -14,6 +14,7 @@ VIAL_2R = f"{BASE_URL}/aas/Vial2R"
 DEMO_LIQUID = f"{BASE_URL}/aas/DemoLiquid"
 RUBBER_STOPPER_13 = f"{BASE_URL}/aas/RubberStopper13"
 CRIMP_CAP_13 = f"{BASE_URL}/aas/CrimpCap13"
+VIAL_2R_LOT = f"{VIAL_2R}LotA"
 DEMO_LIQUID_LOT = f"{DEMO_LIQUID}LotA"
 RUBBER_STOPPER_13_LOT = f"{RUBBER_STOPPER_13}LotA"
 CRIMP_CAP_13_LOT = f"{CRIMP_CAP_13}LotA"
@@ -41,6 +42,10 @@ def crimp_cap_13() -> Part:
     return _part(CRIMP_CAP_13, "Closure/Cap", "Crimp cap 13 mm")
 
 
+def vial_2r_lot() -> Lot:
+    return Lot.of(vial_2r(), "A", manufactured="2026-10-01", expires="2028-09-30")
+
+
 def demo_liquid_lot() -> Lot:
     return Lot.of(demo_liquid(), "A", manufactured="2026-12-01", expires="2027-06-30")
 
@@ -54,8 +59,8 @@ def crimp_cap_13_lot() -> Lot:
 
 
 PART_FACTORIES = {"vial2R": vial_2r, "demoLiquid": demo_liquid, "rubberStopper13": rubber_stopper_13, "crimpCap13": crimp_cap_13}
-LOT_FACTORIES = {"demoLiquidLotA": demo_liquid_lot, "rubberStopper13LotA": rubber_stopper_13_lot, "crimpCap13LotA": crimp_cap_13_lot}
+LOT_FACTORIES = {"vial2RLotA": vial_2r_lot, "demoLiquidLotA": demo_liquid_lot, "rubberStopper13LotA": rubber_stopper_13_lot, "crimpCap13LotA": crimp_cap_13_lot}
 
-__all__ = ["VIAL_2R", "DEMO_LIQUID", "RUBBER_STOPPER_13", "CRIMP_CAP_13", "DEMO_LIQUID_LOT", "RUBBER_STOPPER_13_LOT",
-           "CRIMP_CAP_13_LOT", "vial_2r", "demo_liquid", "rubber_stopper_13", "crimp_cap_13", "demo_liquid_lot",
+__all__ = ["VIAL_2R", "DEMO_LIQUID", "RUBBER_STOPPER_13", "CRIMP_CAP_13", "VIAL_2R_LOT", "DEMO_LIQUID_LOT", "RUBBER_STOPPER_13_LOT",
+           "CRIMP_CAP_13_LOT", "vial_2r", "demo_liquid", "rubber_stopper_13", "crimp_cap_13", "vial_2r_lot", "demo_liquid_lot",
            "rubber_stopper_13_lot", "crimp_cap_13_lot", "PART_FACTORIES", "LOT_FACTORIES"]

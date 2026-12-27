@@ -176,7 +176,8 @@ Variables
 
 ## What a module is loaded with
 
-A module that uses up a material (stoppers, caps, liquid) states what it was loaded with and declares how much is left:
+A module that uses up a material (stoppers, caps, liquid, and the empty vials the units are made from) states what it was loaded
+with and declares how much is left:
 
 ```
 StopperingModule
@@ -185,6 +186,8 @@ StopperingModule
 │       ├── Material              the part: its asset, as a product's bill of material names it
 │       ├── Lot                   the lot's AAS
 │       ├── Amount, Unit          how much was loaded (piece, mL)
+│       ├── Capacity              how much fits in, where it is known: the places of a nest, of a magazine
+│       ├── Reserve               how much more than an order takes is to be in it (not stated: none)
 │       └── LoadedAt, LoadedBy    when and by whom
 └── Variables/Knowledge
     ├── Material                  observed: the mapping `MaterialLoad` puts it into the state store
@@ -195,7 +198,7 @@ StopperingModule
 - **What was loaded is in the AAS, what is left only in the state store.** The first changes at a refill, the second with
   every unit, and the AAS holds no live values. The mapping goes one way, so each value has one writer: who loads the module
   writes `MaterialLoad`, the effects of the capabilities lower `MaterialAmount`.
-- **The capability says what it uses.** `Stoppering` and `Capping` need `MaterialAmount ≥ 1` (Pre) and lower it by 1;
+- **The capability says what it uses.** `Stoppering`, `Capping` and `Loading` need `MaterialAmount ≥ 1` (Pre) and lower it by 1;
   `Filling` needs `RequiredFillVolume` and lowers it by the volume its call is given. They do so when the call starts (Start),
   so a call that fails is counted too: the count is then rather too low than too high.
 - **A module that measures what it used corrects the count.** `Filling` weighs the unit, so its End effect replaces the volume
@@ -203,6 +206,11 @@ StopperingModule
   measures a stopper or a cap; if their count is wrong too often, the module needs a sensor.
 - **A module's program does not know its stock**, so modreg, which describes a module from its spec, does not write it. For the
   modules of the lab's line, deploy's `slice/generate_modules.py` adds this part from the modules here.
+- **The empty vials are the loading module's load, as the stoppers are the stoppering module's.** The nest they stand in is only a
+  place: it says where it is mounted and what it is for, not what is in it. A unit is made from one of the pieces; where it starts
+  follows from the capability that takes it in (execution model, 8.4).
+- **How much more than an order takes has to be there is the module's to say** (`Reserve`: 2 pieces of each here, for one that is dropped;
+  none of the liquid). It is asked before an order begins, not when an interrupted one goes on. No program has a number of its own for it.
 - **A lot is an AAS of its own** (`Lot`, kind Instance), derived from its part (`Part`, kind Type). Whether it may be used is
   state (`LotStatus`: quarantined, released, rejected); until when is fixed (`Parameters/ExpiryDate`). The order manager
   reads both before it releases an order.

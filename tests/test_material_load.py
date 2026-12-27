@@ -16,7 +16,8 @@ from aas_model.submodel_templates.parameters import MaterialLoad
 
 FACTORIES = {**RESOURCE_FACTORIES, **MODULE_FACTORIES}
 # The module, its capability, the step's part in the vial's bill of material.
-USES = [("fillingModule", "Filling", "Liquid"), ("stopperingModule", "Stoppering", "Stopper"), ("cappingModule", "Capping", "Cap")]
+USES = [("loadingModule", "Loading", "Vial"), ("fillingModule", "Filling", "Liquid"), ("stopperingModule", "Stoppering", "Stopper"),
+        ("cappingModule", "Capping", "Cap")]
 
 
 def _load(name: str) -> MaterialLoad:
@@ -50,6 +51,9 @@ def test_the_capability_needs_what_one_unit_takes_and_takes_it(module, capabilit
     assert used.supplemental_semantic_ids == [EXEC_DECREASE]
     for term in (left, used, *corrected):
         assert term.Term_00.Subject.value.key[-1].value == "Resource"
+    if capability == "Loading":           # no step of the product: the vial is what its steps work on, one for each unit
+        assert not corrected and float(left.Term_01.value) == float(used.Term_01.value) == 1.0
+        return
     use = PRODUCT_FACTORIES["vial2mL"]().process_parameters.Processes.Process[capability].ProcessBoM.MaterialUse[part]
     if capability == "Filling":          # the volume the product requires, which is the volume the call is given
         assert left.Term_01.value.key[-1].value == "RequiredFillVolume" and used.Term_01.value.key[-1].value == "Volume"
@@ -78,6 +82,32 @@ def test_the_mapping_mirrors_the_load_and_clears_what_is_not_loaded():
     mapped = sandbox(_mapping("stopperingModule").Transformation.value.decode("utf-8"), "Transformation").aimc_main
     assert _py(mapped(_table({"Material": "urn:part", "Lot": "urn:lot"}))) == {"Material": "urn:part", "MaterialLot": "urn:lot"}
     assert _py(mapped(_table({"Material": "", "Lot": ""}))) == {"Material": None, "MaterialLot": None}
+
+
+def test_the_piece_a_loading_module_takes_is_the_unit_from_then_on():
+    """Where a unit starts follows from this (D89): the one capability that uses up what its module holds and hands the unit on, from
+    the nest mounted there. What the vials are is the module's to say, not the nest's."""
+    made = {name: make() for name, make in FACTORIES.items()}
+
+    def terms(relations, *path):
+        for name in path:
+            relations = getattr(relations, name, None)
+        return [t.Term_00.supplemental_semantic_ids for t in (getattr(relations, "term", None) or {}).values() if getattr(t, "Term_00", None) is not None]
+    found = []
+    for name, resource in made.items():
+        for of in getattr(getattr(resource, "capability_description", None), "CapabilitySet", None) or {}:
+            for capability, container in resource.capability_description.CapabilitySet[of].CapabilityContainer.items():
+                changes = container.CapabilityRelations and container.CapabilityRelations.EffectSet
+                if changes and [f"{LAB}MaterialAmount"] in terms(changes, "Start") and [f"{LAB}HeldBy"] in terms(changes, "End"):
+                    found.append((name, capability))
+    assert found == [("loadingModule", "Loading")]
+    nests = [resource for resource in made.values() if type(resource).__name__ == "Nest"]
+    assert nests and all(set(nest.variables.Knowledge.variable) == {"MountedAt", "NestPurpose"} for nest in nests)
+
+
+def test_a_module_says_how_much_more_than_an_order_takes_has_to_be_in_it():
+    assert {name: _load(name).Reserve and float(_load(name).Reserve.value) for name, _, _ in USES} == {
+        "loadingModule": 2.0, "fillingModule": None, "stopperingModule": 2.0, "cappingModule": 2.0}
 
 
 def test_a_module_restored_from_json_is_loaded_with_the_same():

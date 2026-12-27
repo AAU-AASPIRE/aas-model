@@ -6,7 +6,8 @@ from aas_model.resource_template.modules import lab_nameplate
 from aas_model.resource_template.operational import (
     OperationalMqttSkills, OperationalMqttInterfaces, OperationalMqttMappings, OperationalVariables,
 )
-from aas_model.resource_template.resources import LoadingModule, in_corner, locate, reach
+from aas_model.part_instances import VIAL_2R, VIAL_2R_LOT
+from aas_model.resource_template.resources import LoadingModule, in_corner, load, locate, reach
 from aas_model.constants import SCHEMA_BASE
 from aas_model.json_schema_aid import datapoint_from_schema, load_schema
 from aas_model.resource_template.references import (
@@ -94,4 +95,8 @@ def loading_module() -> LoadingModule:
         id_short=f"RealizedBy_{name}", first=capability_ref(OFFERED_CAPABILITIES, name), second=skill_ref(name))
     # The command carries the Session: the task the module serves, whose unit it loads (D50).
     container.CapabilityRelations.SkillInvocation = packml_call(name, {"Uuid": subject_ref(OFFERED_CAPABILITIES, name, "Task")}, uuid=())
+    # The empty vials it starts with, in the nest mounted at it (InputNest). The number is a placeholder, as the others': the printed
+    # nests' places are its Capacity once one is on the line.
+    # Two more than an order takes: a vial the robot drops, or that is still in the nest when its loading fails, is made anew.
+    load(resource, VIAL_2R, VIAL_2R_LOT, 100, "piece", reserve=2)
     return reach(locate(resource), 120.0, 90.0)

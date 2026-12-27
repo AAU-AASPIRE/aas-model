@@ -99,5 +99,6 @@ def capping_module() -> CappingModule:
         id_short=f"RealizedBy_{name}", first=capability_ref(OFFERED_CAPABILITIES, name), second=skill_ref(name))
     container.CapabilityRelations.SkillInvocation = packml_call(name, {"Uuid": subject_ref(OFFERED_CAPABILITIES, name, "Task")}, uuid=())
     # The caps it starts with: how many its magazine takes is not measured yet.
-    load(resource, CRIMP_CAP_13, CRIMP_CAP_13_LOT, 100, "piece")
+    # Two more than an order takes, since some drop or jam: a guess until it is measured.
+    load(resource, CRIMP_CAP_13, CRIMP_CAP_13_LOT, 100, "piece", reserve=2)
     return reach(locate(resource), *point)

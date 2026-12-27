@@ -1,5 +1,10 @@
 # The execution model: specification
 
+> **Draft 33, 27 Dec 2026** (plan D89, with Tristan): **a unit starts where a capability takes it from that uses up a piece of what its
+> resource is loaded with** (8.4): that piece is the unit from then on. The empty containers are the loading module's load, as the
+> stoppers are the stoppering module's; a supply nest is only the place they stand in and says nothing of its content (vocabulary
+> 0.45). No planner or executor looks for a nest. How much more than an order takes has to be in a module is the module's to say (its load's `Reserve`).
+
 > **Draft 32, 27 Dec 2026** (plan D88, with Tristan): **a recovery brings the whole line back to where an order starts from** (17.12), not what one
 > deviation concerns: every variable that differs from its `Initial`, but what is set up between orders (`lab:setUp`, vocabulary 0.44).
 > Two capability sets of its own, `RecoveryCapabilities` and `OnRequestCapabilities`; a person's steps at a module. One approval for all its
@@ -859,8 +864,14 @@ Inspection   Inspected = true · InspectionResult = lab:Passed
 property replaces an earlier one), with the unit delivered where the goal ends a unit's run on the line (`Delivered =
 true`: Unloading put it into a delivery nest), or the unit rejected (`Rejected = true`: Rejecting dropped it into the rejecting module's bin); a planner plans a batch with no Goal of its own
 to it (D13: the product carries a goal). The batch names no nests: a module owns the nests mounted at it, each for its
-purpose (`NestPurpose`: Supply, Delivery), and a supply nest says what it holds (`Material`, the part's asset as
-the product's bill of material names it; D57). **The order**: a step's actions need the Posts of the steps right before it. A
+purpose (`NestPurpose`: Supply, Delivery; D57). **Where a unit starts** (draft 33, D89) follows from the capability that takes it onto
+the line: the one that uses up a piece of what its resource is loaded with (`MaterialAmount` of its own resource decreased at its
+Start) and hands the unit on (a Pre `HeldBy(unit) = S`, an End effect that assigns `HeldBy(unit)` anew). `S` is the start: the
+resource itself, or the holder whose asserted values meet the capability's Pre (the nest mounted there, for supply). A line where
+no capability does, or where more than one start is left once the roles are filled, is refused. What the pieces are is not
+asked here: a resource loaded with the wrong part, or with too few, stops the order at its release, as with every other material. A
+plan is made for one start: a line with two different ways in is refused by the planner. Of several loading resources of one kind each unit
+starts at the one its role is filled with, and the role of what it is taken from follows from that. **The order**: a step's actions need the Posts of the steps right before it. A
 step whose Post is no different from the state before it is an error.
 
 ## 9. SkillInvocation (D40; until D40 a Lua Translation, D34 and D38)

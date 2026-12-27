@@ -244,6 +244,9 @@ def material_measured(resource, beyond: FormulaOperand, text: str) -> dict:
     return effect(f"{LAB}MaterialAmount", resource, "decrease", beyond, description=text)
 
 
+ONE = TermValue(value="1", value_type="xs:double")
+"""One piece of what a module is loaded with."""
+
 # An empty value clears the variable: the module holds nothing.
 MATERIAL_LOAD_TRANSFORMATION = """function aimc_main(sources)
   local function loaded(value) return (value == nil or value == "") and json.null or value end
@@ -252,13 +255,13 @@ end
 """
 
 
-def load(module, material: str, lot: str, amount: float, unit: str):
-    """The module loaded with ``amount`` (in ``unit``) of the part ``material`` (its asset) from ``lot`` (its AAS): its
-    MaterialLoad, the mapping that puts the part and the lot into the state store (static sources, read again when one
+def load(module, material: str, lot: str, amount: float, unit: str, reserve: float | None = None):
+    """The module loaded with ``amount`` (in ``unit``) of the part ``material`` (its asset) from ``lot`` (its AAS), ``reserve`` of
+    it to be there beyond what an order takes: its MaterialLoad, the mapping that puts the part and the lot into the state store (static sources, read again when one
     changes, as ``locate``'s), and the amount left, which starts as the amount loaded."""
     from aas_pydantic.submodel_templates.asset_interfaces_mapping_configuration import SinksItem, SourcesItem
     from aas_model.submodel_templates import AimcMappingConfiguration
-    module.parameters.parameter["MaterialLoad"] = MaterialLoad.of(material, lot, amount, unit)
+    module.parameters.parameter["MaterialLoad"] = MaterialLoad.of(material, lot, amount, unit, reserve)
     module.variables.Knowledge.variable["MaterialAmount"].Initial = StateVariableInitial(
         value=str(float(amount)), value_type="xs:double")
     mappings = module.asset_interfaces_mapping_configuration.MappingConfigurations.value
@@ -524,9 +527,9 @@ def _closing(name: str, meaning: str, unit_text: str, pre: list, done: str, done
         terms[f"Term_{i:02d}"] = condition(f"{LAB}{prop}", unit, op, value, description=text)
     start = None
     if uses:
-        module, one = subject_ref(OFFERED_CAPABILITIES, name, "Resource"), TermValue(value="1", value_type="xs:double")
-        terms[f"Term_{len(terms):02d}"] = material_left(module, one, f"A {uses} left")
-        start = StartTerms(term={"Term_00": material_used(module, one, f"One {uses} used")})
+        module = subject_ref(OFFERED_CAPABILITIES, name, "Resource")
+        terms[f"Term_{len(terms):02d}"] = material_left(module, ONE, f"A {uses} left")
+        start = StartTerms(term={"Term_00": material_used(module, ONE, f"One {uses} used")})
     there = at_the_point(name)
     invariant = {"Term_00": there["unit"], "Term_01": there["point"],
                  "Term_02": condition(f"{LAB}OccupiedBy", subject_ref(OFFERED_CAPABILITIES, name, "Resource"), "eq",
@@ -676,9 +679,18 @@ class LoadingModule(AtAProcessingPoint):
     module, as every module's does). Loading takes the unit from a nest mounted here and puts it on the shuttle the task
     occupies, standing at its processing point (custody from the nest to the shuttle, until the unloading module's
     Unloading or the rejecting module's Rejecting takes it off; plan D51 (2)). Loading is auxiliary (vocabulary 0.22): the planner inserts it where a
-    step needs the unit on a shuttle. The SkillInvocation is the instance's, whose Operation it is."""
+    step needs the unit on a shuttle. **The module is loaded with what the units are made from** (its empty containers), as any
+    module with what it uses up (``stock``, D89): Loading needs one and takes one, and that one is the unit from then on. So
+    where a unit starts follows from this capability, the nest Loading takes it from. The SkillInvocation is the instance's,
+    whose Operation it is."""
     asset_type: str = f"{MODULE_TYPE}/LoadingModule"
     derived_from: str = f"{TYPE_AAS}LoadingModule"
+    parameters: ResourceParameters = loadable()
+
+    @classmethod
+    def knowledge(cls) -> Dict[str, StateVariable]:
+        return {**super().knowledge(), **stock()}
+
     capability_description: ModuleCapabilityDescription = OperationalCapabilityDescription(
         id_short="CapabilityDescription",
         CapabilitySet={
@@ -706,8 +718,11 @@ class LoadingModule(AtAProcessingPoint):
                                                  description="The shuttle serves the task"),
                             "Term_04": condition(f"{LAB}Location", subject_ref(OFFERED_CAPABILITIES, "Loading", "Shuttle"), "eq",
                                                  coordinate_ref("Process"), description="Shuttle at the processing point"),
+                            "Term_05": material_left(subject_ref(OFFERED_CAPABILITIES, "Loading", "Resource"), ONE, "A container left"),
                         })),
-                        EffectSet=EffectSet(End=EndTerms(term={
+                        EffectSet=EffectSet(Start=StartTerms(term={
+                            "Term_00": material_used(subject_ref(OFFERED_CAPABILITIES, "Loading", "Resource"), ONE, "One container used"),
+                        }), End=EndTerms(term={
                             "Term_00": effect(f"{LAB}HeldBy", subject_ref(OFFERED_CAPABILITIES, "Loading", "Unit"), "assign",
                                               subject_ref(OFFERED_CAPABILITIES, "Loading", "Shuttle"), description="Unit on the shuttle"),
                             "Term_01": effect(f"{LAB}Occupancy", subject_ref(OFFERED_CAPABILITIES, "Loading", "Shuttle"), "increase",
@@ -859,9 +874,9 @@ class InspectionModule(AtAProcessingPoint):
 class Nest(Resource):
     """A passive carrier with slots, mounted at a module whose robot loads from it or unloads into it (vocabulary 0.22,
     plan D51's nest): the units in it are held by it (their HeldBy). The module owns it (plan D57): where it is mounted
-    (MountedAt), what it is for there (NestPurpose: Supply or Delivery) and, for a supply nest, what it holds
-    (Material: the part's asset, as a product's bill of material names it) are asserted, its instance's Initials; an
-    order names no nest. No module control: it is no device. How many slots it has (Parameters' Slots) is the
+    (MountedAt) and what it is for there (NestPurpose: Supply or Delivery) are asserted, its instance's Initials; an
+    order names no nest. It is a place, as a shuttle's holder is: what stands in a supply nest, how many and of which lot is what
+    its module is loaded with (D89). No module control: it is no device. How many slots it has (Parameters' Slots) is the
     scheduler's (D51 (5)), not the planner's."""
     asset_type: str = NEST_TYPE
     derived_from: str = f"{TYPE_AAS}Nest"
@@ -871,8 +886,7 @@ class Nest(Resource):
     @classmethod
     def knowledge(cls) -> Dict[str, StateVariable]:
         return {"MountedAt": StateVariable.own(f"{LAB}MountedAt"),
-                "NestPurpose": StateVariable.own(f"{LAB}NestPurpose"),
-                "Material": StateVariable.own(f"{LAB}Material")}
+                "NestPurpose": StateVariable.own(f"{LAB}NestPurpose")}
 
 
 class Bin(Resource):

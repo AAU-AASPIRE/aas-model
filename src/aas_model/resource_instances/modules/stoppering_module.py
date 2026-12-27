@@ -101,5 +101,6 @@ def stoppering_module() -> StopperingModule:
         id_short=f"RealizedBy_{name}", first=capability_ref(OFFERED_CAPABILITIES, name), second=skill_ref(name))
     container.CapabilityRelations.SkillInvocation = packml_call(name, {"Uuid": subject_ref(OFFERED_CAPABILITIES, name, "Task")}, uuid=())
     # The stoppers it starts with: how many its magazine takes is not measured yet.
-    load(resource, RUBBER_STOPPER_13, RUBBER_STOPPER_13_LOT, 100, "piece")
+    # Two more than an order takes, since some drop or jam: a guess until it is measured.
+    load(resource, RUBBER_STOPPER_13, RUBBER_STOPPER_13_LOT, 100, "piece", reserve=2)
     return reach(locate(resource), *point)
