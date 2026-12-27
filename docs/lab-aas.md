@@ -204,8 +204,12 @@ StopperingModule
 - **A module that measures what it used corrects the count.** `Filling` weighs the unit, so its End effect replaces the volume
   ordered by the volume weighed: `MaterialAmount −= Weight / Density − Volume`, the density as the product states it. Nothing
   measures a stopper or a cap; if their count is wrong too often, the module needs a sensor.
-- **A module's program does not know its stock**, so modreg, which describes a module from its spec, does not write it. For the
-  modules of the lab's line, deploy's `slice/generate_modules.py` adds this part from the modules here.
+- **A module's program does not know its stock; its type does.** modreg, which describes a module from its spec, takes from the type what
+  the capability needs and changes, stock included, and gives the module an empty `MaterialLoad` for a person to fill in. Until somebody
+  says what is in it, no order is made with it. What the lab's modules are loaded with at first, deploy's
+  `slice/generate_modules.py` takes from the modules here.
+- **What a module measures of its material is not its type's** (`liquid_measured`): modreg adds it where the module's program answers
+  the weight of the fill. A module without a scale fills by volume and is counted by volume.
 - **The empty vials are the loading module's load, as the stoppers are the stoppering module's.** The nest they stand in is only a
   place: it says where it is mounted and what it is for, not what is in it. A unit is made from one of the pieces; where it starts
   follows from the capability that takes it in (execution model, 8.4).
