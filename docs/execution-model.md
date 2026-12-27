@@ -1,10 +1,9 @@
 # The execution model: specification
 
 > **Draft 31, 27 Dec 2026** (plan D87): **a resource's state tells whether it takes the next call** (17.6): after a fault it takes none
-> until it is reset, so it does not say Execute then but goes to Aborted by itself, with its error. **A failed task brings back what a fault
-> stopped before it lets it go** (17.4), by the PackML commands the resource offers: who offers them says that a program may clear
-> its faults. A resource that fails again and again is left out for the rest of the batch (17.5), and a recovery brings back what
-> else stands still (17.12).
+> until it is reset, so it does not say Execute then but goes to Aborted by itself, with its error. A recovery brings back what else
+> stands still (17.12). *(Amended the same day: the executor brings nothing back by itself, and no count of failures leaves a resource out
+> or ends a batch. A fault is put right by a recovery that a person approves, and a person decides when to end an order.)*
 
 > **Draft 30, 26 Dec 2026** (plan D85): **what changes the line over between two orders** is described as everything else is, in a
 > capability set of its own, `ChangeoverCapabilities`: a plan of an order's units uses none of it, and a plan of a changeover nothing
@@ -1495,13 +1494,8 @@ module's work that takes the unit off.
   is not released and the unit is quarantined (plan phase 8). Of the Releasing's Pre only what is about the resource, the unit and
   the task is asked then, not what is about another resource (draft 29: the carrier with the failed unit has not left and will not by
   itself, and nothing can come to its place while it stands there). A Releasing that fails is retried, then the unit and the
-  resource are quarantined. **Before that, what a fault stopped is brought back** (draft 31): each candidate of the graph's
-  roles, occupied by the task or by nobody, that the store shows in a state its Clearing takes and that nothing but its state
-  keeps from being claimed (17.5: in Production, nothing on it), by its Clearing, Resetting and Starting, where it offers all three. So
-  also one that the fault of another stopped (a carrier that ran into it). What a person stopped stays stopped, and what does not
-  come back is released as it is. To offer
-  `lab:Clearing` is to say that a program may clear the resource's faults: where a person must look first, it is left out, and
-  the operator offers `lab:ClearFault` instead. This is the executor's rule, read from the store; the graph has no failure branch for it.
+  resource are quarantined. What a fault stopped stays as it is: a recovery brings it back (17.12). This is the executor's rule, read
+  from the store; the graph has no failure branch for it.
 - **Deadlock.** Units of one process occupy resources in the order its graph gives, so two of them wait for one another only
   where their graphs take the same resources in different orders. Nothing checks this yet, within one process or across
   processes on one line (18).
@@ -1537,10 +1531,6 @@ was admitted on), else the first free one; it then fills the role for the rest o
 - no task holds it (`OccupiedBy`) but one of the units that run now, which leaves it by itself. Of a candidate that one of them
   holds, a term on what the graph's own processes change is not asked: the shuttle carries the unit now, and no longer when it is
   released.
-
-- no two units of the batch in a row have failed on it, with none in between that it did well for and that let it go (draft 31): what a resource says of
-  itself can be wrong, and the next unit would be lost to it too. An executor that several units in a row fail on, on whatever,
-  ends the batch: what is wrong is then not known (bt-controller: three).
 
 So whether a device in Maintenance, in a fault or with something still on it may be planned is said once, by the resource's own
 capability, and a resource that needs more, or less, to be claimed says so there. A task's graph (work that makes no unit) names its
