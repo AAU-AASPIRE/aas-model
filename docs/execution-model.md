@@ -1,5 +1,10 @@
 # The execution model: specification
 
+> **Draft 34, 27 Dec 2026** (plan D91, with Tristan): **what is in a unit follows from its product's bill of material** (8.5), so a product
+> may take two steps of one capability (a dual-chamber syringe: two compounds, two stoppers). `lab:Incorporated` is a set of entries of
+> that bill, `lab:Component` the one a step puts in, `lab:Closed` whether the container is still open (vocabulary 0.46). A subject may be a
+> requirement of any value type, and an outcome is assumed for one step.
+
 > **Draft 33, 27 Dec 2026** (plan D89, with Tristan): **a unit starts where a capability takes it from that uses up a piece of what its
 > resource is loaded with** (8.4): that piece is the unit from then on. The empty containers are the loading module's load, as the
 > stoppers are the stoppering module's; a supply nest is only the place they stand in and says nothing of its content (vocabulary
@@ -853,14 +858,14 @@ judges none (`InspectionResult = lab:Passed`). A required capability has no Pre,
 requirement, never planned with (only offered, module-control and transport capabilities are). For the 2 mL vial:
 
 ```
-Filling      ContentVolume = RequiredCapabilities/Filling/PropertySet/FillVolume · FillResult = lab:InTolerance
-Stoppering   Stoppered = true
-Capping      Capped = true
+Filling      ContentVolume = RequiredCapabilities/Filling/PropertySet/FillVolume · Incorporated ∋ …/Filling/PropertySet/Component · FillResult = lab:InTolerance
+Stoppering   Stoppered = true · Incorporated ∋ …/Stoppering/PropertySet/Component · Closed = …/Stoppering/PropertySet/Closes
+Capping      Capped = true · Incorporated ∋ …/Capping/PropertySet/Component
 Inspection   Inspected = true · InspectionResult = lab:Passed
 ```
 
 **The product's goal** is the state the steps' Posts reach in the Production Sequence's order (a later Post on the same
-property replaces an earlier one), with the unit delivered where the goal ends a unit's run on the line (`Delivered =
+property replaces an earlier one; on a set, one on the same member), with the unit delivered where the goal ends a unit's run on the line (`Delivered =
 true`: Unloading put it into a delivery nest), or the unit rejected (`Rejected = true`: Rejecting dropped it into the rejecting module's bin); a planner plans a batch with no Goal of its own
 to it (D13: the product carries a goal). The batch names no nests: a module owns the nests mounted at it, each for its
 purpose (`NestPurpose`: Supply, Delivery; D57). **Where a unit starts** (draft 33, D89) follows from the capability that takes it onto
@@ -872,6 +877,32 @@ asked here: a resource loaded with the wrong part, or with too few, stops the or
 plan is made for one start: a line with two different ways in is refused by the planner. Of several loading resources of one kind each unit
 starts at the one its role is filled with, and the role of what it is taken from follows from that. **The order**: a step's actions need the Posts of the steps right before it. A
 step whose Post is no different from the state before it is an error.
+
+### 8.5 What is in a unit (draft 34, plan D91)
+
+A unit's state `lab:Incorporated` is a **set**: the entries of its product's bill of material that have been put in, each by its identity
+(`<HierarchicalStructures id>#EntryNode.<entry>`). An entry and not a part: a vial filled twice with the same liquid has two entries for it.
+`lab:Component` is the entry a step puts in. It is a property of the capability the step requires and is generated from the bill of
+process, which already says what the step incorporates (`MaterialUse`, role `incorporated`). `lab:Closes` says whether the container is closed after the
+step; of two stoppers only the last closes it. `lab:setBy` in the vocabulary names the step's property a state is left at, so the Posts of 8.4 are
+generated for both.
+
+| | Pre | End |
+|---|---|---|
+| Filling | `Component ∉ Incorporated`, `Closed = false` | `Incorporated += Component`, `ContentVolume := FillVolume` |
+| Stoppering | `Component ∉ Incorporated`, `Closed = false`, `ContentVolume > 0` | `Incorporated += Component`, `Stoppered := true`, `Closed := Closes` |
+| Capping | `Component ∉ Incorporated`, `Closed = true`, `Stoppered = true`, `Capped = false` | `Incorporated += Component`, `Capped := true` |
+
+- **No step is done twice** because its entry is in already, not because the unit is no longer empty or already has a stopper.
+- **The order of the steps is the product's** (its Production Sequence): that the middle stopper goes in before the second compound is in no
+  bill of material.
+- `ContentVolume`, `FillWeight` and `FillResult` are those of the **last** filling.
+- **A requirement subject** is bound to the step the call is for; its value may be a number, a boolean or a reference.
+- **A capability that carries out several steps** is planned as an action per step, and which outcome is assumed (`OneOf`) is said per step:
+  the first fill out of tolerance says nothing of the second.
+- **A module is loaded with one part** (D84), so two steps of one kind with different parts need a module each. An order for which the line has too
+  few is refused with the steps, the parts and the modules named. Two steps with the same part are one module's.
+- The module's own planner (modplan) leaves `Incorporated` and `Closed` to the line, as it does occupation and stock.
 
 ## 9. SkillInvocation (D40; until D40 a Lua Translation, D34 and D38)
 
