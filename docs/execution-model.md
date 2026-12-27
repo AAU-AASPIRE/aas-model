@@ -1839,7 +1839,7 @@ was left out, the parts with their steps as approved, the times and the result.
 
 **An order whose line is brought back goes on.** Asked for while it runs, no more of its units begin, and those that run may end or are
 stopped. The order is then `Interrupted`: nothing of it runs, and units are still to be made. After the recovery it makes
-those; the units taken off are not made again, and one that was stopped before anything of it was on the line was not begun. From the moment a
+those; the units taken off are not made again, and one that is still where it comes from (in a nest) was not begun. From the moment a
 recovery is asked for until it has ended or is declined, no other order begins; and nobody is asked where the units are before the executor is at
 rest. No count of failures interrupts or ends an order: a person decides.
 
