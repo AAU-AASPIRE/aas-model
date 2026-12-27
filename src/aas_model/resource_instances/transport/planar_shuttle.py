@@ -21,6 +21,7 @@ from aas_model.submodel_templates import AimcMappingConfiguration, DmpResponseSi
 from aas_model.submodel_templates.control_component_instance import (
     OptionalVariable, ParameterVariable, SkillOperation,
 )
+from aas_model.submodel_templates.parameters import Footprint
 from aas_model.submodel_templates.skills import PRIMITIVE, command_skill
 from aas_model.submodel_templates.time_series import (
     DmpLinkedSegment, InfluxDb2Target, RecordField, TimeSeriesCollection, TimeSeriesMetadata, TimeSeriesRecord,
@@ -78,6 +79,7 @@ def _planar_shuttle(number: int, x: float) -> PlanarShuttle:
         ),
     )
     resource.parameters.parameter["Location"].x.parameter.value = x
+    resource.parameters.parameter["Footprint"] = Footprint.of(120.0, 120.0)
     # The face a container stands on: the nest's top, 30 mm above the mover on the lab's shuttles.
     # It is about 30 mm off the mover's centre (to be measured), along the mover's Y, and turned with it: the mount's X
     # points outwards, towards the module (D81).

@@ -218,6 +218,38 @@ class ResourceParameters(Parameters):
     }
 
 
+# ── How much of the table a carrier covers ───────────────────────────────────
+
+FOOTPRINT = f"{BASE_URL}/parameters/Footprint"
+
+
+class FootprintX(Property):
+    id_short: str = "X"
+    semantic_id: str = f"{FOOTPRINT}/X/1/0"
+    description: str = "Along its own X, in mm."
+    value_type: str = "xs:double"
+
+
+class FootprintY(Property):
+    id_short: str = "Y"
+    semantic_id: str = f"{FOOTPRINT}/Y/1/0"
+    description: str = "Along its own Y, in mm."
+    value_type: str = "xs:double"
+
+
+class Footprint(ParameterItem):
+    """How much room a carrier takes, seen from above: whether one that stands somewhere is in another's way follows from it."""
+    id_short: str = "Footprint"
+    semantic_id: str = f"{FOOTPRINT}/1/0"
+    description: str = "The rectangle the carrier covers around its own centre, which need not be where it holds a unit."
+    X: FootprintX = FootprintX()
+    Y: FootprintY = FootprintY()
+
+    @classmethod
+    def of(cls, x: float, y: float) -> "Footprint":
+        return cls(X=FootprintX(value=str(float(x))), Y=FootprintY(value=str(float(y))))
+
+
 # ── What a module is loaded with ─────────────────────────────────────────────
 
 MATERIAL_LOAD = f"{BASE_URL}/parameters/MaterialLoad"
