@@ -95,8 +95,6 @@ def loading_module() -> LoadingModule:
         id_short=f"RealizedBy_{name}", first=capability_ref(OFFERED_CAPABILITIES, name), second=skill_ref(name))
     # The command carries the Session: the task the module serves, whose unit it loads (D50).
     container.CapabilityRelations.SkillInvocation = packml_call(name, {"Uuid": subject_ref(OFFERED_CAPABILITIES, name, "Task")}, uuid=())
-    # The empty vials it starts with, in the nest mounted at it (InputNest). The number is a placeholder, as the others': the printed
-    # nests' places are its Capacity once one is on the line.
-    # Two more than an order takes: a vial the robot drops, or that is still in the nest when its loading fails, is made anew.
-    load(resource, VIAL_2R, VIAL_2R_LOT, 100, "piece", reserve=2)
+    # A full nest of empty vials, mounted at it (InputNest).
+    load(resource, VIAL_2R, VIAL_2R_LOT, 25, "piece")
     return reach(locate(resource), 120.0, 90.0)

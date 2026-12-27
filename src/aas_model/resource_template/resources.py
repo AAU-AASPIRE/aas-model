@@ -49,7 +49,7 @@ from aas_model.submodel_templates.aid import DmpAssetInterfacesDescription
 from aas_model.submodel_templates.skills import ModuleSkills
 from aas_model.submodel_templates.hierarchical_structures import ResourceHierarchicalStructures
 from aas_model.submodel_templates.parameters import (
-    InstalledPlace, Installation, LoadedUnit, MaterialLoad, PlanarRouting, Position, ResourceParameters, RoutingIdleArea, RoutingPoint,
+    InstalledPlace, Installation, LoadCapacity, LoadedUnit, MaterialLoad, PlanarRouting, Position, ResourceParameters, RoutingIdleArea, RoutingPoint,
 )
 from aas_model.submodel_templates.coordinates import (
     Coordinates, CoordinateRelativeTo, CoordinateSource, CoordinateX, CoordinateY, CoordinateYaw, RelativeCoordinate,
@@ -221,11 +221,11 @@ def stock() -> Dict[str, StateVariable]:
     return {name: StateVariable.own(f"{LAB}{name}") for name in ("Material", "MaterialLot", "MaterialAmount", "AmountWanted")}
 
 
-def loadable(unit: str = "piece") -> ResourceParameters:
+def loadable(unit: str = "piece", capacity: float | None = None) -> ResourceParameters:
     """The Parameters of a module that uses up a material: where it stands and what it is loaded with (nothing yet), counted in
-    ``unit``."""
-    return ResourceParameters(id_short="Parameters", parameter={
-        "Location": Position(), "MaterialLoad": MaterialLoad(Unit=LoadedUnit(value=unit))})
+    ``unit``, ``capacity`` the most that fits in, where that is the same for every module of the type."""
+    return ResourceParameters(id_short="Parameters", parameter={"Location": Position(), "MaterialLoad": MaterialLoad(
+        Unit=LoadedUnit(value=unit), Capacity=None if capacity is None else LoadCapacity(value=str(float(capacity))))})
 
 
 def material_left(resource, amount, text: str) -> dict:
@@ -266,11 +266,12 @@ end
 """
 
 
-def load(module, material: str, lot: str, amount: float, unit: str, reserve: float | None = None):
-    """The module loaded with ``amount`` (in ``unit``) of the part ``material`` (its asset) from ``lot`` (its AAS), ``reserve`` of
-    it to be there beyond what an order takes: its MaterialLoad, what puts it into the state store (``load_mapping``), and the amount
-    left, which starts as the amount loaded."""
-    module.parameters.parameter["MaterialLoad"] = MaterialLoad.of(material, lot, amount, unit, reserve)
+def load(module, material: str, lot: str, amount: float, unit: str):
+    """The module loaded with ``amount`` (in ``unit``) of the part ``material`` (its asset) from ``lot`` (its AAS): its MaterialLoad, what
+    puts it into the state store (``load_mapping``), and the amount left, which starts as the amount loaded. How much fits in stays as
+    the type has it."""
+    of_the_type = module.parameters.parameter["MaterialLoad"].Capacity
+    module.parameters.parameter["MaterialLoad"] = MaterialLoad.of(material, lot, amount, unit).model_copy(update={"Capacity": of_the_type})
     module.variables.Knowledge.variable["MaterialAmount"].Initial = StateVariableInitial(
         value=str(float(amount)), value_type="xs:double")
     mappings = module.asset_interfaces_mapping_configuration.MappingConfigurations.value
@@ -719,7 +720,7 @@ class LoadingModule(AtAProcessingPoint):
     whose Operation it is."""
     asset_type: str = f"{MODULE_TYPE}/LoadingModule"
     derived_from: str = f"{TYPE_AAS}LoadingModule"
-    parameters: ResourceParameters = loadable()
+    parameters: ResourceParameters = loadable(capacity=25)        # a nest: 5 x 5 places, for every primary packaging
 
     @classmethod
     def knowledge(cls) -> Dict[str, StateVariable]:

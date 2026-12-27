@@ -105,9 +105,11 @@ def test_the_piece_a_loading_module_takes_is_the_unit_from_then_on():
     assert nests and all(set(nest.variables.Knowledge.variable) == {"MountedAt", "NestPurpose"} for nest in nests)
 
 
-def test_a_module_says_how_much_more_than_an_order_takes_has_to_be_in_it():
-    assert {name: _load(name).Reserve and float(_load(name).Reserve.value) for name, _, _ in USES} == {
-        "loadingModule": 2.0, "fillingModule": None, "stopperingModule": 2.0, "cappingModule": 2.0}
+def test_the_loading_module_takes_a_nest_of_five_by_five():
+    """The most an order can be: a module is filled up between orders only. How much fits into the others nobody has said."""
+    assert {name: _load(name).Capacity and float(_load(name).Capacity.value) for name, _, _ in USES} == {
+        "loadingModule": 25.0, "fillingModule": None, "stopperingModule": None, "cappingModule": None}
+    assert float(_load("loadingModule").Amount.value) == 25.0
 
 
 def test_a_module_restored_from_json_is_loaded_with_the_same():

@@ -3,8 +3,7 @@
 > **Draft 33, 27 Dec 2026** (plan D89, with Tristan): **a unit starts where a capability takes it from that uses up a piece of what its
 > resource is loaded with** (8.4): that piece is the unit from then on. The empty containers are the loading module's load, as the
 > stoppers are the stoppering module's; a supply nest is only the place they stand in and says nothing of its content (vocabulary
-> 0.45). No planner or executor looks for a nest. How much more than an order takes has to be in a module is the module's to say (its load's `Reserve`).
-
+> 0.45). No planner or executor looks for a nest.
 > **Draft 32, 27 Dec 2026** (plan D88, with Tristan): **a recovery brings the whole line back to where an order starts from** (17.12), not what one
 > deviation concerns: every variable that differs from its `Initial`, but what is set up between orders (`lab:setUp`, vocabulary 0.44).
 > Two capability sets of its own, `RecoveryCapabilities` and `OnRequestCapabilities`; a person's steps at a module. One approval for all its

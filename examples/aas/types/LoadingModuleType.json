@@ -9894,6 +9894,44 @@
               "description": [
                 {
                   "language": "en",
+                  "text": "The most the module takes at once, in the same Unit. Left out where nobody has measured it."
+                }
+              ],
+              "idShort": "Capacity",
+              "modelType": "Property",
+              "qualifiers": [
+                {
+                  "kind": "TemplateQualifier",
+                  "semanticId": {
+                    "keys": [
+                      {
+                        "type": "GlobalReference",
+                        "value": "https://admin-shell.io/SubmodelTemplates/Cardinality/1/0"
+                      }
+                    ],
+                    "type": "ExternalReference"
+                  },
+                  "type": "SMT/Cardinality",
+                  "value": "ZeroToOne",
+                  "valueType": "xs:string"
+                }
+              ],
+              "semanticId": {
+                "keys": [
+                  {
+                    "type": "GlobalReference",
+                    "value": "https://smartproductionlab.aau.dk/parameters/MaterialLoad/Capacity/1/0"
+                  }
+                ],
+                "type": "ExternalReference"
+              },
+              "value": "25.0",
+              "valueType": "xs:double"
+            },
+            {
+              "description": [
+                {
+                  "language": "en",
                   "text": "When it was loaded."
                 }
               ],

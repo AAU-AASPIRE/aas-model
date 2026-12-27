@@ -187,7 +187,6 @@ StopperingModule
 │       ├── Lot                   the lot's AAS
 │       ├── Amount, Unit          how much was loaded (piece, mL)
 │       ├── Capacity              how much fits in, where it is known: the places of a nest, of a magazine
-│       ├── Reserve               how much more than an order takes is to be in it (not stated: none)
 │       └── LoadedAt, LoadedBy    when and by whom
 └── Variables/Knowledge
     ├── Material                  observed: the mapping `MaterialLoad` puts it into the state store
@@ -213,8 +212,9 @@ StopperingModule
 - **The empty vials are the loading module's load, as the stoppers are the stoppering module's.** The nest they stand in is only a
   place: it says where it is mounted and what it is for, not what is in it. A unit is made from one of the pieces; where it starts
   follows from the capability that takes it in (execution model, 8.4).
-- **How much more than an order takes has to be there is the module's to say** (`Reserve`: 2 pieces of each here, for one that is dropped;
-  none of the liquid). It is asked before an order begins, not when an interrupted one goes on. No program has a number of its own for it.
+- **How much fits in limits an order** (`Capacity`): a module is filled up between orders only, so an order that needs more is refused.
+  A nest has 5 x 5 places for every primary packaging, so the line makes 25 units at a time; with two nests at each robot it would be 50.
+- **An order needs what its units take, no reserve.** Only a fill may be off, by the error the capability states.
 - **A lot is an AAS of its own** (`Lot`, kind Instance), derived from its part (`Part`, kind Type). Whether it may be used is
   state (`LotStatus`: quarantined, released, rejected); until when is fixed (`Parameters/ExpiryDate`). The order manager
   reads both before it releases an order.
