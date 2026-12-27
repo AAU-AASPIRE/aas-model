@@ -10,12 +10,12 @@ The deviations of an order (plan D66, 4.18): what went wrong while it was made, 
             ├── Task              the task that failed (its IRI, D50): the trace id of its evidence (Variables/Log, 17.10)
             ├── Unit              the unit it was making; none for a task that makes none (a readiness task)
             ├── Concerns          SML: what is left in question: the unit, the resources
-            ├── Recovery          how it is put right, once planned: Process (the plan; none where nothing is left to put
-            │                     right), InPlace (the unit removed where the carrier stands), Steps, PlannedAt,
-            │                     ApprovedAt, StartedAt, EndedAt, Result
-            ├── Closure           where it was not closed by its own recovery: At, and either Reason (a person closed it
-            │                     without one, with StillOpen: what they were told was not in order) or ClosedWith (the
-            │                     deviation of the same unit whose recovery put it right too)
+            ├── Closure           how it was closed: At, and either ClosedWith (the recovery of the line that put it right, D88:
+            │                     the order's Recoveries) or Reason (a person closed it without one, with StillOpen: what
+            │                     they were told was not in order)
+            ├── Recovery          in an order from before D88: how this one was put right, on its own: Process, InPlace, Steps,
+            │                     PlannedAt, ApprovedAt, StartedAt, EndedAt, Result (ClosedWith then: another deviation whose
+            │                     recovery put it right too)
             └── Cause             the step that failed: Node, Capability, Resource, and as they are known Check (the
                                   condition that did not hold), CallStatus, Error, Message, Invocation
 
@@ -210,7 +210,8 @@ class RecoveryResult(Property):
 
 
 class DeviationRecovery(SubmodelElementCollection):
-    """The latest recovery planned for the deviation (D66 (5)): a person approves it before anything moves."""
+    """The recovery of this one deviation (D66 (5)), as orders from before D88 have it: since then the whole line is brought back at
+    once, and the order keeps that in its Recoveries."""
     id_short: str = "Recovery"
     semantic_id: str = _sid("Recovery")
     Process: Optional[RecoveryProcess] = None
@@ -247,7 +248,7 @@ class ClosureStillOpen(StringList):
 class ClosedWith(Property):
     id_short: str = "ClosedWith"
     semantic_id: str = _sid("ClosedWith")
-    description: str = "The IRI of the deviation whose recovery put this one right too."
+    description: str = "What put it right: the IRI of the line's recovery (Recoveries, D88); in a record from before, of the deviation whose recovery did."
     value_type: str = "xs:anyURI"
 
 

@@ -16,7 +16,7 @@ from aas_model.constants import LAB, TASK_ASSET_TYPE
 from aas_model.resource_template.references import coordinate_ref
 from aas_model.submodel_templates.batch import Goal, GoalCondition
 from aas_model.submodel_templates.execution import (
-    ExecutionSubject, Subjects, TermValue, UnitSubject, condition, individual,
+    ExecutionSubject, Not, Subjects, TermValue, UnitSubject, condition, individual,
 )
 
 
@@ -64,11 +64,18 @@ def readiness_task(task_id: str, id_short: str, resources: Iterable[str],
     )
 
 
-def recovery_task(task_id: str, id_short: str, resources: Iterable[str], unit_on: Optional[str] = None) -> Task:
-    """The task that puts right what a deviation leaves in question (D66 (5)). The goal, for each of ``resources`` (AAS
-    ids): running, in Production. ``unit_on``: the carrier the failed unit is still on: the unit, the goal's subject 0 (the
-    executor is told which one), rejected and off the line, the carrier empty."""
-    resources = list(dict.fromkeys([*([unit_on] if unit_on else []), *resources]))
+# In which order a resource's values are brought back: empty before it returns to production, its mode while it does not run,
+# running, and then what it changes only while it runs (whether it is set down). For a planner that reaches the goals in turn.
+IN_TURN = (f"{LAB}Occupancy", f"{LAB}UnitMode", f"{LAB}PackMLState")
+
+
+def recovery_task(task_id: str, id_short: str, restored: Mapping[str, Iterable[tuple[str, str, str]]],
+                  unit_on: Optional[str] = None) -> Task:
+    """The task that brings the line back to where it starts from, or a part of it (D66 (5), D88). The goal: every resource of
+    ``restored`` (its AAS) with the values it starts with, those of them that it does not have now: (property, value, its xs:
+    type). ``unit_on``: the resource a unit is still on, or in: the unit, the goal's subject 0 (the executor is told which
+    one), rejected and no longer there."""
+    resources = list(dict.fromkeys([*([unit_on] if unit_on else []), *restored]))
     goal = Key(type_="Submodel", value=f"{task_id}/submodels/Goal")
     first = 1 if unit_on else 0
 
@@ -76,20 +83,21 @@ def recovery_task(task_id: str, id_short: str, resources: Iterable[str], unit_on
         return ModelReference(key=(goal, Key(type_="SubmodelElementList", value="Subjects"),
                                    Key(type_="ReferenceElement", value=str(i))))
     name = lambda r: r.rsplit("/", 1)[-1]                                                            # noqa: E731
+    turn = lambda v: IN_TURN.index(v[0]) if v[0] in IN_TURN else len(IN_TURN)                        # noqa: E731
     terms = []
     if unit_on:
         terms += [condition(f"{LAB}Rejected", subject(0), "eq", TermValue(value="true", value_type="xs:boolean"),
                             description="Unit rejected"),
-                  condition(f"{LAB}Occupancy", subject(1), "eq", TermValue(value="0", value_type="xs:double"),
-                            description=f"{name(unit_on)} empty")]
-    for i, r in enumerate(resources, first):        # the mode first: it changes only while the resource does not run
-        terms += [condition(f"{LAB}UnitMode", subject(i), "eq", individual(f"{LAB}ProductionMode"),
-                            description=f"{name(r)} in Production"),
-                  condition(f"{LAB}PackMLState", subject(i), "eq", individual(READY_STATE), description=f"{name(r)} running")]
+                  Not(description=f"Unit no longer on {name(unit_on)}", term={"Term_00": condition(
+                      f"{LAB}HeldBy", subject(0), "eq", subject(1), description=f"Unit on {name(unit_on)}")})]
+    for i, r in enumerate(resources, first):
+        terms += [condition(prop, subject(i), "eq", individual(value) if kind == "xs:anyURI" else TermValue(value=value, value_type=kind),
+                            description=f"{name(r)}: {name(prop)} {name(value)}")
+                  for prop, value, kind in sorted(restored.get(r, ()), key=turn)]
     return Task(
-        id_short=id_short, id=task_id, display_name={"en": "Recover from a deviation"},
+        id_short=id_short, id=task_id, display_name={"en": "Bring the line back"},
         goal=Goal(
-            description="What the deviation concerns back in order: the unit off the line, the resources in production.",
+            description="What it is about as the line starts from: a unit that failed off the line, the resources with their first values.",
             Subjects=Subjects(value=[
                 *([UnitSubject(display_name={"en": "The failed unit"})] if unit_on else []),
                 *(ExecutionSubject(display_name={"en": name(r)},

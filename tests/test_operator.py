@@ -7,18 +7,20 @@ import pytest
 from aas_model import build_from_model
 from aas_model.constants import LAB
 from aas_model.resource_instances.operators import operator, operator_1
-from aas_model.resource_template.operator import ANSWER_WITHIN, OFFERED, REPLY, STATE_LUA
+from aas_model.resource_template.operator import ANSWER_WITHIN, RECOVERING, REPLY, STATE_LUA
 from test_resource import _document
 
 
 def _offered(resource) -> dict:
-    return resource.capability_description.CapabilitySet["OfferedCapabilities"].CapabilityContainer
+    return resource.capability_description.CapabilitySet["RecoveryCapabilities"].CapabilityContainer
 
 
 def test_an_operator_offers_what_they_are_qualified_for():
-    assert set(_offered(operator_1())) == {*OFFERED, "RemoveUnitInPlace"}
+    assert set(_offered(operator_1())) == {*RECOVERING, "RemoveUnitFromModule"}
+    on_request = operator_1().capability_description.CapabilitySet["OnRequestCapabilities"].CapabilityContainer
+    assert set(on_request) == {"RemoveUnitInPlace"}
     one = operator("Operator9", ("InspectUnit",))
-    assert set(_offered(one)) == {"InspectUnit"}
+    assert set(_offered(one)) == {"InspectUnit"} and set(one.capability_description.CapabilitySet) == {"ModuleControl", "RecoveryCapabilities"}
     assert set(one.skills.Skill) == {"Occupy", "Release", "InspectUnit"}
     interface = one.asset_interfaces_description.InterfaceTemplateForHTTP["interface_http"]
     assert set(interface.InteractionMetadata.actions.property_name) == {"Occupy", "Release", "InspectUnit"}

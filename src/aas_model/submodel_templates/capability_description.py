@@ -126,6 +126,10 @@ OFFERED_CAPABILITIES = "OfferedCapabilities"
 AUXILIARY_CAPABILITIES = "AuxiliaryCapabilities"
 # What sets the line up for an order: done between orders, never for a unit (D85).
 CHANGEOVER_CAPABILITIES = "ChangeoverCapabilities"
+# What brings the line back to where it starts from after a fault: planned with by a recovery only (D88). The second: not
+# by itself either, only where somebody asks for it.
+RECOVERY_CAPABILITIES = "RecoveryCapabilities"
+ON_REQUEST_CAPABILITIES = "OnRequestCapabilities"
 MODULE_CONTROL_CAPABILITIES = "ModuleControl"
 
 

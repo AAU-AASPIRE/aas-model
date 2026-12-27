@@ -37,7 +37,7 @@ from aas_model.resource_template.references import (
     HTTP_INTERFACE, action_member_ref, affordance_ref, capability_ref, operation_variable_ref, series_segment_ref,
     skill_ref, state_variable_ref, subject_ref,
 )
-from aas_model.resource_template.operational import call_log, in_maintenance
+from aas_model.resource_template.operational import IN_PRODUCTION_CYCLE, call_log, in_maintenance
 from aas_model.resource_template.resources import Resource, occupied_by
 from aas_model.submodel_templates import (
     Aimc, AimcMappingConfiguration, AimcMappingConfigurations, DmpActionInput, DmpActionOutput, DmpProperties,
@@ -48,8 +48,8 @@ from aas_model.submodel_templates.aid import (
 )
 from aas_model.submodel_templates.aid.affordances import DmpInteractionMetadata
 from aas_model.submodel_templates.capability_description import (
-    CHANGEOVER_CAPABILITIES, MODULE_CONTROL_CAPABILITIES as MODULE_CONTROL, OFFERED_CAPABILITIES, ModuleCapabilityContainer,
-    ModuleCapabilityDescription, ModuleCapabilityRelations, ModuleCapabilitySet, RealizedBySkill,
+    CHANGEOVER_CAPABILITIES, MODULE_CONTROL_CAPABILITIES as MODULE_CONTROL, ON_REQUEST_CAPABILITIES, RECOVERY_CAPABILITIES,
+    ModuleCapabilityContainer, ModuleCapabilityDescription, ModuleCapabilityRelations, ModuleCapabilitySet, RealizedBySkill,
 )
 from aas_model.submodel_templates.control_component_instance import OptionalVariable, ParameterVariable, SkillOperation
 from aas_model.submodel_templates.execution import (
@@ -75,6 +75,7 @@ CONDITIONS = {"Intact": "Found intact", "Damaged": "Found damaged"}
 
 # What a person does, by skill: its parameters, each an IRI but those in NUMBERS (the Operation's inputs).
 TASKS = {"RemoveUnit": ("Unit", "Carrier"), "ClearFault": ("Resource",), "InspectUnit": ("Unit",),
+         "StopModule": ("Module",), "StartModule": ("Module",),
          "MountModule": ("Module", "Place"), "DismountModule": ("Module",),
          "Replenish": ("Module", "Material", "Amount"), "RemoveMaterial": ("Module",)}
 NUMBERS = {"Amount", "Loaded"}
@@ -87,12 +88,12 @@ CONTROL = ("Occupy", "Release")
 
 # ── Capabilities ─────────────────────────────────────────────────────────────────────────────────────────────────────
 
-def _at(capability: str, subject: str, capability_set: str = OFFERED_CAPABILITIES):
+def _at(capability: str, subject: str, capability_set: str = RECOVERY_CAPABILITIES):
     return subject_ref(capability_set, capability, subject)
 
 
 def _capability(name: str, meaning: str, skill: str, subjects: dict, pre: list, end: list, seconds: float, inputs: dict,
-                capability_set: str = OFFERED_CAPABILITIES, post: list = ()) -> ModuleCapabilityContainer:
+                capability_set: str = RECOVERY_CAPABILITIES, post: list = ()) -> ModuleCapabilityContainer:
     """A capability the person carries out, by its SkillInvocation to ``skill``; ``seconds``: how long it nominally takes."""
     numbered = lambda terms: {f"Term_{i:02d}": t for i, t in enumerate(terms)}                       # noqa: E731
     return ModuleCapabilityContainer(
@@ -131,20 +132,25 @@ def releasing() -> ModuleCapabilityContainer:
         2.0, {"Uuid": at("Task")}, MODULE_CONTROL)
 
 
+def in_state(resource, states: tuple, what: str, description: str) -> Or:
+    return Or(description=description, term={
+        f"Term_{i:02d}": condition(f"{LAB}PackMLState", resource, "eq", individual(f"{LAB}PackML{s}"), description=f"{what} {s}")
+        for i, s in enumerate(states)})
+
+
 def at_rest(resource, what: str) -> Or:
     """``resource`` does not move and will not on its own: Stopped or Aborted."""
-    return Or(description=f"{what} at rest", term={
-        f"Term_{i:02d}": condition(f"{LAB}PackMLState", resource, "eq", individual(f"{LAB}PackML{s}"), description=f"{what} {s}")
-        for i, s in enumerate(("Stopped", "Aborted"))})
+    return in_state(resource, ("Stopped", "Aborted"), what, f"{what} at rest")
 
 
 def remove_unit(in_place: bool = False) -> ModuleCapabilityContainer:
     """RemoveUnit: a unit a carrier kept after a failure is taken off it by hand and out of the line, rejected. A person
     reaches in only where production does not and nothing moves: the carrier is in Maintenance (D66), at rest (Stopped or
     Aborted) and at the line's service point. Where it cannot get there, ``in_place`` (RemoveUnitInPlace, the same skill): where it stands, the table then at rest, Stopped
-    or Aborted. End: nobody on the line holds the unit, the carrier one fewer."""
+    or Aborted; no plan does that by itself, only one that is asked for it. End: nobody on the line holds the unit, the carrier one fewer."""
     name = "RemoveUnitInPlace" if in_place else "RemoveUnit"
-    at = lambda s: _at(name, s)                                                                      # noqa: E731
+    group = ON_REQUEST_CAPABILITIES if in_place else RECOVERY_CAPABILITIES
+    at = lambda s: _at(name, s, group)                                                               # noqa: E731
     if in_place:
         where = {"Table": ExecutionSubject(display_name={"en": "The table it is on"}, value=type_reference("PlanarTable"))}
         reach = at_rest(at("Table"), "Table")
@@ -162,7 +168,44 @@ def remove_unit(in_place: bool = False) -> ModuleCapabilityContainer:
          effect(f"{LAB}Occupancy", at("Carrier"), "decrease", TermValue(value="1", value_type="xs:double"),
                 description="One fewer on the carrier"),
          effect(f"{LAB}Rejected", at("Unit"), "assign", TRUE, description="Unit rejected")],
-        60.0, {"Uuid": at("Task"), "Unit": at("Unit"), "Carrier": at("Carrier")})
+        60.0, {"Uuid": at("Task"), "Unit": at("Unit"), "Carrier": at("Carrier")}, group)
+
+
+def remove_unit_from_module() -> ModuleCapabilityContainer:
+    """RemoveUnitFromModule: a unit a module kept after a failure (in a gripper) is taken out by hand and off the line, rejected; the
+    same skill. Pre: nothing in the module moves. End: nobody on the line holds the unit."""
+    at = lambda s: _at("RemoveUnitFromModule", s)                                                    # noqa: E731
+    return _capability(
+        "RemoveUnitFromModule", "RemoveUnit", "RemoveUnit",
+        _with_a_module(Unit=UnitSubject(display_name={"en": "Unit removed"})),
+        [condition(f"{LAB}HeldBy", at("Unit"), "eq", at("Module"), description="Unit in the module"), at_rest(at("Module"), "Module")],
+        [effect(f"{LAB}HeldBy", at("Unit"), "clear", description="Unit off the line"),
+         effect(f"{LAB}Rejected", at("Unit"), "assign", TRUE, description="Unit rejected")],
+        60.0, {"Uuid": at("Task"), "Unit": at("Unit"), "Carrier": at("Module")})
+
+
+# A module's PackML state is its own (observed): it is so once the module says it, which is what the person confirms.
+def stop_module() -> ModuleCapabilityContainer:
+    """StopModule: a module is stopped at the machine, for a person to reach in. Pre: it runs, or is held. End: Stopped."""
+    at = lambda s: _at("StopModule", s)                                                              # noqa: E731
+    return _capability(
+        "StopModule", "StopModule", "StopModule", _with_a_module(),
+        [in_state(at("Module"), (*IN_PRODUCTION_CYCLE, "Held"), "Module", "Not at rest")],
+        [effect(f"{LAB}PackMLState", at("Module"), "assign", individual(f"{LAB}PackMLStopped"), description="Stopped")],
+        60.0, {"Uuid": at("Task"), "Module": at("Module")})
+
+
+def start_module() -> ModuleCapabilityContainer:
+    """StartModule: what stopped a module is put right, and the module cleared, reset and started at the machine. The line has no
+    command for it: a program does not know what is in a tool's way. Pre: it is out of its production cycle, and waits for
+    somebody. End: it runs, in Production."""
+    at = lambda s: _at("StartModule", s)                                                             # noqa: E731
+    return _capability(
+        "StartModule", "StartModule", "StartModule", _with_a_module(),
+        [in_state(at("Module"), ("Stopped", "Aborted", "Held"), "Module", "Out of its production cycle")],
+        [effect(f"{LAB}PackMLState", at("Module"), "assign", individual(f"{LAB}PackMLExecute"), description="Running"),
+         effect(f"{LAB}UnitMode", at("Module"), "assign", individual(f"{LAB}ProductionMode"), description="In Production")],
+        300.0, {"Uuid": at("Task"), "Module": at("Module")})
 
 
 def clear_fault() -> ModuleCapabilityContainer:
@@ -291,23 +334,25 @@ def remove_material() -> ModuleCapabilityContainer:
         120.0, {"Uuid": at("Task"), "Module": at("Module")}, CHANGEOVER_CAPABILITIES)
 
 
-OFFERED = {"RemoveUnit": remove_unit, "ClearFault": clear_fault, "InspectUnit": inspect_unit}
+RECOVERING = {"RemoveUnit": remove_unit, "ClearFault": clear_fault, "InspectUnit": inspect_unit, "StopModule": stop_module,
+              "StartModule": start_module}
 CHANGEOVER = {"MountModule": mount_module, "DismountModule": dismount_module, "Replenish": replenish,
               "RemoveMaterial": remove_material}
-QUALIFICATIONS = (*OFFERED, *CHANGEOVER)
+QUALIFICATIONS = (*RECOVERING, *CHANGEOVER)
 
 
 def capabilities(qualified_for: tuple = QUALIFICATIONS) -> ModuleCapabilityDescription:
     """What an operator offers: accepting and leaving a task, and what they are qualified for (names of ``QUALIFICATIONS``; who
-    removes a unit at the service point does so in place too). What sets the line up for an order is a set of its own: a
-    plan of an order's units does not use it, and a changeover's uses nothing else."""
+    removes a unit at the service point does so in place and out of a module too). What brings the line back after a fault, what
+    does so only on request, and what sets the line up for an order are sets of their own: a plan of an order's units uses
+    none of them, and a changeover's nothing but the last."""
     sets = {MODULE_CONTROL: ModuleCapabilitySet(id_short=MODULE_CONTROL, CapabilityContainer={
         "Occupying": occupying(), "Releasing": releasing()})}
-    offered = {n: OFFERED[n]() for n in qualified_for if n in OFFERED}
-    if "RemoveUnit" in offered:
-        offered["RemoveUnitInPlace"] = remove_unit(in_place=True)
-    if offered:
-        sets[OFFERED_CAPABILITIES] = ModuleCapabilitySet(CapabilityContainer=offered)
+    if recovering := {n: RECOVERING[n]() for n in qualified_for if n in RECOVERING}:
+        if "RemoveUnit" in recovering:
+            recovering["RemoveUnitFromModule"] = remove_unit_from_module()
+            sets[ON_REQUEST_CAPABILITIES] = ModuleCapabilitySet(CapabilityContainer={"RemoveUnitInPlace": remove_unit(in_place=True)})
+        sets[RECOVERY_CAPABILITIES] = ModuleCapabilitySet(CapabilityContainer=recovering)
     if changeover := {n: CHANGEOVER[n]() for n in qualified_for if n in CHANGEOVER}:
         sets[CHANGEOVER_CAPABILITIES] = ModuleCapabilitySet(CapabilityContainer=changeover)
     return ModuleCapabilityDescription(id_short="CapabilityDescription", CapabilitySet=sets)

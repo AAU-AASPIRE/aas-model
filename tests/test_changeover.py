@@ -14,7 +14,7 @@ from aas_model.resource_instances import RESOURCE_FACTORIES, operator_1
 from aas_model.resource_instances.modules import MODULE_FACTORIES
 from aas_model.resource_template.operator import ANSWERS, CHANGEOVER, NUMBERS, TASKS
 from aas_model.resource_template.resources import LINE, MODULE_PLACES, STORAGE, place_iri, place_name
-from aas_model.submodel_templates.capability_description import CHANGEOVER_CAPABILITIES, OFFERED_CAPABILITIES
+from aas_model.submodel_templates.capability_description import CHANGEOVER_CAPABILITIES, OFFERED_CAPABILITIES, RECOVERY_CAPABILITIES
 from aas_model.task_template import Hold, changeover_task
 from test_resource import _document
 
@@ -72,7 +72,7 @@ def test_an_empty_place_clears_what_is_known_of_it():
 def test_what_sets_the_line_up_is_a_set_of_its_own():
     sets = operator_1().capability_description.CapabilitySet
     assert set(sets[CHANGEOVER_CAPABILITIES].CapabilityContainer) == set(CHANGEOVER)
-    assert not set(sets[OFFERED_CAPABILITIES].CapabilityContainer) & set(CHANGEOVER)
+    assert not set(sets[RECOVERY_CAPABILITIES].CapabilityContainer) & set(CHANGEOVER) and OFFERED_CAPABILITIES not in sets
     for name, container in _changeover().items():
         assert container.Capability.supplemental_semantic_ids == [f"{LAB}{name}"]
         assert set(container.CapabilityRelations.CapabilityRealizedBy) == {f"RealizedBy_{name}"}

@@ -16,7 +16,9 @@ The order's submodels (plan D56, 4.16 gap 1): what is asked, and where the order
                               RecipeRevision; else the order manager plans one, D56 (1)) and its Sampling (D56 (3))
     OrderStatus               where the order stands; only the order manager writes it (D56 (1))
     ├── State                 Created, Planning, Checked, Scheduled, Released, Running, Finished; Refused, Aborted, Held;
-    │                         behind other orders: Queued, and ChangingOver while the line is made ready for it (D85)
+    │                         behind other orders: Queued, and ChangingOver while the line is made ready for it (D85);
+    │                         Interrupted: nothing of it runs and units are still to be made: the line is brought back
+    │                         (``submodel_templates.recoveries``), then it goes on, Running (D88)
     ├── Position              while it is queued: its place in the queue, 1 the next to run
     ├── Progress              Admitted, Running, Finished, Failed, and of the finished Delivered and Rejected
     ├── Outcome               once ended: Fulfilled or NotFulfilled against the OrderGoal (the Reasons say why not)
@@ -32,6 +34,8 @@ The order's submodels (plan D56, 4.16 gap 1): what is asked, and where the order
                               SourceSlot, Bindings (role → instance, D53 (5)), PlannedStart and PlannedEnd (the schedule)
 
     Changeover                what is done to the line before it (D85): ``submodel_templates.changeover``
+
+    Recoveries                how the line was brought back for it after something failed (D88): ``submodel_templates.recoveries``
 
     Eligibility               who can make it (plan D76): written when the order is checked, by the one matcher
     ├── Steps                 SML of StepEligibility: per product step and resource offering its capability: Step (the
@@ -59,7 +63,7 @@ def _sid(name: str) -> str:
 
 
 STATES = ("Created", "Planning", "Checked", "Scheduled", "Queued", "ChangingOver", "Released", "Running", "Finished", "Refused",
-          "Aborted", "Held")
+          "Aborted", "Held", "Interrupted")
 SAMPLING_KINDS = ("All", "Every", "Rate")
 SAMPLING_METHODS = ("Systematic", "Random")
 TASK_STATES = ("Scheduled", "Released", "Running", "Delivered", "Rejected", "Finished", "Failed", "Aborted")

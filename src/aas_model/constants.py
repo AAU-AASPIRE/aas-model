@@ -116,6 +116,8 @@ SM_ELIGIBILITY = f"{BASE_URL}/submodels/Eligibility/1/0"       # who can carry o
 ORDER = f"{BASE_URL}/order"            # the elements' semantic ids: f"{ORDER}/<Name>/1/0"
 SM_CHANGEOVER = f"{BASE_URL}/submodels/Changeover/1/0"         # what is done to the line before the order (D85)
 CHANGEOVER = f"{BASE_URL}/changeover"  # its elements' semantic ids: f"{CHANGEOVER}/<Name>/1/0"
+SM_RECOVERIES = f"{BASE_URL}/submodels/Recoveries/1/0"         # how the line was brought back while the order ran, or after it (D88)
+RECOVERY = f"{BASE_URL}/recovery"      # its elements' semantic ids: f"{RECOVERY}/<Name>/1/0"
 
 # The line configuration AAS (D85): which module stands at which place of a line, chosen from a simulation; what an order
 # is made on, and what a changeover brings about.
