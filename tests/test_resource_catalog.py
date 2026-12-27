@@ -296,12 +296,13 @@ def test_module_control_and_location_are_declared_where_they_hold():
     assert "Location" not in SoftwareResource(id_short="Planner").parameters.parameter
 
 
-def test_filling_type_declares_capability_but_not_skill_or_measurements():
+def test_filling_type_declares_capability_and_its_point_but_not_skill_or_values():
     from aas_model.resource_template.resources import FillingModule
 
     module = FillingModule(id_short="GenericFilling")
     assert set(module.capability_description.CapabilitySet["OfferedCapabilities"].CapabilityContainer) == {"Filling"}
-    assert module.variables.Measurements is None
+    (coordinates,) = module.variables.Measurements.value.values()       # where a shuttle stands for it; what it measures is the instance's
+    assert set(coordinates.coordinate) == {"ModuleBase", "Process"}
     assert "Filling" not in module.skills.Skill
     assert _interfaces(module) == {}
     assert "Filling" in FACTORIES["fillingModule"]().skills.Skill       # the lab's filling module has it, as a skill of its own

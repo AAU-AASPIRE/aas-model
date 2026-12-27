@@ -9887,6 +9887,7 @@
                 ],
                 "type": "ExternalReference"
               },
+              "value": "piece",
               "valueType": "xs:string"
             },
             {

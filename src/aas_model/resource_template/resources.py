@@ -49,7 +49,7 @@ from aas_model.submodel_templates.aid import DmpAssetInterfacesDescription
 from aas_model.submodel_templates.skills import ModuleSkills
 from aas_model.submodel_templates.hierarchical_structures import ResourceHierarchicalStructures
 from aas_model.submodel_templates.parameters import (
-    InstalledPlace, Installation, MaterialLoad, PlanarRouting, Position, ResourceParameters, RoutingIdleArea, RoutingPoint,
+    InstalledPlace, Installation, LoadedUnit, MaterialLoad, PlanarRouting, Position, ResourceParameters, RoutingIdleArea, RoutingPoint,
 )
 from aas_model.submodel_templates.coordinates import (
     Coordinates, CoordinateRelativeTo, CoordinateSource, CoordinateX, CoordinateY, CoordinateYaw, RelativeCoordinate,
@@ -221,9 +221,11 @@ def stock() -> Dict[str, StateVariable]:
     return {name: StateVariable.own(f"{LAB}{name}") for name in ("Material", "MaterialLot", "MaterialAmount", "AmountWanted")}
 
 
-def loadable() -> ResourceParameters:
-    """The Parameters of a module that uses up a material: where it stands and what it is loaded with (nothing yet)."""
-    return ResourceParameters(id_short="Parameters", parameter={"Location": Position(), "MaterialLoad": MaterialLoad()})
+def loadable(unit: str = "piece") -> ResourceParameters:
+    """The Parameters of a module that uses up a material: where it stands and what it is loaded with (nothing yet), counted in
+    ``unit``."""
+    return ResourceParameters(id_short="Parameters", parameter={
+        "Location": Position(), "MaterialLoad": MaterialLoad(Unit=LoadedUnit(value=unit))})
 
 
 def material_left(resource, amount, text: str) -> dict:
@@ -244,6 +246,15 @@ def material_measured(resource, beyond: FormulaOperand, text: str) -> dict:
     return effect(f"{LAB}MaterialAmount", resource, "decrease", beyond, description=text)
 
 
+def liquid_measured(resource, weight, density, volume) -> dict:
+    """What a scale says of the liquid that left the module, in place of the volume counted when the call started
+    (``material_measured``): ``weight`` as the call answered it, over the liquid's ``density``, less the ``volume`` the call was sent.
+    Only a module that weighs says so, so it is no part of the type: the instance states it, and modreg where a module's program
+    answers the weight."""
+    return material_measured(resource, FormulaOperand.of("Weight / Density - Volume", Weight=weight, Density=density, Volume=volume)
+                             .typed(f"{LAB}MaterialAmount", "mL", "Liquid used beyond the volume ordered"), "Liquid used as weighed")
+
+
 ONE = TermValue(value="1", value_type="xs:double")
 """One piece of what a module is loaded with."""
 
@@ -257,21 +268,27 @@ end
 
 def load(module, material: str, lot: str, amount: float, unit: str, reserve: float | None = None):
     """The module loaded with ``amount`` (in ``unit``) of the part ``material`` (its asset) from ``lot`` (its AAS), ``reserve`` of
-    it to be there beyond what an order takes: its MaterialLoad, the mapping that puts the part and the lot into the state store (static sources, read again when one
-    changes, as ``locate``'s), and the amount left, which starts as the amount loaded."""
-    from aas_pydantic.submodel_templates.asset_interfaces_mapping_configuration import SinksItem, SourcesItem
-    from aas_model.submodel_templates import AimcMappingConfiguration
+    it to be there beyond what an order takes: its MaterialLoad, what puts it into the state store (``load_mapping``), and the amount
+    left, which starts as the amount loaded."""
     module.parameters.parameter["MaterialLoad"] = MaterialLoad.of(material, lot, amount, unit, reserve)
     module.variables.Knowledge.variable["MaterialAmount"].Initial = StateVariableInitial(
         value=str(float(amount)), value_type="xs:double")
     mappings = module.asset_interfaces_mapping_configuration.MappingConfigurations.value
     if not any(m.id_short == "MaterialLoad" for m in mappings):
-        mappings.append(AimcMappingConfiguration(
-            id_short="MaterialLoad", DefaultPollingInterval="0.0",
-            Sources=[SourcesItem(SourceId=name, Source=parameter_ref("MaterialLoad", name)) for name in ("Material", "Lot")],
-            Sinks=[SinksItem(SinkId=name, Sink=state_variable_ref(name)) for name in ("Material", "MaterialLot")],
-            Transformation=MATERIAL_LOAD_TRANSFORMATION))
+        mappings.append(load_mapping())
     return module
+
+
+def load_mapping():
+    """What puts the part and the lot a module is loaded with (Parameters/MaterialLoad) into the state store: static sources, read
+    again when one changes, as ``locate``'s."""
+    from aas_pydantic.submodel_templates.asset_interfaces_mapping_configuration import SinksItem, SourcesItem
+    from aas_model.submodel_templates import AimcMappingConfiguration
+    return AimcMappingConfiguration(
+        id_short="MaterialLoad", DefaultPollingInterval="0.0",
+        Sources=[SourcesItem(SourceId=name, Source=parameter_ref("MaterialLoad", name)) for name in ("Material", "Lot")],
+        Sinks=[SinksItem(SinkId=name, Sink=state_variable_ref(name)) for name in ("Material", "MaterialLot")],
+        Transformation=MATERIAL_LOAD_TRANSFORMATION)
 
 
 # ── Where a module stands ──────────────────────────────────────────────────────────
@@ -614,15 +631,15 @@ class CappingModule(AtAProcessingPoint):
     )
 
 
-class FillingModule(Module):
-    """Fills a unit (the lab's Filling): it needs the unit empty and enough liquid left (``stock``). What the unit ends holding,
-    what that leaves of the liquid and how a call is built
-    (the SkillInvocation), is the instance's, whose Operation it is; the volume is what the unit's product requires. Its offered
-    capability is named Filling, as the lab's filling module (modreg) names the one it derives: the module is a
-    dispensing module and conforms to this type."""
+class FillingModule(AtAProcessingPoint):
+    """Fills the empty unit it holds (the lab's Filling) with the volume the unit's product requires, and has that much less of the
+    liquid it is loaded with (``stock``), counted when the call starts. The shuttle is set down at its processing point (D81). What a
+    module measures of the fill (the weight, in tolerance or not, the liquid used as weighed: ``liquid_measured``) is the instance's,
+    as is the SkillInvocation, whose Operation it is: a module without a scale fills too. Its offered capability is named Filling,
+    as the lab's filling module (modreg) names the one it derives: the module is a dispensing module and conforms to this type."""
     asset_type: str = f"{MODULE_TYPE}/FillingModule"
     derived_from: str = f"{TYPE_AAS}FillingModule"
-    parameters: ResourceParameters = loadable()
+    parameters: ResourceParameters = loadable("mL")
 
     @classmethod
     def knowledge(cls) -> Dict[str, StateVariable]:
@@ -641,6 +658,7 @@ class FillingModule(Module):
                         Unit=UnitSubject.of_type("LiquidProduct", display_name={"en": "Unit being filled"}),
                         RequiredFillVolume=RequirementSubject.of(f"{LAB}FillVolume", display_name={"en": "Required fill volume"}),
                         Task=OccupantSubject(display_name={"en": "Task served"}),
+                        Shuttle=CarrierSubject(display_name={"en": "Shuttle holding it"}),
                     ),
                     CapabilityRelations=ModuleCapabilityRelations(
                         ConditionSet=ConditionSet(Pre=PreTerms(term={"Term_00": condition(
@@ -648,10 +666,26 @@ class FillingModule(Module):
                             TermValue(value="0.0", value_type="xs:double"), description="Unit empty"),
                             "Term_01": material_left(
                                 subject_ref(OFFERED_CAPABILITIES, "Filling", "Resource"),
-                                subject_ref(OFFERED_CAPABILITIES, "Filling", "RequiredFillVolume"), "Enough liquid left")})),
+                                subject_ref(OFFERED_CAPABILITIES, "Filling", "RequiredFillVolume"), "Enough liquid left")}),
+                            Invariant=InvariantTerms(term={
+                                "Term_00": at_the_point("Filling")["unit"],
+                                "Term_01": at_the_point("Filling")["point"],
+                                "Term_02": condition(f"{LAB}OccupiedBy", subject_ref(OFFERED_CAPABILITIES, "Filling", "Resource"), "eq",
+                                                     subject_ref(OFFERED_CAPABILITIES, "Filling", "Task"), description="Serves the task"),
+                                "Term_03": set_down(subject_ref(OFFERED_CAPABILITIES, "Filling", "Shuttle"))})),
+                        EffectSet=EffectSet(Start=StartTerms(term={
+                            "Term_00": material_used(subject_ref(OFFERED_CAPABILITIES, "Filling", "Resource"),
+                                                     subject_ref(OFFERED_CAPABILITIES, "Filling", "RequiredFillVolume"), "Liquid used"),
+                        }), End=EndTerms(term={
+                            "Term_00": effect(f"{LAB}ContentVolume", subject_ref(OFFERED_CAPABILITIES, "Filling", "Unit"), "assign",
+                                              subject_ref(OFFERED_CAPABILITIES, "Filling", "RequiredFillVolume"),
+                                              description="Unit holds the fill volume"),
+                        })),
+                        Duration=ExecutionDuration(Value=TermValue(value="10.0", value_type="xs:double")),   # nominal, s
                     ),
                 ),
             }),
+            MODULE_CONTROL: handing_on(),
         },
     )
 

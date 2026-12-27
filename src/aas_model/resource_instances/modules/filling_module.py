@@ -55,7 +55,7 @@ from aas_model.constants import BASE_URL, COMPONENT_TYPE, LAB, MODULE_TYPE, TYPE
 from aas_model.resource_template.operational import left
 from aas_model.resource_template.references import coordinate_ref
 from aas_model.resource_template.resources import (
-    TABLE, installed, load, material_left, material_measured, material_used, readiness, set_down, stock,
+    TABLE, installed, liquid_measured, load, material_left, material_used, readiness, set_down, stock,
 )
 from aas_model.resource_template.modules import (
     Component, LocatedEntryNode, LocatedNode, LocatedStructures, Module, ModuleSkill, ModuleSkills, lab_nameplate,
@@ -637,12 +637,9 @@ def filling_module() -> Module:
                                              ("OutOfTolerance", "notin", "Fill out of tolerance"))
                 }),
                 # What the scale says left the module, in tolerance or not, in place of the volume counted at the start.
-                "Term_04": material_measured(_subject(FILLING, "Resource"), FormulaOperand.of(
-                    "Weight / Density - Volume",
-                    Weight=ModelReference(key=(*DISPENSING_START, Key(type_="Property", value="Weight"))),
-                    Density=_subject(FILLING, "RequiredDensity"),
-                    Volume=ModelReference(key=(*DISPENSING_START, Key(type_="Property", value="Volume"))),
-                ).typed(f"{LAB}MaterialAmount", "mL", "Liquid used beyond the volume ordered"), "Liquid used as weighed"),
+                "Term_04": liquid_measured(
+                    _subject(FILLING, "Resource"), ModelReference(key=(*DISPENSING_START, Key(type_="Property", value="Weight"))),
+                    _subject(FILLING, "RequiredDensity"), ModelReference(key=(*DISPENSING_START, Key(type_="Property", value="Volume")))),
             })),
             # The steps one after the other: the needle down InsertDepth below the unit's rim and up again at the axis's
             # speed, the dose at the module's flow rate, the weighing.

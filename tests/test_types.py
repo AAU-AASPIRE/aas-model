@@ -16,7 +16,8 @@ from aas_model.conformance import conformance, derived_from, mandatory
 from aas_model.product_instances import PRODUCT_FACTORIES
 from aas_model.resource_instances import RESOURCE_FACTORIES
 from aas_model.resource_instances.modules import MODULE_FACTORIES
-from aas_model.types import TYPES, build_type, mandatory_paths, type_id
+from aas_model.submodel_templates.capability_description import OFFERED_CAPABILITIES
+from aas_model.types import TYPES, build_type, content, mandatory_paths, type_id
 
 BY_ID = {type_id(name): name for name in TYPES}
 
@@ -95,3 +96,34 @@ def test_a_missing_or_different_mandatory_element_is_found(types):
     assert any(finding.startswith("Variables/Knowledge/OccupiedBy: semanticId urn:other")
                for finding in conformance(made, types["PlanarShuttle"]))
     assert conformance(intact, types["PlanarShuttle"]) == []
+
+
+def _said(capability) -> dict:
+    """Of what each phase of a capability speaks: (the property, whose it is), its values left out."""
+    relations, found = capability.CapabilityRelations, {}
+    for held, phases in ((relations.ConditionSet, ("Pre", "Invariant", "Post")), (relations.EffectSet, ("Start", "During", "End"))):
+        for phase in phases:
+            terms = getattr(getattr(held, phase, None), "term", None) or {}
+            found[phase] = {(t.Term_00.supplemental_semantic_ids[0], t.Term_00.Subject.value.key[-1].value)
+                            for t in terms.values() if getattr(t, "Term_00", None) is not None and t.Term_00.supplemental_semantic_ids}
+    return found
+
+
+def test_a_module_needs_and_changes_what_its_type_says():
+    """What a kind of module needs and changes is said once, by its type; modreg copies it from there (D20, D32). An instance written
+    here says at least as much, in the same phase and of the same subject."""
+    checked = []
+    for name, make in {**MODULE_FACTORIES, **RESOURCE_FACTORIES}.items():
+        made = make()
+        kind = made.derived_from.rsplit("/", 1)[-1]
+        if not kind.endswith("Module") or kind == "Module":
+            continue
+        of_type = content(kind).capability_description.CapabilitySet[OFFERED_CAPABILITIES].CapabilityContainer
+        ours = made.capability_description.CapabilitySet[OFFERED_CAPABILITIES].CapabilityContainer
+        for capability, stated in of_type.items():
+            theirs, said = _said(stated), _said(ours[capability])
+            assert theirs["Pre"] and theirs["End"] and stated.CapabilityRelations.Duration is not None, (kind, capability)
+            for phase, terms in theirs.items():
+                assert terms <= said[phase], (name, capability, phase, terms - said[phase])
+            checked.append(kind)
+    assert set(checked) == {name for name in TYPES if name.endswith("Module") and name != "Module"}

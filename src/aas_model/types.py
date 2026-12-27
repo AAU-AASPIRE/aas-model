@@ -10,7 +10,7 @@ with the same semanticId (``aas_model.conformance``). Protocol is no kind: a typ
 are empty, and what is mandatory of them is that they are there.
 
 Each type is published as ``<TYPE_AAS><Name>`` (idShort ``<Name>Type``) and exported with the examples
-(``examples/aas/types/``). Kinds without a type of their own (FillingModule, LinearAxis, VialProduct, …) have their
+(``examples/aas/types/``). Kinds without a type of their own (LinearAxis, VialProduct, …) have their
 instances derived from the type of the kind above them.
 """
 
