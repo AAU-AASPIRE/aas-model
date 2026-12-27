@@ -1532,7 +1532,8 @@ module's work that takes the unit off.
   carrier at most is on its way to a module that is still occupied, and the one that comes is the one that gets it: with two on
   their way in another order than their claims, the first would stand where the second is served, and neither goes on. A resource
   held by a task without a unit (a person's session, maintenance), or held and not to be claimed (out of Production: its unit has
-  failed there), is not driven to. An executor may look at this once, when the task's turn comes, and otherwise start the Occupying once the resource is its own;
+  failed there), is not driven to. Nor is one that the unit on it comes back to while it holds it (draft 34: filled twice, with
+  another module in between): the first carrier would stand where that unit has to go. An executor may look at this once, when the task's turn comes, and otherwise start the Occupying once the resource is its own;
   one that keeps no order of the tasks on a resource takes the edge for a plain one.
 - **On failure** (the unit has failed: a process failed, 17.6, or the graph ended without the goal, 17.2, as when an
   outcome the plan assumed did not come and the rest was skipped; or its instance is halted): the executor runs Releasing on every resource the
