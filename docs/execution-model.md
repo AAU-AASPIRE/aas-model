@@ -1,5 +1,10 @@
 # The execution model: specification
 
+> **Draft 32, 27 Dec 2026** (plan D88, with Tristan): **a recovery brings the whole line back to where an order starts from** (17.12), not what one
+> deviation concerns: every variable that differs from its `Initial`, but what is set up between orders (`lab:setUp`, vocabulary 0.44).
+> Two capability sets of its own, `RecoveryCapabilities` and `OnRequestCapabilities`; a person's steps at a module. One approval for all its
+> tasks, recorded in the order's `Recoveries`; an interrupted order then goes on.
+
 > **Draft 31, 27 Dec 2026** (plan D87): **a resource's state tells whether it takes the next call** (17.6): after a fault it takes none
 > until it is reset, so it does not say Execute then but goes to Aborted by itself, with its error. A recovery brings back what else
 > stands still (17.12). *(Amended the same day: the executor brings nothing back by itself, and no count of failures leaves a resource out
@@ -1793,35 +1798,55 @@ released. It is kept in two places, for two readers:
   message and invocation. The evidence stays in the trace (17.10): the task selects its spans, the node the step.
 
 The executor that ran the task writes the facts and, in its journal, what the record is made of; the order manager alone
-writes the submodel, from both. A task halted by a Stop or an Abort did not fail and raises none.
+writes the submodel, from both. A task halted by a Stop or an Abort raises one too, its Cause's call status `Cancelled`: it did not
+fail, but its unit stays where it is.
 
-**Recovery** (plan D66 (5)). A deviation is put right by a task of its own (a task AAS, as the readiness task), whose goal
-is what the deviation left in question back in order: the unit off the line and rejected, if a carrier still holds it; each
-resource it concerns in Execute, in Production. Beside that it brings back what else stands still, by the rule of an order's readiness
-(draft 31): what offers the commands, is in Production and not in Execute, and that no task and no unit has. It may stand in
-the way of the carrier to be emptied, and nobody has to know where. That is help, not the goal: where no plan has it, or an earlier
-recovery failed on it, the recovery is planned without. It is planned from the state, with what the resources offer:
+**Recovery** (draft 32, plan D88; before, one per deviation, D66 (5)). What failed is put right for the **whole line at once**: it is brought
+back to where an order starts from, and every unit that did not end is taken off it. What that is, the AASs say: each resource's
+Knowledge gives the values its variables start with (`Initial`, 7). A recovery brings back each that is not so now, but
 
-- a failed task takes the carrier out by Stopping (an auxiliary capability, the executor's: no plan stops a carrier in
-  Production, only one in Maintenance, by `StoppingInMaintenance`), then ToMaintenance; the device then frees its claim, which the state
-  shows but no effect states (a plan could end by it, the unit left on the carrier); the recovery claims the carrier
-  again (`OccupyingInMaintenance`, the same meaning and skill as Occupying), and a carrier with a unit on it may be Reset in
-  Maintenance, but its ToProduction needs it empty;
-- in Maintenance it goes to the service point only (`MoveToServicePoint`), in Production to modules only;
-- a person removes the unit (`RemoveUnit`) with the carrier in Maintenance, at rest and at the service point; where it
-  cannot get there, in place (`RemoveUnitInPlace`, the same skill), the table then at rest. The planner uses the second
-  only where a person asks for it.
+- what is set up between two orders, which the vocabulary marks (`lab:setUp`): material used stays used, a module stays where it is;
+- what is derived, and what no capability of the line changes: nothing could bring it back;
+- where a module is within its production cycle, unless the line can command it: it goes through that by itself.
 
-A person approves the plan before anything moves. The executor is told which unit the task is about (its IRI); it neither
-admits nor ends it, and a recovery that fails raises a deviation of its own. The deviation closes once the state shows its
-goal met, not when the task ends; with nothing left to put right, the approval alone closes it. The record has the latest
-recovery: its Process AAS, its steps as approved, when it was planned, approved, started and ended, and its result.
+It names no kind of resource, no place and no value. It is planned with what the resources offer and, beside that, with two sets of
+their CapabilityDescription that no other plan uses: **`RecoveryCapabilities`**, what brings the line back after a fault, and
+**`OnRequestCapabilities`**, what is done only where a person asks for it, then instead of what the same resource does to the same end.
 
-A deviation is also closed without a recovery of its own; its `Closure` then says when and how:
+- **Where the units are, a person says first**: after a fault the store may be wrong. What they say is written into it
+  (`lab:HeldBy`, `lab:Rejected` of a unit that is off the line, `lab:Occupancy` of each carrier), and the plan starts from that.
+- **It is several tasks behind one approval**, since the executor is told of one unit at most: everything no unit is on, then
+  unit by unit (the unit rejected and no longer there; what it was on as it starts, once it is the last there), then what the units
+  left occupied. Each is planned ahead from what the one before is expected to leave, and again from the store when its turn
+  comes. What it does then has to be within what was approved; else the rest is planned and approved anew.
+- **Nothing else runs meanwhile, so every claim is a failed task's.** Before its first step a part has the tasks that failed let go
+  what they still hold: what the unit is on is stopped (an auxiliary capability, the executor's: no plan stops a carrier
+  in Production) and taken out by ToMaintenance; the device then frees its claim, which the state shows but no effect states (a plan could end by
+  it, the unit left on the carrier). The plan claims the carrier again (`OccupyingInMaintenance`, the same meaning and skill as Occupying). A carrier with a unit
+  on it may be Reset in Maintenance, but its ToProduction needs it empty.
+- In Maintenance a carrier goes to the service point only (`MoveToServicePoint`), in Production to modules only.
+- **What a person does**: takes the unit off a carrier in Maintenance, at rest and at the service point (`RemoveUnit`), or, on request,
+  where it stands, the table then at rest (`RemoveUnitInPlace`, the same skill); takes it out of a module that is at rest
+  (`RemoveUnitFromModule`, the same skill); stops a module (`StopModule`), and puts right what stopped it and starts it again (`StartModule`).
+  A module's own commands are not the line's: a program does not know what is in a tool's way.
+- What no plan brings back is left as it is, and said; a person may leave out more. A unit no plan takes off makes the recovery
+  impossible, with why.
 
-- **with another's**: a recovery that succeeds closes the order's other open deviations about the same unit (or, where
-  they are about none, about nothing the recovered one does not concern) that were raised before it was started and leave
-  nothing unresolved, such as those of the attempts that failed before it; `ClosedWith` names the recovered deviation;
+A person approves it before anything moves. A part that fails raises a deviation of its own and ends the recovery; the next one is planned from the
+line as it is then. It has succeeded once the state shows the line in order, not when its last task ends. The order it was asked for keeps the record: its
+submodel `Recoveries` (semanticId `…/submodels/Recoveries/1/0`), one record per recovery with the units and where each was said to be, what
+was left out, the parts with their steps as approved, the times and the result.
+
+**An order whose line is brought back goes on.** Asked for while it runs, no more of its units begin, and those that run may end or are
+stopped. The order is then `Interrupted`: nothing of it runs, and units are still to be made. After the recovery it makes
+those; the units taken off are not made again, and one that was stopped before anything of it was on the line was not begun. From the moment a
+recovery is asked for until it has ended or is declined, no other order begins; and nobody is asked where the units are before the executor is at
+rest. No count of failures interrupts or ends an order: a person decides.
+
+A deviation is closed, and its `Closure` then says when and how:
+
+- **with a recovery** (`ClosedWith`: the recovery's id): one that succeeded closes every open deviation, of whichever order, that leaves nothing unresolved
+  by then;
 - **by a person**, with a `Reason`, when it no longer applies. Nothing moves and nothing in the state but
   `lab:DeviationState` changes; what the state still shows not in order is told to the person first and kept as
   `StillOpen`.
