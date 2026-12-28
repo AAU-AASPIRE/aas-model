@@ -77,7 +77,7 @@ CONDITIONS = {"Intact": "Found intact", "Damaged": "Found damaged"}
 TASKS = {"RemoveUnit": ("Unit", "Carrier"), "ClearFault": ("Resource",), "InspectUnit": ("Unit",),
          "StopModule": ("Module",), "StartModule": ("Module",),
          "MountModule": ("Module", "Place"), "DismountModule": ("Module",),
-         "Replenish": ("Module", "Material", "Amount"), "RemoveMaterial": ("Module",)}
+         "Replenish": ("Module", "Material", "Amount"), "RemoveMaterial": ("Module",), "EmptyNest": ("Module",)}
 NUMBERS = {"Amount", "Loaded"}
 # What a person says beside having done it (the Operation's outputs), each with what it means.
 ANSWERS = {"InspectUnit": {"Result": ("UnitCondition", "What the unit was found to be")},
@@ -334,10 +334,21 @@ def remove_material() -> ModuleCapabilityContainer:
         120.0, {"Uuid": at("Task"), "Module": at("Module")}, CHANGEOVER_CAPABILITIES)
 
 
+def empty_nest() -> ModuleCapabilityContainer:
+    """EmptyNest: what was delivered is taken out of the nest of a module that serves no task, or the nest is exchanged for an empty
+    one. End: none of its places is taken."""
+    at = lambda s: _set_up("EmptyNest", s)                                                           # noqa: E731
+    return _capability(
+        "EmptyNest", "EmptyNest", "EmptyNest", _with_a_module(),
+        [_serves_nobody("EmptyNest", 0)],
+        [effect(f"{LAB}PlacesTaken", at("Module"), "assign", TermValue(value="0", value_type="xs:double"), description="No place taken")],
+        120.0, {"Uuid": at("Task"), "Module": at("Module")}, CHANGEOVER_CAPABILITIES)
+
+
 RECOVERING = {"RemoveUnit": remove_unit, "ClearFault": clear_fault, "InspectUnit": inspect_unit, "StopModule": stop_module,
               "StartModule": start_module}
 CHANGEOVER = {"MountModule": mount_module, "DismountModule": dismount_module, "Replenish": replenish,
-              "RemoveMaterial": remove_material}
+              "RemoveMaterial": remove_material, "EmptyNest": empty_nest}
 QUALIFICATIONS = (*RECOVERING, *CHANGEOVER)
 
 

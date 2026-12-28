@@ -8,6 +8,7 @@ and Production after a restart (the line's Clear, Reset and Start, D64 (4)).
 from __future__ import annotations
 
 from dataclasses import dataclass
+from types import MappingProxyType
 from typing import ClassVar, Iterable, Mapping, Optional, Tuple
 
 from aas_pydantic import AAS, Key, ModelReference
@@ -117,10 +118,12 @@ class Hold:
     not_lot: Optional[str] = None
 
 
-def changeover_task(task_id: str, id_short: str, line: str, places: Mapping[str, str], holds: Mapping[str, Hold]) -> Task:
+def changeover_task(task_id: str, id_short: str, line: str, places: Mapping[str, str], holds: Mapping[str, Hold],
+                    taken: Mapping[str, float] = MappingProxyType({})) -> Task:
     """The task that makes the line ready for an order (D85). The goal: every module of ``places`` (its AAS -> the coordinate of
-    the line's AAS, ``Place_W2`` or ``Storage``) there, and every module of ``holds`` loaded with what the order takes of it.
-    What leaves the line comes first, then what comes onto it, then the materials: a planner that reaches the goals one after
+    the line's AAS, ``Place_W2`` or ``Storage``) there, every module of ``holds`` loaded with what the order takes of it, and
+    in the nest of every module of ``taken`` no more places taken than that, so that what the order makes fits in.
+    What leaves the line comes first, then what comes onto it, then the materials and the nests: a planner that reaches the goals one after
     another then clears the line before it builds it up again."""
     from aas_model.resource_template.resources import STORAGE
     shell = lambda aas: ModelReference(key=(Key(type_="AssetAdministrationShell", value=aas),))      # noqa: E731
@@ -147,6 +150,8 @@ def changeover_task(task_id: str, id_short: str, line: str, places: Mapping[str,
                             description=f"{name(module)} loaded with {name(hold.material)}"),
                   condition(f"{LAB}MaterialAmount", at, "geq", TermValue(value=str(float(hold.amount)), value_type="xs:double"),
                             description=f"{name(module)} holds {hold.amount:g} or more")]
+    terms += [condition(f"{LAB}PlacesTaken", subject("aas", module), "leq", TermValue(value=str(float(most)), value_type="xs:double"),
+                        description=f"{name(module)}: {most:g} places taken or fewer") for module, most in sorted(taken.items())]
     return Task(
         id_short=id_short, id=task_id, display_name={"en": "Make the line ready for the order"},
         goal=Goal(

@@ -33,6 +33,7 @@ STATE_PROPERTIES: dict[str, tuple[str, str]] = {
         ("MaterialLot", "reference", "single"),
         ("MaterialAmount", "number", "single"),
         ("AmountWanted", "number", "single"),
+        ("PlacesTaken", "number", "single"),
         ("InstalledAt", "reference", "single"),
         ("LotStatus", "reference", "single"),
         ("Delivered", "boolean", "single"),
