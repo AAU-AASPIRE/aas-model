@@ -861,6 +861,7 @@ def test_a_shuttle_brings_a_vial_the_module_takes_it_and_fills_it():
     nest = good_nest()
     state[(nest.id, f"{LAB}MountedAt")] = module.id                         # asserted, the nest's Initial
     unload = unloading.get_referable(["OfferedCapabilities", "Unloading"])
+    state[(module.id, f"{LAB}PlacesTaken")] = 0.0                            # somebody has emptied its nest (D92)
     with pytest.raises(AssertionError, match="Shuttle at the processing point"):
         line.apply(unload, [module.id, vial, task, nest.id, shuttle.id])    # its robot reaches only its point
     point = _reference_key(ModelReference(key=(Key(type_="Submodel", value=f"{module.id}/submodels/Variables"),

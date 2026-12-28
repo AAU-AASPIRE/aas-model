@@ -213,6 +213,13 @@ StopperingModule
   place: it says where it is mounted and what it is for, not what is in it. A unit is made from one of the pieces; where it starts
   follows from the capability that takes it in (execution model, 8.4).
 - **How much fits in limits an order** (`Capacity`): a module is filled up between orders only, so an order that needs more is refused.
+
+The unloading module is the other end: its nest fills up. Its type states `Parameters/NestPlaces/Capacity` (25) and counts
+`PlacesTaken` (asserted; not known until a person has counted or emptied it once, since a nest nobody has looked at may hold something). `Unloading` needs `PlacesTaken < Capacity` and raises it by 1 when the call starts, so a call
+that fails leaves its place out rather than have the next container put onto it. Only a person makes the places free again
+(`EmptyNest`). Both nests are filled and emptied in turn, so the counts also say which place a call is about, once it has counted its own:
+`Capacity − MaterialAmount` at the loading module, `PlacesTaken` at the unloading module. A module whose skill takes a `Slot`
+is sent it (modreg). The first holds only if a nest is put in full, so the order manager takes no other refill of one.
   A nest has 5 x 5 places for every primary packaging, so the line makes 25 units at a time; with two nests at each robot it would be 50.
 - **An order needs what its units take, no reserve.** Only a fill may be off, by the error the capability states.
 - **A lot is an AAS of its own** (`Lot`, kind Instance), derived from its part (`Part`, kind Type). Whether it may be used is

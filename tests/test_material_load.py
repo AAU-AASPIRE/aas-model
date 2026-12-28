@@ -119,3 +119,22 @@ def test_a_module_restored_from_json_is_loaded_with_the_same():
         load = restored.parameters.parameter["MaterialLoad"]
         assert isinstance(load, MaterialLoad) and load.Lot.value == _load(name).Lot.value
     assert StopperingModule(id_short="Empty").parameters.parameter["MaterialLoad"].Material.value == ""      # a type's: nothing
+
+
+def test_the_unloading_modules_nest_fills_up_and_only_a_person_empties_it():
+    """The other end of the line (vocabulary 0.47, D92): Unloading needs a place, takes one as it starts, and EmptyNest frees them all."""
+    from aas_model import build_from_model
+    from aas_model.constants import EXEC_INCREASE
+    from aas_model.resource_instances import operator_1
+    module = FACTORIES["unloadingModule"]()
+    assert float(module.parameters.parameter["NestPlaces"].Capacity.value) == 25
+    assert module.variables.Knowledge.variable["PlacesTaken"].Initial is None            # nobody has looked yet: not taken to be empty
+    relations = module.capability_description.CapabilitySet["OfferedCapabilities"].CapabilityContainer["Unloading"].CapabilityRelations
+    (free,) = [t for t in relations.ConditionSet.Pre.term.values() if t.Term_00.supplemental_semantic_ids == [f"{LAB}PlacesTaken"]]
+    assert [k.value for k in free.Term_01.value.key[1:]] == ["NestPlaces", "Capacity"]
+    (used,) = relations.EffectSet.Start.term.values()
+    assert (used.supplemental_semantic_ids, float(used.Term_01.value)) == ([EXEC_INCREASE], 1.0)
+    emptied = operator_1().capability_description.CapabilitySet["ChangeoverCapabilities"].CapabilityContainer["EmptyNest"]
+    (end,) = emptied.CapabilityRelations.EffectSet.End.term.values()
+    assert (end.Term_00.supplemental_semantic_ids, float(end.Term_01.value)) == ([f"{LAB}PlacesTaken"], 0.0)
+    build_from_model(module)

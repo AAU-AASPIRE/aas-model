@@ -331,6 +331,27 @@ class MaterialLoad(ParameterItem):
                    Amount=LoadedAmount(value=str(float(amount))), Unit=LoadedUnit(value=unit))
 
 
+# ── What a module puts into a nest ───────────────────────────────────────────
+
+NEST_PLACES = f"{BASE_URL}/parameters/NestPlaces"
+
+
+class NestCapacity(Property):
+    id_short: str = "Capacity"
+    semantic_id: str = f"{NEST_PLACES}/Capacity/1/0"
+    description: str = "How many containers the nest has places for."
+    value_type: str = "xs:double"
+
+
+class NestPlaces(ParameterItem):
+    """The nest a module puts containers into: how many it has places for. How many are taken changes with every one, so
+    that is state (Variables/Knowledge/PlacesTaken) and never written here."""
+    id_short: str = "NestPlaces"
+    semantic_id: str = f"{NEST_PLACES}/1/0"
+    description: str = "The places of the nest the module puts containers into. How many are taken is state: Variables/Knowledge/PlacesTaken."
+    Capacity: NestCapacity = NestCapacity()
+
+
 # ── Where a module is ────────────────────────────────────────────────────────
 
 INSTALLATION = f"{BASE_URL}/parameters/Installation"

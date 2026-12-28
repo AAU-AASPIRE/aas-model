@@ -49,7 +49,7 @@ from aas_model.submodel_templates.aid import DmpAssetInterfacesDescription
 from aas_model.submodel_templates.skills import ModuleSkills
 from aas_model.submodel_templates.hierarchical_structures import ResourceHierarchicalStructures
 from aas_model.submodel_templates.parameters import (
-    InstalledPlace, Installation, LoadCapacity, LoadedUnit, MaterialLoad, PlanarRouting, Position, ResourceParameters, RoutingIdleArea, RoutingPoint,
+    InstalledPlace, Installation, LoadCapacity, LoadedUnit, MaterialLoad, NestCapacity, NestPlaces, PlanarRouting, Position, ResourceParameters, RoutingIdleArea, RoutingPoint,
 )
 from aas_model.submodel_templates.coordinates import (
     Coordinates, CoordinateRelativeTo, CoordinateSource, CoordinateX, CoordinateY, CoordinateYaw, RelativeCoordinate,
@@ -257,6 +257,37 @@ def liquid_measured(resource, weight, density, volume) -> dict:
 
 ONE = TermValue(value="1", value_type="xs:double")
 """One piece of what a module is loaded with."""
+
+
+# ── What a module puts into a nest ─────────────────────────────────────────────────
+
+NEST = 25.0
+"""The places of a nest of the lab's robots: 5 x 5, for every primary packaging."""
+
+
+def with_nest(places: float = NEST) -> ResourceParameters:
+    """The Parameters of a module that puts containers into a nest: where it stands, and how many the nest has places for."""
+    return ResourceParameters(id_short="Parameters", parameter={"Location": Position(), "NestPlaces": NestPlaces(
+        Capacity=NestCapacity(value=str(float(places))))})
+
+
+def places_taken() -> Dict[str, StateVariable]:
+    """How many places of its nest are taken (vocabulary 0.47), asserted: one more with every container put into it, none once a person
+    has emptied it (``EmptyNest``). Not known at first, so without an Initial: a nest nobody has looked at is not taken to be empty,
+    or a container is put onto another."""
+    return {"PlacesTaken": StateVariable.own(f"{LAB}PlacesTaken")}
+
+
+def place_free(resource) -> dict:
+    """The nest has a place left (a Pre of what puts something into it)."""
+    return condition(f"{LAB}PlacesTaken", resource, "lt", parameter_ref("NestPlaces", "Capacity"), description="A place free in the nest")
+
+
+def place_used(resource) -> dict:
+    """One more place taken, counted when the call starts, as what a module uses up (``material_used``): where a call fails nobody
+    knows whether the container is in its place, and the next must not be put onto it."""
+    return effect(f"{LAB}PlacesTaken", resource, "increase", ONE, description="One more place taken")
+
 
 # An empty value clears the variable: the module holds nothing.
 MATERIAL_LOAD_TRANSFORMATION = """function aimc_main(sources)
@@ -747,7 +778,7 @@ class LoadingModule(AtAProcessingPoint):
     whose Operation it is."""
     asset_type: str = f"{MODULE_TYPE}/LoadingModule"
     derived_from: str = f"{TYPE_AAS}LoadingModule"
-    parameters: ResourceParameters = loadable(capacity=25)        # a nest: 5 x 5 places, for every primary packaging
+    parameters: ResourceParameters = loadable(capacity=NEST)
 
     @classmethod
     def knowledge(cls) -> Dict[str, StateVariable]:
@@ -804,9 +835,17 @@ class UnloadingModule(AtAProcessingPoint):
     off the shuttle standing at its processing point and puts it into a delivery nest mounted here, marking it delivered
     (lab:Delivered; custody from the shuttle to the nest, plan D51 (2)). The nests are the module's own, by their purpose
     (plan D57), so no order names them. So a good unit's plan ends here (a failed one's at the ``RejectingModule``), and the
-    shuttle is released once Unloading has taken the unit off it. The SkillInvocation is the instance's, whose Operation it is."""
+    shuttle is released once Unloading has taken the unit off it. **The nest's places are counted** (``places_taken``, plan D92):
+    Unloading needs one and takes one, and only a person makes them free again. The SkillInvocation is the instance's, whose
+    Operation it is."""
     asset_type: str = f"{MODULE_TYPE}/UnloadingModule"
     derived_from: str = f"{TYPE_AAS}UnloadingModule"
+    parameters: ResourceParameters = with_nest()
+
+    @classmethod
+    def knowledge(cls) -> Dict[str, StateVariable]:
+        return {**super().knowledge(), **places_taken()}
+
     capability_description: ModuleCapabilityDescription = OperationalCapabilityDescription(
         id_short="CapabilityDescription",
         CapabilitySet={
@@ -831,8 +870,11 @@ class UnloadingModule(AtAProcessingPoint):
                             "Term_00": at_the_point("Unloading")["unit"],
                             "Term_01": at_the_point("Unloading")["point"],
                             "Term_02": _mounted_here("Unloading"),
-                            "Term_03": _nest_for("Unloading", "Delivery", "A delivery nest")})),
-                        EffectSet=EffectSet(End=EndTerms(term={
+                            "Term_03": _nest_for("Unloading", "Delivery", "A delivery nest"),
+                            "Term_04": place_free(subject_ref(OFFERED_CAPABILITIES, "Unloading", "Resource"))})),
+                        EffectSet=EffectSet(Start=StartTerms(term={
+                            "Term_00": place_used(subject_ref(OFFERED_CAPABILITIES, "Unloading", "Resource")),
+                        }), End=EndTerms(term={
                             "Term_00": effect(f"{LAB}HeldBy", subject_ref(OFFERED_CAPABILITIES, "Unloading", "Unit"), "assign",
                                               subject_ref(OFFERED_CAPABILITIES, "Unloading", "Nest"), description="Unit in the nest"),
                             "Term_02": effect(f"{LAB}Occupancy", subject_ref(OFFERED_CAPABILITIES, "Unloading", "Shuttle"), "decrease",
