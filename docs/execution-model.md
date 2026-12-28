@@ -1,5 +1,11 @@
 # The execution model: specification
 
+> **Draft 36, 28 Dec 2026** (plan D93, with Tristan): **a product's graph says what is done to a unit, not when each resource is occupied**
+> (17.4). That follows from the graph by three rules: a resource is in use while a skill of it runs, a place while something is at it, a
+> carrier while it holds something. So a unit is planned without Occupying and Releasing and without a condition on its own occupancy,
+> and may come back to a resource it had left. Which unit has a resource when is for whoever orders the units: a schedule over all of
+> them, or the agents. A task's graph (a changeover, a recovery) still says it itself.
+
 > **Draft 35, 28 Dec 2026** (plan D92, with Tristan): **what a delivery nest has room for is counted as what a supply nest holds** (8.4):
 > `lab:PlacesTaken`, raised by a Start effect, asked by a Pre, set back by a person (vocabulary 0.47). The inputs of a call are read with
 > its Start effects written (9), so a count can say which place the call is about.
@@ -1439,11 +1445,10 @@ aas-model's (`submodel_templates/process_structure.py`); the names here are the 
   [`graph.guard`, `graph.guard-outcome`, `graph.guard-condition`].
 - **A Join** on a process with several incoming edges says what it needs of them: **Any** (one true edge) or **All** (every
   one, 17.2) [`graph.join`].
-- **Occupying and Releasing** are processes like any other (17.4): the plan puts them where the unit takes and gives up a
-  resource, and the graph orders them by Precedes as it orders every other process.
+- **Occupying and Releasing** are not in a product's graph: when the unit has each resource follows from the other processes (17.4,
+  draft 36). In a task's graph they are processes like any other, ordered by Precedes.
 - **Where a process comes from.** A process that realises a step of the product's Bill of Process says so by `Refines`
-  (the step); one without serves the resources: the moves, loads, Occupying and Releasing the line needs to carry the
-  steps out. A view groups and colours the processes by that and by their role's Type (the kind of resource that runs
+  (the step); one without serves the resources: the moves and loads the line needs to carry the steps out. A view groups and colours the processes by that and by their role's Type (the kind of resource that runs
   them); the structure does not nest them for it.
 
 Who decides is kept apart (D42): a guard is the world's choice (what an outcome or a measurement turned out to be).
@@ -1514,14 +1519,43 @@ the comparison of levels (section 10) leaves it out. Capacity is 1: a resource s
 is the resource's: whoever occupies the module has its places. A capability that takes something to a place names the module
 so, without knowing which it is: `OccupiedBy(Place) = Task`.
 
-**Occupying and Releasing are processes.** Because of the implied term, a plan holds an Occupying of every resource the
-unit runs a skill on, and a Releasing after its last use, and the graph keeps them as processes bound to that resource, ordered by
-the Precedes the plan's causal links give. Nothing in the graph pairs an Occupying with its Releasing or asks that the
-resources a unit holds nest: a hand-over overlaps, as the plan has it. **Occupying and Releasing never move a unit** (draft
-19, plan D61): they only let a task use a resource, and custody (`HeldBy`) changes only in the capabilities that work on the
-unit, as a robot cell's Loading, Unloading or Rejecting. So the module that takes a unit off a shuttle is occupied before the
-shuttle is released, and the shuttle's Releasing, which needs `HeldBy(unit) ≠ shuttle` (4.14 step 4), waits for the
-module's work that takes the unit off.
+**When a unit uses a resource follows from its graph** (draft 36, plan D93). A product's graph has no Occupying and no Releasing. Two
+questions were one before: what a unit needs a resource for, which its graph says, and which unit has it when, which only somebody who
+sees all the units can say. The plan of one unit cannot: it held a filling module from the first of two fills to the second, as coming
+back costs a claim, and every other unit waited for it. Whoever runs the graph reads from it when the unit uses each resource:
+
+1. **A resource is in use while one of its skills runs**, or a skill of another resource that takes part of it (the shuttle a module
+   puts the unit on).
+2. **A place is in use while something is at it**, and with it the resource it is a place of: from the process that brings the
+   something there, by whose end the place has to be free, until a process begins that takes it away (its Start effect, 5.6). **A
+   carrier is in use while it holds something.**
+3. **A resource is in use while it is in a state the unit brought it into and still needs**, until a process puts it back as it was. A
+   quantity that is used up is no such state.
+
+Uses that touch or overlap are one. Between two others the resource is free for another unit, and the unit takes it again when it comes
+back. Whatever is still in use where a branch ends is in use until its last process there. No rule names a kind of resource, so a line
+without shuttles is read by the same three.
+
+- **What a use begins and ends with.** It begins when no other unit uses the resource and, where the resource offers Occupying, with that:
+  its Pre asks what the resource has to be for it (its state, its mode, a carrier's being empty). It ends with the resource's Releasing, whose
+  Pre says what has to be so before another may come (the carrier has left the place), and where it offers none once what was
+  at the place has gone. A resource that offers neither is used by one unit at a time all the same.
+- **What the plan leaves out and what it keeps.** A unit is planned without the two capabilities and without `OccupiedBy = task`, which
+  holds by the way it is run. What else a resource's Occupying asks of the resource every process of a use asks, but for what such a process
+  changes. A capability that is left out this way may change nothing but who has the resource.
+- **One occupant at a time** is counted per resource: its capacity is 1. A nest's places are counted by the state (8.4), not by occupancy.
+- **Who orders the uses.** A schedule lays the uses of all units on each resource one after the other; the agents bid for them. Either has the
+  whole of what a unit needs from the graph, and neither has to skip a claim that a plan put there.
+
+**A task's graph says it itself.** The graph of a changeover, a recovery or a readiness task holds an Occupying of every resource it runs a
+skill on, because of the implied term, and a Releasing after its last use, as processes bound to that resource and ordered by Precedes. There is
+one such task at a time on a resource, and that nobody else has it is what it is about. A product's graph that has them (written before draft
+36) is run as it says.
+
+**Occupying and Releasing never move a unit** (draft 19, plan D61): they only let a task use a resource, and custody (`HeldBy`) changes only
+in the capabilities that work on the unit, as a robot cell's Loading, Unloading or Rejecting. So the module that takes a unit off a shuttle
+is occupied before the shuttle is released, and the shuttle's Releasing, which needs `HeldBy(unit) ≠ shuttle` (4.14 step 4), waits
+for the module's work that takes the unit off.
 
 - **Running an Occupying.** It waits until the store shows `OccupiedBy(r)` unknown, nothing or the occupant, then runs its
   call cycle; refused with `NotPermitted` (another took it between the query and the call), it waits and tries again. The
@@ -1529,15 +1563,15 @@ module's work that takes the unit off.
   waited for here, not a failure (17.6). How long to wait and how often to retry is the executor's configuration, not the
   graph's. A module's Occupying enters its queue (its `OccupiedBy` observed at the queue's head, D36), its Releasing
   leaves it.
-- **When an Occupying has started** (draft 26; what a StartToStart edge from it waits for): when the task is **next** on the
+- **When an Occupying has started** (draft 26; what a StartToStart edge from it, or the process that brings the unit to a place, waits for): when the task is **next** on the
   resource, one task at a time and for good (nobody else is let onto the resource, or becomes its next, until this task is on it or
   has ended), and the resource is free, or held by a task that serves a unit, which leaves by itself, and is one that could be
   claimed but for that (draft 27: the Occupying's Pre holds, in its terms about the resource itself as 17.5 reads them). So one
   carrier at most is on its way to a module that is still occupied, and the one that comes is the one that gets it: with two on
   their way in another order than their claims, the first would stand where the second is served, and neither goes on. A resource
   held by a task without a unit (a person's session, maintenance), or held and not to be claimed (out of Production: its unit has
-  failed there), is not driven to. Nor is one that the unit on it comes back to while it holds it (draft 34: filled twice, with
-  another module in between): the first carrier would stand where that unit has to go. An executor may look at this once, when the task's turn comes, and otherwise start the Occupying once the resource is its own;
+  failed there), is not driven to. Nor is one that the unit on it comes back to while it holds it (draft 34; only where a graph says its
+  claims itself): the first carrier would stand where that unit has to go. An executor may look at this once, when the task's turn comes, and otherwise start the Occupying once the resource is its own;
   one that keeps no order of the tasks on a resource takes the edge for a plain one.
 - **On failure** (the unit has failed: a process failed, 17.6, or the graph ended without the goal, 17.2, as when an
   outcome the plan assumed did not come and the rest was skipped; or its instance is halted): the executor runs Releasing on every resource the
@@ -1547,9 +1581,12 @@ module's work that takes the unit off.
   itself, and nothing can come to its place while it stands there). A Releasing that fails is retried, then the unit and the
   resource are quarantined. What a fault stopped stays as it is: a recovery brings it back (17.12). This is the executor's rule, read
   from the store; the graph has no failure branch for it.
-- **Deadlock.** Units of one process occupy resources in the order its graph gives, so two of them wait for one another only
-  where their graphs take the same resources in different orders. Nothing checks this yet, within one process or across
-  processes on one line (18).
+- **Deadlock** (draft 36). Units that come back to a resource can wait for one another in a circle: one is filled and has to be stoppered,
+  one is stoppered and has to be filled again, and the next for each place is on its way already. A schedule excludes it if it is
+  made of the same waits the units run into: a use begins after the one before it has ended, a unit sets off for a place after the one
+  before it has got there, **and beginning and ending a use takes time, however little**. With no time for it all units of a circle could
+  go at one instant, which a schedule may say and no line can do. Kept as an order, not as times, such a schedule stays free of circles when
+  a step takes longer. Agents that bid resource by resource have no such order: for them it is open (18).
 
 ### 17.5 Bindings and roles (D53)
 
@@ -1611,49 +1648,49 @@ which drops the vial into its bin.
 ```
 Roles      Shuttle (any planar shuttle) · FillingModule (a module offering Filling)
            UnloadingModule · RejectionModule
-Processes  a  OccupyShuttle      Occupying                        role Shuttle
-           b  MoveToModule       MoveToPosition (to the module)   role Shuttle
-           c  OccupyModule       Occupying                        role FillingModule
+Processes  b  MoveToModule       MoveToPosition (to the module)   role Shuttle
            d  Filling            Filling                          role FillingModule (Refines Vial2mL's Filling step)
-           e  ReleaseModule      Releasing                        role FillingModule
            f  MoveToUnloading    MoveToPosition (to unloading)    role Shuttle
-           g  OccupyUnloading    Occupying                        role UnloadingModule
            h  Unloading          Unloading                        role UnloadingModule (the unit leaves the line)
-           i  ReleaseUnloading   Releasing                        role UnloadingModule
            j  MoveToRejection    MoveToPosition (to rejection)    role Shuttle
-           k  OccupyRejection    Occupying                        role RejectionModule
            l  Rejecting          Rejecting                        role RejectionModule
-           m  ReleaseRejection   Releasing                        role RejectionModule
-           n  ReleaseShuttle     Releasing                        role Shuttle
-Precedes   a → b · b → d · c → d
-           d → f  Outcome InTolerance · f → g · g → h · h → i · h → n
-           d → j  Outcome OutOfTolerance · j → k · k → l · l → m · l → n
-           f → e  StartToStart · j → e  StartToStart
+Precedes   b → d
+           d → f  Outcome InTolerance · f → h
+           d → j  Outcome OutOfTolerance · j → l
 ```
 
-The module is occupied while the shuttle moves (c has no predecessor) and released once the shuttle is off its point (draft 29: its
-Releasing needs `Not(Location(shuttle) = Fill)`, which the move away makes true as it starts, f → e or j → e); it never holds the
+When the unit uses each resource (17.4, draft 36; until then these were processes of the graph, an Occupying and a Releasing each):
+
+| Resource | in use from | until | by |
+|---|---|---|---|
+| Shuttle | b begins | h ends, or l | it runs b, f, j and holds the unit in between |
+| FillingModule | b, free by b's end | f begins, or j, and the shuttle is off its point | something is at its point; it runs d |
+| UnloadingModule | f, free by f's end | h ends | the shuttle at its point; it runs h |
+| RejectionModule | j, free by j's end | l ends | the shuttle at its point; it runs l |
+
+The filling module is in use while the shuttle moves there and free again once the shuttle is off its point (draft 29: its
+Releasing needs `Not(Location(shuttle) = Fill)`, which the move away makes true as it starts); it never holds the
 vial, which stays `HeldBy` the shuttle (section 14). Off its point means that the shuttle's own Location (its holder's measured
 position, within a tolerance) is not the point any more: the shuttle has begun to turn or drive away and still stands over most of the
 place. That is enough where the transport keeps carriers apart by itself and the module works only with a carrier at its point; a
-module that must have its place empty (a door, a lock) states that as a Pre of what needs it. The guards sit on the edges out of Filling. The shuttle is released
-once a module has taken the vial off it (h → n, l → n): its Releasing needs `HeldBy(unit) ≠ shuttle`, which Unloading or
-Rejecting makes true. Occupying a module moves nothing (17.4), so the shuttle is held until the vial is off it.
+module that must have its place empty (a door, a lock) states that as a Pre of what needs it. The guards sit on the edges out of Filling. The shuttle is free
+once a module has taken the vial off it: its Releasing needs `HeldBy(unit) ≠ shuttle`, which Unloading or
+Rejecting makes true.
 
-- **In tolerance.** a takes the shuttle the unit was admitted on (it holds the vial); b moves it while c waits until the
-  store shows the module free and occupies it. d runs Filling; its End shows `FillResult = lab:InTolerance`: d → f is
-  true, d → j false. j is skipped, so are k, l and m, and l → n and j → e are false. f, g, h and i run (g
-  enters the unloading module's queue, h takes the vial off the shuttle), and e with f: it waits until the shuttle has left the
-  Fill point and releases the module; h → n is true, so n runs: one true edge into it is enough
-  (17.2). Every process has ended and the goal holds.
-- **Out of tolerance.** The same to d; then j, k, l, m and n run, and f, g, h and i are skipped.
-- **Filling fails** (its SkillInvocation returns ErrorID ≠ 0). The unit fails; the executor releases the module (occupied by the
+- **In tolerance.** The shuttle the unit was admitted on is taken (it holds the vial); b moves it, and ends once the filling module is free.
+  d runs Filling; its End shows `FillResult = lab:InTolerance`: d → f is true, d → j false. j is skipped, and so is l. f and h run (h takes the
+  vial off the shuttle), and as f begins the filling module is let go: once the shuttle has left the Fill point. After h the shuttle and the
+  unloading module are let go. Every process has ended and the goal holds.
+- **Out of tolerance.** The same to d; then j and l run, and f and h are skipped.
+- **Filling fails** (its SkillInvocation returns ErrorID ≠ 0). The unit fails; the executor releases the module (occupied for the
   unit, not holding it) and not the shuttle (`HeldBy(unit) = shuttle`): the unit is quarantined on it.
-- **Two units at once.** Each takes its own shuttle, then the module: the same order for both, so the second waits at c
-  until the first's e (phase 7 measured 0.26 s from one release to the next claim).
+- **Two units at once.** Each takes its own shuttle, then the module, one after the other: the second sets off once the first is there, and
+  waits near it until the first has left.
+- **Filled twice.** With a stoppering between two fillings the filling module is free while the unit is stoppered, and another unit may be
+  filled then. A schedule decides whether that is worth it.
 
-A behaviour tree for this (informative; 4.14 step 7): every process an action, Occupying one that waits and retries, a
-series of processes a Sequence, processes in parallel a Parallel, a crossing dependency a step that waits for its
+A behaviour tree for this (informative; 4.14 step 7): every process an action, the begin of a use one that waits and retries, its end one
+that waits for its Pre, a series of processes a Sequence, processes in parallel a Parallel, a crossing dependency a step that waits for its
 predecessors' flags, the edges out of d a switch on Filling's outcome.
 
 ### 17.8 Validation rules of the graph
@@ -1901,7 +1938,7 @@ A deviation is closed, and its `Closure` then says when and how:
 
 | Question | What remains | Needed by |
 |---|---|---|
-| 1 | deadlock between instances: units whose graphs occupy the same resources in different orders (17.4), within one process or across processes; how long a unit waits in a queue | Phase 7 |
+| 1 | deadlock between instances where no schedule orders all the units: agents that bid resource by resource, and graphs of different products on one line (17.4); how long a unit waits in a queue | Phase 7 |
 | 3 | vocabulary terms for a unit's product type and batch | Phase 7 (admission) |
 | 4 | the behaviour tree's crash window; where the call journal lives | Phase 8 |
 | 5 | tick rate for Invariants; subject bindings in the tree XML | Phase 7 |
