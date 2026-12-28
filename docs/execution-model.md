@@ -1,5 +1,10 @@
 # The execution model: specification
 
+> **Draft 37, 28 Dec 2026** (plan D93, with Tristan): **whoever commands the whole line may occupy a resource once for all units of its run**
+> (17.4): the occupant is then the run, `<process AAS id>/runs/<uuid>`, and which unit uses the resource is settled by the order of the
+> uses alone. For what stays where it is; a carrier is still occupied for the unit's task. A resource can be handed to a person during the
+> run. A unit's turn at a place comes once the unit before it has got there, not once that one has its turn.
+
 > **Draft 36, 28 Dec 2026** (plan D93, with Tristan): **a product's graph says what is done to a unit, not when each resource is occupied**
 > (17.4). That follows from the graph by three rules: a resource is in use while a skill of it runs, a place while something is at it, a
 > carrier while it holds something. So a unit is planned without Occupying and Releasing and without a condition on its own occupancy,
@@ -1547,6 +1552,23 @@ without shuttles is read by the same three.
 - **Who orders the uses.** A schedule lays the uses of all units on each resource one after the other; the agents bid for them. Either has the
   whole of what a unit needs from the graph, and neither has to skip a claim that a plan put there.
 
+**A run may occupy a resource for all its units** (draft 37). Who may command a resource and which unit uses it are two questions. Where one
+executor commands every unit on the line, the first has one answer for as long as it runs. It may then occupy a resource once, before
+the first unit, and release it once, as the run ends. The occupant is the **run**: one execution of a process graph for a number of
+units, `<process AAS id>/runs/<uuid>`. Agents that each command their own resource go on occupying it for the task.
+
+- **Which resources.** Those that no process of the graph moves (the modules). A carrier is chosen for a unit and may be another one until the
+  unit starts, so it is occupied for the unit's task.
+- **The Session** of every call to such a resource, and the occupant in every condition about it (the implied term too), is the run. Which
+  unit uses it is the order of the uses alone: a use begins with the unit's turn and ends without a call, once the Releasing's Pre holds in
+  its terms about the unit and the carrier. The resource itself no longer refuses a call made for the wrong unit.
+- **How it ends.** Completed, stopped or aborted, the run releases what it has, but for a resource that a unit which did not end is still at:
+  that one stays occupied by the run until a recovery has put it right (17.12), which then lets go of the run's session as it does of a failed
+  task's. A run whose executor died is found by its session at the next start, and what it left is released unless an open deviation is
+  about it, a unit is in it, or a call of it was never answered.
+- **Handed to a person.** During the run a resource can be handed over: no unit gets a turn there from then on, the use that is on ends, and
+  the resource is released. The units that need it wait until it is taken back. The other resources go on.
+
 **A task's graph says it itself.** The graph of a changeover, a recovery or a readiness task holds an Occupying of every resource it runs a
 skill on, because of the implied term, and a Releasing after its last use, as processes bound to that resource and ordered by Precedes. There is
 one such task at a time on a resource, and that nobody else has it is what it is about. A product's graph that has them (written before draft
@@ -1584,7 +1606,8 @@ for the module's work that takes the unit off.
 - **Deadlock** (draft 36). Units that come back to a resource can wait for one another in a circle: one is filled and has to be stoppered,
   one is stoppered and has to be filled again, and the next for each place is on its way already. A schedule excludes it if it is
   made of the same waits the units run into: a use begins after the one before it has ended, a unit sets off for a place after the one
-  before it has got there, **and beginning and ending a use takes time, however little**. With no time for it all units of a circle could
+  before it has got there (whoever gives the turns keeps to that as well, draft 37: not once that one has its turn, or the later carrier can be
+  there first), **and beginning and ending a use takes time, however little**. With no time for it all units of a circle could
   go at one instant, which a schedule may say and no line can do. Kept as an order, not as times, such a schedule stays free of circles when
   a step takes longer. Agents that bid resource by resource have no such order: for them it is open (18).
 
@@ -1772,7 +1795,8 @@ computed from the records alone (plan 4.15). The device's side is the DMP's (its
 the executor records the symbolic side, which only it sees: tasks, nodes, the phases of a leaf's call cycle, condition
 checks, the outcomes that decide guards. The two join on the **Session** (draft 16): every call of a task sends the
 task's IRI, which the DMP's `operation_<skill>` row records with the call's other inputs, so an `invoke` span is the row of
-its action with that Session within the span; the DMP's own invocation id stays internal to it.
+its action with that Session within the span (draft 37: at a resource occupied for the run the Session is the run's, and the row is the one
+of that resource within the span, as it serves one unit at a time); the DMP's own invocation id stays internal to it.
 
 - **Task**: one run of a graph for one occupant (17.4): a unit, or a session's job. Its **kind** is ISA-95's operation
   type: `production`, `maintenance` (a changeover, cleaning, a module's preparation), `quality`, `inventory`. A
