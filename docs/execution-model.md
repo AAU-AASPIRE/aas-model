@@ -1,5 +1,9 @@
 # The execution model: specification
 
+> **Draft 35, 28 Dec 2026** (plan D92, with Tristan): **what a delivery nest has room for is counted as what a supply nest holds** (8.4):
+> `lab:PlacesTaken`, raised by a Start effect, asked by a Pre, set back by a person (vocabulary 0.47). The inputs of a call are read with
+> its Start effects written (9), so a count can say which place the call is about.
+
 > **Draft 34, 27 Dec 2026** (plan D91, with Tristan): **what is in a unit follows from its product's bill of material** (8.5), so a product
 > may take two steps of one capability (a dual-chamber syringe: two compounds, two stoppers). `lab:Incorporated` is a set of entries of
 > that bill, `lab:Component` the one a step puts in, `lab:Closed` whether the container is still open (vocabulary 0.46). A subject may be a
@@ -914,7 +918,7 @@ A capability the behaviour tree runs is realized by exactly one Operation [`call
   `Variable` (a ReferenceElement to the Operation's variable) and one operand, named as a Duration's: a `Value`, a
   `ValueReference` (a Subjects item: the value of the element the subject is bound to, a requirement's number or Range,
   else the subject's IRI; a property of the capability; an element of this AAS), a `Formula` over Arguments (5.5), or a
-  `Fluent` (the subject's property in the state before the call; unknown: the call is not made, a run-time error). An Input
+  `Fluent` (the subject's property in the state before the call, with the capability's Start effects written; unknown: the call is not made, a run-time error). An Input
   with the supplemental semanticId `exec:SkillInvocation/Uuid` is sent the uuid of the IRI its operand gives (`urn:uuid:<uuid>`; D35's
   unit claim, which draft 16 replaces: the claim is the occupant's IRI, sent as it is, D50). A slot with `AcceptsReference` (D27) is sent the value all the same.
 - **`Success`** (optional): an `Output` (a ReferenceElement to an output variable) and the `Value` it answers when the call
