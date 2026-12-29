@@ -5815,7 +5815,7 @@
                               "description": [
                                 {
                                   "language": "en",
-                                  "text": "Shuttle at the processing point"
+                                  "text": "Bin mounted here"
                                 }
                               ],
                               "displayName": [
@@ -5825,6 +5825,238 @@
                                 }
                               ],
                               "idShort": "Term_01",
+                              "modelType": "SubmodelElementCollection",
+                              "qualifiers": [
+                                {
+                                  "kind": "TemplateQualifier",
+                                  "semanticId": {
+                                    "keys": [
+                                      {
+                                        "type": "GlobalReference",
+                                        "value": "https://admin-shell.io/SubmodelTemplates/Cardinality/1/0"
+                                      }
+                                    ],
+                                    "type": "ExternalReference"
+                                  },
+                                  "type": "SMT/Cardinality",
+                                  "value": "ZeroToOne",
+                                  "valueType": "xs:string"
+                                }
+                              ],
+                              "semanticId": {
+                                "keys": [
+                                  {
+                                    "type": "GlobalReference",
+                                    "value": "https://smartproductionlab.aau.dk/execution/Relation/1/0"
+                                  }
+                                ],
+                                "type": "ExternalReference"
+                              },
+                              "supplementalSemanticIds": [
+                                {
+                                  "keys": [
+                                    {
+                                      "type": "GlobalReference",
+                                      "value": "http://www.openmath.org/cd/relation1#eq"
+                                    }
+                                  ],
+                                  "type": "ExternalReference"
+                                }
+                              ],
+                              "value": [
+                                {
+                                  "displayName": [
+                                    {
+                                      "language": "en",
+                                      "text": "MountedAt"
+                                    }
+                                  ],
+                                  "idShort": "Term_00",
+                                  "modelType": "SubmodelElementCollection",
+                                  "qualifiers": [
+                                    {
+                                      "kind": "TemplateQualifier",
+                                      "semanticId": {
+                                        "keys": [
+                                          {
+                                            "type": "GlobalReference",
+                                            "value": "https://admin-shell.io/SubmodelTemplates/Cardinality/1/0"
+                                          }
+                                        ],
+                                        "type": "ExternalReference"
+                                      },
+                                      "type": "SMT/Cardinality",
+                                      "value": "ZeroToOne",
+                                      "valueType": "xs:string"
+                                    }
+                                  ],
+                                  "semanticId": {
+                                    "keys": [
+                                      {
+                                        "type": "GlobalReference",
+                                        "value": "https://smartproductionlab.aau.dk/execution/Fluent/1/0"
+                                      }
+                                    ],
+                                    "type": "ExternalReference"
+                                  },
+                                  "supplementalSemanticIds": [
+                                    {
+                                      "keys": [
+                                        {
+                                          "type": "GlobalReference",
+                                          "value": "https://smartproductionlab.aau.dk/semantics/MountedAt"
+                                        }
+                                      ],
+                                      "type": "ExternalReference"
+                                    }
+                                  ],
+                                  "value": [
+                                    {
+                                      "description": [
+                                        {
+                                          "language": "en",
+                                          "text": "The subject whose property the Fluent is about: an item of Subjects."
+                                        }
+                                      ],
+                                      "displayName": [
+                                        {
+                                          "language": "en",
+                                          "text": "Bin it is dropped into"
+                                        }
+                                      ],
+                                      "idShort": "Subject",
+                                      "modelType": "ReferenceElement",
+                                      "qualifiers": [
+                                        {
+                                          "kind": "TemplateQualifier",
+                                          "semanticId": {
+                                            "keys": [
+                                              {
+                                                "type": "GlobalReference",
+                                                "value": "https://admin-shell.io/SubmodelTemplates/Cardinality/1/0"
+                                              }
+                                            ],
+                                            "type": "ExternalReference"
+                                          },
+                                          "type": "SMT/Cardinality",
+                                          "value": "ZeroToOne",
+                                          "valueType": "xs:string"
+                                        }
+                                      ],
+                                      "semanticId": {
+                                        "keys": [
+                                          {
+                                            "type": "GlobalReference",
+                                            "value": "https://smartproductionlab.aau.dk/execution/Term/Subject/1/0"
+                                          }
+                                        ],
+                                        "type": "ExternalReference"
+                                      },
+                                      "value": {
+                                        "keys": [
+                                          {
+                                            "type": "Submodel",
+                                            "value": "https://smartproductionlab.aau.dk/aas/types/RejectingModule/submodels/CapabilityDescription"
+                                          },
+                                          {
+                                            "type": "SubmodelElementCollection",
+                                            "value": "OfferedCapabilities"
+                                          },
+                                          {
+                                            "type": "SubmodelElementCollection",
+                                            "value": "Rejecting"
+                                          },
+                                          {
+                                            "type": "SubmodelElementCollection",
+                                            "value": "SubjectSet"
+                                          },
+                                          {
+                                            "type": "SubmodelElementCollection",
+                                            "value": "Bin"
+                                          }
+                                        ],
+                                        "type": "ModelReference"
+                                      }
+                                    }
+                                  ]
+                                },
+                                {
+                                  "displayName": [
+                                    {
+                                      "language": "en",
+                                      "text": "This module"
+                                    }
+                                  ],
+                                  "idShort": "Term_01",
+                                  "modelType": "ReferenceElement",
+                                  "qualifiers": [
+                                    {
+                                      "kind": "TemplateQualifier",
+                                      "semanticId": {
+                                        "keys": [
+                                          {
+                                            "type": "GlobalReference",
+                                            "value": "https://admin-shell.io/SubmodelTemplates/Cardinality/1/0"
+                                          }
+                                        ],
+                                        "type": "ExternalReference"
+                                      },
+                                      "type": "SMT/Cardinality",
+                                      "value": "ZeroToOne",
+                                      "valueType": "xs:string"
+                                    }
+                                  ],
+                                  "semanticId": {
+                                    "keys": [
+                                      {
+                                        "type": "GlobalReference",
+                                        "value": "https://smartproductionlab.aau.dk/execution/Term/ValueReference/1/0"
+                                      }
+                                    ],
+                                    "type": "ExternalReference"
+                                  },
+                                  "value": {
+                                    "keys": [
+                                      {
+                                        "type": "Submodel",
+                                        "value": "https://smartproductionlab.aau.dk/aas/types/RejectingModule/submodels/CapabilityDescription"
+                                      },
+                                      {
+                                        "type": "SubmodelElementCollection",
+                                        "value": "OfferedCapabilities"
+                                      },
+                                      {
+                                        "type": "SubmodelElementCollection",
+                                        "value": "Rejecting"
+                                      },
+                                      {
+                                        "type": "SubmodelElementCollection",
+                                        "value": "SubjectSet"
+                                      },
+                                      {
+                                        "type": "SubmodelElementCollection",
+                                        "value": "Resource"
+                                      }
+                                    ],
+                                    "type": "ModelReference"
+                                  }
+                                }
+                              ]
+                            },
+                            {
+                              "description": [
+                                {
+                                  "language": "en",
+                                  "text": "Shuttle at the processing point"
+                                }
+                              ],
+                              "displayName": [
+                                {
+                                  "language": "en",
+                                  "text": "Equals"
+                                }
+                              ],
+                              "idShort": "Term_02",
                               "modelType": "SubmodelElementCollection",
                               "qualifiers": [
                                 {
@@ -6038,12 +6270,50 @@
                                   }
                                 }
                               ]
-                            },
+                            }
+                          ]
+                        },
+                        {
+                          "description": [
+                            {
+                              "language": "en",
+                              "text": "What holds while the action runs."
+                            }
+                          ],
+                          "idShort": "Invariant",
+                          "modelType": "SubmodelElementCollection",
+                          "qualifiers": [
+                            {
+                              "kind": "TemplateQualifier",
+                              "semanticId": {
+                                "keys": [
+                                  {
+                                    "type": "GlobalReference",
+                                    "value": "https://admin-shell.io/SubmodelTemplates/Cardinality/1/0"
+                                  }
+                                ],
+                                "type": "ExternalReference"
+                              },
+                              "type": "SMT/Cardinality",
+                              "value": "ZeroToOne",
+                              "valueType": "xs:string"
+                            }
+                          ],
+                          "semanticId": {
+                            "keys": [
+                              {
+                                "type": "GlobalReference",
+                                "value": "https://smartproductionlab.aau.dk/execution/ConditionSet/Invariant/1/0"
+                              }
+                            ],
+                            "type": "ExternalReference"
+                          },
+                          "value": [
                             {
                               "description": [
                                 {
                                   "language": "en",
-                                  "text": "Bin mounted here"
+                                  "text": "Shuttle at the processing point"
                                 }
                               ],
                               "displayName": [
@@ -6052,7 +6322,7 @@
                                   "text": "Equals"
                                 }
                               ],
-                              "idShort": "Term_02",
+                              "idShort": "Term_00",
                               "modelType": "SubmodelElementCollection",
                               "qualifiers": [
                                 {
@@ -6096,7 +6366,7 @@
                                   "displayName": [
                                     {
                                       "language": "en",
-                                      "text": "MountedAt"
+                                      "text": "Location"
                                     }
                                   ],
                                   "idShort": "Term_00",
@@ -6132,7 +6402,7 @@
                                       "keys": [
                                         {
                                           "type": "GlobalReference",
-                                          "value": "https://smartproductionlab.aau.dk/semantics/MountedAt"
+                                          "value": "https://smartproductionlab.aau.dk/semantics/Location"
                                         }
                                       ],
                                       "type": "ExternalReference"
@@ -6149,7 +6419,7 @@
                                       "displayName": [
                                         {
                                           "language": "en",
-                                          "text": "Bin it is dropped into"
+                                          "text": "Delivering shuttle"
                                         }
                                       ],
                                       "idShort": "Subject",
@@ -6200,7 +6470,7 @@
                                           },
                                           {
                                             "type": "SubmodelElementCollection",
-                                            "value": "Bin"
+                                            "value": "Shuttle"
                                           }
                                         ],
                                         "type": "ModelReference"
@@ -6212,7 +6482,7 @@
                                   "displayName": [
                                     {
                                       "language": "en",
-                                      "text": "This module"
+                                      "text": "Process"
                                     }
                                   ],
                                   "idShort": "Term_01",
@@ -6247,23 +6517,19 @@
                                     "keys": [
                                       {
                                         "type": "Submodel",
-                                        "value": "https://smartproductionlab.aau.dk/aas/types/RejectingModule/submodels/CapabilityDescription"
+                                        "value": "https://smartproductionlab.aau.dk/aas/types/RejectingModule/submodels/Variables"
                                       },
                                       {
                                         "type": "SubmodelElementCollection",
-                                        "value": "OfferedCapabilities"
+                                        "value": "Measurements"
                                       },
                                       {
                                         "type": "SubmodelElementCollection",
-                                        "value": "Rejecting"
+                                        "value": "Coordinates"
                                       },
                                       {
                                         "type": "SubmodelElementCollection",
-                                        "value": "SubjectSet"
-                                      },
-                                      {
-                                        "type": "SubmodelElementCollection",
-                                        "value": "Resource"
+                                        "value": "Process"
                                       }
                                     ],
                                     "type": "ModelReference"

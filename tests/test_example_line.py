@@ -862,20 +862,26 @@ def test_a_shuttle_brings_a_vial_the_module_takes_it_and_fills_it():
     state[(nest.id, f"{LAB}MountedAt")] = module.id                         # asserted, the nest's Initial
     unload = unloading.get_referable(["OfferedCapabilities", "Unloading"])
     state[(module.id, f"{LAB}PlacesTaken")] = 0.0                            # somebody has emptied its nest (D92)
+    with pytest.raises(AssertionError, match="A delivery nest"):             # the module's nests, by purpose (D57)
+        line.apply(unload, [module.id, vial, task, nest.id, shuttle.id])
+    state[(nest.id, f"{LAB}NestPurpose")] = f"{LAB}Delivery"                  # asserted, the nest's Initial
     with pytest.raises(AssertionError, match="Shuttle at the processing point"):
         line.apply(unload, [module.id, vial, task, nest.id, shuttle.id])    # its robot reaches only its point
     point = _reference_key(ModelReference(key=(Key(type_="Submodel", value=f"{module.id}/submodels/Variables"),
                                                *(Key(type_="SubmodelElementCollection", value=v)
                                                  for v in ("Measurements", "Coordinates", "Process")))))
     line.apply(move, [shuttle.id, point, task])                             # the shuttle drives the vial there
-    with pytest.raises(AssertionError, match="A delivery nest"):             # the module's nests, by purpose (D57)
-        line.apply(unload, [module.id, vial, task, nest.id, shuttle.id])
-    state[(nest.id, f"{LAB}NestPurpose")] = f"{LAB}Delivery"                  # asserted, the nest's Initial
     state[(shuttle.id, f"{LAB}Occupancy")] = 1.0                               # as a Loading would have left it
+    dismiss = height.get_referable("Dismissing")
+    assert state[(shuttle.id, f"{LAB}KeepsPlace")] is True                   # it stays where it was sent (D94)
+    with pytest.raises(AssertionError, match="Holds no unit"):         # and is not dismissed with the vial on it
+        line.apply(dismiss, [shuttle.id, task])
     line.apply(unload, [module.id, vial, task, nest.id, shuttle.id])
     assert state[(vial, f"{LAB}HeldBy")] == nest.id                          # in the delivery nest
     assert state[(shuttle.id, f"{LAB}Occupancy")] == 0                        # the shuttle empty again (D64)
     assert state[(vial, f"{LAB}Delivered")] is True
+    line.apply(dismiss, [shuttle.id, task])                                  # not needed any more: it may go out of the way
+    assert state[(shuttle.id, f"{LAB}KeepsPlace")] is False
     line.apply(unloading.get_referable(["ModuleControl", "Releasing"]), [module.id, vial, task])
     line.apply(released, [shuttle.id, vial, task])
     assert (module.id, f"{LAB}OccupiedBy") not in state and (shuttle.id, f"{LAB}OccupiedBy") not in state

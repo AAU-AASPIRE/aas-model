@@ -152,6 +152,7 @@ OPERATOR_PATHS = (
 SHUTTLE_PATHS = (
     *MODULE_CONTROL_PATHS,
     "Variables/Knowledge/Location", "Variables/Knowledge/X", "Variables/Knowledge/Y", "Variables/Knowledge/Yaw", "Variables/Knowledge/Landed",
+    "Variables/Knowledge/KeepsPlace",
     "Variables/Measurements/Coordinates/Mover", "Variables/Measurements/Coordinates/Mount",
     "Variables/Measurements/Coordinates/Mount/RelativeTo",
 )
@@ -171,7 +172,7 @@ TYPES: Dict[str, TypeSpec] = {spec.name: spec for spec in (
              lambda **ids: r.Shuttle(**ids, **_no_protocol(), skills=_module_control_skills()), SHUTTLE_PATHS),
     TypeSpec("PlanarShuttle", f"{SHUTTLE_ASSET_TYPE}/PlanarShuttle", "Shuttle",
              lambda **ids: r.PlanarShuttle(**ids, **_no_protocol(), skills=_module_control_skills()),
-             tuple(f"CapabilityDescription/AuxiliaryCapabilities/{c}" for c in ("MoveToPosition", "Landing", "Levitating"))),
+             tuple(f"CapabilityDescription/AuxiliaryCapabilities/{c}" for c in ("MoveToPosition", "Landing", "Levitating", "Dismissing"))),
     TypeSpec("Nest", NEST_TYPE, "Resource", lambda **ids: r.Nest(**ids, **_no_protocol()),
              ("Variables/Knowledge/MountedAt", "Variables/Knowledge/NestPurpose")),
     TypeSpec("Bin", BIN_TYPE, "Resource", lambda **ids: r.Bin(**ids, **_no_protocol()), ("Variables/Knowledge/MountedAt",)),

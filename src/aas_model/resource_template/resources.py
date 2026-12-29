@@ -58,7 +58,7 @@ from aas_model.submodel_templates.variables import MeasurementsGroup, Variables
 from aas_model.resource_template.operational import (
     CarrierControlCapabilities, ModuleControlCapabilities, OperationalCapabilityDescription, module_command,
     PlanarCarrierControlCapabilities, TableControlCapabilities,
-    occupying_without_handover, releasing, releasing_without_handover,
+    empty, occupying_without_handover, releasing, releasing_without_handover,
 )
 from aas_model.submodel_templates.capability_description import MODULE_CONTROL_CAPABILITIES as MODULE_CONTROL
 from aas_model.resource_template.references import (
@@ -538,7 +538,8 @@ def locate(module: AtAProcessingPoint) -> AtAProcessingPoint:
 
 
 def at_the_point(capability: str, capability_set: str = OFFERED_CAPABILITIES) -> dict:
-    """The unit on the shuttle, and the shuttle at this module's processing point."""
+    """The unit on the shuttle, and the shuttle at this module's processing point: that for as long as the module works there, also
+    where it takes the unit off or puts it on."""
     return {
         "unit": condition(f"{LAB}HeldBy", subject_ref(capability_set, capability, "Unit"), "eq",
                           subject_ref(capability_set, capability, "Shuttle"), description="Unit on the shuttle"),
@@ -809,10 +810,9 @@ class LoadingModule(AtAProcessingPoint):
                             "Term_03": condition(f"{LAB}OccupiedBy", subject_ref(OFFERED_CAPABILITIES, "Loading", "Shuttle"), "eq",
                                                  subject_ref(OFFERED_CAPABILITIES, "Loading", "Task"),
                                                  description="The shuttle serves the task"),
-                            "Term_04": condition(f"{LAB}Location", subject_ref(OFFERED_CAPABILITIES, "Loading", "Shuttle"), "eq",
-                                                 coordinate_ref("Process"), description="Shuttle at the processing point"),
-                            "Term_05": material_left(subject_ref(OFFERED_CAPABILITIES, "Loading", "Resource"), ONE, "A container left"),
-                        })),
+                            "Term_04": material_left(subject_ref(OFFERED_CAPABILITIES, "Loading", "Resource"), ONE, "A container left"),
+                            "Term_05": at_the_point("Loading")["point"],            # before the container counts as used
+                        }), Invariant=InvariantTerms(term={"Term_00": at_the_point("Loading")["point"]})),
                         EffectSet=EffectSet(Start=StartTerms(term={
                             "Term_00": material_used(subject_ref(OFFERED_CAPABILITIES, "Loading", "Resource"), ONE, "One container used"),
                         }), End=EndTerms(term={
@@ -868,10 +868,11 @@ class UnloadingModule(AtAProcessingPoint):
                     CapabilityRelations=ModuleCapabilityRelations(
                         ConditionSet=ConditionSet(Pre=PreTerms(term={
                             "Term_00": at_the_point("Unloading")["unit"],
-                            "Term_01": at_the_point("Unloading")["point"],
-                            "Term_02": _mounted_here("Unloading"),
-                            "Term_03": _nest_for("Unloading", "Delivery", "A delivery nest"),
-                            "Term_04": place_free(subject_ref(OFFERED_CAPABILITIES, "Unloading", "Resource"))})),
+                            "Term_01": _mounted_here("Unloading"),
+                            "Term_02": _nest_for("Unloading", "Delivery", "A delivery nest"),
+                            "Term_03": place_free(subject_ref(OFFERED_CAPABILITIES, "Unloading", "Resource")),
+                            "Term_04": at_the_point("Unloading")["point"]}),        # before the place counts as taken
+                            Invariant=InvariantTerms(term={"Term_00": at_the_point("Unloading")["point"]})),
                         EffectSet=EffectSet(Start=StartTerms(term={
                             "Term_00": place_used(subject_ref(OFFERED_CAPABILITIES, "Unloading", "Resource")),
                         }), End=EndTerms(term={
@@ -918,9 +919,9 @@ class RejectingModule(AtAProcessingPoint):
                     CapabilityRelations=ModuleCapabilityRelations(
                         ConditionSet=ConditionSet(Pre=PreTerms(term={
                             "Term_00": at_the_point("Rejecting")["unit"],
-                            "Term_01": at_the_point("Rejecting")["point"],
-                            "Term_02": _mounted_here("Rejecting", holder="Bin"),
-                        })),
+                            "Term_01": _mounted_here("Rejecting", holder="Bin"),
+                            "Term_02": at_the_point("Rejecting")["point"],
+                        }), Invariant=InvariantTerms(term={"Term_00": at_the_point("Rejecting")["point"]})),
                         EffectSet=EffectSet(End=EndTerms(term={
                             "Term_00": effect(f"{LAB}HeldBy", subject_ref(OFFERED_CAPABILITIES, "Rejecting", "Unit"), "assign",
                                               subject_ref(OFFERED_CAPABILITIES, "Rejecting", "Bin"), description="Unit in the bin"),
@@ -1059,6 +1060,8 @@ class Shuttle(Resource):
             **{axis: StateVariable.own(f"{LAB}Absolute{axis}") for axis in ("X", "Y", "Yaw")},
             # Set down where it stands, so that what it carries rests on a support (D81); it moves only levitated.
             "Landed": StateVariable.own(f"{LAB}Landed", Initial=StateVariableInitial(value="false", value_type="xs:boolean")),
+            # It stays where it was sent, for as long as what sent it there needs it there (D94, ``_dismissing``).
+            "KeepsPlace": StateVariable.own(f"{LAB}KeepsPlace", Initial=StateVariableInitial(value="false", value_type="xs:boolean")),
         }
 
     # Where the shuttle is and where it holds what it carries (D39: a condition reaches a unit's floor through the
@@ -1150,8 +1153,9 @@ def _move(capability: str, pre: tuple = (), post: tuple = ()) -> ModuleCapabilit
         EffectSet=EffectSet(
             Start=StartTerms(term={"Term_00": effect(
                 f"{LAB}Location", at("Resource"), "clear", description="Shuttle leaves its place")}),
-            End=EndTerms(term={"Term_00": effect(
-                f"{LAB}Location", at("Resource"), "assign", at("Place"), description="Shuttle at the target place")})),
+            End=EndTerms(term={
+                "Term_00": effect(f"{LAB}Location", at("Resource"), "assign", at("Place"), description="Shuttle at the target place"),
+                "Term_01": effect(f"{LAB}KeepsPlace", at("Resource"), "assign", _boolean(True), description="Shuttle stays there")})),
         Duration=ExecutionDuration(**_move_duration(capability)),
         SkillInvocation=_move_to_place_call(capability),
     )
@@ -1175,6 +1179,28 @@ def _height(name: str, skill: str, meaning: str, landed: bool, text: str) -> Mod
                 f"{LAB}Landed", at("Resource"), "assign", _boolean(landed), description=text)})),
             Duration=ExecutionDuration(Value=TermValue(value="1.0", value_type="xs:double")),   # nominal: 0.4 s and the call
             SkillInvocation=packml_call(skill, {"Uuid": at("Task")}, uuid=()),
+        ),
+    )
+
+
+def _dismissing() -> ModuleCapabilityContainer:
+    """The task needs the shuttle no longer (vocabulary 0.48, D94): it stops keeping its place, and goes out of the others' way by
+    itself. No plan of a unit has it: whoever runs a task does it as the task's use of the shuttle ends. Nothing may be on the
+    shuttle: it goes where the free ones wait."""
+    name = "Dismissing"
+    at = lambda s: subject_ref(AUXILIARY_CAPABILITIES, name, s)                                      # noqa: E731
+    return ModuleCapabilityContainer(
+        Capability=Capability(supplemental_semantic_ids=[f"{LAB}Dismissing"]),
+        SubjectSet=SubjectSet.of(Resource=SelfSubject(display_name={"en": "This shuttle"}),
+                                 Task=OccupantSubject(display_name={"en": "Task served"})),
+        CapabilityRelations=ModuleCapabilityRelations(
+            ConditionSet=ConditionSet(Pre=PreTerms(term={
+                "Term_00": condition(f"{LAB}OccupiedBy", at("Resource"), "eq", at("Task"), description="Serves the task"),
+                "Term_01": empty(at("Resource"))})),
+            EffectSet=EffectSet(End=EndTerms(term={"Term_00": effect(
+                f"{LAB}KeepsPlace", at("Resource"), "assign", _boolean(False), description="Shuttle free to go")})),
+            Duration=ExecutionDuration(Value=TermValue(value="0.5", value_type="xs:double")),   # nominal: the call
+            SkillInvocation=packml_call("Dismiss", {"Uuid": at("Task")}, uuid=()),
         ),
     )
 
@@ -1218,6 +1244,7 @@ class PlanarShuttle(Shuttle):
                 ),
                 "Landing": _height("Landing", "Land", "Landing", True, "Shuttle landed"),
                 "Levitating": _height("Levitating", "Levitate", "Levitating", False, "Shuttle levitated"),
+                "Dismissing": _dismissing(),
                 # What a task that failed stops it by before it takes it to Maintenance (D66 (5)); no plan stops it in
                 # Production (``module_command_capabilities``).
                 "Stopping": module_command("Stop", "This shuttle", carrier=True, capability_set=AUXILIARY_CAPABILITIES),

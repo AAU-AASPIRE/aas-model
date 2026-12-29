@@ -110,13 +110,14 @@ def _planar_shuttle(number: int, x: float) -> PlanarShuttle:
             ],
         ),
     )
-    # Land and Levitate (D81): where it stands; levitated to one height, HEIGHT.
-    for skill in ("Land", "Levitate"):
+    # Land and Levitate (D81): where it stands; levitated to one height, HEIGHT. Dismiss (D94): it is not needed there any more.
+    for skill in ("Land", "Levitate", "Dismiss"):
         resource.skills.Skill[skill] = command_skill(skill, PRIMITIVE, affordance_ref(OPCUA_INTERFACE, "actions", skill), SkillOperation(
             in_output_variable=[Property(id_short="Uuid", description="The UUID of the command")],
             output_variable=[Property(id_short="State", description="The state of the command being executed")]))
     # MoveToPosition is one skill, to a module's point or to the line's service point.
-    for capability, skill in ((name, name), ("MoveToServicePoint", name), ("Landing", "Land"), ("Levitating", "Levitate")):
+    for capability, skill in ((name, name), ("MoveToServicePoint", name), ("Landing", "Land"), ("Levitating", "Levitate"),
+                              ("Dismissing", "Dismiss")):
         container = resource.capability_description.CapabilitySet[AUXILIARY_CAPABILITIES].CapabilityContainer[capability]
         container.CapabilityRelations.CapabilityRealizedBy[f"RealizedBy_{skill}"] = RealizedBySkill(
             id_short=f"RealizedBy_{skill}", first=capability_ref(AUXILIARY_CAPABILITIES, capability), second=skill_ref(skill))
@@ -139,8 +140,8 @@ HEIGHT = 1.0
 """How high a shuttle levitates, in mm: the controller's own hover height, until a module needs another (D81)."""
 
 
-def _height_mapping(skill: str) -> AimcMappingConfiguration:
-    """Land or Levitate onto the controller, answered when the xbot is down or up."""
+def _plain_mapping(skill: str) -> AimcMappingConfiguration:
+    """Land, Levitate or Dismiss onto the controller, answered when the xbot is down or up, or may be moved again."""
     height = f", Z = {HEIGHT}" if skill == "Levitate" else ""
     return AimcMappingConfiguration(
         id_short=skill, DefaultPollingInterval="0.0",
@@ -166,12 +167,14 @@ def _controller(number: int) -> dict:
         actions={name: method(module, f"Skills/{name}/Start", "Start MoveToPosition", pose),
                  "Land": method(module, "Skills/Land/Start", "Start Land"),
                  "Levitate": method(module, "Skills/Levitate/Start", "Start Levitate", {
-                     "Z": {"type": "number", "title": "Z", "description": "How high: Z (mm)"}})},
+                     "Z": {"type": "number", "title": "Z", "description": "How high: Z (mm)"}}),
+                 "Dismiss": method(module, "Equipment/Xbot/Dismiss", "Dismiss")},
         properties={f"Xbot_{axis}": variable(module, f"Equipment/Xbot/{axis}", f"Xbot_{axis}", f"The xbot's {axis}",
                                              "number", unit) for axis, unit in (("X", "mm"), ("Y", "mm"), ("Rz", "deg"))}
-                   | {"XbotState": variable(module, "Equipment/Xbot/XbotState", "XbotState", "The xbot's state", "string")},
+                   | {"XbotState": variable(module, "Equipment/Xbot/XbotState", "XbotState", "The xbot's state", "string"),
+                      "KeepsPlace": variable(module, "Equipment/Xbot/KeepsPlace", "KeepsPlace", "It stays where it was sent", "boolean")},
         extra=[
-            *(_height_mapping(skill) for skill in ("Land", "Levitate")),
+            *(_plain_mapping(skill) for skill in ("Land", "Levitate", "Dismiss")),
             # Whether it is set down, as the PMC reads it (D81).
             AimcMappingConfiguration(
                 id_short="Landed", DefaultPollingInterval="0.0",
@@ -179,6 +182,14 @@ def _controller(number: int) -> dict:
                                      PollingInterval=OPCUA_STATE_INTERVAL_S)],
                 Sinks=[SinksItem(SinkId="Landed", Sink=state_variable_ref("Landed"))],
                 Transformation="function aimc_main(sources) return { Landed = sources.XbotState == \"XBOT_LANDED\" } end",
+            ),
+            # Whether it stays where it was sent (D94).
+            AimcMappingConfiguration(
+                id_short="KeepsPlace", DefaultPollingInterval="0.0",
+                Sources=[SourcesItem(SourceId="KeepsPlace", Source=affordance_ref(OPCUA_INTERFACE, "properties", "KeepsPlace"),
+                                     PollingInterval=OPCUA_STATE_INTERVAL_S)],
+                Sinks=[SinksItem(SinkId="KeepsPlace", Sink=state_variable_ref("KeepsPlace"))],
+                Transformation="function aimc_main(sources) return { KeepsPlace = sources.KeepsPlace == true } end",
             ),
             AimcMappingConfiguration(
                 id_short=name, DefaultPollingInterval="0.0",

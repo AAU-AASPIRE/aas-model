@@ -196,7 +196,8 @@ def test_a_shuttle_move_takes_the_shuttle_to_a_place_the_call_names():
     assert [k.value for k in pre.Term_00.Subject.value.key[-2:]] == ["SubjectSet", "Resource"]
     assert [k.value for k in pre.Term_01.value.key[-2:]] == ["SubjectSet", "Task"]
     assert place.value.type_ == "ExternalReference" and place.value.key[0].value == f"{LAB}ProcessingPoint"
-    (end,) = relations.EffectSet.End.term.values()
+    end, stays = relations.EffectSet.End.term.values()
+    assert (stays.Term_00.supplemental_semantic_ids, stays.Term_01.value) == ([f"{LAB}KeepsPlace"], "true")   # D94
     assert (operator_name(end), end.Term_00.supplemental_semantic_ids) == ("assign", [f"{LAB}Location"])
     assert [k.value for k in end.Term_00.Subject.value.key[-2:]] == ["SubjectSet", "Resource"]
     assert [k.value for k in end.Term_01.value.key[-2:]] == ["SubjectSet", "Place"]
@@ -208,6 +209,34 @@ def test_a_shuttle_move_takes_the_shuttle_to_a_place_the_call_names():
     sent = {i.Variable.value.key[-1].value: i for i in relations.SkillInvocation.Inputs.value}
     assert sent["X"].Fluent.supplemental_semantic_ids == [f"{LAB}AbsoluteX"]                 # the place's pose
     assert [k.value for k in sent["X"].Fluent.Subject.value.key[-2:]] == ["SubjectSet", "Place"]
+
+
+def test_a_shuttle_is_dismissed_only_empty_and_then_keeps_no_place():
+    """D94: what a task does once it needs the shuttle no longer, found by its meaning; realized by the controller's Dismiss."""
+    resource = FACTORIES["PlanarShuttle1"]()
+    container = resource.capability_description.CapabilitySet["AuxiliaryCapabilities"].CapabilityContainer["Dismissing"]
+    assert container.Capability.supplemental_semantic_ids == [f"{LAB}Dismissing"]
+    assert set(container.CapabilityRelations.CapabilityRealizedBy) == {"RealizedBy_Dismiss"} and "Dismiss" in resource.skills.Skill
+    serves, empty = container.CapabilityRelations.ConditionSet.Pre.term.values()
+    assert serves.Term_00.supplemental_semantic_ids == [f"{LAB}OccupiedBy"]
+    assert (operator_name(empty), empty.Term_00.supplemental_semantic_ids) == ("eq", [f"{LAB}Occupancy"])
+    (end,) = container.CapabilityRelations.EffectSet.End.term.values()
+    assert (end.Term_00.supplemental_semantic_ids, end.Term_01.value) == ([f"{LAB}KeepsPlace"], "false")
+    kept = resource.variables.Knowledge.variable["KeepsPlace"]
+    assert kept.Initial.value == "false"                                       # so a recovery brings it back to that
+
+
+@pytest.mark.parametrize("name", ["LoadingModule", "UnloadingModule", "RejectingModule", "FillingModule", "StopperingModule",
+                                  "CappingModule", "InspectionModule"])
+def test_the_shuttle_stays_at_the_point_while_a_module_works_there(name):
+    from aas_model.resource_template import resources
+    offered = getattr(resources, name)(id_short=name).capability_description.CapabilitySet["OfferedCapabilities"].CapabilityContainer
+    (capability,) = offered.values()
+    conditions = capability.CapabilityRelations.ConditionSet
+    asked = lambda terms: [t.Term_00.supplemental_semantic_ids for t in terms.term.values() if hasattr(t, "Term_00")]  # noqa: E731
+    assert [f"{LAB}Location"] in asked(conditions.Invariant)
+    if name in ("LoadingModule", "UnloadingModule", "RejectingModule"):         # and before a piece or a place counts as used
+        assert [f"{LAB}Location"] in asked(conditions.Pre)
 
 
 def test_the_filling_modules_fill_point_is_a_place_a_shuttle_can_be_sent_to():

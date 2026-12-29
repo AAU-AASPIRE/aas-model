@@ -148,6 +148,14 @@ def test_a_shuttle_is_landed_where_the_controller_reads_it_so():
     assert _transform(mapping, {"XbotState": "XBOT_IDLE"}) == {"Landed": False}
 
 
+def test_a_shuttle_keeps_its_place_where_the_controller_says_so_and_is_dismissed_by_the_task_it_serves():
+    shuttle = dict(_stores())["PlanarShuttle1"]
+    mapping = _mapping(shuttle, "KeepsPlace")
+    assert _transform(mapping, {"KeepsPlace": True}) == {"KeepsPlace": True}
+    assert _transform(mapping, {"KeepsPlace": False}) == {"KeepsPlace": False}
+    assert _transform(_mapping(shuttle, "Dismiss"), {"Uuid": "u"}) == {"Dismiss": {"Session": "u"}}
+
+
 def test_a_shuttle_sinks_its_occupant_and_clears_it_when_free():
     """The controller's Occupation/OccupiedBy (the task's IRI, D50) is who the shuttle serves; empty clears it."""
     mapping = _mapping(dict(_stores())["PlanarShuttle1"], "OccupiedBy")

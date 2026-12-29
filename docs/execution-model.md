@@ -1,5 +1,11 @@
 # The execution model: specification
 
+> **Draft 38, 29 Dec 2026** (plan D94, with Tristan): **who may command a resource is one question, whether it is still needed where it is
+> another** (17.4). A run occupies every resource once, a carrier like a module. A resource to which it makes a difference offers to be told
+> that it is not needed any more (`lab:Dismissing`, vocabulary 0.48), and whoever runs a task, whatever the task is about, tells it as the
+> task's use of it ends. A carrier keeps its place (`lab:KeepsPlace`) from where it was sent until its next move or until it is told.
+> A capability that takes a unit off a carrier, or puts one on it, needs the carrier at its place for as long as it works (Invariant).
+
 > **Draft 37, 28 Dec 2026** (plan D93, with Tristan): **whoever commands the whole line may occupy a resource once for all units of its run**
 > (17.4): the occupant is then the run, `<process AAS id>/runs/<uuid>`, and which unit uses the resource is settled by the order of the
 > uses alone. For what stays where it is; a carrier is still occupied for the unit's task. A resource can be handed to a person during the
@@ -1557,17 +1563,29 @@ executor commands every unit on the line, the first has one answer for as long a
 the first unit, and release it once, as the run ends. The occupant is the **run**: one execution of a process graph for a number of
 units, `<process AAS id>/runs/<uuid>`. Agents that each command their own resource go on occupying it for the task.
 
-- **Which resources.** Those that no process of the graph moves (the modules). A carrier is chosen for a unit and may be another one until the
-  unit starts, so it is occupied for the unit's task.
+- **Which resources.** Every one that can fill a role of the graph, whether something moves it or not (draft 38). Which of them a unit gets
+  is chosen as before (17.5): one that the run occupies is free for a unit as long as no other unit uses it.
 - **The Session** of every call to such a resource, and the occupant in every condition about it (the implied term too), is the run. Which
-  unit uses it is the order of the uses alone: a use begins with the unit's turn and ends without a call, once the Releasing's Pre holds in
-  its terms about the unit and the carrier. The resource itself no longer refuses a call made for the wrong unit.
+  unit uses it is the order of the uses alone: a use begins with the unit's turn and ends, once the Releasing's Pre holds in
+  its terms about the unit and the carrier, with the resource's Dismissing where it offers one and else without a call. The resource itself no longer refuses a call made for the wrong unit.
 - **How it ends.** Completed, stopped or aborted, the run releases what it has, but for a resource that a unit which did not end is still at:
   that one stays occupied by the run until a recovery has put it right (17.12), which then lets go of the run's session as it does of a failed
   task's. A run whose executor died is found by its session at the next start, and what it left is released unless an open deviation is
   about it, a unit is in it, or a call of it was never answered.
 - **Handed to a person.** During the run a resource can be handed over: no unit gets a turn there from then on, the use that is on ends, and
   the resource is released. The units that need it wait until it is taken back. The other resources go on.
+
+**When a resource is not needed any more** (draft 38). To most resources it makes no difference. One to which it does offers a capability of
+the class `lab:Dismissing`, as an auxiliary one; a shuttle's is the only one so far. It changes nothing about who occupies the resource.
+
+- **Who does it.** Whoever runs the task, as the task's use of the resource ends (the three rules above, or the last process on the
+  resource before its Releasing where the graph states its claims), and a run also with what it has just occupied and what it gives back. It is
+  found by its class. This holds for every task: a unit of any product, a changeover, a recovery, a readiness task.
+- **Its Pre says when it may be done.** A shuttle's: nothing is on it. So a carrier with a unit whose task has failed keeps its place.
+- **Not planned for a unit.** One unit's plan cannot know who comes next to the resource. A recovery's plan may hold it, as it brings
+  `lab:KeepsPlace` back to its `Initial` (17.12); then nobody does it again.
+- **What a mover does meanwhile.** Its move has the End effect `KeepsPlace = true`: it stays where it was sent, for nobody else moves it on,
+  also when the run has stopped, a fault has come or its executor has died. On the way it may be led round others; that is the mover's.
 
 **A task's graph says it itself.** The graph of a changeover, a recovery or a readiness task holds an Occupying of every resource it runs a
 skill on, because of the implied term, and a Releasing after its last use, as processes bound to that resource and ordered by Precedes. There is

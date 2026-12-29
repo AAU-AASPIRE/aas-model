@@ -19,6 +19,7 @@ STATE_PROPERTIES: dict[str, tuple[str, str]] = {
         ("AbsoluteZ", "number", "single"),
         ("AbsoluteYaw", "number", "single"),
         ("Landed", "boolean", "single"),
+        ("KeepsPlace", "boolean", "single"),
         ("FillResult", "reference", "single"),
         ("InspectionResult", "reference", "single"),
         ("HeldBy", "reference", "single"),
