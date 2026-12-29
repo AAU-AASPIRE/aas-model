@@ -18,11 +18,11 @@ from call_reference import Evaluation, Unknown, subject_references
 UNIT = "urn:uuid:7f3a9c2e-5b1d-4e8a-9f60-2d4c8b1a0e57"
 TASK = "https://smartproductionlab.aau.dk/aas/Vial2mLProcess/tasks/0b6f2e1c-9d4a-4c3e-8f1b-5a7d2c9e4b10"
 PLACE_X, PLACE_Y, PLACE_YAW = 240.0, 660.0, 180.0
-RIM_HEIGHT = 35.0                     # the 2 mL vial's
-# What the planner resolves and writes into the plan: where the needle goes, 40 mm down its axis (the axis's zero less the
+RIM_HEIGHT = 65.0                     # the 2 mL vial's
+# What the planner resolves and writes into the plan: where the needle goes, 10 mm down its axis (the axis's zero less the
 # Mount of the shuttle holding the vial, absolute Z read through the frame chain the tree does not walk, less the vial's rim,
-# plus the module's insert depth: 100 - 30 - 35 + 5).
-PLANNED = {"InsertPosition": 40.0}
+# plus the module's insert depth: 100 - 30 - 65 + 5).
+PLANNED = {"InsertPosition": 10.0}
 
 
 def _stores():
@@ -174,7 +174,7 @@ def test_the_answer_names_only_declared_outcomes_and_errors(name, container, rel
 def test_filling_classifies_the_weight_against_what_the_product_requires():
     (relations, store) = [(r, s) for n, c, r, o, s in CALLED if (n, c.id_short) == ("fillingModule", "Filling")][0]
     # The vial's required FillVolume, and where the needle goes (the plan's): the module is sent nothing else (12-15).
-    assert _call(relations, store) == {"Volume": 2.0, "InsertPosition": 40.0}
+    assert _call(relations, store) == {"Volume": 2.0, "InsertPosition": 10.0}
     with pytest.raises(Unknown, match="AbsoluteZ"):                 # unless the plan gives it, the tree cannot say
         _call(relations, store, planned={})
     assert _reply(relations, store, {"ErrorID": 0, "Weight": 1.95}) == {"ok": True, "outcome": "InTolerance"}

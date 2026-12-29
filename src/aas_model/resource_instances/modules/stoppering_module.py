@@ -11,7 +11,7 @@ from aas_model.resource_template.operational import (
 )
 from aas_model.resource_template.resources import StopperingModule, at_place, load, locate, reach
 from aas_model.resource_template.calls import packml_call
-from aas_model.part_instances import RUBBER_STOPPER_13, RUBBER_STOPPER_13_LOT
+from aas_model.part_instances import RUBBER_STOPPER_13, RUBBER_STOPPER_13_LOT, VIAL_19X65_SIZE
 from aas_model.resource_template.references import (
     MQTT_INTERFACE, subject_ref, action_member_ref, affordance_ref, capability_ref, operation_variable_ref, skill_ref,
 )
@@ -92,9 +92,9 @@ def stoppering_module() -> StopperingModule:
         ),
     )
     container = resource.capability_description.CapabilitySet[OFFERED_CAPABILITIES].CapabilityContainer[name]
-    # What it is set up for, the one format the line runs (2R vials, 13 mm stoppers): what a product's requirements are matched
-    # with (plan D76). Another format is a changeover, or another module.
-    container.PropertySet = stated({"ContainerType": ("vial", ""), "GraspDiameter": ("16.0", "mm"), "StopperDiameter": ("13.0", "mm")})
+    # What it is set up for, the one format the line runs (vials of 19 x 65 mm, 13 mm stoppers): what a product's requirements are
+    # matched with (plan D76). Another format is a changeover, or another module.
+    container.PropertySet = stated({"ContainerType": ("vial", ""), "GraspDiameter": (str(VIAL_19X65_SIZE["BodyDiameter"]), "mm"), "StopperDiameter": ("13.0", "mm")})
     # The type's model stays; the instance adds the skill that realizes it and the SkillInvocation, whose command carries the
     # Session: the task the module serves (D50).
     container.CapabilityRelations.CapabilityRealizedBy[f"RealizedBy_{name}"] = RealizedBySkill(

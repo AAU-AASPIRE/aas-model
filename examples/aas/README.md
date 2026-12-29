@@ -1,6 +1,6 @@
 # Example AASs
 
-The filling module of the example line, its three components, the 2 mL vial, its parts (`Vial2R`, `DemoLiquid`,
+The filling module of the example line, its three components, the 2 mL vial, its parts (`Vial19x65`, `DemoLiquid`,
 `RubberStopper13`, `CrimpCap13`) with a lot of each the line is loaded with (`...LotA`), and a batch of the vial, as AAS JSON
 (one AAS environment per file, as BaSyx loads it). They show the execution model on real instances: each component's
 capability with what it needs and changes, the module's specializations and module control (Occupying, Releasing),

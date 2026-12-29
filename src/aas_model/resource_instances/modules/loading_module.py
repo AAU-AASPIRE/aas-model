@@ -6,7 +6,7 @@ from aas_model.resource_template.modules import lab_nameplate
 from aas_model.resource_template.operational import (
     OperationalMqttSkills, OperationalMqttInterfaces, OperationalMqttMappings, OperationalVariables,
 )
-from aas_model.part_instances import VIAL_2R, VIAL_2R_LOT
+from aas_model.part_instances import VIAL_19X65, VIAL_19X65_LOT
 from aas_model.resource_template.resources import LoadingModule, in_corner, load, locate, reach
 from aas_model.constants import SCHEMA_BASE
 from aas_model.json_schema_aid import datapoint_from_schema, load_schema
@@ -96,5 +96,5 @@ def loading_module() -> LoadingModule:
     # The command carries the Session: the task the module serves, whose unit it loads (D50).
     container.CapabilityRelations.SkillInvocation = packml_call(name, {"Uuid": subject_ref(OFFERED_CAPABILITIES, name, "Task")}, uuid=())
     # A full nest of empty vials, mounted at it (InputNest).
-    load(resource, VIAL_2R, VIAL_2R_LOT, 25, "piece")
+    load(resource, VIAL_19X65, VIAL_19X65_LOT, 25, "piece")
     return reach(locate(resource), 120.0, 90.0)

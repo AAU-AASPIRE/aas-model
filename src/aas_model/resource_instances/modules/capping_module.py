@@ -11,7 +11,7 @@ from aas_model.resource_template.resources import CappingModule, at_place, load,
 from aas_model.constants import SCHEMA_BASE
 from aas_model.json_schema_aid import datapoint_from_schema, load_schema
 from aas_model.resource_template.calls import packml_call
-from aas_model.part_instances import CRIMP_CAP_13, CRIMP_CAP_13_LOT
+from aas_model.part_instances import CRIMP_CAP_13, CRIMP_CAP_13_LOT, VIAL_19X65_SIZE
 from aas_model.resource_template.references import (
     MQTT_INTERFACE, subject_ref, action_member_ref, affordance_ref, capability_ref, operation_variable_ref, skill_ref,
 )
@@ -90,9 +90,9 @@ def capping_module() -> CappingModule:
         ),
     )
     container = resource.capability_description.CapabilitySet[OFFERED_CAPABILITIES].CapabilityContainer[name]
-    # What it is set up for, the one format the line runs (2R vials, 13 mm caps): what a product's requirements are matched
-    # with (plan D76). Another format is a changeover, or another module.
-    container.PropertySet = stated({"ContainerType": ("vial", ""), "GraspDiameter": ("16.0", "mm"), "CapDiameter": ("13.0", "mm")})
+    # What it is set up for, the one format the line runs (vials of 19 x 65 mm, 13 mm caps): what a product's requirements are
+    # matched with (plan D76). Another format is a changeover, or another module.
+    container.PropertySet = stated({"ContainerType": ("vial", ""), "GraspDiameter": (str(VIAL_19X65_SIZE["BodyDiameter"]), "mm"), "CapDiameter": ("13.0", "mm")})
     # The type's model stays; the instance adds the skill that realizes it and the SkillInvocation, whose command carries the
     # Session: the task the module serves (D50).
     container.CapabilityRelations.CapabilityRealizedBy[f"RealizedBy_{name}"] = RealizedBySkill(

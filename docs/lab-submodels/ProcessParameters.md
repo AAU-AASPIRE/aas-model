@@ -37,7 +37,7 @@ Classes: `aas_model.submodel_templates.product.process_parameters` (generated). 
 ## Example
 
 The 2 mL vial in iec61499-mgmt-py (`cell/examples/products/vial_2ml.py`): Filling with ContainerType
-`vial`, GraspDiameter 16 mm and FillVolume 2 mL; the vial as workpiece, the liquid incorporated as much
+`vial`, GraspDiameter 18.75 mm and FillVolume 2 mL; the vial as workpiece, the liquid incorporated as much
 as FillVolume.
 
 ## Elements

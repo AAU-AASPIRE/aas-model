@@ -2,15 +2,15 @@
   "assetAdministrationShells": [
     {
       "assetInformation": {
-        "assetKind": "Instance",
+        "assetKind": "Type",
         "assetType": "https://smartproductionlab.aau.dk/Part/Container/Vial",
-        "globalAssetId": "https://smartproductionlab.aau.dk/aas/Vial2RLotA"
+        "globalAssetId": "https://smartproductionlab.aau.dk/aas/Vial19x65"
       },
       "derivedFrom": {
         "keys": [
           {
             "type": "AssetAdministrationShell",
-            "value": "https://smartproductionlab.aau.dk/aas/Vial2R"
+            "value": "https://smartproductionlab.aau.dk/aas/types/Part"
           }
         ],
         "type": "ModelReference"
@@ -18,18 +18,18 @@
       "displayName": [
         {
           "language": "en",
-          "text": "Glass vial 2R, lot A"
+          "text": "Glass vial 19 x 65 mm"
         }
       ],
-      "id": "https://smartproductionlab.aau.dk/aas/Vial2RLotA",
-      "idShort": "Vial2RLotA",
+      "id": "https://smartproductionlab.aau.dk/aas/Vial19x65",
+      "idShort": "Vial19x65",
       "modelType": "AssetAdministrationShell",
       "submodels": [
         {
           "keys": [
             {
               "type": "Submodel",
-              "value": "https://smartproductionlab.aau.dk/aas/Vial2RLotA/submodels/Nameplate"
+              "value": "https://smartproductionlab.aau.dk/aas/Vial19x65/submodels/Nameplate"
             }
           ],
           "type": "ModelReference"
@@ -38,16 +38,7 @@
           "keys": [
             {
               "type": "Submodel",
-              "value": "https://smartproductionlab.aau.dk/aas/Vial2RLotA/submodels/Parameters"
-            }
-          ],
-          "type": "ModelReference"
-        },
-        {
-          "keys": [
-            {
-              "type": "Submodel",
-              "value": "https://smartproductionlab.aau.dk/aas/Vial2RLotA/submodels/Variables"
+              "value": "https://smartproductionlab.aau.dk/aas/Vial19x65/submodels/Parameters"
             }
           ],
           "type": "ModelReference"
@@ -63,7 +54,7 @@
           "text": "Contains the nameplate information attached to the product"
         }
       ],
-      "id": "https://smartproductionlab.aau.dk/aas/Vial2RLotA/submodels/Nameplate",
+      "id": "https://smartproductionlab.aau.dk/aas/Vial19x65/submodels/Nameplate",
       "idShort": "Nameplate",
       "modelType": "Submodel",
       "semanticId": {
@@ -76,48 +67,6 @@
         "type": "ExternalReference"
       },
       "submodelElements": [
-        {
-          "description": [
-            {
-              "language": "en",
-              "text": "unique string of characters for the identification of a product, that also enables a web link to the digital product passport"
-            }
-          ],
-          "idShort": "UniqueProductIdentifier",
-          "modelType": "Property",
-          "semanticId": {
-            "keys": [
-              {
-                "type": "GlobalReference",
-                "value": "0112//2///61360_7#CBA055#001"
-              }
-            ],
-            "type": "ExternalReference"
-          },
-          "value": "https://smartproductionlab.aau.dk/aas/Vial2RLotA",
-          "valueType": "xs:anyURI"
-        },
-        {
-          "description": [
-            {
-              "language": "en",
-              "text": "unique global identification of a product batch or lot using an uniform resource identifier (URI)"
-            }
-          ],
-          "idShort": "ProductBatchOrLotId",
-          "modelType": "Property",
-          "semanticId": {
-            "keys": [
-              {
-                "type": "GlobalReference",
-                "value": "0112//2///61360_7#CBA056#001"
-              }
-            ],
-            "type": "ExternalReference"
-          },
-          "value": "https://smartproductionlab.aau.dk/aas/Vial2RLotA",
-          "valueType": "xs:anyURI"
-        },
         {
           "description": [
             {
@@ -136,7 +85,7 @@
             ],
             "type": "ExternalReference"
           },
-          "value": "https://smartproductionlab.aau.dk/aas/Vial2R",
+          "value": "https://smartproductionlab.aau.dk/aas/Vial19x65",
           "valueType": "xs:anyURI"
         },
         {
@@ -407,7 +356,7 @@
           "value": [
             {
               "language": "en",
-              "text": "Glass vial 2R"
+              "text": "Glass vial 19 x 65 mm"
             }
           ]
         },
@@ -431,27 +380,6 @@
           },
           "value": "Vial",
           "valueType": "xs:string"
-        },
-        {
-          "description": [
-            {
-              "language": "en",
-              "text": "date when an item was manufactured\n\nNOTE: The format for date is the lexical representation according to ISO 8601, i.e. \"YYYY-MM-DD\" with optional time zone"
-            }
-          ],
-          "idShort": "DateOfManufacture",
-          "modelType": "Property",
-          "semanticId": {
-            "keys": [
-              {
-                "type": "GlobalReference",
-                "value": "0112//2///61360_7#CBA051#001"
-              }
-            ],
-            "type": "ExternalReference"
-          },
-          "value": "2026-10-01",
-          "valueType": "xs:date"
         },
         {
           "description": [
@@ -483,7 +411,7 @@
           "text": "Hierarchical asset parameter definitions with semantic identifiers."
         }
       ],
-      "id": "https://smartproductionlab.aau.dk/aas/Vial2RLotA/submodels/Parameters",
+      "id": "https://smartproductionlab.aau.dk/aas/Vial19x65/submodels/Parameters",
       "idShort": "Parameters",
       "modelType": "Submodel",
       "semanticId": {
@@ -500,72 +428,43 @@
           "description": [
             {
               "language": "en",
-              "text": "The last day it may be used."
+              "text": "How big the part is, in mm; heights from the face it stands on."
             }
           ],
-          "idShort": "ExpiryDate",
-          "modelType": "Property",
-          "semanticId": {
-            "keys": [
-              {
-                "type": "GlobalReference",
-                "value": "https://smartproductionlab.aau.dk/parameters/ExpiryDate/1/0"
-              }
-            ],
-            "type": "ExternalReference"
-          },
-          "value": "2028-09-30",
-          "valueType": "xs:date"
-        }
-      ]
-    },
-    {
-      "description": [
-        {
-          "language": "en",
-          "text": "An asset's runtime data: time series of its state, measurements and logs, and its state as the knowledge graph keeps it."
-        }
-      ],
-      "id": "https://smartproductionlab.aau.dk/aas/Vial2RLotA/submodels/Variables",
-      "idShort": "Variables",
-      "modelType": "Submodel",
-      "semanticId": {
-        "keys": [
-          {
-            "type": "GlobalReference",
-            "value": "https://smartproductionlab.aau.dk/submodels/Variables/1/0"
-          }
-        ],
-        "type": "ExternalReference"
-      },
-      "submodelElements": [
-        {
-          "description": [
-            {
-              "language": "en",
-              "text": "The state kept about this asset in the knowledge graph: its variables, and the store they are kept in."
-            }
-          ],
-          "idShort": "Knowledge",
+          "idShort": "Dimensions",
           "modelType": "SubmodelElementCollection",
           "semanticId": {
             "keys": [
               {
                 "type": "GlobalReference",
-                "value": "https://smartproductionlab.aau.dk/variables/Knowledge/1/0"
+                "value": "https://smartproductionlab.aau.dk/parameters/Dimensions/1/0"
               }
             ],
             "type": "ExternalReference"
           },
           "value": [
             {
-              "idShort": "LotStatus",
-              "modelType": "SubmodelElementCollection",
+              "description": [
+                {
+                  "language": "en",
+                  "text": "Outer diameter of the body, where it is held."
+                }
+              ],
+              "idShort": "BodyDiameter",
+              "modelType": "Property",
+              "qualifiers": [
+                {
+                  "kind": "ConceptQualifier",
+                  "type": "Unit",
+                  "value": "mm",
+                  "valueType": "xs:string"
+                }
+              ],
               "semanticId": {
                 "keys": [
                   {
                     "type": "GlobalReference",
-                    "value": "https://smartproductionlab.aau.dk/state/StateVariable/1/0"
+                    "value": "https://smartproductionlab.aau.dk/parameters/Dimensions/BodyDiameter/1/0"
                   }
                 ],
                 "type": "ExternalReference"
@@ -575,138 +474,308 @@
                   "keys": [
                     {
                       "type": "GlobalReference",
-                      "value": "https://smartproductionlab.aau.dk/semantics/LotStatus"
+                      "value": "https://smartproductionlab.aau.dk/semantics/GraspDiameter"
                     }
                   ],
                   "type": "ExternalReference"
                 }
               ],
-              "value": [
-                {
-                  "description": [
-                    {
-                      "language": "en",
-                      "text": "Who the variable is about: the resource's own AAS, or an element of it (a place). A product type's variables are about each of its units and have none."
-                    }
-                  ],
-                  "idShort": "Subject",
-                  "modelType": "ReferenceElement",
-                  "semanticId": {
-                    "keys": [
-                      {
-                        "type": "GlobalReference",
-                        "value": "https://smartproductionlab.aau.dk/state/StateVariable/Subject/1/0"
-                      }
-                    ],
-                    "type": "ExternalReference"
-                  },
-                  "value": {
-                    "keys": [
-                      {
-                        "type": "AssetAdministrationShell",
-                        "value": "https://smartproductionlab.aau.dk/aas/Vial2RLotA"
-                      }
-                    ],
-                    "type": "ModelReference"
-                  }
-                },
-                {
-                  "idShort": "ValueType",
-                  "modelType": "Property",
-                  "semanticId": {
-                    "keys": [
-                      {
-                        "type": "GlobalReference",
-                        "value": "https://smartproductionlab.aau.dk/state/StateVariable/ValueType/1/0"
-                      }
-                    ],
-                    "type": "ExternalReference"
-                  },
-                  "value": "reference",
-                  "valueType": "xs:string"
-                },
-                {
-                  "idShort": "Cardinality",
-                  "modelType": "Property",
-                  "semanticId": {
-                    "keys": [
-                      {
-                        "type": "GlobalReference",
-                        "value": "https://smartproductionlab.aau.dk/state/StateVariable/Cardinality/1/0"
-                      }
-                    ],
-                    "type": "ExternalReference"
-                  },
-                  "value": "single",
-                  "valueType": "xs:string"
-                },
-                {
-                  "description": [
-                    {
-                      "language": "en",
-                      "text": "The value a new subject starts with; without it the variable starts unknown."
-                    }
-                  ],
-                  "idShort": "Initial",
-                  "modelType": "Property",
-                  "semanticId": {
-                    "keys": [
-                      {
-                        "type": "GlobalReference",
-                        "value": "https://smartproductionlab.aau.dk/state/StateVariable/Initial/1/0"
-                      }
-                    ],
-                    "type": "ExternalReference"
-                  },
-                  "value": "https://smartproductionlab.aau.dk/semantics/LotReleased",
-                  "valueType": "xs:anyURI"
-                }
-              ]
+              "value": "18.75",
+              "valueType": "xs:double"
             },
             {
-              "idShort": "Target",
-              "modelType": "SubmodelElementCollection",
+              "description": [
+                {
+                  "language": "en",
+                  "text": "Height of the glass: of its rim."
+                }
+              ],
+              "idShort": "Height",
+              "modelType": "Property",
+              "qualifiers": [
+                {
+                  "kind": "ConceptQualifier",
+                  "type": "Unit",
+                  "value": "mm",
+                  "valueType": "xs:string"
+                }
+              ],
               "semanticId": {
                 "keys": [
                   {
                     "type": "GlobalReference",
-                    "value": "https://smartproductionlab.aau.dk/state/SparqlTarget/1/0"
+                    "value": "https://smartproductionlab.aau.dk/parameters/Dimensions/Height/1/0"
                   }
                 ],
                 "type": "ExternalReference"
               },
-              "value": [
+              "supplementalSemanticIds": [
                 {
-                  "idShort": "Endpoint",
-                  "modelType": "Property",
-                  "semanticId": {
-                    "keys": [
-                      {
-                        "type": "GlobalReference",
-                        "value": "https://smartproductionlab.aau.dk/state/SparqlTarget/Endpoint/1/0"
-                      }
-                    ],
-                    "type": "ExternalReference"
-                  },
-                  "value": "http://state-store:7878",
-                  "valueType": "xs:string"
-                },
+                  "keys": [
+                    {
+                      "type": "GlobalReference",
+                      "value": "https://smartproductionlab.aau.dk/semantics/RimHeight"
+                    }
+                  ],
+                  "type": "ExternalReference"
+                }
+              ],
+              "value": "65.0",
+              "valueType": "xs:double"
+            },
+            {
+              "description": [
                 {
-                  "idShort": "Graph",
-                  "modelType": "Property",
-                  "semanticId": {
-                    "keys": [
-                      {
-                        "type": "GlobalReference",
-                        "value": "https://smartproductionlab.aau.dk/state/SparqlTarget/Graph/1/0"
-                      }
-                    ],
-                    "type": "ExternalReference"
-                  },
-                  "value": "https://smartproductionlab.aau.dk/state",
+                  "language": "en",
+                  "text": "Inner diameter of the body. Not measured: from a wall of 1 mm."
+                }
+              ],
+              "idShort": "InnerDiameter",
+              "modelType": "Property",
+              "qualifiers": [
+                {
+                  "kind": "ConceptQualifier",
+                  "type": "Unit",
+                  "value": "mm",
                   "valueType": "xs:string"
                 }
-              ]
+              ],
+              "semanticId": {
+                "keys": [
+                  {
+                    "type": "GlobalReference",
+                    "value": "https://smartproductionlab.aau.dk/parameters/Dimensions/InnerDiameter/1/0"
+                  }
+                ],
+                "type": "ExternalReference"
+              },
+              "supplementalSemanticIds": [
+                {
+                  "keys": [
+                    {
+                      "type": "GlobalReference",
+                      "value": "https://smartproductionlab.aau.dk/semantics/InnerDiameter"
+                    }
+                  ],
+                  "type": "ExternalReference"
+                }
+              ],
+              "value": "16.75",
+              "valueType": "xs:double"
+            },
+            {
+              "description": [
+                {
+                  "language": "en",
+                  "text": "Height of its inner bottom."
+                }
+              ],
+              "idShort": "InnerBottomHeight",
+              "modelType": "Property",
+              "qualifiers": [
+                {
+                  "kind": "ConceptQualifier",
+                  "type": "Unit",
+                  "value": "mm",
+                  "valueType": "xs:string"
+                }
+              ],
+              "semanticId": {
+                "keys": [
+                  {
+                    "type": "GlobalReference",
+                    "value": "https://smartproductionlab.aau.dk/parameters/Dimensions/InnerBottomHeight/1/0"
+                  }
+                ],
+                "type": "ExternalReference"
+              },
+              "supplementalSemanticIds": [
+                {
+                  "keys": [
+                    {
+                      "type": "GlobalReference",
+                      "value": "https://smartproductionlab.aau.dk/semantics/InnerBottomHeight"
+                    }
+                  ],
+                  "type": "ExternalReference"
+                }
+              ],
+              "value": "1.4",
+              "valueType": "xs:double"
+            },
+            {
+              "description": [
+                {
+                  "language": "en",
+                  "text": "Inner diameter of the neck, at its narrowest."
+                }
+              ],
+              "idShort": "OpeningDiameter",
+              "modelType": "Property",
+              "qualifiers": [
+                {
+                  "kind": "ConceptQualifier",
+                  "type": "Unit",
+                  "value": "mm",
+                  "valueType": "xs:string"
+                }
+              ],
+              "semanticId": {
+                "keys": [
+                  {
+                    "type": "GlobalReference",
+                    "value": "https://smartproductionlab.aau.dk/parameters/Dimensions/OpeningDiameter/1/0"
+                  }
+                ],
+                "type": "ExternalReference"
+              },
+              "value": "8.0",
+              "valueType": "xs:double"
+            },
+            {
+              "description": [
+                {
+                  "language": "en",
+                  "text": "Outer diameter of the neck."
+                }
+              ],
+              "idShort": "NeckDiameter",
+              "modelType": "Property",
+              "qualifiers": [
+                {
+                  "kind": "ConceptQualifier",
+                  "type": "Unit",
+                  "value": "mm",
+                  "valueType": "xs:string"
+                }
+              ],
+              "semanticId": {
+                "keys": [
+                  {
+                    "type": "GlobalReference",
+                    "value": "https://smartproductionlab.aau.dk/parameters/Dimensions/NeckDiameter/1/0"
+                  }
+                ],
+                "type": "ExternalReference"
+              },
+              "value": "10.7",
+              "valueType": "xs:double"
+            },
+            {
+              "description": [
+                {
+                  "language": "en",
+                  "text": "Outer diameter of the flange a cap is crimped on."
+                }
+              ],
+              "idShort": "FlangeDiameter",
+              "modelType": "Property",
+              "qualifiers": [
+                {
+                  "kind": "ConceptQualifier",
+                  "type": "Unit",
+                  "value": "mm",
+                  "valueType": "xs:string"
+                }
+              ],
+              "semanticId": {
+                "keys": [
+                  {
+                    "type": "GlobalReference",
+                    "value": "https://smartproductionlab.aau.dk/parameters/Dimensions/FlangeDiameter/1/0"
+                  }
+                ],
+                "type": "ExternalReference"
+              },
+              "value": "13.0",
+              "valueType": "xs:double"
+            },
+            {
+              "description": [
+                {
+                  "language": "en",
+                  "text": "Height at which the straight body ends and the shoulder begins."
+                }
+              ],
+              "idShort": "ShoulderHeight",
+              "modelType": "Property",
+              "qualifiers": [
+                {
+                  "kind": "ConceptQualifier",
+                  "type": "Unit",
+                  "value": "mm",
+                  "valueType": "xs:string"
+                }
+              ],
+              "semanticId": {
+                "keys": [
+                  {
+                    "type": "GlobalReference",
+                    "value": "https://smartproductionlab.aau.dk/parameters/Dimensions/ShoulderHeight/1/0"
+                  }
+                ],
+                "type": "ExternalReference"
+              },
+              "value": "52.0",
+              "valueType": "xs:double"
+            },
+            {
+              "description": [
+                {
+                  "language": "en",
+                  "text": "Height at which the neck begins."
+                }
+              ],
+              "idShort": "NeckHeight",
+              "modelType": "Property",
+              "qualifiers": [
+                {
+                  "kind": "ConceptQualifier",
+                  "type": "Unit",
+                  "value": "mm",
+                  "valueType": "xs:string"
+                }
+              ],
+              "semanticId": {
+                "keys": [
+                  {
+                    "type": "GlobalReference",
+                    "value": "https://smartproductionlab.aau.dk/parameters/Dimensions/NeckHeight/1/0"
+                  }
+                ],
+                "type": "ExternalReference"
+              },
+              "value": "56.0",
+              "valueType": "xs:double"
+            },
+            {
+              "description": [
+                {
+                  "language": "en",
+                  "text": "Height of the flange's lower edge."
+                }
+              ],
+              "idShort": "FlangeHeight",
+              "modelType": "Property",
+              "qualifiers": [
+                {
+                  "kind": "ConceptQualifier",
+                  "type": "Unit",
+                  "value": "mm",
+                  "valueType": "xs:string"
+                }
+              ],
+              "semanticId": {
+                "keys": [
+                  {
+                    "type": "GlobalReference",
+                    "value": "https://smartproductionlab.aau.dk/parameters/Dimensions/FlangeHeight/1/0"
+                  }
+                ],
+                "type": "ExternalReference"
+              },
+              "value": "61.0",
+              "valueType": "xs:double"
             }
           ]
         }

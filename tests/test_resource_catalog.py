@@ -492,7 +492,7 @@ def test_the_vial_states_the_geometry_its_liquid_product_type_declares():
     known = vial_2ml().variables.Knowledge.variable
     assert set(LiquidProduct.knowledge()) <= set(known)
     assert {name: known[name].Initial.value for name in ("InnerDiameter", "InnerBottomHeight", "RimHeight")} == {
-        "InnerDiameter": "14.0", "InnerBottomHeight": "0.7", "RimHeight": "35.0"}
+        "InnerDiameter": "16.75", "InnerBottomHeight": "1.4", "RimHeight": "65.0"}
     assert all(known[name].Initial is None for name in ("HeldBy",))
 
 

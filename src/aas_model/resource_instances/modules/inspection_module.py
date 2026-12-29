@@ -3,6 +3,7 @@
 from aas_pydantic import Property
 from aas_model.constants import CSSX, LAB, SCHEMA_BASE
 from aas_model.constants import BASE_URL, BROKER, SITE
+from aas_model.part_instances import VIAL_19X65_SIZE
 from aas_model.resource_template.modules import lab_nameplate
 from aas_pydantic.submodel_templates.hierarchical_structures import EntryNode, Node
 from aas_model.resource_template.operational import (
@@ -105,9 +106,9 @@ def inspection_module() -> InspectionModule:
                        for member in ("Uuid", "State", "Outcome", "Result")],
     ))
     container = resource.capability_description.CapabilitySet[OFFERED_CAPABILITIES].CapabilityContainer[name]
-    # What it is set up for, the one format the line runs (2R vials, its camera): what a product's requirements are matched
-    # with (plan D76). Another format is a changeover, or another module.
-    container.PropertySet = stated({"ContainerType": ("vial", ""), "GraspDiameter": ("16.0", "mm"), "InspectionMethod": ("vision", "")})
+    # What it is set up for, the one format the line runs (vials of 19 x 65 mm, its camera): what a product's requirements are
+    # matched with (plan D76). Another format is a changeover, or another module.
+    container.PropertySet = stated({"ContainerType": ("vial", ""), "GraspDiameter": (str(VIAL_19X65_SIZE["BodyDiameter"]), "mm"), "InspectionMethod": ("vision", "")})
     # The type's model stays; the instance adds the skill that realizes it, the End effect that writes the verdict the
     # Operation answers to the unit (D40: an output reaches the state as an End effect's operand; the type's OneOf then
     # tells the outcomes apart by it), and the SkillInvocation, whose command carries the Session: the task served (D50).

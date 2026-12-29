@@ -316,7 +316,7 @@
                               "type": "ExternalReference"
                             }
                           ],
-                          "value": "16.0",
+                          "value": "18.75",
                           "valueType": "xs:double"
                         }
                       ]
@@ -1435,7 +1435,7 @@
                               "type": "ExternalReference"
                             }
                           ],
-                          "value": "16.0",
+                          "value": "18.75",
                           "valueType": "xs:double"
                         }
                       ]
@@ -2415,7 +2415,7 @@
                               "type": "ExternalReference"
                             }
                           ],
-                          "value": "16.0",
+                          "value": "18.75",
                           "valueType": "xs:double"
                         }
                       ]
@@ -3174,7 +3174,7 @@
                               "type": "ExternalReference"
                             }
                           ],
-                          "value": "16.0",
+                          "value": "18.75",
                           "valueType": "xs:double"
                         }
                       ]
@@ -3714,11 +3714,11 @@
               "displayName": [
                 {
                   "language": "en",
-                  "text": "Glass vial 2R"
+                  "text": "Glass vial 19 x 65 mm"
                 }
               ],
               "entityType": "SelfManagedEntity",
-              "globalAssetId": "https://smartproductionlab.aau.dk/aas/Vial2R",
+              "globalAssetId": "https://smartproductionlab.aau.dk/aas/Vial19x65",
               "idShort": "Vial",
               "modelType": "Entity",
               "semanticId": {
@@ -4541,7 +4541,7 @@
                         ],
                         "type": "ExternalReference"
                       },
-                      "value": "16.0",
+                      "value": "18.75",
                       "valueType": "xs:double"
                     },
                     {
@@ -5091,7 +5091,7 @@
                         ],
                         "type": "ExternalReference"
                       },
-                      "value": "16.0",
+                      "value": "18.75",
                       "valueType": "xs:double"
                     },
                     {
@@ -5519,7 +5519,7 @@
                         ],
                         "type": "ExternalReference"
                       },
-                      "value": "16.0",
+                      "value": "18.75",
                       "valueType": "xs:double"
                     },
                     {
@@ -5947,7 +5947,7 @@
                         ],
                         "type": "ExternalReference"
                       },
-                      "value": "16.0",
+                      "value": "18.75",
                       "valueType": "xs:double"
                     },
                     {
@@ -6187,7 +6187,7 @@
                     ],
                     "type": "ExternalReference"
                   },
-                  "value": "14.0",
+                  "value": "16.75",
                   "valueType": "xs:double"
                 }
               ]
@@ -6264,7 +6264,7 @@
                     ],
                     "type": "ExternalReference"
                   },
-                  "value": "0.7",
+                  "value": "1.4",
                   "valueType": "xs:double"
                 }
               ]
@@ -6341,7 +6341,7 @@
                     ],
                     "type": "ExternalReference"
                   },
-                  "value": "35.0",
+                  "value": "65.0",
                   "valueType": "xs:double"
                 }
               ]

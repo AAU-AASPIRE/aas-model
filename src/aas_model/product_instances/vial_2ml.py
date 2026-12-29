@@ -1,6 +1,6 @@
 """The 2 mL vial: a product type of the example line, its AAS (ISA-88's general recipe).
 
-What it is: a 2R glass vial (16 mm across where a gripper holds it) holding 2 mL of a demo liquid, closed with a
+What it is: the lab's big glass vial (18.75 mm across where a gripper holds it, 65 mm high) holding 2 mL of a demo liquid, closed with a
 13 mm rubber stopper and a 13 mm crimp cap. What it needs: filling, stoppering, capping and inspection, in that
 order. The recipe names no equipment: which module carries out each step is the process AAS's.
 
@@ -11,8 +11,7 @@ planner's pharma example), with what the execution model adds:
 - **Variables** with its **Knowledge**: the state of a unit of the vial that capabilities change (its content, its custody,
   whether it is weighed, stoppered, capped, inspected), what a unit starts with, and the store the values are
   kept in; and the vial's geometry (inner diameter, inner bottom and rim heights), which the filling module's
-  formulas use. The geometry is the nominal 2R vial of ISO 8362-1 (16 mm across, 1 mm wall, 35 mm high, a
-  bottom of about 0.7 mm): placeholders until the vial is measured.
+  formulas use. The geometry is the vial's as measured (``part_instances.VIAL_19X65_SIZE``), the wall of 1 mm assumed.
 """
 
 from aas_pydantic import Capability, Key, ModelReference, Qualifier
@@ -22,7 +21,7 @@ from aas_pydantic.submodel_templates.nameplate import (
 )
 
 from aas_model.constants import BASE_URL, LAB, VIAL_PRODUCT_TYPE
-from aas_model.part_instances import CRIMP_CAP_13, DEMO_LIQUID, RUBBER_STOPPER_13, VIAL_2R
+from aas_model.part_instances import CRIMP_CAP_13, DEMO_LIQUID, RUBBER_STOPPER_13, VIAL_19X65, VIAL_19X65_SIZE
 from aas_model.product_template import (
     BillOfMaterial, LiquidProduct, PartQuantity, PartQuantityUnit, ProductEntry, ProductNameplate, ProductPart, plan_id,
 )
@@ -39,6 +38,7 @@ SMC = "SubmodelElementCollection"
 AAS_ID = f"{BASE_URL}/aas/Vial2mL"
 ASSET_ID = AAS_ID                           # an asset's id is its AAS's, as every one of the lab
 IDTA_CAPABILITY = "https://admin-shell.io/idta/CapabilityDescription/Capability/1/0"
+GRASP = str(VIAL_19X65_SIZE["BodyDiameter"])
 # The unit a value is in (a qualifier, as the planner writes it).
 MM = "mm"
 ML = "mL"
@@ -71,7 +71,7 @@ def vial_2ml() -> LiquidProduct:
                     "ContainerType": pp.Parameter(
                         semantic_id=f"{LAB}ContainerType", value="vial"),
                     "GraspDiameter": pp.Parameter(
-                        semantic_id=f"{LAB}GraspDiameter", value="16.0", value_type="xs:double",
+                        semantic_id=f"{LAB}GraspDiameter", value=GRASP, value_type="xs:double",
                         qualifiers=[Qualifier(type_="Unit", value=MM, kind="ConceptQualifier")]),
                     "FillVolume": pp.Parameter(
                         semantic_id=f"{LAB}FillVolume", value="2.0", value_type="xs:double",
@@ -106,7 +106,7 @@ def vial_2ml() -> LiquidProduct:
                     "ContainerType": pp.Parameter(
                         semantic_id=f"{LAB}ContainerType", value="vial"),
                     "GraspDiameter": pp.Parameter(
-                        semantic_id=f"{LAB}GraspDiameter", value="16.0", value_type="xs:double",
+                        semantic_id=f"{LAB}GraspDiameter", value=GRASP, value_type="xs:double",
                         qualifiers=[Qualifier(type_="Unit", value=MM, kind="ConceptQualifier")]),
                     "StopperDiameter": pp.Parameter(
                         semantic_id=f"{LAB}StopperDiameter", value="13.0", value_type="xs:double",
@@ -132,7 +132,7 @@ def vial_2ml() -> LiquidProduct:
                     "ContainerType": pp.Parameter(
                         semantic_id=f"{LAB}ContainerType", value="vial"),
                     "GraspDiameter": pp.Parameter(
-                        semantic_id=f"{LAB}GraspDiameter", value="16.0", value_type="xs:double",
+                        semantic_id=f"{LAB}GraspDiameter", value=GRASP, value_type="xs:double",
                         qualifiers=[Qualifier(type_="Unit", value=MM, kind="ConceptQualifier")]),
                     "CapDiameter": pp.Parameter(
                         semantic_id=f"{LAB}CapDiameter", value="13.0", value_type="xs:double",
@@ -158,7 +158,7 @@ def vial_2ml() -> LiquidProduct:
                     "ContainerType": pp.Parameter(
                         semantic_id=f"{LAB}ContainerType", value="vial"),
                     "GraspDiameter": pp.Parameter(
-                        semantic_id=f"{LAB}GraspDiameter", value="16.0", value_type="xs:double",
+                        semantic_id=f"{LAB}GraspDiameter", value=GRASP, value_type="xs:double",
                         qualifiers=[Qualifier(type_="Unit", value=MM, kind="ConceptQualifier")]),
                     "InspectionMethod": pp.Parameter(
                         semantic_id=f"{LAB}InspectionMethod", value="vision"),
@@ -188,8 +188,8 @@ def vial_2ml() -> LiquidProduct:
         hierarchical_structures=BillOfMaterial(EntryNode=ProductEntry(
             display_name={"en": "Vial 2 mL"}, global_asset_id=ASSET_ID,
             Node={
-                "Vial": ProductPart(display_name={"en": "Glass vial 2R"}, entity_type="SelfManagedEntity",
-                                  global_asset_id=VIAL_2R,
+                "Vial": ProductPart(display_name={"en": "Glass vial 19 x 65 mm"}, entity_type="SelfManagedEntity",
+                                  global_asset_id=VIAL_19X65,
                                   Quantity=PartQuantity(value="1.0"), QuantityUnit=PartQuantityUnit(value="piece")),
                 "Liquid": ProductPart(display_name={"en": "Demo liquid"}, entity_type="SelfManagedEntity",
                                   global_asset_id=DEMO_LIQUID,
@@ -220,7 +220,7 @@ def vial_2ml() -> LiquidProduct:
                         "ContainerType": StatedProperty(PropertyProperty={"Value": PropertyProperty(
                             value="vial", supplemental_semantic_ids=[f"{LAB}ContainerType"])}),
                         "GraspDiameter": StatedProperty(PropertyProperty={"Value": PropertyProperty(
-                            value="16.0", value_type="xs:double", supplemental_semantic_ids=[f"{LAB}GraspDiameter"],
+                            value=GRASP, value_type="xs:double", supplemental_semantic_ids=[f"{LAB}GraspDiameter"],
                             qualifiers=[Qualifier(type_="Unit", value=MM, kind="ConceptQualifier")])}),
                         "FillVolume": StatedProperty(PropertyProperty={"Value": PropertyProperty(
                             value="2.0", value_type="xs:double", supplemental_semantic_ids=[f"{LAB}FillVolume"],
@@ -250,7 +250,7 @@ def vial_2ml() -> LiquidProduct:
                         "ContainerType": StatedProperty(PropertyProperty={"Value": PropertyProperty(
                             value="vial", supplemental_semantic_ids=[f"{LAB}ContainerType"])}),
                         "GraspDiameter": StatedProperty(PropertyProperty={"Value": PropertyProperty(
-                            value="16.0", value_type="xs:double", supplemental_semantic_ids=[f"{LAB}GraspDiameter"],
+                            value=GRASP, value_type="xs:double", supplemental_semantic_ids=[f"{LAB}GraspDiameter"],
                             qualifiers=[Qualifier(type_="Unit", value=MM, kind="ConceptQualifier")])}),
                         "StopperDiameter": StatedProperty(PropertyProperty={"Value": PropertyProperty(
                             value="13.0", value_type="xs:double", supplemental_semantic_ids=[f"{LAB}StopperDiameter"],
@@ -268,7 +268,7 @@ def vial_2ml() -> LiquidProduct:
                         "ContainerType": StatedProperty(PropertyProperty={"Value": PropertyProperty(
                             value="vial", supplemental_semantic_ids=[f"{LAB}ContainerType"])}),
                         "GraspDiameter": StatedProperty(PropertyProperty={"Value": PropertyProperty(
-                            value="16.0", value_type="xs:double", supplemental_semantic_ids=[f"{LAB}GraspDiameter"],
+                            value=GRASP, value_type="xs:double", supplemental_semantic_ids=[f"{LAB}GraspDiameter"],
                             qualifiers=[Qualifier(type_="Unit", value=MM, kind="ConceptQualifier")])}),
                         "CapDiameter": StatedProperty(PropertyProperty={"Value": PropertyProperty(
                             value="13.0", value_type="xs:double", supplemental_semantic_ids=[f"{LAB}CapDiameter"],
@@ -283,7 +283,7 @@ def vial_2ml() -> LiquidProduct:
                         "ContainerType": StatedProperty(PropertyProperty={"Value": PropertyProperty(
                             value="vial", supplemental_semantic_ids=[f"{LAB}ContainerType"])}),
                         "GraspDiameter": StatedProperty(PropertyProperty={"Value": PropertyProperty(
-                            value="16.0", value_type="xs:double", supplemental_semantic_ids=[f"{LAB}GraspDiameter"],
+                            value=GRASP, value_type="xs:double", supplemental_semantic_ids=[f"{LAB}GraspDiameter"],
                             qualifiers=[Qualifier(type_="Unit", value=MM, kind="ConceptQualifier")])}),
                         "InspectionMethod": StatedProperty(PropertyProperty={"Value": PropertyProperty(
                             value="vision", supplemental_semantic_ids=[f"{LAB}InspectionMethod"])}),
@@ -346,6 +346,8 @@ def vial_2ml() -> LiquidProduct:
             # What LiquidProduct declares: its geometry, with the vial's values; its content, fill, closure and inspection
             # (a unit starts empty, unweighed, open and not inspected; its fill weight and result unknown until it is
             # weighed and classified).
-            **_liquid_product_knowledge(InnerDiameter="14.0", InnerBottomHeight="0.7", RimHeight="35.0"),
+            **_liquid_product_knowledge(InnerDiameter=str(VIAL_19X65_SIZE["InnerDiameter"]),
+                                        InnerBottomHeight=str(VIAL_19X65_SIZE["InnerBottomHeight"]),
+                                        RimHeight=str(VIAL_19X65_SIZE["Height"])),
         })),
     )
