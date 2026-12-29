@@ -37,7 +37,7 @@ from typing import ClassVar, Dict, List, Optional, TypeAlias, Union
 from pydantic import model_validator
 from aas_pydantic import (
     Submodel, SubmodelElementCollection, SubmodelElementList,
-    Property, ReferenceElement, ModelReference, Key
+    Property, ReferenceElement, ModelReference, Key, Qualifier
 )
 
 from aas_model.constants import AID_SUBMODEL_ID, BASE_URL, LAB
@@ -402,6 +402,28 @@ class ExpiryDate(ParamProp):
     description: str = "The last day it may be used."
     value_type: str = "xs:date"
     value: str = ""
+
+
+# ── How big a container is ───────────────────────────────────────────────────
+
+DIMENSIONS = f"{BASE_URL}/parameters/Dimensions"
+
+
+class Dimensions(ParameterItem):
+    """How big a part is, each length a number in mm. A length that a product's state or requirements name too
+    (``lab:RimHeight``, ``lab:GraspDiameter``) has that meaning beside its own."""
+    id_short: str = "Dimensions"
+    semantic_id: str = f"{DIMENSIONS}/1/0"
+    description: str = "How big the part is, in mm; heights from the face it stands on."
+
+    @classmethod
+    def of(cls, lengths: Dict[str, tuple[float, str, Optional[str]]]) -> "Dimensions":
+        """From each length's name: its value in mm, what it is, and what it means in the lab vocabulary (None: nothing there)."""
+        return cls(value={name: ParamProp(
+            id_short=name, semantic_id=f"{DIMENSIONS}/{name}/1/0", description=text, value=str(float(length)), value_type="xs:double",
+            supplemental_semantic_ids=[f"{LAB}{meaning}"] if meaning else [],
+            qualifiers=[Qualifier(type_="Unit", value="mm", kind="ConceptQualifier")])
+            for name, (length, text, meaning) in lengths.items()})
 
 
 # ── A line's routing on its planar table ──────────────────────────────────────

@@ -181,12 +181,13 @@ class PartNameplate(TypeNameplate):
 class Part(AAS):
     """AAS of a part type: what goes into a product (a container, a closure, the liquid), named by a node of the
     product's bill of material. Beside Product, not below it: a part has no recipe of its own unless it gets a product
-    AAS. Its own parts, if it has any, are its bill of material."""
+    AAS. Its own parts, if it has any, are its bill of material; how big it is, where measured, its Parameters/Dimensions."""
     model_config = {"extra": "forbid"}
     ASSET_KIND: ClassVar[str] = "Type"
     asset_type: str = PART_ASSET_TYPE
     derived_from: str = f"{TYPE_AAS}Part"
     nameplate: Nameplate = PartNameplate()
+    parameters: Optional[ResourceParameters] = None
     hierarchical_structures: Optional[BillOfMaterial] = None
 
     @model_validator(mode="after")
