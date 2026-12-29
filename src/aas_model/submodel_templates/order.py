@@ -115,6 +115,12 @@ class OrderConfiguration(ReferenceElement):
     description: str = "The line configuration the order is made on (its AAS); left out: the one the line has when its turn comes."
 
 
+class OrderController(Property):
+    id_short: str = "Controller"
+    semantic_id: str = _sid("Controller")
+    description: str = "Who runs the order: bt (bt-controller, the behaviour trees) or mas (the agents); left out: bt."
+
+
 class OrderLineProductType(ReferenceElement):
     id_short: str = "ProductType"
     semantic_id: str = _sid("ProductType")
@@ -267,6 +273,7 @@ class OrderInformation(Submodel):
     Priority: Optional[OrderPriority] = None
     Instances: Optional[OrderInstances] = None
     Configuration: Optional[OrderConfiguration] = None
+    Controller: Optional[OrderController] = None
     OrderGoal: Optional[OrderGoal_t] = None
     OrderLines: OrderLines_t = OrderLines()
 
